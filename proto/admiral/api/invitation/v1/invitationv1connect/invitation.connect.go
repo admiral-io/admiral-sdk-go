@@ -65,22 +65,27 @@ type InvitationAPIClient interface {
 	// sends the mail. Returns the invitation; the link is only ever in the mail.
 	//
 	// A live invitation for the same address is retired and replaced, so a retry
-	// or a "send it again" is this same call. ALREADY_EXISTS when the address is
-	// already a member. INVALID_ARGUMENT for OWNER, which moves by transfer, never by
-	// invitation.
+	// or a "send it again" is this same call.
+	//
+	//   - ALREADY_EXISTS when the address is already a member.
+	//   - INVALID_ARGUMENT for OWNER. An organization has exactly one owner.
 	//
 	// Scope: `user:write`
 	CreateInvitation(context.Context, *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error)
 	// ListInvitations returns a page of the caller's organization's invitations, every
 	// status included, so an administrator can see what is outstanding, what
-	// expired and what was withdrawn.
+	// expired and what was withdrawn. Oldest first.
 	//
 	// Scope: `user:read`
 	ListInvitations(context.Context, *v1.ListInvitationsRequest) (*v1.ListInvitationsResponse, error)
 	// RevokeInvitation withdraws a PENDING invitation; the link in the mail stops
 	// working at once. Idempotent: revoking one already revoked succeeds and
-	// changes nothing. FAILED_PRECONDITION when it was already accepted: there is
-	// a member now, and that is a different act.
+	// changes nothing.
+	//
+	//   - NOT_FOUND when the caller's organization has no invitation with that
+	//     name.
+	//   - FAILED_PRECONDITION when it was already accepted. There is a member
+	//     now, and that is a different act.
 	//
 	// Scope: `user:write`
 	RevokeInvitation(context.Context, *v1.RevokeInvitationRequest) (*v1.RevokeInvitationResponse, error)
@@ -98,22 +103,27 @@ type InvitationAPIHandler interface {
 	// sends the mail. Returns the invitation; the link is only ever in the mail.
 	//
 	// A live invitation for the same address is retired and replaced, so a retry
-	// or a "send it again" is this same call. ALREADY_EXISTS when the address is
-	// already a member. INVALID_ARGUMENT for OWNER, which moves by transfer, never by
-	// invitation.
+	// or a "send it again" is this same call.
+	//
+	//   - ALREADY_EXISTS when the address is already a member.
+	//   - INVALID_ARGUMENT for OWNER. An organization has exactly one owner.
 	//
 	// Scope: `user:write`
 	CreateInvitation(context.Context, *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error)
 	// ListInvitations returns a page of the caller's organization's invitations, every
 	// status included, so an administrator can see what is outstanding, what
-	// expired and what was withdrawn.
+	// expired and what was withdrawn. Oldest first.
 	//
 	// Scope: `user:read`
 	ListInvitations(context.Context, *v1.ListInvitationsRequest) (*v1.ListInvitationsResponse, error)
 	// RevokeInvitation withdraws a PENDING invitation; the link in the mail stops
 	// working at once. Idempotent: revoking one already revoked succeeds and
-	// changes nothing. FAILED_PRECONDITION when it was already accepted: there is
-	// a member now, and that is a different act.
+	// changes nothing.
+	//
+	//   - NOT_FOUND when the caller's organization has no invitation with that
+	//     name.
+	//   - FAILED_PRECONDITION when it was already accepted. There is a member
+	//     now, and that is a different act.
 	//
 	// Scope: `user:write`
 	RevokeInvitation(context.Context, *v1.RevokeInvitationRequest) (*v1.RevokeInvitationResponse, error)

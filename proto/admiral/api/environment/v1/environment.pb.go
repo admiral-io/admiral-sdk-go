@@ -7,11 +7,11 @@
 package environmentv1
 
 import (
-	v1 "buf.build/gen/go/admiral/common/protocolbuffers/go/admiral/common/v1"
+	v12 "buf.build/gen/go/admiral/common/protocolbuffers/go/admiral/common/v1"
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/google/gnostic/openapiv3"
-	v11 "go.admiral.io/sdk/proto/admiral/api/changeset/v1"
-	v12 "go.admiral.io/sdk/proto/admiral/api/registry/v1"
+	v1 "go.admiral.io/sdk/proto/admiral/api/changeset/v1"
+	v11 "go.admiral.io/sdk/proto/admiral/api/registry/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -37,30 +37,30 @@ const (
 	// The pattern is a branch name or glob (`main`, `release/*`). A branch
 	// is a floating tag the publisher applies, so the match is the version
 	// the tag points at.
-	Tracking_KIND_BRANCH Tracking_Kind = 1
+	Tracking_BRANCH Tracking_Kind = 1
 	// The pattern is a glob over the component's tags (`v*`, `stable-*`).
 	// The newest matching tag by publish time wins.
-	Tracking_KIND_TAG Tracking_Kind = 2
+	Tracking_TAG Tracking_Kind = 2
 	// The pattern is a semver range (`>=1.4.0 <2.0.0`, `~1.4`) over the
 	// component's semantic version tags, which never move. The highest
 	// matching version wins. A pre-release matches only a range that names
 	// one.
-	Tracking_KIND_RANGE Tracking_Kind = 3
+	Tracking_RANGE Tracking_Kind = 3
 )
 
 // Enum value maps for Tracking_Kind.
 var (
 	Tracking_Kind_name = map[int32]string{
 		0: "KIND_UNSPECIFIED",
-		1: "KIND_BRANCH",
-		2: "KIND_TAG",
-		3: "KIND_RANGE",
+		1: "BRANCH",
+		2: "TAG",
+		3: "RANGE",
 	}
 	Tracking_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED": 0,
-		"KIND_BRANCH":      1,
-		"KIND_TAG":         2,
-		"KIND_RANGE":       3,
+		"BRANCH":           1,
+		"TAG":              2,
+		"RANGE":            3,
 	}
 )
 
@@ -95,27 +95,27 @@ func (Tracking_Kind) EnumDescriptor() ([]byte, []int) {
 // request merges and the merge publishes the same bytes: APPLY, the
 // default, applies it with no second step; WAIT leaves it planned for a
 // person. A merge that publishes different bytes re-plans either way,
-// with no approvals (records: a reviewed plan applies after merge).
+// with no approvals.
 type Tracking_AfterMerge int32
 
 const (
 	// APPLY.
 	Tracking_AFTER_MERGE_UNSPECIFIED Tracking_AfterMerge = 0
-	Tracking_AFTER_MERGE_APPLY       Tracking_AfterMerge = 1
-	Tracking_AFTER_MERGE_WAIT        Tracking_AfterMerge = 2
+	Tracking_APPLY                   Tracking_AfterMerge = 1
+	Tracking_WAIT                    Tracking_AfterMerge = 2
 )
 
 // Enum value maps for Tracking_AfterMerge.
 var (
 	Tracking_AfterMerge_name = map[int32]string{
 		0: "AFTER_MERGE_UNSPECIFIED",
-		1: "AFTER_MERGE_APPLY",
-		2: "AFTER_MERGE_WAIT",
+		1: "APPLY",
+		2: "WAIT",
 	}
 	Tracking_AfterMerge_value = map[string]int32{
 		"AFTER_MERGE_UNSPECIFIED": 0,
-		"AFTER_MERGE_APPLY":       1,
-		"AFTER_MERGE_WAIT":        2,
+		"APPLY":                   1,
+		"WAIT":                    2,
 	}
 )
 
@@ -150,14 +150,18 @@ func (Tracking_AfterMerge) EnumDescriptor() ([]byte, []int) {
 // prod).
 type Environment struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Unique identifier for the environment.
-	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// The project this environment belongs to.
-	ProjectId string `protobuf:"bytes,2,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// URL-safe, human-readable identifier (e.g., "prod", "staging-us-east").
-	// Unique within the project. Lowercase alphanumeric and hyphens only,
-	// must start with a letter and end with an alphanumeric character (1-63 chars).
+	// The environment's name, `projects/{project}/environments/{environment}`,
+	// such as `projects/payments-api/environments/dev`. Identifies the
+	// environment on update.
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// `env-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the environment holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// The project's uid, which survives a rename of the project.
+	ProjectId string `protobuf:"bytes,2,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// A label for people, such as "Production". Optional; clients show the id
+	// when it is unset.
+	DisplayName *string `protobuf:"bytes,25,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// Optional longer-form description of the environment's purpose
 	// (e.g., "US East production serving live traffic" or
 	// "Shared staging for QA validation before prod promotion").
@@ -165,12 +169,6 @@ type Environment struct {
 	// Arbitrary key-value labels for organizing and filtering environments
 	// (e.g., `{"region": "us-east-1", "tier": "production"}`).
 	Labels map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// The user or agent who created this environment (server-populated from token).
-	CreatedBy *v1.ActorRef `protobuf:"bytes,10,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	// When the environment was created.
-	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	// When the environment was last updated.
-	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// The agents this environment deploys through, each with how this
 	// environment uses it. Several of one kind are allowed: an IAM agent beside
 	// an ordinary one, say. A component runs on the assignment its settings
@@ -180,6 +178,22 @@ type Environment struct {
 	Agents []*AgentAssignment `protobuf:"bytes,18,rep,name=agents,proto3" json:"agents,omitempty"`
 	// What an apply here needs before it runs. Unset needs nothing.
 	Approval *ApprovalRule `protobuf:"bytes,19,opt,name=approval,proto3" json:"approval,omitempty"`
+	// Where its Terraform components' state lives. Admiral writes it into every
+	// run at a location it derives per component, and a component may replace
+	// it. Absent means hosted state. Fixed once a Terraform component in the
+	// environment has applied.
+	InfraBackend *v1.InfraBackend `protobuf:"bytes,22,opt,name=infra_backend,json=infraBackend,proto3" json:"infra_backend,omitempty"`
+	// The engine and exact version its Terraform components run. A component
+	// whose `required_version` is exact runs this engine at that version
+	// instead, and does not block a change here. Setting it is refused when a
+	// component's range refuses it, when it is below a version a component last
+	// applied with, or when a placed agent cannot run it; the refusal names
+	// every such component. Each component moves to it at its next plan.
+	InfraEngine *v11.InfraEngineVersion `protobuf:"bytes,23,opt,name=infra_engine,json=infraEngine,proto3" json:"infra_engine,omitempty"`
+	// How the environment takes newly published versions of the components it
+	// runs. Unset, the environment is pinned: a publish changes nothing here,
+	// and it moves only by a change set someone writes.
+	Tracking *Tracking `protobuf:"bytes,24,opt,name=tracking,proto3" json:"tracking,omitempty"`
 	// Moves each time an apply changes the environment. A change set records
 	// the generation it was cut from.
 	Generation int64 `protobuf:"varint,15,opt,name=generation,proto3" json:"generation,omitempty"`
@@ -189,22 +203,16 @@ type Environment struct {
 	// The apply that produced the current generation. Absent until the first
 	// apply changes the environment.
 	LastApply *LastApply `protobuf:"bytes,21,opt,name=last_apply,json=lastApply,proto3" json:"last_apply,omitempty"`
-	// Where its Terraform components' state lives. Admiral writes it into every
-	// run at a location it derives per component, and a component may replace
-	// it. Absent means hosted state. Fixed once a Terraform component in the
-	// environment has applied.
-	InfraBackend *v11.InfraBackend `protobuf:"bytes,22,opt,name=infra_backend,json=infraBackend,proto3" json:"infra_backend,omitempty"`
-	// The engine and exact version its Terraform components run. A component
-	// whose `required_version` is exact runs this engine at that version
-	// instead, and does not block a change here. Setting it is refused when a
-	// component's range refuses it, when it is below a version a component last
-	// applied with, or when a placed agent cannot run it; the refusal names
-	// every such component. Each component moves to it at its next plan.
-	InfraEngine *v12.InfraEngineVersion `protobuf:"bytes,23,opt,name=infra_engine,json=infraEngine,proto3" json:"infra_engine,omitempty"`
-	// How the environment takes newly published versions of the components it
-	// runs. Unset, the environment is pinned: a publish changes nothing here,
-	// and it moves only by a change set someone writes.
-	Tracking      *Tracking `protobuf:"bytes,24,opt,name=tracking,proto3" json:"tracking,omitempty"`
+	// Changes whenever the environment does. Send it back on update, rename or
+	// delete to refuse the change if someone else changed the environment
+	// first.
+	Etag string `protobuf:"bytes,26,opt,name=etag,proto3" json:"etag,omitempty"`
+	// The user or agent who created this environment.
+	CreatedBy *v12.ActorRef `protobuf:"bytes,10,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	// When the environment was created.
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// When the environment was last updated.
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -239,9 +247,16 @@ func (*Environment) Descriptor() ([]byte, []int) {
 	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Environment) GetId() string {
+func (x *Environment) GetName() string {
 	if x != nil {
-		return x.Id
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Environment) GetUid() string {
+	if x != nil {
+		return x.Uid
 	}
 	return ""
 }
@@ -253,9 +268,9 @@ func (x *Environment) GetProjectId() string {
 	return ""
 }
 
-func (x *Environment) GetName() string {
-	if x != nil {
-		return x.Name
+func (x *Environment) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
@@ -274,27 +289,6 @@ func (x *Environment) GetLabels() map[string]string {
 	return nil
 }
 
-func (x *Environment) GetCreatedBy() *v1.ActorRef {
-	if x != nil {
-		return x.CreatedBy
-	}
-	return nil
-}
-
-func (x *Environment) GetCreatedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.CreatedAt
-	}
-	return nil
-}
-
-func (x *Environment) GetUpdatedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.UpdatedAt
-	}
-	return nil
-}
-
 func (x *Environment) GetAgents() []*AgentAssignment {
 	if x != nil {
 		return x.Agents
@@ -305,6 +299,27 @@ func (x *Environment) GetAgents() []*AgentAssignment {
 func (x *Environment) GetApproval() *ApprovalRule {
 	if x != nil {
 		return x.Approval
+	}
+	return nil
+}
+
+func (x *Environment) GetInfraBackend() *v1.InfraBackend {
+	if x != nil {
+		return x.InfraBackend
+	}
+	return nil
+}
+
+func (x *Environment) GetInfraEngine() *v11.InfraEngineVersion {
+	if x != nil {
+		return x.InfraEngine
+	}
+	return nil
+}
+
+func (x *Environment) GetTracking() *Tracking {
+	if x != nil {
+		return x.Tracking
 	}
 	return nil
 }
@@ -330,23 +345,30 @@ func (x *Environment) GetLastApply() *LastApply {
 	return nil
 }
 
-func (x *Environment) GetInfraBackend() *v11.InfraBackend {
+func (x *Environment) GetEtag() string {
 	if x != nil {
-		return x.InfraBackend
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *Environment) GetCreatedBy() *v12.ActorRef {
+	if x != nil {
+		return x.CreatedBy
 	}
 	return nil
 }
 
-func (x *Environment) GetInfraEngine() *v12.InfraEngineVersion {
+func (x *Environment) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
-		return x.InfraEngine
+		return x.CreatedAt
 	}
 	return nil
 }
 
-func (x *Environment) GetTracking() *Tracking {
+func (x *Environment) GetUpdatedAt() *timestamppb.Timestamp {
 	if x != nil {
-		return x.Tracking
+		return x.UpdatedAt
 	}
 	return nil
 }
@@ -354,8 +376,8 @@ func (x *Environment) GetTracking() *Tracking {
 // Tracking is an environment's policy for following publishes. When a newly
 // published version of a component the environment runs matches, the
 // environment's draft change set for that component opens or is updated to
-// that version and plans. Tracking never applies; an apply comes from a
-// person, a deploy or a promotion.
+// that version and plans. Tracking never applies; an apply comes from
+// ApplyRun, or from a merged pull request when `after_merge` is APPLY.
 type Tracking struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Kind          Tracking_Kind          `protobuf:"varint,1,opt,name=kind,proto3,enum=admiral.api.environment.v1.Tracking_Kind" json:"kind,omitempty"`
@@ -648,8 +670,7 @@ type Hold struct {
 	ChangeSetId string `protobuf:"bytes,1,opt,name=change_set_id,json=changeSetId,proto3" json:"change_set_id,omitempty"`
 	// When the partial apply finished.
 	HeldAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=held_at,json=heldAt,proto3" json:"held_at,omitempty"`
-	// The run whose apply took the hold. Hints are built from this run, never
-	// from the change set's latest run.
+	// The run whose apply left the hold.
 	RunId         string `protobuf:"bytes,3,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -783,10 +804,22 @@ func (x *LastApply) GetRunId() string {
 // CreateEnvironmentRequest creates an environment under a project.
 type CreateEnvironmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The project the environment belongs to.
-	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// The environment to create. Server-populated fields are ignored.
-	Environment   *Environment `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	// The project to create the environment in, `projects/{project}`, by its
+	// id or its uid.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The new environment's id, the last segment of its name. Lowercase
+	// letters, digits and hyphens, starting with a letter and ending with a
+	// letter or digit, 1 to 63 characters. Unique within the project, so two
+	// projects may each have a `prod`. It may not have the shape of a uid
+	// (`env-` and twelve characters).
+	EnvironmentId string `protobuf:"bytes,3,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
+	// The environment to create. Output-only fields and `name` are ignored.
+	Environment *Environment `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	// A UUID the client generates once per create and sends again on every
+	// retry. A repeat within 24 hours returns the first result and creates
+	// nothing. The same id with a different request is refused with
+	// INVALID_ARGUMENT. Without one, every call creates.
+	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -821,9 +854,16 @@ func (*CreateEnvironmentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *CreateEnvironmentRequest) GetProjectId() string {
+func (x *CreateEnvironmentRequest) GetParent() string {
 	if x != nil {
-		return x.ProjectId
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateEnvironmentRequest) GetEnvironmentId() string {
+	if x != nil {
+		return x.EnvironmentId
 	}
 	return ""
 }
@@ -833,6 +873,13 @@ func (x *CreateEnvironmentRequest) GetEnvironment() *Environment {
 		return x.Environment
 	}
 	return nil
+}
+
+func (x *CreateEnvironmentRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
 }
 
 // CreateEnvironmentResponse contains the newly created environment.
@@ -884,8 +931,9 @@ func (x *CreateEnvironmentResponse) GetEnvironment() *Environment {
 // GetEnvironmentRequest identifies an environment to retrieve.
 type GetEnvironmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The unique identifier of the environment.
-	EnvironmentId string `protobuf:"bytes,1,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
+	// The environment's name, `projects/{project}/environments/{environment}`,
+	// by ids or uids. With the environment's uid the project may be `-`.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -920,9 +968,9 @@ func (*GetEnvironmentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *GetEnvironmentRequest) GetEnvironmentId() string {
+func (x *GetEnvironmentRequest) GetName() string {
 	if x != nil {
-		return x.EnvironmentId
+		return x.Name
 	}
 	return ""
 }
@@ -976,23 +1024,23 @@ func (x *GetEnvironmentResponse) GetEnvironment() *Environment {
 // ListEnvironmentsRequest contains pagination and filter parameters.
 type ListEnvironmentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The project to list environments of. Omitted lists every
-	// environment the caller can see, across projects.
-	ProjectId *string `protobuf:"bytes,4,opt,name=project_id,json=projectId,proto3,oneof" json:"project_id,omitempty"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL (see the
-	// API documentation for the full operator and predicate reference).
-	//
-	// Filterable fields:
-	//   - `name`: filter by environment name.
-	//   - `labels.key`: filter by label key.
-	//
-	// Example: `field['name'] = 'prod' AND field['labels.region'] = 'us-east-1'`
-	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// The project to list environments of, `projects/{project}`.
+	// `projects/-` lists every environment the caller can see, across
+	// projects.
+	Parent string `protobuf:"bytes,4,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Maximum number of environments to return per page. Defaults to 50 when
 	// omitted or 0; must not exceed 100.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields are `name`,
+	// `display_name`, `description` and `labels.<key>`.
+	//
+	// Example: `labels.region = "us-east-1" AND name = "projects/payments-api/environments/prod"`
+	//
+	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
+	// them by uid in one call.
+	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1027,16 +1075,9 @@ func (*ListEnvironmentsRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *ListEnvironmentsRequest) GetProjectId() string {
-	if x != nil && x.ProjectId != nil {
-		return *x.ProjectId
-	}
-	return ""
-}
-
-func (x *ListEnvironmentsRequest) GetFilter() string {
+func (x *ListEnvironmentsRequest) GetParent() string {
 	if x != nil {
-		return x.Filter
+		return x.Parent
 	}
 	return ""
 }
@@ -1051,6 +1092,13 @@ func (x *ListEnvironmentsRequest) GetPageSize() int32 {
 func (x *ListEnvironmentsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListEnvironmentsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
 	}
 	return ""
 }
@@ -1113,13 +1161,13 @@ func (x *ListEnvironmentsResponse) GetNextPageToken() string {
 // UpdateEnvironmentRequest contains the environment fields to update.
 type UpdateEnvironmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The environment with updated fields.
-	// Only fields specified in `update_mask` are updated.
+	// The environment with updated fields. Its `name` identifies the
+	// environment, and only the fields named in `update_mask` are applied. Its
+	// `etag`, when set, must match the environment's current one.
 	Environment *Environment `protobuf:"bytes,1,opt,name=environment,proto3" json:"environment,omitempty"`
-	// The set of fields to update. Optional; if omitted, all populated fields
-	// are updated. Pass `*` for full replacement. Supported fields: `name`,
-	// `description`, `labels`, `agents`, `approval`, `infra_backend`,
-	// `infra_engine`, `tracking`.
+	// The fields to update: `display_name`, `description`, `labels`, `agents`,
+	// `approval`, `infra_backend`, `infra_engine` and `tracking`. Empty
+	// updates every field the request populates, and `*` replaces them all.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1215,18 +1263,133 @@ func (x *UpdateEnvironmentResponse) GetEnvironment() *Environment {
 	return nil
 }
 
+// RenameEnvironmentRequest gives an environment a new id.
+type RenameEnvironmentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The environment's current name, by ids or uids.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The new id, under the same rules as CreateEnvironment's
+	// `environment_id`.
+	EnvironmentId string `protobuf:"bytes,2,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
+	// When set, the rename is refused unless it matches the environment's
+	// current etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameEnvironmentRequest) Reset() {
+	*x = RenameEnvironmentRequest{}
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameEnvironmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameEnvironmentRequest) ProtoMessage() {}
+
+func (x *RenameEnvironmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameEnvironmentRequest.ProtoReflect.Descriptor instead.
+func (*RenameEnvironmentRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *RenameEnvironmentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RenameEnvironmentRequest) GetEnvironmentId() string {
+	if x != nil {
+		return x.EnvironmentId
+	}
+	return ""
+}
+
+func (x *RenameEnvironmentRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+// RenameEnvironmentResponse contains the renamed environment.
+type RenameEnvironmentResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The environment under its new name.
+	Environment   *Environment `protobuf:"bytes,1,opt,name=environment,proto3" json:"environment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameEnvironmentResponse) Reset() {
+	*x = RenameEnvironmentResponse{}
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameEnvironmentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameEnvironmentResponse) ProtoMessage() {}
+
+func (x *RenameEnvironmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameEnvironmentResponse.ProtoReflect.Descriptor instead.
+func (*RenameEnvironmentResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *RenameEnvironmentResponse) GetEnvironment() *Environment {
+	if x != nil {
+		return x.Environment
+	}
+	return nil
+}
+
 // DeleteEnvironmentRequest identifies an environment to delete.
 type DeleteEnvironmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The unique identifier of the environment to delete.
-	EnvironmentId string `protobuf:"bytes,1,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
+	// The environment's name, by ids or uids.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// When set, the delete is refused unless it matches the environment's
+	// current etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeleteEnvironmentRequest) Reset() {
 	*x = DeleteEnvironmentRequest{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[15]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1238,7 +1401,7 @@ func (x *DeleteEnvironmentRequest) String() string {
 func (*DeleteEnvironmentRequest) ProtoMessage() {}
 
 func (x *DeleteEnvironmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[15]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1251,12 +1414,19 @@ func (x *DeleteEnvironmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEnvironmentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteEnvironmentRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{15}
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{17}
 }
 
-func (x *DeleteEnvironmentRequest) GetEnvironmentId() string {
+func (x *DeleteEnvironmentRequest) GetName() string {
 	if x != nil {
-		return x.EnvironmentId
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteEnvironmentRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
 	}
 	return ""
 }
@@ -1270,7 +1440,7 @@ type DeleteEnvironmentResponse struct {
 
 func (x *DeleteEnvironmentResponse) Reset() {
 	*x = DeleteEnvironmentResponse{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[16]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1282,7 +1452,7 @@ func (x *DeleteEnvironmentResponse) String() string {
 func (*DeleteEnvironmentResponse) ProtoMessage() {}
 
 func (x *DeleteEnvironmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[16]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1295,7 +1465,7 @@ func (x *DeleteEnvironmentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEnvironmentResponse.ProtoReflect.Descriptor instead.
 func (*DeleteEnvironmentResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{16}
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{18}
 }
 
 // EnvironmentComponentOutput is one output of a live component.
@@ -1311,7 +1481,7 @@ type EnvironmentComponentOutput struct {
 
 func (x *EnvironmentComponentOutput) Reset() {
 	*x = EnvironmentComponentOutput{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[17]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1323,7 +1493,7 @@ func (x *EnvironmentComponentOutput) String() string {
 func (*EnvironmentComponentOutput) ProtoMessage() {}
 
 func (x *EnvironmentComponentOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[17]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1336,7 +1506,7 @@ func (x *EnvironmentComponentOutput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnvironmentComponentOutput.ProtoReflect.Descriptor instead.
 func (*EnvironmentComponentOutput) Descriptor() ([]byte, []int) {
-	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{17}
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *EnvironmentComponentOutput) GetName() string {
@@ -1364,14 +1534,18 @@ func (x *EnvironmentComponentOutput) GetSensitive() bool {
 // it runs and the apply that last changed it.
 type EnvironmentComponent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Component name, unique within the environment.
+	// The component's name,
+	// `projects/{project}/environments/{environment}/components/{component}`,
+	// such as `projects/payments-api/environments/dev/components/web`. The last
+	// segment is the component's name in the environment, the one a change set
+	// edit names.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The environment it is live in.
+	// The uid of the environment it is live in.
 	EnvironmentId string `protobuf:"bytes,12,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
 	// What its version is: Terraform, Helm or manifests.
-	Kind v12.ComponentKind `protobuf:"varint,5,opt,name=kind,proto3,enum=admiral.api.registry.v1.ComponentKind" json:"kind,omitempty"`
+	Kind v11.Component_Kind `protobuf:"varint,5,opt,name=kind,proto3,enum=admiral.api.registry.v1.Component_Kind" json:"kind,omitempty"`
 	// The registry version it runs.
-	Version *v11.VersionRef `protobuf:"bytes,10,opt,name=version,proto3" json:"version,omitempty"`
+	Version *v1.VersionRef `protobuf:"bytes,10,opt,name=version,proto3" json:"version,omitempty"`
 	// The apply that last changed this component.
 	LastApply *LastApply `protobuf:"bytes,11,opt,name=last_apply,json=lastApply,proto3" json:"last_apply,omitempty"`
 	// Its outputs from the last successful apply. A sensitive output's value
@@ -1379,23 +1553,27 @@ type EnvironmentComponent struct {
 	Outputs []*EnvironmentComponentOutput `protobuf:"bytes,13,rep,name=outputs,proto3" json:"outputs,omitempty"`
 	// The Terraform engine version it last applied with. The environment's
 	// engine version may not go below it.
-	AppliedEngine *v12.InfraEngineVersion `protobuf:"bytes,14,opt,name=applied_engine,json=appliedEngine,proto3" json:"applied_engine,omitempty"`
+	AppliedEngine *v11.InfraEngineVersion `protobuf:"bytes,14,opt,name=applied_engine,json=appliedEngine,proto3" json:"applied_engine,omitempty"`
 	// The newest published version the environment's tracking matches, when
 	// it is not the one running. Absent when the environment is pinned or
 	// runs the newest match: how far behind the component is.
-	NewestMatching *v11.VersionRef `protobuf:"bytes,15,opt,name=newest_matching,json=newestMatching,proto3" json:"newest_matching,omitempty"`
+	NewestMatching *v1.VersionRef `protobuf:"bytes,15,opt,name=newest_matching,json=newestMatching,proto3" json:"newest_matching,omitempty"`
 	// Set when the apply that last changed it wrote every object and the
 	// component did not become healthy: the pod reasons and last log lines the
 	// agent reported. Nothing watches it afterwards, so a component that
 	// recovered on its own keeps this until its next apply.
 	UnhealthyReason string `protobuf:"bytes,16,opt,name=unhealthy_reason,json=unhealthyReason,proto3" json:"unhealthy_reason,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The paths of the values the environment sets on it, one per leaf. A list
+	// counts as one value. The values themselves come from
+	// GetEnvironmentComponentValues.
+	ValuePaths    []*ValuePath `protobuf:"bytes,17,rep,name=value_paths,json=valuePaths,proto3" json:"value_paths,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnvironmentComponent) Reset() {
 	*x = EnvironmentComponent{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[18]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1407,7 +1585,7 @@ func (x *EnvironmentComponent) String() string {
 func (*EnvironmentComponent) ProtoMessage() {}
 
 func (x *EnvironmentComponent) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[18]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1420,7 +1598,7 @@ func (x *EnvironmentComponent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnvironmentComponent.ProtoReflect.Descriptor instead.
 func (*EnvironmentComponent) Descriptor() ([]byte, []int) {
-	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{18}
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *EnvironmentComponent) GetName() string {
@@ -1437,14 +1615,14 @@ func (x *EnvironmentComponent) GetEnvironmentId() string {
 	return ""
 }
 
-func (x *EnvironmentComponent) GetKind() v12.ComponentKind {
+func (x *EnvironmentComponent) GetKind() v11.Component_Kind {
 	if x != nil {
 		return x.Kind
 	}
-	return v12.ComponentKind(0)
+	return v11.Component_Kind(0)
 }
 
-func (x *EnvironmentComponent) GetVersion() *v11.VersionRef {
+func (x *EnvironmentComponent) GetVersion() *v1.VersionRef {
 	if x != nil {
 		return x.Version
 	}
@@ -1465,14 +1643,14 @@ func (x *EnvironmentComponent) GetOutputs() []*EnvironmentComponentOutput {
 	return nil
 }
 
-func (x *EnvironmentComponent) GetAppliedEngine() *v12.InfraEngineVersion {
+func (x *EnvironmentComponent) GetAppliedEngine() *v11.InfraEngineVersion {
 	if x != nil {
 		return x.AppliedEngine
 	}
 	return nil
 }
 
-func (x *EnvironmentComponent) GetNewestMatching() *v11.VersionRef {
+func (x *EnvironmentComponent) GetNewestMatching() *v1.VersionRef {
 	if x != nil {
 		return x.NewestMatching
 	}
@@ -1486,34 +1664,40 @@ func (x *EnvironmentComponent) GetUnhealthyReason() string {
 	return ""
 }
 
+func (x *EnvironmentComponent) GetValuePaths() []*ValuePath {
+	if x != nil {
+		return x.ValuePaths
+	}
+	return nil
+}
+
 // ListEnvironmentComponentsRequest lists live components in one environment
-// or across all of them.
+// or across environments.
 type ListEnvironmentComponentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The environment to list. Omitted lists across every environment.
-	EnvironmentId *string `protobuf:"bytes,5,opt,name=environment_id,json=environmentId,proto3,oneof" json:"environment_id,omitempty"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL.
-	//
-	// Filterable fields:
-	//   - `name`: filter by component name.
-	//   - `kind`: filter by component kind.
-	//   - `component_id`: the registry component (`cmp-`) it runs.
-	//   - `version_id`: the registry version (`ver-`) it runs.
-	//
-	// Example: `field['component_id'] = 'cmp-7q2k9m4x8p1c' AND field['version_id'] = 'ver-3k9x2m7qpl0a'`
-	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	// The environment to list, `projects/{project}/environments/{environment}`.
+	// Either segment may be `-`: `projects/-/environments/-` lists across every
+	// environment, and `projects/payments-api/environments/-` across one
+	// project's.
+	Parent string `protobuf:"bytes,5,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Maximum number of components to return per page. Defaults to 50 when
 	// omitted or 0; must not exceed 100.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
-	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields are `name`, `kind`,
+	// `version.component_id` (the registry component, `cmp-`, it runs) and
+	// `version.version_id` (the registry version, `ver-`, it runs).
+	//
+	// Example: `version.component_id = "cmp-7q2k9m4x8p1c" AND version.version_id = "ver-3k9x2m7qpl0a"`
+	Filter        string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListEnvironmentComponentsRequest) Reset() {
 	*x = ListEnvironmentComponentsRequest{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[19]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1525,7 +1709,7 @@ func (x *ListEnvironmentComponentsRequest) String() string {
 func (*ListEnvironmentComponentsRequest) ProtoMessage() {}
 
 func (x *ListEnvironmentComponentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[19]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1538,19 +1722,12 @@ func (x *ListEnvironmentComponentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEnvironmentComponentsRequest.ProtoReflect.Descriptor instead.
 func (*ListEnvironmentComponentsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{19}
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{21}
 }
 
-func (x *ListEnvironmentComponentsRequest) GetEnvironmentId() string {
-	if x != nil && x.EnvironmentId != nil {
-		return *x.EnvironmentId
-	}
-	return ""
-}
-
-func (x *ListEnvironmentComponentsRequest) GetFilter() string {
+func (x *ListEnvironmentComponentsRequest) GetParent() string {
 	if x != nil {
-		return x.Filter
+		return x.Parent
 	}
 	return ""
 }
@@ -1565,6 +1742,13 @@ func (x *ListEnvironmentComponentsRequest) GetPageSize() int32 {
 func (x *ListEnvironmentComponentsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListEnvironmentComponentsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
 	}
 	return ""
 }
@@ -1585,7 +1769,7 @@ type ListEnvironmentComponentsResponse struct {
 
 func (x *ListEnvironmentComponentsResponse) Reset() {
 	*x = ListEnvironmentComponentsResponse{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[20]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1597,7 +1781,7 @@ func (x *ListEnvironmentComponentsResponse) String() string {
 func (*ListEnvironmentComponentsResponse) ProtoMessage() {}
 
 func (x *ListEnvironmentComponentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[20]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1610,7 +1794,7 @@ func (x *ListEnvironmentComponentsResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListEnvironmentComponentsResponse.ProtoReflect.Descriptor instead.
 func (*ListEnvironmentComponentsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{20}
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListEnvironmentComponentsResponse) GetComponents() []*EnvironmentComponent {
@@ -1635,10 +1819,152 @@ func (x *ListEnvironmentComponentsResponse) GetUnreadableEnvironments() int32 {
 }
 
 // GetEnvironmentComponentValuesRequest names one live component.
+// ValuePath is the path to one value in a component's values, key by key.
+type ValuePath struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The keys from the root to the value.
+	PathSegments  []*v1.PathSegment `protobuf:"bytes,1,rep,name=path_segments,json=pathSegments,proto3" json:"path_segments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValuePath) Reset() {
+	*x = ValuePath{}
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValuePath) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValuePath) ProtoMessage() {}
+
+func (x *ValuePath) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValuePath.ProtoReflect.Descriptor instead.
+func (*ValuePath) Descriptor() ([]byte, []int) {
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ValuePath) GetPathSegments() []*v1.PathSegment {
+	if x != nil {
+		return x.PathSegments
+	}
+	return nil
+}
+
+// GetEnvironmentComponentRequest names one live component.
+type GetEnvironmentComponentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The component's name,
+	// `projects/{project}/environments/{environment}/components/{component}`.
+	// With the environment's uid the project may be `-`.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetEnvironmentComponentRequest) Reset() {
+	*x = GetEnvironmentComponentRequest{}
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetEnvironmentComponentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetEnvironmentComponentRequest) ProtoMessage() {}
+
+func (x *GetEnvironmentComponentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetEnvironmentComponentRequest.ProtoReflect.Descriptor instead.
+func (*GetEnvironmentComponentRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *GetEnvironmentComponentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// GetEnvironmentComponentResponse contains the live component.
+type GetEnvironmentComponentResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The live component.
+	Component     *EnvironmentComponent `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetEnvironmentComponentResponse) Reset() {
+	*x = GetEnvironmentComponentResponse{}
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetEnvironmentComponentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetEnvironmentComponentResponse) ProtoMessage() {}
+
+func (x *GetEnvironmentComponentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetEnvironmentComponentResponse.ProtoReflect.Descriptor instead.
+func (*GetEnvironmentComponentResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GetEnvironmentComponentResponse) GetComponent() *EnvironmentComponent {
+	if x != nil {
+		return x.Component
+	}
+	return nil
+}
+
 type GetEnvironmentComponentValuesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	EnvironmentId string                 `protobuf:"bytes,1,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
-	Component     string                 `protobuf:"bytes,2,opt,name=component,proto3" json:"component,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The component's name,
+	// `projects/{project}/environments/{environment}/components/{component}`.
+	// With the environment's uid the project may be `-`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Return the whole tree it receives, not only the values set on it.
 	Effective     bool `protobuf:"varint,3,opt,name=effective,proto3" json:"effective,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1647,7 +1973,7 @@ type GetEnvironmentComponentValuesRequest struct {
 
 func (x *GetEnvironmentComponentValuesRequest) Reset() {
 	*x = GetEnvironmentComponentValuesRequest{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[21]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1659,7 +1985,7 @@ func (x *GetEnvironmentComponentValuesRequest) String() string {
 func (*GetEnvironmentComponentValuesRequest) ProtoMessage() {}
 
 func (x *GetEnvironmentComponentValuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[21]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1672,19 +1998,12 @@ func (x *GetEnvironmentComponentValuesRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use GetEnvironmentComponentValuesRequest.ProtoReflect.Descriptor instead.
 func (*GetEnvironmentComponentValuesRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{21}
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{26}
 }
 
-func (x *GetEnvironmentComponentValuesRequest) GetEnvironmentId() string {
+func (x *GetEnvironmentComponentValuesRequest) GetName() string {
 	if x != nil {
-		return x.EnvironmentId
-	}
-	return ""
-}
-
-func (x *GetEnvironmentComponentValuesRequest) GetComponent() string {
-	if x != nil {
-		return x.Component
+		return x.Name
 	}
 	return ""
 }
@@ -1702,7 +2021,7 @@ type GetEnvironmentComponentValuesResponse struct {
 	// A JSON object.
 	TreeJson string `protobuf:"bytes,1,opt,name=tree_json,json=treeJson,proto3" json:"tree_json,omitempty"`
 	// With `effective`, where each leaf came from; empty otherwise.
-	Sources []*v11.ValueSource `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"`
+	Sources []*v1.ValueSource `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"`
 	// The apply that last changed it.
 	LastApply     *LastApply `protobuf:"bytes,3,opt,name=last_apply,json=lastApply,proto3" json:"last_apply,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1711,7 +2030,7 @@ type GetEnvironmentComponentValuesResponse struct {
 
 func (x *GetEnvironmentComponentValuesResponse) Reset() {
 	*x = GetEnvironmentComponentValuesResponse{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[22]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1723,7 +2042,7 @@ func (x *GetEnvironmentComponentValuesResponse) String() string {
 func (*GetEnvironmentComponentValuesResponse) ProtoMessage() {}
 
 func (x *GetEnvironmentComponentValuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[22]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1736,7 +2055,7 @@ func (x *GetEnvironmentComponentValuesResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use GetEnvironmentComponentValuesResponse.ProtoReflect.Descriptor instead.
 func (*GetEnvironmentComponentValuesResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{22}
+	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetEnvironmentComponentValuesResponse) GetTreeJson() string {
@@ -1746,7 +2065,7 @@ func (x *GetEnvironmentComponentValuesResponse) GetTreeJson() string {
 	return ""
 }
 
-func (x *GetEnvironmentComponentValuesResponse) GetSources() []*v11.ValueSource {
+func (x *GetEnvironmentComponentValuesResponse) GetSources() []*v1.ValueSource {
 	if x != nil {
 		return x.Sources
 	}
@@ -1771,7 +2090,7 @@ type ApprovalRule_GroupApproval struct {
 
 func (x *ApprovalRule_GroupApproval) Reset() {
 	*x = ApprovalRule_GroupApproval{}
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[24]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1783,7 +2102,7 @@ func (x *ApprovalRule_GroupApproval) String() string {
 func (*ApprovalRule_GroupApproval) ProtoMessage() {}
 
 func (x *ApprovalRule_GroupApproval) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[24]
+	mi := &file_admiral_api_environment_v1_environment_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1817,53 +2136,57 @@ var File_admiral_api_environment_v1_environment_proto protoreflect.FileDescripto
 
 const file_admiral_api_environment_v1_environment_proto_rawDesc = "" +
 	"\n" +
-	",admiral/api/environment/v1/environment.proto\x12\x1aadmiral.api.environment.v1\x1a(admiral/api/changeset/v1/changeset.proto\x1a&admiral/api/registry/v1/registry.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe5\t\n" +
-	"\vEnvironment\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\x02id\x12;\n" +
+	",admiral/api/environment/v1/environment.proto\x12\x1aadmiral.api.environment.v1\x1a(admiral/api/changeset/v1/changeset.proto\x1a&admiral/api/registry/v1/registry.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\v\n" +
+	"\vEnvironment\x12|\n" +
+	"\x04name\x18\x03 \x01(\tBh\xe0A\b\xbaHb\xd8\x01\x01r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\x03uid\x12;\n" +
 	"\n" +
-	"project_id\x18\x02 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\tprojectId\x12@\n" +
-	"\x04name\x18\x03 \x01(\tB,\xbaH)r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12*\n" +
+	"project_id\x18\x02 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\tprojectId\x120\n" +
+	"\fdisplay_name\x18\x19 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12d\n" +
-	"\x06labels\x18\a \x03(\v23.admiral.api.environment.v1.Environment.LabelsEntryB\x17\xbaH\x14\x9a\x01\x11\x10@\"\x06r\x04\x10\x01\x18?*\x05r\x03\x18\x80\x02R\x06labels\x12?\n" +
+	"\x06labels\x18\a \x03(\v23.admiral.api.environment.v1.Environment.LabelsEntryB\x17\xbaH\x14\x9a\x01\x11\x10@\"\x06r\x04\x10\x01\x18?*\x05r\x03\x18\x80\x02R\x06labels\x12C\n" +
+	"\x06agents\x18\x12 \x03(\v2+.admiral.api.environment.v1.AgentAssignmentR\x06agents\x12D\n" +
+	"\bapproval\x18\x13 \x01(\v2(.admiral.api.environment.v1.ApprovalRuleR\bapproval\x12K\n" +
+	"\rinfra_backend\x18\x16 \x01(\v2&.admiral.api.changeset.v1.InfraBackendR\finfraBackend\x12N\n" +
+	"\finfra_engine\x18\x17 \x01(\v2+.admiral.api.registry.v1.InfraEngineVersionR\vinfraEngine\x12@\n" +
+	"\btracking\x18\x18 \x01(\v2$.admiral.api.environment.v1.TrackingR\btracking\x12#\n" +
+	"\n" +
+	"generation\x18\x0f \x01(\x03B\x03\xe0A\x03R\n" +
+	"generation\x129\n" +
+	"\x04hold\x18\x14 \x01(\v2 .admiral.api.environment.v1.HoldB\x03\xe0A\x03R\x04hold\x12I\n" +
+	"\n" +
+	"last_apply\x18\x15 \x01(\v2%.admiral.api.environment.v1.LastApplyB\x03\xe0A\x03R\tlastApply\x12\x17\n" +
+	"\x04etag\x18\x1a \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +
 	"\n" +
 	"created_by\x18\n" +
 	" \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
 	"\n" +
 	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
 	"\n" +
-	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\x12C\n" +
-	"\x06agents\x18\x12 \x03(\v2+.admiral.api.environment.v1.AgentAssignmentR\x06agents\x12D\n" +
-	"\bapproval\x18\x13 \x01(\v2(.admiral.api.environment.v1.ApprovalRuleR\bapproval\x12#\n" +
-	"\n" +
-	"generation\x18\x0f \x01(\x03B\x03\xe0A\x03R\n" +
-	"generation\x129\n" +
-	"\x04hold\x18\x14 \x01(\v2 .admiral.api.environment.v1.HoldB\x03\xe0A\x03R\x04hold\x12I\n" +
-	"\n" +
-	"last_apply\x18\x15 \x01(\v2%.admiral.api.environment.v1.LastApplyB\x03\xe0A\x03R\tlastApply\x12K\n" +
-	"\rinfra_backend\x18\x16 \x01(\v2&.admiral.api.changeset.v1.InfraBackendR\finfraBackend\x12N\n" +
-	"\finfra_engine\x18\x17 \x01(\v2+.admiral.api.registry.v1.InfraEngineVersionR\vinfraEngine\x12@\n" +
-	"\btracking\x18\x18 \x01(\v2$.admiral.api.environment.v1.TrackingR\btracking\x1a9\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:e\xeaAb\n" +
+	"\x16admiral.io/Environment\x12-projects/{project}/environments/{environment}*\fenvironments2\venvironmentB\x0f\n" +
+	"\r_display_nameJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
 	"J\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fJ\x04\b\x10\x10\x11J\x04\b\x11\x10\x12R\x13has_pending_changesR\x10last_deployed_atR\n" +
-	"kubernetesR\x11approval_requiredR\x15held_by_change_set_idR\x05prune\"\x82\x03\n" +
+	"kubernetesR\x11approval_requiredR\x15held_by_change_set_idR\x05prune\"\xdb\x02\n" +
 	"\bTracking\x12L\n" +
 	"\x04kind\x18\x01 \x01(\x0e2).admiral.api.environment.v1.Tracking.KindB\r\xe0A\x02\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x12'\n" +
 	"\apattern\x18\x02 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\x01R\apattern\x12Z\n" +
 	"\vafter_merge\x18\x03 \x01(\x0e2/.admiral.api.environment.v1.Tracking.AfterMergeB\b\xbaH\x05\x82\x01\x02\x10\x01R\n" +
-	"afterMerge\"K\n" +
+	"afterMerge\"<\n" +
 	"\x04Kind\x12\x14\n" +
-	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0f\n" +
-	"\vKIND_BRANCH\x10\x01\x12\f\n" +
-	"\bKIND_TAG\x10\x02\x12\x0e\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
-	"KIND_RANGE\x10\x03\"V\n" +
+	"\x06BRANCH\x10\x01\x12\a\n" +
+	"\x03TAG\x10\x02\x12\t\n" +
+	"\x05RANGE\x10\x03\">\n" +
 	"\n" +
 	"AfterMerge\x12\x1b\n" +
-	"\x17AFTER_MERGE_UNSPECIFIED\x10\x00\x12\x15\n" +
-	"\x11AFTER_MERGE_APPLY\x10\x01\x12\x14\n" +
-	"\x10AFTER_MERGE_WAIT\x10\x02\"\x9f\x02\n" +
+	"\x17AFTER_MERGE_UNSPECIFIED\x10\x00\x12\t\n" +
+	"\x05APPLY\x10\x01\x12\b\n" +
+	"\x04WAIT\x10\x02\"\x9f\x02\n" +
 	"\x0fAgentAssignment\x124\n" +
 	"\bagent_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^agt-[0-9a-z]+$R\aagentId\x12)\n" +
 	"\x02id\x18\x03 \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^asg-[0-9a-z]+$R\x02id\x12P\n" +
@@ -1895,25 +2218,28 @@ const file_admiral_api_environment_v1_environment_proto_rawDesc = "" +
 	"revisionId\x129\n" +
 	"\n" +
 	"applied_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tappliedAt\x120\n" +
-	"\x06run_id\x18\x04 \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x05runId\"\xaa\x01\n" +
-	"\x18CreateEnvironmentRequest\x128\n" +
+	"\x06run_id\x18\x04 \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x05runId\"\xc4\x04\n" +
+	"\x18CreateEnvironmentRequest\x12g\n" +
+	"\x06parent\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x18\x12\x16admiral.io/Environment\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x06parent\x12\xcb\x01\n" +
+	"\x0eenvironment_id\x18\x03 \x01(\tB\xa3\x01\xe0A\x02\xbaH\x9c\x01\xba\x01p\n" +
+	"\x16environment_id.not_uid\x121an environment id may not have the shape of a uid\x1a#!this.matches('^env-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\renvironmentId\x12T\n" +
+	"\venvironment\x18\x02 \x01(\v2'.admiral.api.environment.v1.EnvironmentB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\venvironment\x12\x9a\x01\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^prj-[0-9a-z]+$R\tprojectId\x12T\n" +
-	"\venvironment\x18\x02 \x01(\v2'.admiral.api.environment.v1.EnvironmentB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\venvironment\"f\n" +
+	"request_id\x18\x04 \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestId\"f\n" +
 	"\x19CreateEnvironmentResponse\x12I\n" +
-	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"Y\n" +
-	"\x15GetEnvironmentRequest\x12@\n" +
-	"\x0eenvironment_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\"c\n" +
+	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"\xaf\x01\n" +
+	"\x15GetEnvironmentRequest\x12\x95\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x80\x01\xe0A\x02\xfaA\x18\n" +
+	"\x16admiral.io/Environment\xbaH_r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"c\n" +
 	"\x16GetEnvironmentResponse\x12I\n" +
-	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"\xcd\x01\n" +
-	"\x17ListEnvironmentsRequest\x12:\n" +
-	"\n" +
-	"project_id\x18\x04 \x01(\tB\x16\xbaH\x13r\x112\x0f^prj-[0-9a-z]+$H\x00R\tprojectId\x88\x01\x01\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"\xef\x01\n" +
+	"\x17ListEnvironmentsRequest\x12k\n" +
+	"\x06parent\x18\x04 \x01(\tBS\xe0A\x02\xfaA\x18\x12\x16admiral.io/Environment\xbaH2r02.^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)$R\x06parent\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageTokenB\r\n" +
-	"\v_project_id\"\x8f\x01\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"\x8f\x01\n" +
 	"\x18ListEnvironmentsResponse\x12K\n" +
 	"\fenvironments\x18\x01 \x03(\v2'.admiral.api.environment.v1.EnvironmentR\fenvironments\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xad\x01\n" +
@@ -1922,18 +2248,28 @@ const file_admiral_api_environment_v1_environment_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\"f\n" +
 	"\x19UpdateEnvironmentResponse\x12I\n" +
-	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"i\n" +
-	"\x18DeleteEnvironmentRequest\x12@\n" +
-	"\x0eenvironment_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^env-[0-9a-z]+$R\renvironmentIdJ\x04\b\x02\x10\x03R\x05force\"\x1b\n" +
+	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"\x94\x03\n" +
+	"\x18RenameEnvironmentRequest\x12\x95\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x80\x01\xe0A\x02\xfaA\x18\n" +
+	"\x16admiral.io/Environment\xbaH_r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xcb\x01\n" +
+	"\x0eenvironment_id\x18\x02 \x01(\tB\xa3\x01\xe0A\x02\xbaH\x9c\x01\xba\x01p\n" +
+	"\x16environment_id.not_uid\x121an environment id may not have the shape of a uid\x1a#!this.matches('^env-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\renvironmentId\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\"f\n" +
+	"\x19RenameEnvironmentResponse\x12I\n" +
+	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"\xd3\x01\n" +
+	"\x18DeleteEnvironmentRequest\x12\x95\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x80\x01\xe0A\x02\xfaA\x18\n" +
+	"\x16admiral.io/Environment\xbaH_r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etagJ\x04\b\x02\x10\x03R\x05force\"\x1b\n" +
 	"\x19DeleteEnvironmentResponse\"|\n" +
 	"\x1aEnvironmentComponentOutput\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value\x12\x1c\n" +
-	"\tsensitive\x18\x03 \x01(\bR\tsensitive\"\xad\x05\n" +
-	"\x14EnvironmentComponent\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12C\n" +
-	"\x0eenvironment_id\x18\f \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x12:\n" +
-	"\x04kind\x18\x05 \x01(\x0e2&.admiral.api.registry.v1.ComponentKindR\x04kind\x12>\n" +
+	"\tsensitive\x18\x03 \x01(\bR\tsensitive\"\xac\b\n" +
+	"\x14EnvironmentComponent\x12\xa7\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x92\x01\xe0A\b\xbaH\x8b\x01\xd8\x01\x01r\x85\x012\x82\x01^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/components/[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\x12C\n" +
+	"\x0eenvironment_id\x18\f \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x12;\n" +
+	"\x04kind\x18\x05 \x01(\x0e2'.admiral.api.registry.v1.Component.KindR\x04kind\x12>\n" +
 	"\aversion\x18\n" +
 	" \x01(\v2$.admiral.api.changeset.v1.VersionRefR\aversion\x12D\n" +
 	"\n" +
@@ -1941,56 +2277,72 @@ const file_admiral_api_environment_v1_environment_proto_rawDesc = "" +
 	"\aoutputs\x18\r \x03(\v26.admiral.api.environment.v1.EnvironmentComponentOutputR\aoutputs\x12R\n" +
 	"\x0eapplied_engine\x18\x0e \x01(\v2+.admiral.api.registry.v1.InfraEngineVersionR\rappliedEngine\x12M\n" +
 	"\x0fnewest_matching\x18\x0f \x01(\v2$.admiral.api.changeset.v1.VersionRefR\x0enewestMatching\x12.\n" +
-	"\x10unhealthy_reason\x18\x10 \x01(\tB\x03\xe0A\x03R\x0funhealthyReasonJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
-	"R\x03refR\x10last_revision_idR\x14last_revision_statusR\x10last_deployed_at\"\xe8\x01\n" +
-	" ListEnvironmentComponentsRequest\x12B\n" +
-	"\x0eenvironment_id\x18\x05 \x01(\tB\x16\xbaH\x13r\x112\x0f^env-[0-9a-z]+$H\x00R\renvironmentId\x88\x01\x01\x12 \n" +
-	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	"\x10unhealthy_reason\x18\x10 \x01(\tB\x03\xe0A\x03R\x0funhealthyReason\x12K\n" +
+	"\vvalue_paths\x18\x11 \x03(\v2%.admiral.api.environment.v1.ValuePathB\x03\xe0A\x03R\n" +
+	"valuePaths:\x98\x01\xeaA\x94\x01\n" +
+	"\x1fadmiral.io/EnvironmentComponent\x12Dprojects/{project}/environments/{environment}/components/{component}*\x15environmentComponents2\x14environmentComponentJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"R\x03refR\x10last_revision_idR\x14last_revision_statusR\x10last_deployed_at\"\xba\x02\n" +
+	" ListEnvironmentComponentsRequest\x12\xa6\x01\n" +
+	"\x06parent\x18\x05 \x01(\tB\x8d\x01\xe0A\x02\xfaA!\x12\x1fadmiral.io/EnvironmentComponent\xbaHcra2_^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)$R\x06parent\x12&\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageTokenB\x11\n" +
-	"\x0f_environment_idJ\x04\b\x01\x10\x02\"\xd6\x01\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filterJ\x04\b\x01\x10\x02\"\xd6\x01\n" +
 	"!ListEnvironmentComponentsResponse\x12P\n" +
 	"\n" +
 	"components\x18\x01 \x03(\v20.admiral.api.environment.v1.EnvironmentComponentR\n" +
 	"components\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x127\n" +
-	"\x17unreadable_environments\x18\x03 \x01(\x05R\x16unreadableEnvironments\"\xd5\x01\n" +
-	"$GetEnvironmentComponentValuesRequest\x12@\n" +
-	"\x0eenvironment_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x12M\n" +
-	"\tcomponent\x18\x02 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\x12\x1c\n" +
-	"\teffective\x18\x03 \x01(\bR\teffective\"\xcb\x01\n" +
+	"\x17unreadable_environments\x18\x03 \x01(\x05R\x16unreadableEnvironments\"W\n" +
+	"\tValuePath\x12J\n" +
+	"\rpath_segments\x18\x01 \x03(\v2%.admiral.api.changeset.v1.PathSegmentR\fpathSegments\"\xef\x01\n" +
+	"\x1eGetEnvironmentComponentRequest\x12\xcc\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\xb7\x01\xe0A\x02\xfaA!\n" +
+	"\x1fadmiral.io/EnvironmentComponent\xbaH\x8c\x01r\x89\x012\x86\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/components/[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\"q\n" +
+	"\x1fGetEnvironmentComponentResponse\x12N\n" +
+	"\tcomponent\x18\x01 \x01(\v20.admiral.api.environment.v1.EnvironmentComponentR\tcomponent\"\xa4\x02\n" +
+	"$GetEnvironmentComponentValuesRequest\x12\xcc\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\xb7\x01\xe0A\x02\xfaA!\n" +
+	"\x1fadmiral.io/EnvironmentComponent\xbaH\x8c\x01r\x89\x012\x86\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/components/[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\x12\x1c\n" +
+	"\teffective\x18\x03 \x01(\bR\teffectiveJ\x04\b\x02\x10\x03R\tcomponent\"\xcb\x01\n" +
 	"%GetEnvironmentComponentValuesResponse\x12\x1b\n" +
 	"\ttree_json\x18\x01 \x01(\tR\btreeJson\x12?\n" +
 	"\asources\x18\x02 \x03(\v2%.admiral.api.changeset.v1.ValueSourceR\asources\x12D\n" +
 	"\n" +
-	"last_apply\x18\x03 \x01(\v2%.admiral.api.environment.v1.LastApplyR\tlastApply2\xa6\r\n" +
-	"\x0eEnvironmentAPI\x12\xd4\x01\n" +
-	"\x11CreateEnvironment\x124.admiral.api.environment.v1.CreateEnvironmentRequest\x1a5.admiral.api.environment.v1.CreateEnvironmentResponse\"R\xbaG%\n" +
+	"last_apply\x18\x03 \x01(\v2%.admiral.api.environment.v1.LastApplyR\tlastApply2\x84\x12\n" +
+	"\x0eEnvironmentAPI\x12\xf2\x01\n" +
+	"\x11CreateEnvironment\x124.admiral.api.environment.v1.CreateEnvironmentRequest\x1a5.admiral.api.environment.v1.CreateEnvironmentResponse\"p\xbaG%\n" +
 	"\fEnvironments\x12\x15Create an environment\xa2\x97$\v\n" +
-	"\tenv:write\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/environments\x12\xda\x01\n" +
-	"\x0eGetEnvironment\x121.admiral.api.environment.v1.GetEnvironmentRequest\x1a2.admiral.api.environment.v1.GetEnvironmentResponse\"a\xbaG'\n" +
+	"\tenv:write\x82\xd3\xe4\x93\x023:\venvironment\"$/v1/{parent=projects/*}/environments\x12\xdd\x01\n" +
+	"\x0eGetEnvironment\x121.admiral.api.environment.v1.GetEnvironmentRequest\x1a2.admiral.api.environment.v1.GetEnvironmentResponse\"d\xbaG'\n" +
 	"\fEnvironments\x12\x17Retrieve an environment\xa2\x97$\n" +
 	"\n" +
-	"\benv:read\x82\xd3\xe4\x93\x02#\x12!/v1/environments/{environment_id}\x12\xc9\x01\n" +
-	"\x10ListEnvironments\x123.admiral.api.environment.v1.ListEnvironmentsRequest\x1a4.admiral.api.environment.v1.ListEnvironmentsResponse\"J\xbaG!\n" +
+	"\benv:read\x82\xd3\xe4\x93\x02&\x12$/v1/{name=projects/*/environments/*}\x12\xdd\x01\n" +
+	"\x10ListEnvironments\x123.admiral.api.environment.v1.ListEnvironmentsRequest\x1a4.admiral.api.environment.v1.ListEnvironmentsResponse\"^\xbaG!\n" +
 	"\fEnvironments\x12\x11List environments\xa2\x97$\n" +
 	"\n" +
-	"\benv:read\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/environments\x12\xe5\x01\n" +
-	"\x11UpdateEnvironment\x124.admiral.api.environment.v1.UpdateEnvironmentRequest\x1a5.admiral.api.environment.v1.UpdateEnvironmentResponse\"c\xbaG%\n" +
+	"\benv:read\x82\xd3\xe4\x93\x02&\x12$/v1/{parent=projects/*}/environments\x12\xfe\x01\n" +
+	"\x11UpdateEnvironment\x124.admiral.api.environment.v1.UpdateEnvironmentRequest\x1a5.admiral.api.environment.v1.UpdateEnvironmentResponse\"|\xbaG%\n" +
 	"\fEnvironments\x12\x15Update an environment\xa2\x97$\v\n" +
-	"\tenv:write\x82\xd3\xe4\x93\x02&:\x01*2!/v1/environments/{environment.id}\x12\xe2\x01\n" +
-	"\x11DeleteEnvironment\x124.admiral.api.environment.v1.DeleteEnvironmentRequest\x1a5.admiral.api.environment.v1.DeleteEnvironmentResponse\"`\xbaG%\n" +
+	"\tenv:write\x82\xd3\xe4\x93\x02?:\venvironment20/v1/{environment.name=projects/*/environments/*}\x12\xef\x01\n" +
+	"\x11RenameEnvironment\x124.admiral.api.environment.v1.RenameEnvironmentRequest\x1a5.admiral.api.environment.v1.RenameEnvironmentResponse\"m\xbaG%\n" +
+	"\fEnvironments\x12\x15Rename an environment\xa2\x97$\v\n" +
+	"\tenv:write\x82\xd3\xe4\x93\x020:\x01*\"+/v1/{name=projects/*/environments/*}/rename\x12\xe5\x01\n" +
+	"\x11DeleteEnvironment\x124.admiral.api.environment.v1.DeleteEnvironmentRequest\x1a5.admiral.api.environment.v1.DeleteEnvironmentResponse\"c\xbaG%\n" +
 	"\fEnvironments\x12\x15Delete an environment\xa2\x97$\v\n" +
-	"\tenv:write\x82\xd3\xe4\x93\x02#*!/v1/environments/{environment_id}\x12\x92\x02\n" +
-	"\x19ListEnvironmentComponents\x12<.admiral.api.environment.v1.ListEnvironmentComponentsRequest\x1a=.admiral.api.environment.v1.ListEnvironmentComponentsResponse\"x\xbaGE\n" +
+	"\tenv:write\x82\xd3\xe4\x93\x02&*$/v1/{name=projects/*/environments/*}\x12\xaa\x02\n" +
+	"\x19ListEnvironmentComponents\x12<.admiral.api.environment.v1.ListEnvironmentComponentsRequest\x1a=.admiral.api.environment.v1.ListEnvironmentComponentsResponse\"\x8f\x01\xbaGE\n" +
 	"\fEnvironments\x125List live components in one environment or across all\xa2\x97$\n" +
 	"\n" +
-	"\benv:read\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/environment-components\x12\xb1\x02\n" +
-	"\x1dGetEnvironmentComponentValues\x12@.admiral.api.environment.v1.GetEnvironmentComponentValuesRequest\x1aA.admiral.api.environment.v1.GetEnvironmentComponentValuesResponse\"\x8a\x01\xbaG2\n" +
+	"\benv:read\x82\xd3\xe4\x93\x023\x121/v1/{parent=projects/*/environments/*}/components\x12\x87\x02\n" +
+	"\x17GetEnvironmentComponent\x12:.admiral.api.environment.v1.GetEnvironmentComponentRequest\x1a;.admiral.api.environment.v1.GetEnvironmentComponentResponse\"s\xbaG)\n" +
+	"\fEnvironments\x12\x19Retrieve a live component\xa2\x97$\n" +
+	"\n" +
+	"\benv:read\x82\xd3\xe4\x93\x023\x121/v1/{name=projects/*/environments/*/components/*}\x12\xaa\x02\n" +
+	"\x1dGetEnvironmentComponentValues\x12@.admiral.api.environment.v1.GetEnvironmentComponentValuesRequest\x1aA.admiral.api.environment.v1.GetEnvironmentComponentValuesResponse\"\x83\x01\xbaG2\n" +
 	"\fEnvironments\x12\"Retrieve a live component's values\xa2\x97$\n" +
 	"\n" +
-	"\benv:read\x82\xd3\xe4\x93\x02A\x12?/v1/environments/{environment_id}/components/{component}/valuesB\xff\x01\n" +
+	"\benv:read\x82\xd3\xe4\x93\x02:\x128/v1/{name=projects/*/environments/*/components/*}/valuesB\xff\x01\n" +
 	"\x1ecom.admiral.api.environment.v1B\x10EnvironmentProtoP\x01Z@go.admiral.io/sdk/proto/admiral/api/environment/v1;environmentv1\xa2\x02\x03AAE\xaa\x02\x1aAdmiral.Api.Environment.V1\xca\x02\x1aAdmiral\\Api\\Environment\\V1\xe2\x02&Admiral\\Api\\Environment\\V1\\GPBMetadata\xea\x02\x1dAdmiral::Api::Environment::V1b\x06proto3"
 
 var (
@@ -2006,7 +2358,7 @@ func file_admiral_api_environment_v1_environment_proto_rawDescGZIP() []byte {
 }
 
 var file_admiral_api_environment_v1_environment_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_admiral_api_environment_v1_environment_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_admiral_api_environment_v1_environment_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_admiral_api_environment_v1_environment_proto_goTypes = []any{
 	(Tracking_Kind)(0),                            // 0: admiral.api.environment.v1.Tracking.Kind
 	(Tracking_AfterMerge)(0),                      // 1: admiral.api.environment.v1.Tracking.AfterMerge
@@ -2025,80 +2377,94 @@ var file_admiral_api_environment_v1_environment_proto_goTypes = []any{
 	(*ListEnvironmentsResponse)(nil),              // 14: admiral.api.environment.v1.ListEnvironmentsResponse
 	(*UpdateEnvironmentRequest)(nil),              // 15: admiral.api.environment.v1.UpdateEnvironmentRequest
 	(*UpdateEnvironmentResponse)(nil),             // 16: admiral.api.environment.v1.UpdateEnvironmentResponse
-	(*DeleteEnvironmentRequest)(nil),              // 17: admiral.api.environment.v1.DeleteEnvironmentRequest
-	(*DeleteEnvironmentResponse)(nil),             // 18: admiral.api.environment.v1.DeleteEnvironmentResponse
-	(*EnvironmentComponentOutput)(nil),            // 19: admiral.api.environment.v1.EnvironmentComponentOutput
-	(*EnvironmentComponent)(nil),                  // 20: admiral.api.environment.v1.EnvironmentComponent
-	(*ListEnvironmentComponentsRequest)(nil),      // 21: admiral.api.environment.v1.ListEnvironmentComponentsRequest
-	(*ListEnvironmentComponentsResponse)(nil),     // 22: admiral.api.environment.v1.ListEnvironmentComponentsResponse
-	(*GetEnvironmentComponentValuesRequest)(nil),  // 23: admiral.api.environment.v1.GetEnvironmentComponentValuesRequest
-	(*GetEnvironmentComponentValuesResponse)(nil), // 24: admiral.api.environment.v1.GetEnvironmentComponentValuesResponse
-	nil,                                // 25: admiral.api.environment.v1.Environment.LabelsEntry
-	(*ApprovalRule_GroupApproval)(nil), // 26: admiral.api.environment.v1.ApprovalRule.GroupApproval
-	(*v1.ActorRef)(nil),                // 27: admiral.common.v1.ActorRef
-	(*timestamppb.Timestamp)(nil),      // 28: google.protobuf.Timestamp
-	(*v11.InfraBackend)(nil),           // 29: admiral.api.changeset.v1.InfraBackend
-	(*v12.InfraEngineVersion)(nil),     // 30: admiral.api.registry.v1.InfraEngineVersion
-	(*fieldmaskpb.FieldMask)(nil),      // 31: google.protobuf.FieldMask
-	(*structpb.Value)(nil),             // 32: google.protobuf.Value
-	(v12.ComponentKind)(0),             // 33: admiral.api.registry.v1.ComponentKind
-	(*v11.VersionRef)(nil),             // 34: admiral.api.changeset.v1.VersionRef
-	(*v11.ValueSource)(nil),            // 35: admiral.api.changeset.v1.ValueSource
+	(*RenameEnvironmentRequest)(nil),              // 17: admiral.api.environment.v1.RenameEnvironmentRequest
+	(*RenameEnvironmentResponse)(nil),             // 18: admiral.api.environment.v1.RenameEnvironmentResponse
+	(*DeleteEnvironmentRequest)(nil),              // 19: admiral.api.environment.v1.DeleteEnvironmentRequest
+	(*DeleteEnvironmentResponse)(nil),             // 20: admiral.api.environment.v1.DeleteEnvironmentResponse
+	(*EnvironmentComponentOutput)(nil),            // 21: admiral.api.environment.v1.EnvironmentComponentOutput
+	(*EnvironmentComponent)(nil),                  // 22: admiral.api.environment.v1.EnvironmentComponent
+	(*ListEnvironmentComponentsRequest)(nil),      // 23: admiral.api.environment.v1.ListEnvironmentComponentsRequest
+	(*ListEnvironmentComponentsResponse)(nil),     // 24: admiral.api.environment.v1.ListEnvironmentComponentsResponse
+	(*ValuePath)(nil),                             // 25: admiral.api.environment.v1.ValuePath
+	(*GetEnvironmentComponentRequest)(nil),        // 26: admiral.api.environment.v1.GetEnvironmentComponentRequest
+	(*GetEnvironmentComponentResponse)(nil),       // 27: admiral.api.environment.v1.GetEnvironmentComponentResponse
+	(*GetEnvironmentComponentValuesRequest)(nil),  // 28: admiral.api.environment.v1.GetEnvironmentComponentValuesRequest
+	(*GetEnvironmentComponentValuesResponse)(nil), // 29: admiral.api.environment.v1.GetEnvironmentComponentValuesResponse
+	nil,                                // 30: admiral.api.environment.v1.Environment.LabelsEntry
+	(*ApprovalRule_GroupApproval)(nil), // 31: admiral.api.environment.v1.ApprovalRule.GroupApproval
+	(*v1.InfraBackend)(nil),            // 32: admiral.api.changeset.v1.InfraBackend
+	(*v11.InfraEngineVersion)(nil),     // 33: admiral.api.registry.v1.InfraEngineVersion
+	(*v12.ActorRef)(nil),               // 34: admiral.common.v1.ActorRef
+	(*timestamppb.Timestamp)(nil),      // 35: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),      // 36: google.protobuf.FieldMask
+	(*structpb.Value)(nil),             // 37: google.protobuf.Value
+	(v11.Component_Kind)(0),            // 38: admiral.api.registry.v1.Component.Kind
+	(*v1.VersionRef)(nil),              // 39: admiral.api.changeset.v1.VersionRef
+	(*v1.PathSegment)(nil),             // 40: admiral.api.changeset.v1.PathSegment
+	(*v1.ValueSource)(nil),             // 41: admiral.api.changeset.v1.ValueSource
 }
 var file_admiral_api_environment_v1_environment_proto_depIdxs = []int32{
-	25, // 0: admiral.api.environment.v1.Environment.labels:type_name -> admiral.api.environment.v1.Environment.LabelsEntry
-	27, // 1: admiral.api.environment.v1.Environment.created_by:type_name -> admiral.common.v1.ActorRef
-	28, // 2: admiral.api.environment.v1.Environment.created_at:type_name -> google.protobuf.Timestamp
-	28, // 3: admiral.api.environment.v1.Environment.updated_at:type_name -> google.protobuf.Timestamp
-	4,  // 4: admiral.api.environment.v1.Environment.agents:type_name -> admiral.api.environment.v1.AgentAssignment
-	6,  // 5: admiral.api.environment.v1.Environment.approval:type_name -> admiral.api.environment.v1.ApprovalRule
+	30, // 0: admiral.api.environment.v1.Environment.labels:type_name -> admiral.api.environment.v1.Environment.LabelsEntry
+	4,  // 1: admiral.api.environment.v1.Environment.agents:type_name -> admiral.api.environment.v1.AgentAssignment
+	6,  // 2: admiral.api.environment.v1.Environment.approval:type_name -> admiral.api.environment.v1.ApprovalRule
+	32, // 3: admiral.api.environment.v1.Environment.infra_backend:type_name -> admiral.api.changeset.v1.InfraBackend
+	33, // 4: admiral.api.environment.v1.Environment.infra_engine:type_name -> admiral.api.registry.v1.InfraEngineVersion
+	3,  // 5: admiral.api.environment.v1.Environment.tracking:type_name -> admiral.api.environment.v1.Tracking
 	7,  // 6: admiral.api.environment.v1.Environment.hold:type_name -> admiral.api.environment.v1.Hold
 	8,  // 7: admiral.api.environment.v1.Environment.last_apply:type_name -> admiral.api.environment.v1.LastApply
-	29, // 8: admiral.api.environment.v1.Environment.infra_backend:type_name -> admiral.api.changeset.v1.InfraBackend
-	30, // 9: admiral.api.environment.v1.Environment.infra_engine:type_name -> admiral.api.registry.v1.InfraEngineVersion
-	3,  // 10: admiral.api.environment.v1.Environment.tracking:type_name -> admiral.api.environment.v1.Tracking
+	34, // 8: admiral.api.environment.v1.Environment.created_by:type_name -> admiral.common.v1.ActorRef
+	35, // 9: admiral.api.environment.v1.Environment.created_at:type_name -> google.protobuf.Timestamp
+	35, // 10: admiral.api.environment.v1.Environment.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 11: admiral.api.environment.v1.Tracking.kind:type_name -> admiral.api.environment.v1.Tracking.Kind
 	1,  // 12: admiral.api.environment.v1.Tracking.after_merge:type_name -> admiral.api.environment.v1.Tracking.AfterMerge
 	5,  // 13: admiral.api.environment.v1.AgentAssignment.kubernetes:type_name -> admiral.api.environment.v1.KubernetesSettings
-	26, // 14: admiral.api.environment.v1.ApprovalRule.groups:type_name -> admiral.api.environment.v1.ApprovalRule.GroupApproval
-	28, // 15: admiral.api.environment.v1.Hold.held_at:type_name -> google.protobuf.Timestamp
-	28, // 16: admiral.api.environment.v1.LastApply.applied_at:type_name -> google.protobuf.Timestamp
+	31, // 14: admiral.api.environment.v1.ApprovalRule.groups:type_name -> admiral.api.environment.v1.ApprovalRule.GroupApproval
+	35, // 15: admiral.api.environment.v1.Hold.held_at:type_name -> google.protobuf.Timestamp
+	35, // 16: admiral.api.environment.v1.LastApply.applied_at:type_name -> google.protobuf.Timestamp
 	2,  // 17: admiral.api.environment.v1.CreateEnvironmentRequest.environment:type_name -> admiral.api.environment.v1.Environment
 	2,  // 18: admiral.api.environment.v1.CreateEnvironmentResponse.environment:type_name -> admiral.api.environment.v1.Environment
 	2,  // 19: admiral.api.environment.v1.GetEnvironmentResponse.environment:type_name -> admiral.api.environment.v1.Environment
 	2,  // 20: admiral.api.environment.v1.ListEnvironmentsResponse.environments:type_name -> admiral.api.environment.v1.Environment
 	2,  // 21: admiral.api.environment.v1.UpdateEnvironmentRequest.environment:type_name -> admiral.api.environment.v1.Environment
-	31, // 22: admiral.api.environment.v1.UpdateEnvironmentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	36, // 22: admiral.api.environment.v1.UpdateEnvironmentRequest.update_mask:type_name -> google.protobuf.FieldMask
 	2,  // 23: admiral.api.environment.v1.UpdateEnvironmentResponse.environment:type_name -> admiral.api.environment.v1.Environment
-	32, // 24: admiral.api.environment.v1.EnvironmentComponentOutput.value:type_name -> google.protobuf.Value
-	33, // 25: admiral.api.environment.v1.EnvironmentComponent.kind:type_name -> admiral.api.registry.v1.ComponentKind
-	34, // 26: admiral.api.environment.v1.EnvironmentComponent.version:type_name -> admiral.api.changeset.v1.VersionRef
-	8,  // 27: admiral.api.environment.v1.EnvironmentComponent.last_apply:type_name -> admiral.api.environment.v1.LastApply
-	19, // 28: admiral.api.environment.v1.EnvironmentComponent.outputs:type_name -> admiral.api.environment.v1.EnvironmentComponentOutput
-	30, // 29: admiral.api.environment.v1.EnvironmentComponent.applied_engine:type_name -> admiral.api.registry.v1.InfraEngineVersion
-	34, // 30: admiral.api.environment.v1.EnvironmentComponent.newest_matching:type_name -> admiral.api.changeset.v1.VersionRef
-	20, // 31: admiral.api.environment.v1.ListEnvironmentComponentsResponse.components:type_name -> admiral.api.environment.v1.EnvironmentComponent
-	35, // 32: admiral.api.environment.v1.GetEnvironmentComponentValuesResponse.sources:type_name -> admiral.api.changeset.v1.ValueSource
-	8,  // 33: admiral.api.environment.v1.GetEnvironmentComponentValuesResponse.last_apply:type_name -> admiral.api.environment.v1.LastApply
-	9,  // 34: admiral.api.environment.v1.EnvironmentAPI.CreateEnvironment:input_type -> admiral.api.environment.v1.CreateEnvironmentRequest
-	11, // 35: admiral.api.environment.v1.EnvironmentAPI.GetEnvironment:input_type -> admiral.api.environment.v1.GetEnvironmentRequest
-	13, // 36: admiral.api.environment.v1.EnvironmentAPI.ListEnvironments:input_type -> admiral.api.environment.v1.ListEnvironmentsRequest
-	15, // 37: admiral.api.environment.v1.EnvironmentAPI.UpdateEnvironment:input_type -> admiral.api.environment.v1.UpdateEnvironmentRequest
-	17, // 38: admiral.api.environment.v1.EnvironmentAPI.DeleteEnvironment:input_type -> admiral.api.environment.v1.DeleteEnvironmentRequest
-	21, // 39: admiral.api.environment.v1.EnvironmentAPI.ListEnvironmentComponents:input_type -> admiral.api.environment.v1.ListEnvironmentComponentsRequest
-	23, // 40: admiral.api.environment.v1.EnvironmentAPI.GetEnvironmentComponentValues:input_type -> admiral.api.environment.v1.GetEnvironmentComponentValuesRequest
-	10, // 41: admiral.api.environment.v1.EnvironmentAPI.CreateEnvironment:output_type -> admiral.api.environment.v1.CreateEnvironmentResponse
-	12, // 42: admiral.api.environment.v1.EnvironmentAPI.GetEnvironment:output_type -> admiral.api.environment.v1.GetEnvironmentResponse
-	14, // 43: admiral.api.environment.v1.EnvironmentAPI.ListEnvironments:output_type -> admiral.api.environment.v1.ListEnvironmentsResponse
-	16, // 44: admiral.api.environment.v1.EnvironmentAPI.UpdateEnvironment:output_type -> admiral.api.environment.v1.UpdateEnvironmentResponse
-	18, // 45: admiral.api.environment.v1.EnvironmentAPI.DeleteEnvironment:output_type -> admiral.api.environment.v1.DeleteEnvironmentResponse
-	22, // 46: admiral.api.environment.v1.EnvironmentAPI.ListEnvironmentComponents:output_type -> admiral.api.environment.v1.ListEnvironmentComponentsResponse
-	24, // 47: admiral.api.environment.v1.EnvironmentAPI.GetEnvironmentComponentValues:output_type -> admiral.api.environment.v1.GetEnvironmentComponentValuesResponse
-	41, // [41:48] is the sub-list for method output_type
-	34, // [34:41] is the sub-list for method input_type
-	34, // [34:34] is the sub-list for extension type_name
-	34, // [34:34] is the sub-list for extension extendee
-	0,  // [0:34] is the sub-list for field type_name
+	2,  // 24: admiral.api.environment.v1.RenameEnvironmentResponse.environment:type_name -> admiral.api.environment.v1.Environment
+	37, // 25: admiral.api.environment.v1.EnvironmentComponentOutput.value:type_name -> google.protobuf.Value
+	38, // 26: admiral.api.environment.v1.EnvironmentComponent.kind:type_name -> admiral.api.registry.v1.Component.Kind
+	39, // 27: admiral.api.environment.v1.EnvironmentComponent.version:type_name -> admiral.api.changeset.v1.VersionRef
+	8,  // 28: admiral.api.environment.v1.EnvironmentComponent.last_apply:type_name -> admiral.api.environment.v1.LastApply
+	21, // 29: admiral.api.environment.v1.EnvironmentComponent.outputs:type_name -> admiral.api.environment.v1.EnvironmentComponentOutput
+	33, // 30: admiral.api.environment.v1.EnvironmentComponent.applied_engine:type_name -> admiral.api.registry.v1.InfraEngineVersion
+	39, // 31: admiral.api.environment.v1.EnvironmentComponent.newest_matching:type_name -> admiral.api.changeset.v1.VersionRef
+	25, // 32: admiral.api.environment.v1.EnvironmentComponent.value_paths:type_name -> admiral.api.environment.v1.ValuePath
+	22, // 33: admiral.api.environment.v1.ListEnvironmentComponentsResponse.components:type_name -> admiral.api.environment.v1.EnvironmentComponent
+	40, // 34: admiral.api.environment.v1.ValuePath.path_segments:type_name -> admiral.api.changeset.v1.PathSegment
+	22, // 35: admiral.api.environment.v1.GetEnvironmentComponentResponse.component:type_name -> admiral.api.environment.v1.EnvironmentComponent
+	41, // 36: admiral.api.environment.v1.GetEnvironmentComponentValuesResponse.sources:type_name -> admiral.api.changeset.v1.ValueSource
+	8,  // 37: admiral.api.environment.v1.GetEnvironmentComponentValuesResponse.last_apply:type_name -> admiral.api.environment.v1.LastApply
+	9,  // 38: admiral.api.environment.v1.EnvironmentAPI.CreateEnvironment:input_type -> admiral.api.environment.v1.CreateEnvironmentRequest
+	11, // 39: admiral.api.environment.v1.EnvironmentAPI.GetEnvironment:input_type -> admiral.api.environment.v1.GetEnvironmentRequest
+	13, // 40: admiral.api.environment.v1.EnvironmentAPI.ListEnvironments:input_type -> admiral.api.environment.v1.ListEnvironmentsRequest
+	15, // 41: admiral.api.environment.v1.EnvironmentAPI.UpdateEnvironment:input_type -> admiral.api.environment.v1.UpdateEnvironmentRequest
+	17, // 42: admiral.api.environment.v1.EnvironmentAPI.RenameEnvironment:input_type -> admiral.api.environment.v1.RenameEnvironmentRequest
+	19, // 43: admiral.api.environment.v1.EnvironmentAPI.DeleteEnvironment:input_type -> admiral.api.environment.v1.DeleteEnvironmentRequest
+	23, // 44: admiral.api.environment.v1.EnvironmentAPI.ListEnvironmentComponents:input_type -> admiral.api.environment.v1.ListEnvironmentComponentsRequest
+	26, // 45: admiral.api.environment.v1.EnvironmentAPI.GetEnvironmentComponent:input_type -> admiral.api.environment.v1.GetEnvironmentComponentRequest
+	28, // 46: admiral.api.environment.v1.EnvironmentAPI.GetEnvironmentComponentValues:input_type -> admiral.api.environment.v1.GetEnvironmentComponentValuesRequest
+	10, // 47: admiral.api.environment.v1.EnvironmentAPI.CreateEnvironment:output_type -> admiral.api.environment.v1.CreateEnvironmentResponse
+	12, // 48: admiral.api.environment.v1.EnvironmentAPI.GetEnvironment:output_type -> admiral.api.environment.v1.GetEnvironmentResponse
+	14, // 49: admiral.api.environment.v1.EnvironmentAPI.ListEnvironments:output_type -> admiral.api.environment.v1.ListEnvironmentsResponse
+	16, // 50: admiral.api.environment.v1.EnvironmentAPI.UpdateEnvironment:output_type -> admiral.api.environment.v1.UpdateEnvironmentResponse
+	18, // 51: admiral.api.environment.v1.EnvironmentAPI.RenameEnvironment:output_type -> admiral.api.environment.v1.RenameEnvironmentResponse
+	20, // 52: admiral.api.environment.v1.EnvironmentAPI.DeleteEnvironment:output_type -> admiral.api.environment.v1.DeleteEnvironmentResponse
+	24, // 53: admiral.api.environment.v1.EnvironmentAPI.ListEnvironmentComponents:output_type -> admiral.api.environment.v1.ListEnvironmentComponentsResponse
+	27, // 54: admiral.api.environment.v1.EnvironmentAPI.GetEnvironmentComponent:output_type -> admiral.api.environment.v1.GetEnvironmentComponentResponse
+	29, // 55: admiral.api.environment.v1.EnvironmentAPI.GetEnvironmentComponentValues:output_type -> admiral.api.environment.v1.GetEnvironmentComponentValuesResponse
+	47, // [47:56] is the sub-list for method output_type
+	38, // [38:47] is the sub-list for method input_type
+	38, // [38:38] is the sub-list for extension type_name
+	38, // [38:38] is the sub-list for extension extendee
+	0,  // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_environment_v1_environment_proto_init() }
@@ -2106,19 +2472,18 @@ func file_admiral_api_environment_v1_environment_proto_init() {
 	if File_admiral_api_environment_v1_environment_proto != nil {
 		return
 	}
+	file_admiral_api_environment_v1_environment_proto_msgTypes[0].OneofWrappers = []any{}
 	file_admiral_api_environment_v1_environment_proto_msgTypes[2].OneofWrappers = []any{
 		(*AgentAssignment_Kubernetes)(nil),
 	}
 	file_admiral_api_environment_v1_environment_proto_msgTypes[3].OneofWrappers = []any{}
-	file_admiral_api_environment_v1_environment_proto_msgTypes[11].OneofWrappers = []any{}
-	file_admiral_api_environment_v1_environment_proto_msgTypes[19].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_environment_v1_environment_proto_rawDesc), len(file_admiral_api_environment_v1_environment_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   25,
+			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

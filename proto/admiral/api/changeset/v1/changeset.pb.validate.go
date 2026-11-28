@@ -57,7 +57,9 @@ func (m *ChangeSet) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
+	// no validation rules for Name
+
+	// no validation rules for Uid
 
 	// no validation rules for ProjectId
 
@@ -67,9 +69,19 @@ func (m *ChangeSet) validate(all bool) error {
 
 	// no validation rules for Description
 
+	// no validation rules for RevertsChangeSetId
+
+	// no validation rules for RevertedByChangeSetId
+
+	// no validation rules for LatestRunId
+
 	// no validation rules for Status
 
+	// no validation rules for Behind
+
 	// no validation rules for HeadRevision
+
+	// no validation rules for Etag
 
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
@@ -157,14 +169,6 @@ func (m *ChangeSet) validate(all bool) error {
 			}
 		}
 	}
-
-	// no validation rules for RevertsChangeSetId
-
-	// no validation rules for Behind
-
-	// no validation rules for LatestRunId
-
-	// no validation rules for RevertedByChangeSetId
 
 	if len(errors) > 0 {
 		return ChangeSetMultiError(errors)
@@ -265,15 +269,51 @@ func (m *Revision) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
+	// no validation rules for Name
 
-	// no validation rules for Number
+	// no validation rules for Uid
 
 	// no validation rules for ChangeSetId
 
-	// no validation rules for BaseGeneration
+	// no validation rules for Number
 
 	// no validation rules for Cause
+
+	// no validation rules for BaseGeneration
+
+	for idx, item := range m.GetEntries() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, RevisionValidationError{
+						field:  fmt.Sprintf("Entries[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, RevisionValidationError{
+						field:  fmt.Sprintf("Entries[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return RevisionValidationError{
+					field:  fmt.Sprintf("Entries[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
 
 	for idx, item := range m.GetViolations() {
 		_, _ = idx, item
@@ -365,40 +405,6 @@ func (m *Revision) validate(all bool) error {
 				cause:  err,
 			}
 		}
-	}
-
-	for idx, item := range m.GetEntries() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, RevisionValidationError{
-						field:  fmt.Sprintf("Entries[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, RevisionValidationError{
-						field:  fmt.Sprintf("Entries[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return RevisionValidationError{
-					field:  fmt.Sprintf("Entries[%v]", idx),
-					reason: "embedded message failed validation",
-					cause:  err,
-				}
-			}
-		}
-
 	}
 
 	if len(errors) > 0 {
@@ -804,7 +810,7 @@ func (m *ValueOp) validate(all bool) error {
 
 	var errors []error
 
-	for idx, item := range m.GetPath() {
+	for idx, item := range m.GetPathSegments() {
 		_, _ = idx, item
 
 		if all {
@@ -812,7 +818,7 @@ func (m *ValueOp) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, ValueOpValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -820,7 +826,7 @@ func (m *ValueOp) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, ValueOpValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -829,7 +835,7 @@ func (m *ValueOp) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return ValueOpValidationError{
-					field:  fmt.Sprintf("Path[%v]", idx),
+					field:  fmt.Sprintf("PathSegments[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -945,7 +951,7 @@ func (m *ValueSource) validate(all bool) error {
 
 	var errors []error
 
-	for idx, item := range m.GetPath() {
+	for idx, item := range m.GetPathSegments() {
 		_, _ = idx, item
 
 		if all {
@@ -953,7 +959,7 @@ func (m *ValueSource) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, ValueSourceValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -961,7 +967,7 @@ func (m *ValueSource) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, ValueSourceValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -970,7 +976,7 @@ func (m *ValueSource) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return ValueSourceValidationError{
-					field:  fmt.Sprintf("Path[%v]", idx),
+					field:  fmt.Sprintf("PathSegments[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -1200,7 +1206,7 @@ func (m *Conflict) validate(all bool) error {
 
 	// no validation rules for Kind
 
-	for idx, item := range m.GetPath() {
+	for idx, item := range m.GetPathSegments() {
 		_, _ = idx, item
 
 		if all {
@@ -1208,7 +1214,7 @@ func (m *Conflict) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, ConflictValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -1216,7 +1222,7 @@ func (m *Conflict) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, ConflictValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -1225,7 +1231,7 @@ func (m *Conflict) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return ConflictValidationError{
-					field:  fmt.Sprintf("Path[%v]", idx),
+					field:  fmt.Sprintf("PathSegments[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -1401,7 +1407,7 @@ func (m *Resolution) validate(all bool) error {
 
 	// no validation rules for Kind
 
-	for idx, item := range m.GetPath() {
+	for idx, item := range m.GetPathSegments() {
 		_, _ = idx, item
 
 		if all {
@@ -1409,7 +1415,7 @@ func (m *Resolution) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, ResolutionValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -1417,7 +1423,7 @@ func (m *Resolution) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, ResolutionValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -1426,7 +1432,7 @@ func (m *Resolution) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return ResolutionValidationError{
-					field:  fmt.Sprintf("Path[%v]", idx),
+					field:  fmt.Sprintf("PathSegments[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -2196,6 +2202,8 @@ func (m *Prepare) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for Name
 
 	// no validation rules for Revision
 
@@ -3475,7 +3483,7 @@ func (m *SetValue) validate(all bool) error {
 
 	// no validation rules for Component
 
-	for idx, item := range m.GetPath() {
+	for idx, item := range m.GetPathSegments() {
 		_, _ = idx, item
 
 		if all {
@@ -3483,7 +3491,7 @@ func (m *SetValue) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, SetValueValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3491,7 +3499,7 @@ func (m *SetValue) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, SetValueValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3500,7 +3508,7 @@ func (m *SetValue) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return SetValueValidationError{
-					field:  fmt.Sprintf("Path[%v]", idx),
+					field:  fmt.Sprintf("PathSegments[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -3612,7 +3620,7 @@ func (m *UnsetValue) validate(all bool) error {
 
 	// no validation rules for Component
 
-	for idx, item := range m.GetPath() {
+	for idx, item := range m.GetPathSegments() {
 		_, _ = idx, item
 
 		if all {
@@ -3620,7 +3628,7 @@ func (m *UnsetValue) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, UnsetValueValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3628,7 +3636,7 @@ func (m *UnsetValue) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, UnsetValueValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3637,7 +3645,7 @@ func (m *UnsetValue) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return UnsetValueValidationError{
-					field:  fmt.Sprintf("Path[%v]", idx),
+					field:  fmt.Sprintf("PathSegments[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -4286,7 +4294,7 @@ func (m *CreateChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for EnvironmentId
+	// no validation rules for Parent
 
 	if all {
 		switch v := interface{}(m.GetChangeSet()).(type) {
@@ -4350,6 +4358,8 @@ func (m *CreateChangeSetRequest) validate(all bool) error {
 		}
 
 	}
+
+	// no validation rules for RequestId
 
 	if len(errors) > 0 {
 		return CreateChangeSetRequestMultiError(errors)
@@ -4904,7 +4914,7 @@ func (m *EditChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
+	// no validation rules for Name
 
 	for idx, item := range m.GetEdits() {
 		_, _ = idx, item
@@ -5206,7 +5216,7 @@ func (m *RebaseChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
+	// no validation rules for Name
 
 	for idx, item := range m.GetResolutions() {
 		_, _ = idx, item
@@ -5508,7 +5518,7 @@ func (m *GetChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetChangeSetRequestMultiError(errors)
@@ -5806,13 +5816,13 @@ func (m *ListChangeSetsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for EnvironmentId
-
-	// no validation rules for Filter
+	// no validation rules for Parent
 
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListChangeSetsRequestMultiError(errors)
@@ -6054,7 +6064,7 @@ func (m *DiscardChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return DiscardChangeSetRequestMultiError(errors)
@@ -6289,9 +6299,7 @@ func (m *GetComponentValuesRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
-
-	// no validation rules for Component
+	// no validation rules for Name
 
 	// no validation rules for Effective
 
@@ -6541,7 +6549,7 @@ func (m *DiffChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return DiffChangeSetRequestMultiError(errors)
@@ -7013,7 +7021,7 @@ func (m *PathDiff) validate(all bool) error {
 
 	var errors []error
 
-	for idx, item := range m.GetPath() {
+	for idx, item := range m.GetPathSegments() {
 		_, _ = idx, item
 
 		if all {
@@ -7021,7 +7029,7 @@ func (m *PathDiff) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, PathDiffValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -7029,7 +7037,7 @@ func (m *PathDiff) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, PathDiffValidationError{
-						field:  fmt.Sprintf("Path[%v]", idx),
+						field:  fmt.Sprintf("PathSegments[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -7038,7 +7046,7 @@ func (m *PathDiff) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return PathDiffValidationError{
-					field:  fmt.Sprintf("Path[%v]", idx),
+					field:  fmt.Sprintf("PathSegments[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -7156,9 +7164,7 @@ func (m *GetRevisionRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
-
-	// no validation rules for Revision
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetRevisionRequestMultiError(errors)
@@ -7393,7 +7399,7 @@ func (m *ListRevisionsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
+	// no validation rules for Parent
 
 	// no validation rules for PageSize
 
@@ -7639,9 +7645,7 @@ func (m *GetPrepareRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
-
-	// no validation rules for Revision
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetPrepareRequestMultiError(errors)
@@ -7876,9 +7880,7 @@ func (m *GetArtifactRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
-
-	// no validation rules for Revision
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetArtifactRequestMultiError(errors)
@@ -8088,7 +8090,7 @@ func (m *RevertChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ChangeSetId
+	// no validation rules for Name
 
 	if all {
 		switch v := interface{}(m.GetChangeSet()).(type) {
@@ -8118,6 +8120,8 @@ func (m *RevertChangeSetRequest) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for RequestId
 
 	if len(errors) > 0 {
 		return RevertChangeSetRequestMultiError(errors)
@@ -8244,6 +8248,35 @@ func (m *RevertChangeSetResponse) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return RevertChangeSetResponseValidationError{
 				field:  "ChangeSet",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetRevision()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RevertChangeSetResponseValidationError{
+					field:  "Revision",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RevertChangeSetResponseValidationError{
+					field:  "Revision",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetRevision()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RevertChangeSetResponseValidationError{
+				field:  "Revision",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}

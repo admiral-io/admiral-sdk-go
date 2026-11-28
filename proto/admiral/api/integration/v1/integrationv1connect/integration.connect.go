@@ -30,9 +30,18 @@ const (
 	// IntegrationAPIGetIntegrationProcedure is the procedure name of the IntegrationAPI's
 	// GetIntegration RPC.
 	IntegrationAPIGetIntegrationProcedure = "/admiral.api.integration.v1.IntegrationAPI/GetIntegration"
-	// IntegrationAPIDeleteIntegrationProcedure is the procedure name of the IntegrationAPI's
-	// DeleteIntegration RPC.
-	IntegrationAPIDeleteIntegrationProcedure = "/admiral.api.integration.v1.IntegrationAPI/DeleteIntegration"
+	// IntegrationAPIListConnectionsProcedure is the procedure name of the IntegrationAPI's
+	// ListConnections RPC.
+	IntegrationAPIListConnectionsProcedure = "/admiral.api.integration.v1.IntegrationAPI/ListConnections"
+	// IntegrationAPIGetConnectionProcedure is the procedure name of the IntegrationAPI's GetConnection
+	// RPC.
+	IntegrationAPIGetConnectionProcedure = "/admiral.api.integration.v1.IntegrationAPI/GetConnection"
+	// IntegrationAPIRenameConnectionProcedure is the procedure name of the IntegrationAPI's
+	// RenameConnection RPC.
+	IntegrationAPIRenameConnectionProcedure = "/admiral.api.integration.v1.IntegrationAPI/RenameConnection"
+	// IntegrationAPIDeleteConnectionProcedure is the procedure name of the IntegrationAPI's
+	// DeleteConnection RPC.
+	IntegrationAPIDeleteConnectionProcedure = "/admiral.api.integration.v1.IntegrationAPI/DeleteConnection"
 	// IntegrationAPIInstallIntegrationProcedure is the procedure name of the IntegrationAPI's
 	// InstallIntegration RPC.
 	IntegrationAPIInstallIntegrationProcedure = "/admiral.api.integration.v1.IntegrationAPI/InstallIntegration"
@@ -56,11 +65,32 @@ var (
 			Procedure:  IntegrationAPIGetIntegrationProcedure,
 		}
 	})
-	integrationAPIDeleteIntegrationSpec = sync.OnceValue(func() connect.Spec {
+	integrationAPIListConnectionsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_admiral_api_integration_v1_integration_proto.Services().ByName("IntegrationAPI").Methods().ByName("DeleteIntegration"),
-			Procedure:  IntegrationAPIDeleteIntegrationProcedure,
+			Schema:     v1.File_admiral_api_integration_v1_integration_proto.Services().ByName("IntegrationAPI").Methods().ByName("ListConnections"),
+			Procedure:  IntegrationAPIListConnectionsProcedure,
+		}
+	})
+	integrationAPIGetConnectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_integration_v1_integration_proto.Services().ByName("IntegrationAPI").Methods().ByName("GetConnection"),
+			Procedure:  IntegrationAPIGetConnectionProcedure,
+		}
+	})
+	integrationAPIRenameConnectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_integration_v1_integration_proto.Services().ByName("IntegrationAPI").Methods().ByName("RenameConnection"),
+			Procedure:  IntegrationAPIRenameConnectionProcedure,
+		}
+	})
+	integrationAPIDeleteConnectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_integration_v1_integration_proto.Services().ByName("IntegrationAPI").Methods().ByName("DeleteConnection"),
+			Procedure:  IntegrationAPIDeleteConnectionProcedure,
 		}
 	})
 	integrationAPIInstallIntegrationSpec = sync.OnceValue(func() connect.Spec {
@@ -81,49 +111,84 @@ var (
 
 // IntegrationAPIClient is a client for the admiral.api.integration.v1.IntegrationAPI service.
 type IntegrationAPIClient interface {
-	// ListIntegrations pages through your organization's integrations, every
-	// status included.
+	// ListIntegrations pages through the integrations Admiral offers, ordered
+	// by id.
 	//
 	// Scope: `integration:read`
 	ListIntegrations(context.Context, *v1.ListIntegrationsRequest) (*v1.ListIntegrationsResponse, error)
-	// GetIntegration returns one integration by id.
+	// GetIntegration returns one integration by name.
+	//
+	//   - NOT_FOUND when Admiral offers no integration with that name.
 	//
 	// Scope: `integration:read`
 	GetIntegration(context.Context, *v1.GetIntegrationRequest) (*v1.GetIntegrationResponse, error)
-	// DeleteIntegration removes an integration. For the GitHub kind it also
-	// uninstalls Admiral's App from your GitHub account, so nothing is left
-	// installed that reaches nothing. A project or environment that named the
-	// integration keeps its reference and reports it missing.
+	// ListConnections pages through your organization's connections to one
+	// integration, every status included, ordered by name. A parent of
+	// `integrations/-` lists the connections to every integration.
+	//
+	// Scope: `integration:read`
+	ListConnections(context.Context, *v1.ListConnectionsRequest) (*v1.ListConnectionsResponse, error)
+	// GetConnection returns one connection by name.
+	//
+	//   - NOT_FOUND when no connection has that name.
+	//
+	// Scope: `integration:read`
+	GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error)
+	// RenameConnection gives a connection a new id. Its `uid` stays the same,
+	// so every source that names it keeps working. Afterwards the old name is
+	// not found, and a new connection may take the old id.
+	//
+	//   - ALREADY_EXISTS when another connection to the same integration has
+	//     the new id.
+	//   - ABORTED when `etag` is set and the connection changed since it was
+	//     read.
 	//
 	// Scope: `integration:write`
-	DeleteIntegration(context.Context, *v1.DeleteIntegrationRequest) (*v1.DeleteIntegrationResponse, error)
-	// InstallIntegration returns where to install Admiral's app of the given
-	// kind: the vendor URL to open in a browser, carrying a signed state that
-	// binds this organization, the calling user and the kind for ten minutes.
-	// Nothing is written until `ConnectIntegration`.
+	RenameConnection(context.Context, *v1.RenameConnectionRequest) (*v1.RenameConnectionResponse, error)
+	// DeleteConnection removes a connection. For the GitHub integration it
+	// also uninstalls Admiral's App from your GitHub account, so nothing is
+	// left installed that reaches nothing. A source that named the connection
+	// keeps its reference and reports it missing.
 	//
-	// For KIND_GITHUB the person must be an owner of the GitHub organization,
-	// since GitHub lets only an owner install an app that asks for
-	// organization permissions.
+	//   - ABORTED when `etag` is set and the connection changed since it was
+	//     read.
+	//
+	// Scope: `integration:write`
+	DeleteConnection(context.Context, *v1.DeleteConnectionRequest) (*v1.DeleteConnectionResponse, error)
+	// InstallIntegration returns where to install Admiral's app for the named
+	// integration: the vendor URL to open in a browser, carrying a signed
+	// state that binds this organization, the calling user and the
+	// integration for ten minutes. Nothing is written until
+	// `ConnectIntegration`.
+	//
+	// For `integrations/github` the person must be an owner of the GitHub
+	// organization, since GitHub lets only an owner install an app that asks
+	// for organization permissions.
+	//
+	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - INVALID_ARGUMENT when the integration is not installed through an
+	//     app.
 	//
 	// Scope: `integration:write`
 	InstallIntegration(context.Context, *v1.InstallIntegrationRequest) (*v1.InstallIntegrationResponse, error)
-	// ConnectIntegration turns the vendor's callback into an integration. The
-	// callback carries the state `InstallIntegration` issued, a single-use code
-	// the vendor issued for the user who installed, and for KIND_GITHUB the
-	// installation id. Admiral proves the installation is the user's before it
-	// binds it.
+	// ConnectIntegration turns the vendor's callback into a connection. The
+	// callback carries the state `InstallIntegration` issued, a single-use
+	// code the vendor issued for the user who installed, and for
+	// `integrations/github` the installation id. Admiral proves the
+	// installation is the user's before it binds it.
 	//
-	// The integration's name is the vendor account's login, lowercased.
+	// The connection's id is `connection_id` when it is set, and otherwise the
+	// vendor account's login, lowercased.
 	//
-	//   - INVALID_ARGUMENT when the callback variant does not match `kind`.
+	//   - INVALID_ARGUMENT when the callback variant does not match `parent`.
 	//   - FAILED_PRECONDITION when the state is invalid or expired, or the
 	//     vendor rejected the code. Install again.
 	//   - PERMISSION_DENIED when the state belongs to another organization or
 	//     user, or the installation is not the user's.
-	//   - ALREADY_EXISTS when another organization holds this installation.
-	//   - OK with the existing integration when this organization already
-	//     holds it, including a reinstall of a disconnected one.
+	//   - ALREADY_EXISTS when another organization holds this installation, or
+	//     another connection to the integration has the id.
+	//   - OK with the existing connection when this organization already
+	//     holds the installation, including a reinstall of a disconnected one.
 	//
 	// Scope: `integration:write`
 	ConnectIntegration(context.Context, *v1.ConnectIntegrationRequest) (*v1.ConnectIntegrationResponse, error)
@@ -138,49 +203,84 @@ func NewIntegrationAPIClient(client *connect.Client) IntegrationAPIClient {
 // IntegrationAPIHandler is an implementation of the admiral.api.integration.v1.IntegrationAPI
 // service.
 type IntegrationAPIHandler interface {
-	// ListIntegrations pages through your organization's integrations, every
-	// status included.
+	// ListIntegrations pages through the integrations Admiral offers, ordered
+	// by id.
 	//
 	// Scope: `integration:read`
 	ListIntegrations(context.Context, *v1.ListIntegrationsRequest) (*v1.ListIntegrationsResponse, error)
-	// GetIntegration returns one integration by id.
+	// GetIntegration returns one integration by name.
+	//
+	//   - NOT_FOUND when Admiral offers no integration with that name.
 	//
 	// Scope: `integration:read`
 	GetIntegration(context.Context, *v1.GetIntegrationRequest) (*v1.GetIntegrationResponse, error)
-	// DeleteIntegration removes an integration. For the GitHub kind it also
-	// uninstalls Admiral's App from your GitHub account, so nothing is left
-	// installed that reaches nothing. A project or environment that named the
-	// integration keeps its reference and reports it missing.
+	// ListConnections pages through your organization's connections to one
+	// integration, every status included, ordered by name. A parent of
+	// `integrations/-` lists the connections to every integration.
+	//
+	// Scope: `integration:read`
+	ListConnections(context.Context, *v1.ListConnectionsRequest) (*v1.ListConnectionsResponse, error)
+	// GetConnection returns one connection by name.
+	//
+	//   - NOT_FOUND when no connection has that name.
+	//
+	// Scope: `integration:read`
+	GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error)
+	// RenameConnection gives a connection a new id. Its `uid` stays the same,
+	// so every source that names it keeps working. Afterwards the old name is
+	// not found, and a new connection may take the old id.
+	//
+	//   - ALREADY_EXISTS when another connection to the same integration has
+	//     the new id.
+	//   - ABORTED when `etag` is set and the connection changed since it was
+	//     read.
 	//
 	// Scope: `integration:write`
-	DeleteIntegration(context.Context, *v1.DeleteIntegrationRequest) (*v1.DeleteIntegrationResponse, error)
-	// InstallIntegration returns where to install Admiral's app of the given
-	// kind: the vendor URL to open in a browser, carrying a signed state that
-	// binds this organization, the calling user and the kind for ten minutes.
-	// Nothing is written until `ConnectIntegration`.
+	RenameConnection(context.Context, *v1.RenameConnectionRequest) (*v1.RenameConnectionResponse, error)
+	// DeleteConnection removes a connection. For the GitHub integration it
+	// also uninstalls Admiral's App from your GitHub account, so nothing is
+	// left installed that reaches nothing. A source that named the connection
+	// keeps its reference and reports it missing.
 	//
-	// For KIND_GITHUB the person must be an owner of the GitHub organization,
-	// since GitHub lets only an owner install an app that asks for
-	// organization permissions.
+	//   - ABORTED when `etag` is set and the connection changed since it was
+	//     read.
+	//
+	// Scope: `integration:write`
+	DeleteConnection(context.Context, *v1.DeleteConnectionRequest) (*v1.DeleteConnectionResponse, error)
+	// InstallIntegration returns where to install Admiral's app for the named
+	// integration: the vendor URL to open in a browser, carrying a signed
+	// state that binds this organization, the calling user and the
+	// integration for ten minutes. Nothing is written until
+	// `ConnectIntegration`.
+	//
+	// For `integrations/github` the person must be an owner of the GitHub
+	// organization, since GitHub lets only an owner install an app that asks
+	// for organization permissions.
+	//
+	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - INVALID_ARGUMENT when the integration is not installed through an
+	//     app.
 	//
 	// Scope: `integration:write`
 	InstallIntegration(context.Context, *v1.InstallIntegrationRequest) (*v1.InstallIntegrationResponse, error)
-	// ConnectIntegration turns the vendor's callback into an integration. The
-	// callback carries the state `InstallIntegration` issued, a single-use code
-	// the vendor issued for the user who installed, and for KIND_GITHUB the
-	// installation id. Admiral proves the installation is the user's before it
-	// binds it.
+	// ConnectIntegration turns the vendor's callback into a connection. The
+	// callback carries the state `InstallIntegration` issued, a single-use
+	// code the vendor issued for the user who installed, and for
+	// `integrations/github` the installation id. Admiral proves the
+	// installation is the user's before it binds it.
 	//
-	// The integration's name is the vendor account's login, lowercased.
+	// The connection's id is `connection_id` when it is set, and otherwise the
+	// vendor account's login, lowercased.
 	//
-	//   - INVALID_ARGUMENT when the callback variant does not match `kind`.
+	//   - INVALID_ARGUMENT when the callback variant does not match `parent`.
 	//   - FAILED_PRECONDITION when the state is invalid or expired, or the
 	//     vendor rejected the code. Install again.
 	//   - PERMISSION_DENIED when the state belongs to another organization or
 	//     user, or the installation is not the user's.
-	//   - ALREADY_EXISTS when another organization holds this installation.
-	//   - OK with the existing integration when this organization already
-	//     holds it, including a reinstall of a disconnected one.
+	//   - ALREADY_EXISTS when another organization holds this installation, or
+	//     another connection to the integration has the id.
+	//   - OK with the existing connection when this organization already
+	//     holds the installation, including a reinstall of a disconnected one.
 	//
 	// Scope: `integration:write`
 	ConnectIntegration(context.Context, *v1.ConnectIntegrationRequest) (*v1.ConnectIntegrationResponse, error)
@@ -193,7 +293,10 @@ func RegisterIntegrationAPIHandler(server *connect.Server, svc IntegrationAPIHan
 	server.Register(
 		connect.Method{Spec: integrationAPIListIntegrationsSpec(), Handler: adapter.listIntegrations},
 		connect.Method{Spec: integrationAPIGetIntegrationSpec(), Handler: adapter.getIntegration},
-		connect.Method{Spec: integrationAPIDeleteIntegrationSpec(), Handler: adapter.deleteIntegration},
+		connect.Method{Spec: integrationAPIListConnectionsSpec(), Handler: adapter.listConnections},
+		connect.Method{Spec: integrationAPIGetConnectionSpec(), Handler: adapter.getConnection},
+		connect.Method{Spec: integrationAPIRenameConnectionSpec(), Handler: adapter.renameConnection},
+		connect.Method{Spec: integrationAPIDeleteConnectionSpec(), Handler: adapter.deleteConnection},
 		connect.Method{Spec: integrationAPIInstallIntegrationSpec(), Handler: adapter.installIntegration},
 		connect.Method{Spec: integrationAPIConnectIntegrationSpec(), Handler: adapter.connectIntegration},
 	)
@@ -210,8 +313,20 @@ func (UnimplementedIntegrationAPIHandler) GetIntegration(context.Context, *v1.Ge
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.integration.v1.IntegrationAPI.GetIntegration is not implemented")
 }
 
-func (UnimplementedIntegrationAPIHandler) DeleteIntegration(context.Context, *v1.DeleteIntegrationRequest) (*v1.DeleteIntegrationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.integration.v1.IntegrationAPI.DeleteIntegration is not implemented")
+func (UnimplementedIntegrationAPIHandler) ListConnections(context.Context, *v1.ListConnectionsRequest) (*v1.ListConnectionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.integration.v1.IntegrationAPI.ListConnections is not implemented")
+}
+
+func (UnimplementedIntegrationAPIHandler) GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.integration.v1.IntegrationAPI.GetConnection is not implemented")
+}
+
+func (UnimplementedIntegrationAPIHandler) RenameConnection(context.Context, *v1.RenameConnectionRequest) (*v1.RenameConnectionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.integration.v1.IntegrationAPI.RenameConnection is not implemented")
+}
+
+func (UnimplementedIntegrationAPIHandler) DeleteConnection(context.Context, *v1.DeleteConnectionRequest) (*v1.DeleteConnectionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.integration.v1.IntegrationAPI.DeleteConnection is not implemented")
 }
 
 func (UnimplementedIntegrationAPIHandler) InstallIntegration(context.Context, *v1.InstallIntegrationRequest) (*v1.InstallIntegrationResponse, error) {
@@ -242,9 +357,33 @@ func (c *integrationAPIClient) GetIntegration(ctx context.Context, req *v1.GetIn
 	return &res, nil
 }
 
-func (c *integrationAPIClient) DeleteIntegration(ctx context.Context, req *v1.DeleteIntegrationRequest) (*v1.DeleteIntegrationResponse, error) {
-	var res v1.DeleteIntegrationResponse
-	if err := c.client.CallUnary(ctx, integrationAPIDeleteIntegrationSpec(), req, &res); err != nil {
+func (c *integrationAPIClient) ListConnections(ctx context.Context, req *v1.ListConnectionsRequest) (*v1.ListConnectionsResponse, error) {
+	var res v1.ListConnectionsResponse
+	if err := c.client.CallUnary(ctx, integrationAPIListConnectionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *integrationAPIClient) GetConnection(ctx context.Context, req *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error) {
+	var res v1.GetConnectionResponse
+	if err := c.client.CallUnary(ctx, integrationAPIGetConnectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *integrationAPIClient) RenameConnection(ctx context.Context, req *v1.RenameConnectionRequest) (*v1.RenameConnectionResponse, error) {
+	var res v1.RenameConnectionResponse
+	if err := c.client.CallUnary(ctx, integrationAPIRenameConnectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *integrationAPIClient) DeleteConnection(ctx context.Context, req *v1.DeleteConnectionRequest) (*v1.DeleteConnectionResponse, error) {
+	var res v1.DeleteConnectionResponse
+	if err := c.client.CallUnary(ctx, integrationAPIDeleteConnectionSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -292,12 +431,48 @@ func (h integrationAPIHandler) getIntegration(ctx context.Context, _ connect.Spe
 	return stream.Send(res)
 }
 
-func (h integrationAPIHandler) deleteIntegration(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
-	var req v1.DeleteIntegrationRequest
+func (h integrationAPIHandler) listConnections(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListConnectionsRequest
 	if err := stream.Receive(&req); err != nil {
 		return err
 	}
-	res, err := h.svc.DeleteIntegration(ctx, &req)
+	res, err := h.svc.ListConnections(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h integrationAPIHandler) getConnection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetConnectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetConnection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h integrationAPIHandler) renameConnection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RenameConnectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RenameConnection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h integrationAPIHandler) deleteConnection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteConnectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteConnection(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -60,11 +60,9 @@ func (m *ApiKey) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
-
 	// no validation rules for Name
 
-	// no validation rules for Status
+	// no validation rules for Uid
 
 	if all {
 		switch v := interface{}(m.GetExpiresAt()).(type) {
@@ -94,6 +92,8 @@ func (m *ApiKey) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for Status
 
 	if all {
 		switch v := interface{}(m.GetLastUsedAt()).(type) {
@@ -153,6 +153,8 @@ func (m *ApiKey) validate(all bool) error {
 		}
 	}
 
+	// no validation rules for Etag
+
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
 		case interface{ ValidateAll() error }:
@@ -209,6 +211,10 @@ func (m *ApiKey) validate(all bool) error {
 				cause:  err,
 			}
 		}
+	}
+
+	if m.DisplayName != nil {
+		// no validation rules for DisplayName
 	}
 
 	if len(errors) > 0 {
@@ -309,6 +315,10 @@ func (m *CreateApiKeyRequest) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for Parent
+
+	// no validation rules for ApiKeyId
 
 	if all {
 		switch v := interface{}(m.GetApiKey()).(type) {
@@ -574,11 +584,13 @@ func (m *ListApiKeysRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
+	// no validation rules for Parent
 
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListApiKeysRequestMultiError(errors)
@@ -820,7 +832,7 @@ func (m *GetApiKeyRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ApiKeyId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetApiKeyRequestMultiError(errors)
@@ -1322,6 +1334,245 @@ var _ interface {
 	ErrorName() string
 } = UpdateApiKeyResponseValidationError{}
 
+// Validate checks the field values on RenameApiKeyRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameApiKeyRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameApiKeyRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameApiKeyRequestMultiError, or nil if none found.
+func (m *RenameApiKeyRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameApiKeyRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for ApiKeyId
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return RenameApiKeyRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameApiKeyRequestMultiError is an error wrapping multiple validation
+// errors returned by RenameApiKeyRequest.ValidateAll() if the designated
+// constraints aren't met.
+type RenameApiKeyRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameApiKeyRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameApiKeyRequestMultiError) AllErrors() []error { return m }
+
+// RenameApiKeyRequestValidationError is the validation error returned by
+// RenameApiKeyRequest.Validate if the designated constraints aren't met.
+type RenameApiKeyRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameApiKeyRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameApiKeyRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameApiKeyRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameApiKeyRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameApiKeyRequestValidationError) ErrorName() string {
+	return "RenameApiKeyRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameApiKeyRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameApiKeyRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameApiKeyRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameApiKeyRequestValidationError{}
+
+// Validate checks the field values on RenameApiKeyResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameApiKeyResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameApiKeyResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameApiKeyResponseMultiError, or nil if none found.
+func (m *RenameApiKeyResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameApiKeyResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetApiKey()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RenameApiKeyResponseValidationError{
+					field:  "ApiKey",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RenameApiKeyResponseValidationError{
+					field:  "ApiKey",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetApiKey()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RenameApiKeyResponseValidationError{
+				field:  "ApiKey",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RenameApiKeyResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameApiKeyResponseMultiError is an error wrapping multiple validation
+// errors returned by RenameApiKeyResponse.ValidateAll() if the designated
+// constraints aren't met.
+type RenameApiKeyResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameApiKeyResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameApiKeyResponseMultiError) AllErrors() []error { return m }
+
+// RenameApiKeyResponseValidationError is the validation error returned by
+// RenameApiKeyResponse.Validate if the designated constraints aren't met.
+type RenameApiKeyResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameApiKeyResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameApiKeyResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameApiKeyResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameApiKeyResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameApiKeyResponseValidationError) ErrorName() string {
+	return "RenameApiKeyResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameApiKeyResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameApiKeyResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameApiKeyResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameApiKeyResponseValidationError{}
+
 // Validate checks the field values on RevokeApiKeyRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -1344,7 +1595,7 @@ func (m *RevokeApiKeyRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ApiKeyId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return RevokeApiKeyRequestMultiError(errors)

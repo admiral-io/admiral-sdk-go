@@ -30,19 +30,26 @@ const (
 //
 // UserAPI provides user profile retrieval and the list of an organization's members.
 // The caller's own API keys are managed through ApiKeyAPI.
+//
+// A user's name is `users/{user}`, where the segment is the user's `uid`,
+// such as `users/usr-01j9t5b6c3h1`. The segment is never the email address,
+// which can change.
 type UserAPIClient interface {
 	// GetMe retrieves the profile of the currently authenticated user.
 	// The user is identified by the authentication token provided in the request.
 	//
 	// Scope: any authenticated key (no specific scope required).
 	GetMe(ctx context.Context, in *GetMeRequest, opts ...grpc.CallOption) (*GetMeResponse, error)
-	// GetUser retrieves a user's profile by ID.
+	// GetUser returns a user's profile by name.
+	//
+	//   - NOT_FOUND when no member of the caller's organization has that name.
 	//
 	// Scope: `user:read`
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*GetUserResponse, error)
 	// ListUsers returns a page of the caller's organization's members: everyone who
 	// has joined, whatever their role or status. People who have been invited but
 	// have not joined are not users yet; they are listed by InvitationAPI.
+	// Oldest first.
 	//
 	// Scope: `user:read`
 	ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersResponse, error)
@@ -92,19 +99,26 @@ func (c *userAPIClient) ListUsers(ctx context.Context, in *ListUsersRequest, opt
 //
 // UserAPI provides user profile retrieval and the list of an organization's members.
 // The caller's own API keys are managed through ApiKeyAPI.
+//
+// A user's name is `users/{user}`, where the segment is the user's `uid`,
+// such as `users/usr-01j9t5b6c3h1`. The segment is never the email address,
+// which can change.
 type UserAPIServer interface {
 	// GetMe retrieves the profile of the currently authenticated user.
 	// The user is identified by the authentication token provided in the request.
 	//
 	// Scope: any authenticated key (no specific scope required).
 	GetMe(context.Context, *GetMeRequest) (*GetMeResponse, error)
-	// GetUser retrieves a user's profile by ID.
+	// GetUser returns a user's profile by name.
+	//
+	//   - NOT_FOUND when no member of the caller's organization has that name.
 	//
 	// Scope: `user:read`
 	GetUser(context.Context, *GetUserRequest) (*GetUserResponse, error)
 	// ListUsers returns a page of the caller's organization's members: everyone who
 	// has joined, whatever their role or status. People who have been invited but
 	// have not joined are not users yet; they are listed by InvitationAPI.
+	// Oldest first.
 	//
 	// Scope: `user:read`
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error)

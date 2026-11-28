@@ -21,7 +21,10 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	IntegrationAPI_ListIntegrations_FullMethodName   = "/admiral.api.integration.v1.IntegrationAPI/ListIntegrations"
 	IntegrationAPI_GetIntegration_FullMethodName     = "/admiral.api.integration.v1.IntegrationAPI/GetIntegration"
-	IntegrationAPI_DeleteIntegration_FullMethodName  = "/admiral.api.integration.v1.IntegrationAPI/DeleteIntegration"
+	IntegrationAPI_ListConnections_FullMethodName    = "/admiral.api.integration.v1.IntegrationAPI/ListConnections"
+	IntegrationAPI_GetConnection_FullMethodName      = "/admiral.api.integration.v1.IntegrationAPI/GetConnection"
+	IntegrationAPI_RenameConnection_FullMethodName   = "/admiral.api.integration.v1.IntegrationAPI/RenameConnection"
+	IntegrationAPI_DeleteConnection_FullMethodName   = "/admiral.api.integration.v1.IntegrationAPI/DeleteConnection"
 	IntegrationAPI_InstallIntegration_FullMethodName = "/admiral.api.integration.v1.IntegrationAPI/InstallIntegration"
 	IntegrationAPI_ConnectIntegration_FullMethodName = "/admiral.api.integration.v1.IntegrationAPI/ConnectIntegration"
 )
@@ -30,64 +33,109 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// IntegrationAPI lists and manages the integrations your organization
-// connects: one resource with a kind, a settings block per kind and a
-// status. An organization connects GitHub once, here; a project or
-// environment then names the integration and sets what it uses from it.
+// IntegrationAPI lists the outside services Admiral integrates with, and
+// manages the connections your organization holds to them.
 //
-// The GitHub kind is an installation of Admiral's own GitHub App. It holds no
-// credential of yours: Admiral's App key stays with Admiral, and the
-// installation is what GitHub lets Admiral do on your repositories. Only
-// the GitHub kind exists today.
+// An integration is a kind of outside service, such as
+// `integrations/github`. It is a read-only catalog entry, the same for every
+// organization. A connection is what your organization holds to one account
+// on that service, such as `integrations/github/connections/acme`, with a
+// settings block for its integration and a status. An organization connects
+// a GitHub account once, here, and a source then names the connection by
+// its `uid`.
 //
-// An installed kind connects in two steps. `InstallIntegration` returns the
-// vendor URL to open; the person installs Admiral's app there; the vendor
-// returns to Admiral with a code, and `ConnectIntegration` turns that
-// callback into the integration.
+// A connection's id defaults to the vendor account's login, and it can be
+// renamed with RenameConnection. Its `uid` addresses it too, as
+// `integrations/github/connections/int-01jd8x4q2m7a`, and never changes.
+//
+// The GitHub integration is Admiral's own GitHub App. A connection to it is
+// an installation of that App, and holds no credential of yours: Admiral's
+// App key stays with Admiral, and the installation is what GitHub lets
+// Admiral do on your repositories. GitHub is the only integration.
+//
+// An installed integration connects in two steps. `InstallIntegration`
+// returns the vendor URL to open, the person installs Admiral's app there,
+// the vendor returns to Admiral with a code, and `ConnectIntegration` turns
+// that callback into a connection.
 type IntegrationAPIClient interface {
-	// ListIntegrations pages through your organization's integrations, every
-	// status included.
+	// ListIntegrations pages through the integrations Admiral offers, ordered
+	// by id.
 	//
 	// Scope: `integration:read`
 	ListIntegrations(ctx context.Context, in *ListIntegrationsRequest, opts ...grpc.CallOption) (*ListIntegrationsResponse, error)
-	// GetIntegration returns one integration by id.
+	// GetIntegration returns one integration by name.
+	//
+	//   - NOT_FOUND when Admiral offers no integration with that name.
 	//
 	// Scope: `integration:read`
 	GetIntegration(ctx context.Context, in *GetIntegrationRequest, opts ...grpc.CallOption) (*GetIntegrationResponse, error)
-	// DeleteIntegration removes an integration. For the GitHub kind it also
-	// uninstalls Admiral's App from your GitHub account, so nothing is left
-	// installed that reaches nothing. A project or environment that named the
-	// integration keeps its reference and reports it missing.
+	// ListConnections pages through your organization's connections to one
+	// integration, every status included, ordered by name. A parent of
+	// `integrations/-` lists the connections to every integration.
+	//
+	// Scope: `integration:read`
+	ListConnections(ctx context.Context, in *ListConnectionsRequest, opts ...grpc.CallOption) (*ListConnectionsResponse, error)
+	// GetConnection returns one connection by name.
+	//
+	//   - NOT_FOUND when no connection has that name.
+	//
+	// Scope: `integration:read`
+	GetConnection(ctx context.Context, in *GetConnectionRequest, opts ...grpc.CallOption) (*GetConnectionResponse, error)
+	// RenameConnection gives a connection a new id. Its `uid` stays the same,
+	// so every source that names it keeps working. Afterwards the old name is
+	// not found, and a new connection may take the old id.
+	//
+	//   - ALREADY_EXISTS when another connection to the same integration has
+	//     the new id.
+	//   - ABORTED when `etag` is set and the connection changed since it was
+	//     read.
 	//
 	// Scope: `integration:write`
-	DeleteIntegration(ctx context.Context, in *DeleteIntegrationRequest, opts ...grpc.CallOption) (*DeleteIntegrationResponse, error)
-	// InstallIntegration returns where to install Admiral's app of the given
-	// kind: the vendor URL to open in a browser, carrying a signed state that
-	// binds this organization, the calling user and the kind for ten minutes.
-	// Nothing is written until `ConnectIntegration`.
+	RenameConnection(ctx context.Context, in *RenameConnectionRequest, opts ...grpc.CallOption) (*RenameConnectionResponse, error)
+	// DeleteConnection removes a connection. For the GitHub integration it
+	// also uninstalls Admiral's App from your GitHub account, so nothing is
+	// left installed that reaches nothing. A source that named the connection
+	// keeps its reference and reports it missing.
 	//
-	// For KIND_GITHUB the person must be an owner of the GitHub organization,
-	// since GitHub lets only an owner install an app that asks for
-	// organization permissions.
+	//   - ABORTED when `etag` is set and the connection changed since it was
+	//     read.
+	//
+	// Scope: `integration:write`
+	DeleteConnection(ctx context.Context, in *DeleteConnectionRequest, opts ...grpc.CallOption) (*DeleteConnectionResponse, error)
+	// InstallIntegration returns where to install Admiral's app for the named
+	// integration: the vendor URL to open in a browser, carrying a signed
+	// state that binds this organization, the calling user and the
+	// integration for ten minutes. Nothing is written until
+	// `ConnectIntegration`.
+	//
+	// For `integrations/github` the person must be an owner of the GitHub
+	// organization, since GitHub lets only an owner install an app that asks
+	// for organization permissions.
+	//
+	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - INVALID_ARGUMENT when the integration is not installed through an
+	//     app.
 	//
 	// Scope: `integration:write`
 	InstallIntegration(ctx context.Context, in *InstallIntegrationRequest, opts ...grpc.CallOption) (*InstallIntegrationResponse, error)
-	// ConnectIntegration turns the vendor's callback into an integration. The
-	// callback carries the state `InstallIntegration` issued, a single-use code
-	// the vendor issued for the user who installed, and for KIND_GITHUB the
-	// installation id. Admiral proves the installation is the user's before it
-	// binds it.
+	// ConnectIntegration turns the vendor's callback into a connection. The
+	// callback carries the state `InstallIntegration` issued, a single-use
+	// code the vendor issued for the user who installed, and for
+	// `integrations/github` the installation id. Admiral proves the
+	// installation is the user's before it binds it.
 	//
-	// The integration's name is the vendor account's login, lowercased.
+	// The connection's id is `connection_id` when it is set, and otherwise the
+	// vendor account's login, lowercased.
 	//
-	//   - INVALID_ARGUMENT when the callback variant does not match `kind`.
+	//   - INVALID_ARGUMENT when the callback variant does not match `parent`.
 	//   - FAILED_PRECONDITION when the state is invalid or expired, or the
 	//     vendor rejected the code. Install again.
 	//   - PERMISSION_DENIED when the state belongs to another organization or
 	//     user, or the installation is not the user's.
-	//   - ALREADY_EXISTS when another organization holds this installation.
-	//   - OK with the existing integration when this organization already
-	//     holds it, including a reinstall of a disconnected one.
+	//   - ALREADY_EXISTS when another organization holds this installation, or
+	//     another connection to the integration has the id.
+	//   - OK with the existing connection when this organization already
+	//     holds the installation, including a reinstall of a disconnected one.
 	//
 	// Scope: `integration:write`
 	ConnectIntegration(ctx context.Context, in *ConnectIntegrationRequest, opts ...grpc.CallOption) (*ConnectIntegrationResponse, error)
@@ -121,10 +169,40 @@ func (c *integrationAPIClient) GetIntegration(ctx context.Context, in *GetIntegr
 	return out, nil
 }
 
-func (c *integrationAPIClient) DeleteIntegration(ctx context.Context, in *DeleteIntegrationRequest, opts ...grpc.CallOption) (*DeleteIntegrationResponse, error) {
+func (c *integrationAPIClient) ListConnections(ctx context.Context, in *ListConnectionsRequest, opts ...grpc.CallOption) (*ListConnectionsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteIntegrationResponse)
-	err := c.cc.Invoke(ctx, IntegrationAPI_DeleteIntegration_FullMethodName, in, out, cOpts...)
+	out := new(ListConnectionsResponse)
+	err := c.cc.Invoke(ctx, IntegrationAPI_ListConnections_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *integrationAPIClient) GetConnection(ctx context.Context, in *GetConnectionRequest, opts ...grpc.CallOption) (*GetConnectionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetConnectionResponse)
+	err := c.cc.Invoke(ctx, IntegrationAPI_GetConnection_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *integrationAPIClient) RenameConnection(ctx context.Context, in *RenameConnectionRequest, opts ...grpc.CallOption) (*RenameConnectionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RenameConnectionResponse)
+	err := c.cc.Invoke(ctx, IntegrationAPI_RenameConnection_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *integrationAPIClient) DeleteConnection(ctx context.Context, in *DeleteConnectionRequest, opts ...grpc.CallOption) (*DeleteConnectionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteConnectionResponse)
+	err := c.cc.Invoke(ctx, IntegrationAPI_DeleteConnection_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -155,64 +233,109 @@ func (c *integrationAPIClient) ConnectIntegration(ctx context.Context, in *Conne
 // All implementations should embed UnimplementedIntegrationAPIServer
 // for forward compatibility.
 //
-// IntegrationAPI lists and manages the integrations your organization
-// connects: one resource with a kind, a settings block per kind and a
-// status. An organization connects GitHub once, here; a project or
-// environment then names the integration and sets what it uses from it.
+// IntegrationAPI lists the outside services Admiral integrates with, and
+// manages the connections your organization holds to them.
 //
-// The GitHub kind is an installation of Admiral's own GitHub App. It holds no
-// credential of yours: Admiral's App key stays with Admiral, and the
-// installation is what GitHub lets Admiral do on your repositories. Only
-// the GitHub kind exists today.
+// An integration is a kind of outside service, such as
+// `integrations/github`. It is a read-only catalog entry, the same for every
+// organization. A connection is what your organization holds to one account
+// on that service, such as `integrations/github/connections/acme`, with a
+// settings block for its integration and a status. An organization connects
+// a GitHub account once, here, and a source then names the connection by
+// its `uid`.
 //
-// An installed kind connects in two steps. `InstallIntegration` returns the
-// vendor URL to open; the person installs Admiral's app there; the vendor
-// returns to Admiral with a code, and `ConnectIntegration` turns that
-// callback into the integration.
+// A connection's id defaults to the vendor account's login, and it can be
+// renamed with RenameConnection. Its `uid` addresses it too, as
+// `integrations/github/connections/int-01jd8x4q2m7a`, and never changes.
+//
+// The GitHub integration is Admiral's own GitHub App. A connection to it is
+// an installation of that App, and holds no credential of yours: Admiral's
+// App key stays with Admiral, and the installation is what GitHub lets
+// Admiral do on your repositories. GitHub is the only integration.
+//
+// An installed integration connects in two steps. `InstallIntegration`
+// returns the vendor URL to open, the person installs Admiral's app there,
+// the vendor returns to Admiral with a code, and `ConnectIntegration` turns
+// that callback into a connection.
 type IntegrationAPIServer interface {
-	// ListIntegrations pages through your organization's integrations, every
-	// status included.
+	// ListIntegrations pages through the integrations Admiral offers, ordered
+	// by id.
 	//
 	// Scope: `integration:read`
 	ListIntegrations(context.Context, *ListIntegrationsRequest) (*ListIntegrationsResponse, error)
-	// GetIntegration returns one integration by id.
+	// GetIntegration returns one integration by name.
+	//
+	//   - NOT_FOUND when Admiral offers no integration with that name.
 	//
 	// Scope: `integration:read`
 	GetIntegration(context.Context, *GetIntegrationRequest) (*GetIntegrationResponse, error)
-	// DeleteIntegration removes an integration. For the GitHub kind it also
-	// uninstalls Admiral's App from your GitHub account, so nothing is left
-	// installed that reaches nothing. A project or environment that named the
-	// integration keeps its reference and reports it missing.
+	// ListConnections pages through your organization's connections to one
+	// integration, every status included, ordered by name. A parent of
+	// `integrations/-` lists the connections to every integration.
+	//
+	// Scope: `integration:read`
+	ListConnections(context.Context, *ListConnectionsRequest) (*ListConnectionsResponse, error)
+	// GetConnection returns one connection by name.
+	//
+	//   - NOT_FOUND when no connection has that name.
+	//
+	// Scope: `integration:read`
+	GetConnection(context.Context, *GetConnectionRequest) (*GetConnectionResponse, error)
+	// RenameConnection gives a connection a new id. Its `uid` stays the same,
+	// so every source that names it keeps working. Afterwards the old name is
+	// not found, and a new connection may take the old id.
+	//
+	//   - ALREADY_EXISTS when another connection to the same integration has
+	//     the new id.
+	//   - ABORTED when `etag` is set and the connection changed since it was
+	//     read.
 	//
 	// Scope: `integration:write`
-	DeleteIntegration(context.Context, *DeleteIntegrationRequest) (*DeleteIntegrationResponse, error)
-	// InstallIntegration returns where to install Admiral's app of the given
-	// kind: the vendor URL to open in a browser, carrying a signed state that
-	// binds this organization, the calling user and the kind for ten minutes.
-	// Nothing is written until `ConnectIntegration`.
+	RenameConnection(context.Context, *RenameConnectionRequest) (*RenameConnectionResponse, error)
+	// DeleteConnection removes a connection. For the GitHub integration it
+	// also uninstalls Admiral's App from your GitHub account, so nothing is
+	// left installed that reaches nothing. A source that named the connection
+	// keeps its reference and reports it missing.
 	//
-	// For KIND_GITHUB the person must be an owner of the GitHub organization,
-	// since GitHub lets only an owner install an app that asks for
-	// organization permissions.
+	//   - ABORTED when `etag` is set and the connection changed since it was
+	//     read.
+	//
+	// Scope: `integration:write`
+	DeleteConnection(context.Context, *DeleteConnectionRequest) (*DeleteConnectionResponse, error)
+	// InstallIntegration returns where to install Admiral's app for the named
+	// integration: the vendor URL to open in a browser, carrying a signed
+	// state that binds this organization, the calling user and the
+	// integration for ten minutes. Nothing is written until
+	// `ConnectIntegration`.
+	//
+	// For `integrations/github` the person must be an owner of the GitHub
+	// organization, since GitHub lets only an owner install an app that asks
+	// for organization permissions.
+	//
+	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - INVALID_ARGUMENT when the integration is not installed through an
+	//     app.
 	//
 	// Scope: `integration:write`
 	InstallIntegration(context.Context, *InstallIntegrationRequest) (*InstallIntegrationResponse, error)
-	// ConnectIntegration turns the vendor's callback into an integration. The
-	// callback carries the state `InstallIntegration` issued, a single-use code
-	// the vendor issued for the user who installed, and for KIND_GITHUB the
-	// installation id. Admiral proves the installation is the user's before it
-	// binds it.
+	// ConnectIntegration turns the vendor's callback into a connection. The
+	// callback carries the state `InstallIntegration` issued, a single-use
+	// code the vendor issued for the user who installed, and for
+	// `integrations/github` the installation id. Admiral proves the
+	// installation is the user's before it binds it.
 	//
-	// The integration's name is the vendor account's login, lowercased.
+	// The connection's id is `connection_id` when it is set, and otherwise the
+	// vendor account's login, lowercased.
 	//
-	//   - INVALID_ARGUMENT when the callback variant does not match `kind`.
+	//   - INVALID_ARGUMENT when the callback variant does not match `parent`.
 	//   - FAILED_PRECONDITION when the state is invalid or expired, or the
 	//     vendor rejected the code. Install again.
 	//   - PERMISSION_DENIED when the state belongs to another organization or
 	//     user, or the installation is not the user's.
-	//   - ALREADY_EXISTS when another organization holds this installation.
-	//   - OK with the existing integration when this organization already
-	//     holds it, including a reinstall of a disconnected one.
+	//   - ALREADY_EXISTS when another organization holds this installation, or
+	//     another connection to the integration has the id.
+	//   - OK with the existing connection when this organization already
+	//     holds the installation, including a reinstall of a disconnected one.
 	//
 	// Scope: `integration:write`
 	ConnectIntegration(context.Context, *ConnectIntegrationRequest) (*ConnectIntegrationResponse, error)
@@ -231,8 +354,17 @@ func (UnimplementedIntegrationAPIServer) ListIntegrations(context.Context, *List
 func (UnimplementedIntegrationAPIServer) GetIntegration(context.Context, *GetIntegrationRequest) (*GetIntegrationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetIntegration not implemented")
 }
-func (UnimplementedIntegrationAPIServer) DeleteIntegration(context.Context, *DeleteIntegrationRequest) (*DeleteIntegrationResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteIntegration not implemented")
+func (UnimplementedIntegrationAPIServer) ListConnections(context.Context, *ListConnectionsRequest) (*ListConnectionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListConnections not implemented")
+}
+func (UnimplementedIntegrationAPIServer) GetConnection(context.Context, *GetConnectionRequest) (*GetConnectionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetConnection not implemented")
+}
+func (UnimplementedIntegrationAPIServer) RenameConnection(context.Context, *RenameConnectionRequest) (*RenameConnectionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RenameConnection not implemented")
+}
+func (UnimplementedIntegrationAPIServer) DeleteConnection(context.Context, *DeleteConnectionRequest) (*DeleteConnectionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteConnection not implemented")
 }
 func (UnimplementedIntegrationAPIServer) InstallIntegration(context.Context, *InstallIntegrationRequest) (*InstallIntegrationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method InstallIntegration not implemented")
@@ -296,20 +428,74 @@ func _IntegrationAPI_GetIntegration_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
-func _IntegrationAPI_DeleteIntegration_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteIntegrationRequest)
+func _IntegrationAPI_ListConnections_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListConnectionsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(IntegrationAPIServer).DeleteIntegration(ctx, in)
+		return srv.(IntegrationAPIServer).ListConnections(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: IntegrationAPI_DeleteIntegration_FullMethodName,
+		FullMethod: IntegrationAPI_ListConnections_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(IntegrationAPIServer).DeleteIntegration(ctx, req.(*DeleteIntegrationRequest))
+		return srv.(IntegrationAPIServer).ListConnections(ctx, req.(*ListConnectionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IntegrationAPI_GetConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IntegrationAPIServer).GetConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IntegrationAPI_GetConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IntegrationAPIServer).GetConnection(ctx, req.(*GetConnectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IntegrationAPI_RenameConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IntegrationAPIServer).RenameConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IntegrationAPI_RenameConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IntegrationAPIServer).RenameConnection(ctx, req.(*RenameConnectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IntegrationAPI_DeleteConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IntegrationAPIServer).DeleteConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IntegrationAPI_DeleteConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IntegrationAPIServer).DeleteConnection(ctx, req.(*DeleteConnectionRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -366,8 +552,20 @@ var IntegrationAPI_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _IntegrationAPI_GetIntegration_Handler,
 		},
 		{
-			MethodName: "DeleteIntegration",
-			Handler:    _IntegrationAPI_DeleteIntegration_Handler,
+			MethodName: "ListConnections",
+			Handler:    _IntegrationAPI_ListConnections_Handler,
+		},
+		{
+			MethodName: "GetConnection",
+			Handler:    _IntegrationAPI_GetConnection_Handler,
+		},
+		{
+			MethodName: "RenameConnection",
+			Handler:    _IntegrationAPI_RenameConnection_Handler,
+		},
+		{
+			MethodName: "DeleteConnection",
+			Handler:    _IntegrationAPI_DeleteConnection_Handler,
 		},
 		{
 			MethodName: "InstallIntegration",

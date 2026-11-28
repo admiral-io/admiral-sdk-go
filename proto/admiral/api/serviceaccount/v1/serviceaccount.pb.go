@@ -32,24 +32,35 @@ const (
 // get a token from.
 type ServiceAccount struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// `agt-`: the agent that runs as this service account. Empty for one that
-	// runs no agent.
-	AgentId string `protobuf:"bytes,2,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
-	// `iss-`: the issuer whose tokens it accepts. For an agent's, set when the
-	// agent enrolls; empty before. For one that runs no agent, set on create.
-	IssuerId string `protobuf:"bytes,3,opt,name=issuer_id,json=issuerId,proto3" json:"issuer_id,omitempty"`
+	// The service account's name, `serviceAccounts/{service_account}`, such as
+	// `serviceAccounts/ci-deployer`. An agent's takes the agent's id when it is
+	// made.
+	Name string `protobuf:"bytes,8,opt,name=name,proto3" json:"name,omitempty"`
+	// `sa-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the service account holds, and the `sub` of
+	// every token it signs in with.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// A label for people, such as "CI deployer". Optional; clients show the id
+	// when it is unset.
+	DisplayName *string `protobuf:"bytes,9,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// The `sub` a token must carry. For a Kubernetes service account,
 	// `system:serviceaccount:<namespace>:<name>`; for GitHub Actions,
 	// `repo:<owner>/<repo>:ref:refs/heads/<branch>` or
 	// `repo:<owner>/<repo>:environment:<name>`. For an agent's, recorded from
 	// its verified token when it enrolls; empty before. Fixed once set.
-	Subject    string                 `protobuf:"bytes,4,opt,name=subject,proto3" json:"subject,omitempty"`
+	Subject string `protobuf:"bytes,4,opt,name=subject,proto3" json:"subject,omitempty"`
+	// `iss-`: the issuer whose tokens it accepts. For an agent's, set when the
+	// agent enrolls; empty before. For one that runs no agent, set on create.
+	IssuerId string `protobuf:"bytes,3,opt,name=issuer_id,json=issuerId,proto3" json:"issuer_id,omitempty"`
+	// `agt-`: the agent that runs as this service account. Empty for one that
+	// runs no agent.
+	AgentId    string                 `protobuf:"bytes,2,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	EnrolledAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=enrolled_at,json=enrolledAt,proto3" json:"enrolled_at,omitempty"`
-	CreatedBy  *v1.ActorRef           `protobuf:"bytes,6,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	CreatedAt  *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	// An agent's takes the agent's name. Unique in the organization.
-	Name          string `protobuf:"bytes,8,opt,name=name,proto3" json:"name,omitempty"`
+	// Changes whenever the service account does. Send it back on rename or
+	// delete to refuse the change if someone else changed it first.
+	Etag          string                 `protobuf:"bytes,10,opt,name=etag,proto3" json:"etag,omitempty"`
+	CreatedBy     *v1.ActorRef           `protobuf:"bytes,6,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -84,23 +95,23 @@ func (*ServiceAccount) Descriptor() ([]byte, []int) {
 	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ServiceAccount) GetId() string {
+func (x *ServiceAccount) GetName() string {
 	if x != nil {
-		return x.Id
+		return x.Name
 	}
 	return ""
 }
 
-func (x *ServiceAccount) GetAgentId() string {
+func (x *ServiceAccount) GetUid() string {
 	if x != nil {
-		return x.AgentId
+		return x.Uid
 	}
 	return ""
 }
 
-func (x *ServiceAccount) GetIssuerId() string {
-	if x != nil {
-		return x.IssuerId
+func (x *ServiceAccount) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
@@ -112,11 +123,32 @@ func (x *ServiceAccount) GetSubject() string {
 	return ""
 }
 
+func (x *ServiceAccount) GetIssuerId() string {
+	if x != nil {
+		return x.IssuerId
+	}
+	return ""
+}
+
+func (x *ServiceAccount) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
 func (x *ServiceAccount) GetEnrolledAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.EnrolledAt
 	}
 	return nil
+}
+
+func (x *ServiceAccount) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
 }
 
 func (x *ServiceAccount) GetCreatedBy() *v1.ActorRef {
@@ -133,21 +165,20 @@ func (x *ServiceAccount) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *ServiceAccount) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 // Issuer is a set of keys Admiral accepts tokens from. A token must carry
 // this `iss`, be issued for Admiral as its audience, and verify against the
 // issuer's keys.
 type Issuer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// One made at enrollment is named after the agent that enrolled it.
+	// The issuer's name, `issuers/{issuer}`, such as `issuers/github-actions`.
+	// One made at enrollment takes the id of the agent that enrolled it.
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// `iss-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the issuer holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// A label for people, such as "GitHub Actions". Optional; clients show the
+	// id when it is unset.
+	DisplayName *string `protobuf:"bytes,11,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// The `iss` every token must carry, exactly, e.g.
 	// `https://token.actions.githubusercontent.com`. One made at enrollment
 	// takes it from the enrolling token. Fixed once set.
@@ -160,6 +191,9 @@ type Issuer struct {
 	// applied on their own: an admin accepts them with SetIssuerKeys.
 	PendingKeyIds []string               `protobuf:"bytes,7,rep,name=pending_key_ids,json=pendingKeyIds,proto3" json:"pending_key_ids,omitempty"`
 	PendingKeysAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=pending_keys_at,json=pendingKeysAt,proto3" json:"pending_keys_at,omitempty"`
+	// Changes whenever the issuer does. Send it back on rename or delete to
+	// refuse the change if someone else changed the issuer first.
+	Etag          string                 `protobuf:"bytes,12,opt,name=etag,proto3" json:"etag,omitempty"`
 	CreatedBy     *v1.ActorRef           `protobuf:"bytes,9,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -196,16 +230,23 @@ func (*Issuer) Descriptor() ([]byte, []int) {
 	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *Issuer) GetId() string {
+func (x *Issuer) GetName() string {
 	if x != nil {
-		return x.Id
+		return x.Name
 	}
 	return ""
 }
 
-func (x *Issuer) GetName() string {
+func (x *Issuer) GetUid() string {
 	if x != nil {
-		return x.Name
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *Issuer) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
@@ -250,6 +291,13 @@ func (x *Issuer) GetPendingKeysAt() *timestamppb.Timestamp {
 		return x.PendingKeysAt
 	}
 	return nil
+}
+
+func (x *Issuer) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
 }
 
 func (x *Issuer) GetCreatedBy() *v1.ActorRef {
@@ -375,10 +423,21 @@ func (*IssuerKeys_Reported_) isIssuerKeys_Source() {}
 
 type CreateServiceAccountRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The service account to create: `name`, `issuer_id` and `subject`.
+	// The new service account's id, the last segment of its name. Lowercase
+	// letters, digits and hyphens, starting with a letter and ending with a
+	// letter or digit, 1 to 63 characters. It may not have the shape of a uid
+	// (`sa-` and twelve characters).
+	ServiceAccountId string `protobuf:"bytes,2,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
+	// The service account to create: `issuer_id` and `subject`, and optionally
+	// `display_name`. Output-only fields and `name` are ignored.
 	ServiceAccount *ServiceAccount `protobuf:"bytes,1,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// A UUID the client generates once per create and sends again on every
+	// retry. A repeat within 24 hours returns the first result and creates
+	// nothing. The same id with a different request is refused with
+	// INVALID_ARGUMENT. Without one, every call creates.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateServiceAccountRequest) Reset() {
@@ -411,11 +470,25 @@ func (*CreateServiceAccountRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{3}
 }
 
+func (x *CreateServiceAccountRequest) GetServiceAccountId() string {
+	if x != nil {
+		return x.ServiceAccountId
+	}
+	return ""
+}
+
 func (x *CreateServiceAccountRequest) GetServiceAccount() *ServiceAccount {
 	if x != nil {
 		return x.ServiceAccount
 	}
 	return nil
+}
+
+func (x *CreateServiceAccountRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
 }
 
 type CreateServiceAccountResponse struct {
@@ -463,10 +536,11 @@ func (x *CreateServiceAccountResponse) GetServiceAccount() *ServiceAccount {
 }
 
 type GetServiceAccountRequest struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	ServiceAccountId string                 `protobuf:"bytes,1,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The service account's name, by its id or its uid.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetServiceAccountRequest) Reset() {
@@ -499,9 +573,9 @@ func (*GetServiceAccountRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *GetServiceAccountRequest) GetServiceAccountId() string {
+func (x *GetServiceAccountRequest) GetName() string {
 	if x != nil {
-		return x.ServiceAccountId
+		return x.Name
 	}
 	return ""
 }
@@ -551,17 +625,18 @@ func (x *GetServiceAccountResponse) GetServiceAccount() *ServiceAccount {
 }
 
 type ListServiceAccountsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL.
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields are `issuer_id`, the
+	// service accounts that trust that issuer, and `agent_id`, the one that
+	// agent runs as. Both take a uid.
 	//
-	// Filterable fields:
-	//   - `issuer_id`: service accounts that trust this issuer.
-	//   - `agent_id`: the service account this agent runs as.
+	// Example: `issuer_id = "iss-4m8q2x7k1p9c"`
 	//
-	// Example: `field['issuer_id'] = 'iss-4m8q2x7k1p9c'`
+	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
+	// them by uid in one call.
 	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
-	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -596,13 +671,6 @@ func (*ListServiceAccountsRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *ListServiceAccountsRequest) GetFilter() string {
-	if x != nil {
-		return x.Filter
-	}
-	return ""
-}
-
 func (x *ListServiceAccountsRequest) GetPageSize() int32 {
 	if x != nil {
 		return x.PageSize
@@ -613,6 +681,13 @@ func (x *ListServiceAccountsRequest) GetPageSize() int32 {
 func (x *ListServiceAccountsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListServiceAccountsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
 	}
 	return ""
 }
@@ -669,16 +744,130 @@ func (x *ListServiceAccountsResponse) GetNextPageToken() string {
 	return ""
 }
 
+type RenameServiceAccountRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The service account's current name, by its id or its uid.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The new id, under the same rules as CreateServiceAccount's
+	// `service_account_id`.
+	ServiceAccountId string `protobuf:"bytes,2,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
+	// When set, the rename is refused unless it matches the service account's
+	// current etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameServiceAccountRequest) Reset() {
+	*x = RenameServiceAccountRequest{}
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameServiceAccountRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameServiceAccountRequest) ProtoMessage() {}
+
+func (x *RenameServiceAccountRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameServiceAccountRequest.ProtoReflect.Descriptor instead.
+func (*RenameServiceAccountRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *RenameServiceAccountRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RenameServiceAccountRequest) GetServiceAccountId() string {
+	if x != nil {
+		return x.ServiceAccountId
+	}
+	return ""
+}
+
+func (x *RenameServiceAccountRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type RenameServiceAccountResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The service account under its new name.
+	ServiceAccount *ServiceAccount `protobuf:"bytes,1,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RenameServiceAccountResponse) Reset() {
+	*x = RenameServiceAccountResponse{}
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameServiceAccountResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameServiceAccountResponse) ProtoMessage() {}
+
+func (x *RenameServiceAccountResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameServiceAccountResponse.ProtoReflect.Descriptor instead.
+func (*RenameServiceAccountResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *RenameServiceAccountResponse) GetServiceAccount() *ServiceAccount {
+	if x != nil {
+		return x.ServiceAccount
+	}
+	return nil
+}
+
 type DeleteServiceAccountRequest struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	ServiceAccountId string                 `protobuf:"bytes,1,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The service account's name, by its id or its uid.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// When set, the delete is refused unless it matches the service account's
+	// current etag.
+	Etag          string `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeleteServiceAccountRequest) Reset() {
 	*x = DeleteServiceAccountRequest{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[9]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -690,7 +879,7 @@ func (x *DeleteServiceAccountRequest) String() string {
 func (*DeleteServiceAccountRequest) ProtoMessage() {}
 
 func (x *DeleteServiceAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[9]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -703,12 +892,19 @@ func (x *DeleteServiceAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteServiceAccountRequest.ProtoReflect.Descriptor instead.
 func (*DeleteServiceAccountRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{9}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *DeleteServiceAccountRequest) GetServiceAccountId() string {
+func (x *DeleteServiceAccountRequest) GetName() string {
 	if x != nil {
-		return x.ServiceAccountId
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteServiceAccountRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
 	}
 	return ""
 }
@@ -721,7 +917,7 @@ type DeleteServiceAccountResponse struct {
 
 func (x *DeleteServiceAccountResponse) Reset() {
 	*x = DeleteServiceAccountResponse{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[10]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -733,7 +929,7 @@ func (x *DeleteServiceAccountResponse) String() string {
 func (*DeleteServiceAccountResponse) ProtoMessage() {}
 
 func (x *DeleteServiceAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[10]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -746,20 +942,31 @@ func (x *DeleteServiceAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteServiceAccountResponse.ProtoReflect.Descriptor instead.
 func (*DeleteServiceAccountResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{10}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{12}
 }
 
 type CreateIssuerRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The issuer to create: `name`, `iss` and `keys`.
-	Issuer        *Issuer `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	// The new issuer's id, the last segment of its name. Lowercase letters,
+	// digits and hyphens, starting with a letter and ending with a letter or
+	// digit, 1 to 63 characters. It may not have the shape of a uid (`iss-` and
+	// twelve characters).
+	IssuerId string `protobuf:"bytes,2,opt,name=issuer_id,json=issuerId,proto3" json:"issuer_id,omitempty"`
+	// The issuer to create: `iss` and `keys`, and optionally `display_name`.
+	// Output-only fields and `name` are ignored.
+	Issuer *Issuer `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	// A UUID the client generates once per create and sends again on every
+	// retry. A repeat within 24 hours returns the first result and creates
+	// nothing. The same id with a different request is refused with
+	// INVALID_ARGUMENT. Without one, every call creates.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateIssuerRequest) Reset() {
 	*x = CreateIssuerRequest{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[11]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -771,7 +978,7 @@ func (x *CreateIssuerRequest) String() string {
 func (*CreateIssuerRequest) ProtoMessage() {}
 
 func (x *CreateIssuerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[11]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -784,7 +991,14 @@ func (x *CreateIssuerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateIssuerRequest.ProtoReflect.Descriptor instead.
 func (*CreateIssuerRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{11}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CreateIssuerRequest) GetIssuerId() string {
+	if x != nil {
+		return x.IssuerId
+	}
+	return ""
 }
 
 func (x *CreateIssuerRequest) GetIssuer() *Issuer {
@@ -792,6 +1006,13 @@ func (x *CreateIssuerRequest) GetIssuer() *Issuer {
 		return x.Issuer
 	}
 	return nil
+}
+
+func (x *CreateIssuerRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
 }
 
 type CreateIssuerResponse struct {
@@ -803,7 +1024,7 @@ type CreateIssuerResponse struct {
 
 func (x *CreateIssuerResponse) Reset() {
 	*x = CreateIssuerResponse{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[12]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -815,7 +1036,7 @@ func (x *CreateIssuerResponse) String() string {
 func (*CreateIssuerResponse) ProtoMessage() {}
 
 func (x *CreateIssuerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[12]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -828,7 +1049,7 @@ func (x *CreateIssuerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateIssuerResponse.ProtoReflect.Descriptor instead.
 func (*CreateIssuerResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{12}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CreateIssuerResponse) GetIssuer() *Issuer {
@@ -839,15 +1060,16 @@ func (x *CreateIssuerResponse) GetIssuer() *Issuer {
 }
 
 type GetIssuerRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	IssuerId      string                 `protobuf:"bytes,1,opt,name=issuer_id,json=issuerId,proto3" json:"issuer_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The issuer's name, by its id or its uid.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetIssuerRequest) Reset() {
 	*x = GetIssuerRequest{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[13]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -859,7 +1081,7 @@ func (x *GetIssuerRequest) String() string {
 func (*GetIssuerRequest) ProtoMessage() {}
 
 func (x *GetIssuerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[13]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -872,12 +1094,12 @@ func (x *GetIssuerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIssuerRequest.ProtoReflect.Descriptor instead.
 func (*GetIssuerRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{13}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *GetIssuerRequest) GetIssuerId() string {
+func (x *GetIssuerRequest) GetName() string {
 	if x != nil {
-		return x.IssuerId
+		return x.Name
 	}
 	return ""
 }
@@ -891,7 +1113,7 @@ type GetIssuerResponse struct {
 
 func (x *GetIssuerResponse) Reset() {
 	*x = GetIssuerResponse{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[14]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -903,7 +1125,7 @@ func (x *GetIssuerResponse) String() string {
 func (*GetIssuerResponse) ProtoMessage() {}
 
 func (x *GetIssuerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[14]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -916,7 +1138,7 @@ func (x *GetIssuerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIssuerResponse.ProtoReflect.Descriptor instead.
 func (*GetIssuerResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{14}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetIssuerResponse) GetIssuer() *Issuer {
@@ -927,23 +1149,23 @@ func (x *GetIssuerResponse) GetIssuer() *Issuer {
 }
 
 type ListIssuersRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL.
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. The filterable field is `name`.
 	//
-	// Filterable fields:
-	//   - `name`: filter by issuer name.
+	// Example: `name = "issuers/github-actions"`
 	//
-	// Example: `field['name'] = 'dev'`
+	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
+	// them by uid in one call.
 	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
-	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListIssuersRequest) Reset() {
 	*x = ListIssuersRequest{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[15]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -955,7 +1177,7 @@ func (x *ListIssuersRequest) String() string {
 func (*ListIssuersRequest) ProtoMessage() {}
 
 func (x *ListIssuersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[15]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -968,14 +1190,7 @@ func (x *ListIssuersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIssuersRequest.ProtoReflect.Descriptor instead.
 func (*ListIssuersRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *ListIssuersRequest) GetFilter() string {
-	if x != nil {
-		return x.Filter
-	}
-	return ""
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListIssuersRequest) GetPageSize() int32 {
@@ -992,6 +1207,13 @@ func (x *ListIssuersRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListIssuersRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
 type ListIssuersResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Issuers       []*Issuer              `protobuf:"bytes,1,rep,name=issuers,proto3" json:"issuers,omitempty"`
@@ -1002,7 +1224,7 @@ type ListIssuersResponse struct {
 
 func (x *ListIssuersResponse) Reset() {
 	*x = ListIssuersResponse{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[16]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1014,7 +1236,7 @@ func (x *ListIssuersResponse) String() string {
 func (*ListIssuersResponse) ProtoMessage() {}
 
 func (x *ListIssuersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[16]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1027,7 +1249,7 @@ func (x *ListIssuersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIssuersResponse.ProtoReflect.Descriptor instead.
 func (*ListIssuersResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{16}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListIssuersResponse) GetIssuers() []*Issuer {
@@ -1045,8 +1267,9 @@ func (x *ListIssuersResponse) GetNextPageToken() string {
 }
 
 type SetIssuerKeysRequest struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	IssuerId string                 `protobuf:"bytes,1,opt,name=issuer_id,json=issuerId,proto3" json:"issuer_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The issuer's name, by its id or its uid.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Types that are valid to be assigned to Change:
 	//
 	//	*SetIssuerKeysRequest_Keys
@@ -1058,7 +1281,7 @@ type SetIssuerKeysRequest struct {
 
 func (x *SetIssuerKeysRequest) Reset() {
 	*x = SetIssuerKeysRequest{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[17]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1070,7 +1293,7 @@ func (x *SetIssuerKeysRequest) String() string {
 func (*SetIssuerKeysRequest) ProtoMessage() {}
 
 func (x *SetIssuerKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[17]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1083,12 +1306,12 @@ func (x *SetIssuerKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetIssuerKeysRequest.ProtoReflect.Descriptor instead.
 func (*SetIssuerKeysRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{17}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *SetIssuerKeysRequest) GetIssuerId() string {
+func (x *SetIssuerKeysRequest) GetName() string {
 	if x != nil {
-		return x.IssuerId
+		return x.Name
 	}
 	return ""
 }
@@ -1146,7 +1369,7 @@ type SetIssuerKeysResponse struct {
 
 func (x *SetIssuerKeysResponse) Reset() {
 	*x = SetIssuerKeysResponse{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[18]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1158,7 +1381,7 @@ func (x *SetIssuerKeysResponse) String() string {
 func (*SetIssuerKeysResponse) ProtoMessage() {}
 
 func (x *SetIssuerKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[18]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1171,7 +1394,7 @@ func (x *SetIssuerKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetIssuerKeysResponse.ProtoReflect.Descriptor instead.
 func (*SetIssuerKeysResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{18}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SetIssuerKeysResponse) GetIssuer() *Issuer {
@@ -1181,16 +1404,129 @@ func (x *SetIssuerKeysResponse) GetIssuer() *Issuer {
 	return nil
 }
 
+type RenameIssuerRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The issuer's current name, by its id or its uid.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The new id, under the same rules as CreateIssuer's `issuer_id`.
+	IssuerId string `protobuf:"bytes,2,opt,name=issuer_id,json=issuerId,proto3" json:"issuer_id,omitempty"`
+	// When set, the rename is refused unless it matches the issuer's current
+	// etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameIssuerRequest) Reset() {
+	*x = RenameIssuerRequest{}
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameIssuerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameIssuerRequest) ProtoMessage() {}
+
+func (x *RenameIssuerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameIssuerRequest.ProtoReflect.Descriptor instead.
+func (*RenameIssuerRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *RenameIssuerRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RenameIssuerRequest) GetIssuerId() string {
+	if x != nil {
+		return x.IssuerId
+	}
+	return ""
+}
+
+func (x *RenameIssuerRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type RenameIssuerResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The issuer under its new name.
+	Issuer        *Issuer `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameIssuerResponse) Reset() {
+	*x = RenameIssuerResponse{}
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameIssuerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameIssuerResponse) ProtoMessage() {}
+
+func (x *RenameIssuerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameIssuerResponse.ProtoReflect.Descriptor instead.
+func (*RenameIssuerResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *RenameIssuerResponse) GetIssuer() *Issuer {
+	if x != nil {
+		return x.Issuer
+	}
+	return nil
+}
+
 type DeleteIssuerRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	IssuerId      string                 `protobuf:"bytes,1,opt,name=issuer_id,json=issuerId,proto3" json:"issuer_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The issuer's name, by its id or its uid.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// When set, the delete is refused unless it matches the issuer's current
+	// etag.
+	Etag          string `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeleteIssuerRequest) Reset() {
 	*x = DeleteIssuerRequest{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[19]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1202,7 +1538,7 @@ func (x *DeleteIssuerRequest) String() string {
 func (*DeleteIssuerRequest) ProtoMessage() {}
 
 func (x *DeleteIssuerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[19]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1215,12 +1551,19 @@ func (x *DeleteIssuerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteIssuerRequest.ProtoReflect.Descriptor instead.
 func (*DeleteIssuerRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{19}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{23}
 }
 
-func (x *DeleteIssuerRequest) GetIssuerId() string {
+func (x *DeleteIssuerRequest) GetName() string {
 	if x != nil {
-		return x.IssuerId
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteIssuerRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
 	}
 	return ""
 }
@@ -1233,7 +1576,7 @@ type DeleteIssuerResponse struct {
 
 func (x *DeleteIssuerResponse) Reset() {
 	*x = DeleteIssuerResponse{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[20]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1245,7 +1588,7 @@ func (x *DeleteIssuerResponse) String() string {
 func (*DeleteIssuerResponse) ProtoMessage() {}
 
 func (x *DeleteIssuerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[20]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1258,7 +1601,7 @@ func (x *DeleteIssuerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteIssuerResponse.ProtoReflect.Descriptor instead.
 func (*DeleteIssuerResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{20}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{24}
 }
 
 // Reported marks keys the agents that trust the issuer report from inside
@@ -1271,7 +1614,7 @@ type IssuerKeys_Reported struct {
 
 func (x *IssuerKeys_Reported) Reset() {
 	*x = IssuerKeys_Reported{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[21]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1283,7 +1626,7 @@ func (x *IssuerKeys_Reported) String() string {
 func (*IssuerKeys_Reported) ProtoMessage() {}
 
 func (x *IssuerKeys_Reported) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[21]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1308,7 +1651,7 @@ type SetIssuerKeysRequest_AcceptPending struct {
 
 func (x *SetIssuerKeysRequest_AcceptPending) Reset() {
 	*x = SetIssuerKeysRequest_AcceptPending{}
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[22]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1320,7 +1663,7 @@ func (x *SetIssuerKeysRequest_AcceptPending) String() string {
 func (*SetIssuerKeysRequest_AcceptPending) ProtoMessage() {}
 
 func (x *SetIssuerKeysRequest_AcceptPending) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[22]
+	mi := &file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1333,40 +1676,49 @@ func (x *SetIssuerKeysRequest_AcceptPending) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use SetIssuerKeysRequest_AcceptPending.ProtoReflect.Descriptor instead.
 func (*SetIssuerKeysRequest_AcceptPending) Descriptor() ([]byte, []int) {
-	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{17, 0}
+	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{19, 0}
 }
 
 var File_admiral_api_serviceaccount_v1_serviceaccount_proto protoreflect.FileDescriptor
 
 const file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc = "" +
 	"\n" +
-	"2admiral/api/serviceaccount/v1/serviceaccount.proto\x12\x1dadmiral.api.serviceaccount.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc5\x03\n" +
-	"\x0eServiceAccount\x12+\n" +
-	"\x02id\x18\x01 \x01(\tB\x1b\xe0A\x03\xbaH\x15\xd8\x01\x01r\x102\x0e^sa-[0-9a-z]+$R\x02id\x12\x1e\n" +
-	"\bagent_id\x18\x02 \x01(\tB\x03\xe0A\x03R\aagentId\x129\n" +
-	"\tissuer_id\x18\x03 \x01(\tB\x1c\xe0A\x05\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\bissuerId\x12%\n" +
-	"\asubject\x18\x04 \x01(\tB\v\xe0A\x05\xbaH\x05r\x03\x18\x80\x04R\asubject\x12@\n" +
+	"2admiral/api/serviceaccount/v1/serviceaccount.proto\x12\x1dadmiral.api.serviceaccount.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x98\x05\n" +
+	"\x0eServiceAccount\x12R\n" +
+	"\x04name\x18\b \x01(\tB>\xe0A\b\xbaH8\xd8\x01\x01r321^serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12-\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1b\xe0A\x03\xbaH\x15\xd8\x01\x01r\x102\x0e^sa-[0-9a-z]+$R\x03uid\x120\n" +
+	"\fdisplay_name\x18\t \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12%\n" +
+	"\asubject\x18\x04 \x01(\tB\v\xe0A\x05\xbaH\x05r\x03\x18\x80\x04R\asubject\x129\n" +
+	"\tissuer_id\x18\x03 \x01(\tB\x1c\xe0A\x05\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\bissuerId\x12\x1e\n" +
+	"\bagent_id\x18\x02 \x01(\tB\x03\xe0A\x03R\aagentId\x12@\n" +
 	"\venrolled_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"enrolledAt\x12?\n" +
+	"enrolledAt\x12\x17\n" +
+	"\x04etag\x18\n" +
+	" \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +
 	"\n" +
 	"created_by\x18\x06 \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
 	"\n" +
-	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12A\n" +
-	"\x04name\x18\b \x01(\tB-\xe0A\x05\xbaH'r%\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"\xbc\x04\n" +
-	"\x06Issuer\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\x02id\x12>\n" +
-	"\x04name\x18\x02 \x01(\tB*\xbaH'r%\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x1f\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt:b\xeaA_\n" +
+	"\x19admiral.io/ServiceAccount\x12!serviceAccounts/{service_account}*\x0fserviceAccounts2\x0eserviceAccountB\x0f\n" +
+	"\r_display_name\"\xe1\x05\n" +
+	"\x06Issuer\x12J\n" +
+	"\x04name\x18\x02 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\x03uid\x120\n" +
+	"\fdisplay_name\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12\x1f\n" +
 	"\x03iss\x18\x03 \x01(\tB\r\xe0A\x05\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03iss\x12E\n" +
 	"\x04keys\x18\x04 \x01(\v2).admiral.api.serviceaccount.v1.IssuerKeysB\x06\xbaH\x03\xc8\x01\x01R\x04keys\x12\x1c\n" +
 	"\akey_ids\x18\x05 \x03(\tB\x03\xe0A\x03R\x06keyIds\x12G\n" +
 	"\x0fkeys_updated_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\rkeysUpdatedAt\x12+\n" +
 	"\x0fpending_key_ids\x18\a \x03(\tB\x03\xe0A\x03R\rpendingKeyIds\x12G\n" +
-	"\x0fpending_keys_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\rpendingKeysAt\x12?\n" +
+	"\x0fpending_keys_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\rpendingKeysAt\x12\x17\n" +
+	"\x04etag\x18\f \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +
 	"\n" +
 	"created_by\x18\t \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
 	"\n" +
 	"created_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\"\xd2\x01\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt:9\xeaA6\n" +
+	"\x11admiral.io/Issuer\x12\x10issuers/{issuer}*\aissuers2\x06issuerB\x0f\n" +
+	"\r_display_name\"\xd2\x01\n" +
 	"\n" +
 	"IssuerKeys\x122\n" +
 	"\bjwks_uri\x18\x01 \x01(\tB\x15\xbaH\x12r\x10\x18\x80\x10:\bhttps://\x88\x01\x01H\x00R\ajwksUri\x12!\n" +
@@ -1374,84 +1726,124 @@ const file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc = "" +
 	"\breported\x18\x03 \x01(\v22.admiral.api.serviceaccount.v1.IssuerKeys.ReportedH\x00R\breported\x1a\n" +
 	"\n" +
 	"\bReportedB\x0f\n" +
-	"\x06source\x12\x05\xbaH\x02\b\x01\"\x91\x02\n" +
-	"\x1bCreateServiceAccountRequest\x12\xf1\x01\n" +
-	"\x0fservice_account\x18\x01 \x01(\v2-.admiral.api.serviceaccount.v1.ServiceAccountB\x98\x01\xe0A\x02\xbaH\x91\x01\xba\x01\x8a\x01\n" +
-	"\x1fcreate_service_account.identity\x12(name, issuer_id and subject are required\x1a=this.name != '' && this.issuer_id != '' && this.subject != ''\xc8\x01\x01R\x0eserviceAccount\"v\n" +
+	"\x06source\x12\x05\xbaH\x02\b\x01\"\xed\x04\n" +
+	"\x1bCreateServiceAccountRequest\x12\xd8\x01\n" +
+	"\x12service_account_id\x18\x02 \x01(\tB\xa9\x01\xe0A\x02\xbaH\xa2\x01\xba\x01v\n" +
+	"\x1aservice_account_id.not_uid\x124a service account id may not have the shape of a uid\x1a\"!this.matches('^sa-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x10serviceAccountId\x12\xd5\x01\n" +
+	"\x0fservice_account\x18\x01 \x01(\v2-.admiral.api.serviceaccount.v1.ServiceAccountB}\xe0A\x02\xbaHw\xba\x01q\n" +
+	"\x1fcreate_service_account.identity\x12\"issuer_id and subject are required\x1a*this.issuer_id != '' && this.subject != ''\xc8\x01\x01R\x0eserviceAccount\x12\x9a\x01\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestId\"v\n" +
 	"\x1cCreateServiceAccountResponse\x12V\n" +
-	"\x0fservice_account\x18\x01 \x01(\v2-.admiral.api.serviceaccount.v1.ServiceAccountR\x0eserviceAccount\"b\n" +
-	"\x18GetServiceAccountRequest\x12F\n" +
-	"\x12service_account_id\x18\x01 \x01(\tB\x18\xe0A\x02\xbaH\x12r\x102\x0e^sa-[0-9a-z]+$R\x10serviceAccountId\"s\n" +
+	"\x0fservice_account\x18\x01 \x01(\v2-.admiral.api.serviceaccount.v1.ServiceAccountR\x0eserviceAccount\"\x89\x01\n" +
+	"\x18GetServiceAccountRequest\x12m\n" +
+	"\x04name\x18\x01 \x01(\tBY\xe0A\x02\xfaA\x1b\n" +
+	"\x19admiral.io/ServiceAccount\xbaH5r321^serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"s\n" +
 	"\x19GetServiceAccountResponse\x12V\n" +
 	"\x0fservice_account\x18\x01 \x01(\v2-.admiral.api.serviceaccount.v1.ServiceAccountR\x0eserviceAccount\"\x85\x01\n" +
-	"\x1aListServiceAccountsRequest\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	"\x1aListServiceAccountsRequest\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"\x9f\x01\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"\x9f\x01\n" +
 	"\x1bListServiceAccountsResponse\x12X\n" +
 	"\x10service_accounts\x18\x01 \x03(\v2-.admiral.api.serviceaccount.v1.ServiceAccountR\x0fserviceAccounts\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"e\n" +
-	"\x1bDeleteServiceAccountRequest\x12F\n" +
-	"\x12service_account_id\x18\x01 \x01(\tB\x18\xe0A\x02\xbaH\x12r\x102\x0e^sa-[0-9a-z]+$R\x10serviceAccountId\"\x1e\n" +
-	"\x1cDeleteServiceAccountResponse\"\xea\x01\n" +
-	"\x13CreateIssuerRequest\x12H\n" +
-	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x06issuer:\x88\x01\xbaH\x84\x01\x1a\x81\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xfb\x02\n" +
+	"\x1bRenameServiceAccountRequest\x12m\n" +
+	"\x04name\x18\x01 \x01(\tBY\xe0A\x02\xfaA\x1b\n" +
+	"\x19admiral.io/ServiceAccount\xbaH5r321^serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xd8\x01\n" +
+	"\x12service_account_id\x18\x02 \x01(\tB\xa9\x01\xe0A\x02\xbaH\xa2\x01\xba\x01v\n" +
+	"\x1aservice_account_id.not_uid\x124a service account id may not have the shape of a uid\x1a\"!this.matches('^sa-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x10serviceAccountId\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\"v\n" +
+	"\x1cRenameServiceAccountResponse\x12V\n" +
+	"\x0fservice_account\x18\x01 \x01(\v2-.admiral.api.serviceaccount.v1.ServiceAccountR\x0eserviceAccount\"\xa0\x01\n" +
+	"\x1bDeleteServiceAccountRequest\x12m\n" +
+	"\x04name\x18\x01 \x01(\tBY\xe0A\x02\xfaA\x1b\n" +
+	"\x19admiral.io/ServiceAccount\xbaH5r321^serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x1e\n" +
+	"\x1cDeleteServiceAccountResponse\"\xc1\x04\n" +
+	"\x13CreateIssuerRequest\x12\xb7\x01\n" +
+	"\tissuer_id\x18\x02 \x01(\tB\x99\x01\xe0A\x02\xbaH\x92\x01\xba\x01f\n" +
+	"\x11issuer_id.not_uid\x12,an issuer id may not have the shape of a uid\x1a#!this.matches('^iss-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\bissuerId\x12H\n" +
+	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x06issuer\x12\x9a\x01\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestId:\x88\x01\xbaH\x84\x01\x1a\x81\x01\n" +
 	"\x12create_issuer.keys\x12Jkeys must be a jwks_uri or a jwks; reported keys come only from enrollment\x1a\x1f!has(this.issuer.keys.reported)\"U\n" +
 	"\x14CreateIssuerResponse\x12=\n" +
-	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"J\n" +
-	"\x10GetIssuerRequest\x126\n" +
-	"\tissuer_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^iss-[0-9a-z]+$R\bissuerId\"R\n" +
+	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"q\n" +
+	"\x10GetIssuerRequest\x12]\n" +
+	"\x04name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Issuer\xbaH-r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"R\n" +
 	"\x11GetIssuerResponse\x12=\n" +
 	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"}\n" +
-	"\x12ListIssuersRequest\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	"\x12ListIssuersRequest\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"~\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"~\n" +
 	"\x13ListIssuersResponse\x12?\n" +
 	"\aissuers\x18\x01 \x03(\v2%.admiral.api.serviceaccount.v1.IssuerR\aissuers\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9d\x02\n" +
-	"\x14SetIssuerKeysRequest\x126\n" +
-	"\tissuer_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^iss-[0-9a-z]+$R\bissuerId\x12?\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc4\x02\n" +
+	"\x14SetIssuerKeysRequest\x12]\n" +
+	"\x04name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Issuer\xbaH-r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12?\n" +
 	"\x04keys\x18\x02 \x01(\v2).admiral.api.serviceaccount.v1.IssuerKeysH\x00R\x04keys\x12j\n" +
 	"\x0eaccept_pending\x18\x03 \x01(\v2A.admiral.api.serviceaccount.v1.SetIssuerKeysRequest.AcceptPendingH\x00R\racceptPending\x1a\x0f\n" +
 	"\rAcceptPendingB\x0f\n" +
 	"\x06change\x12\x05\xbaH\x02\b\x01\"V\n" +
 	"\x15SetIssuerKeysResponse\x12=\n" +
-	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"M\n" +
-	"\x13DeleteIssuerRequest\x126\n" +
-	"\tissuer_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^iss-[0-9a-z]+$R\bissuerId\"\x16\n" +
-	"\x14DeleteIssuerResponse2\x95\b\n" +
-	"\x11ServiceAccountAPI\x12\xf9\x01\n" +
-	"\x14CreateServiceAccount\x12:.admiral.api.serviceaccount.v1.CreateServiceAccountRequest\x1a;.admiral.api.serviceaccount.v1.CreateServiceAccountResponse\"h\xbaG,\n" +
+	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"\xc2\x02\n" +
+	"\x13RenameIssuerRequest\x12]\n" +
+	"\x04name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Issuer\xbaH-r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xb7\x01\n" +
+	"\tissuer_id\x18\x02 \x01(\tB\x99\x01\xe0A\x02\xbaH\x92\x01\xba\x01f\n" +
+	"\x11issuer_id.not_uid\x12,an issuer id may not have the shape of a uid\x1a#!this.matches('^iss-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\bissuerId\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\"U\n" +
+	"\x14RenameIssuerResponse\x12=\n" +
+	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"\x88\x01\n" +
+	"\x13DeleteIssuerRequest\x12]\n" +
+	"\x04name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Issuer\xbaH-r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x16\n" +
+	"\x14DeleteIssuerResponse2\x92\n" +
+	"\n" +
+	"\x11ServiceAccountAPI\x12\x86\x02\n" +
+	"\x14CreateServiceAccount\x12:.admiral.api.serviceaccount.v1.CreateServiceAccountRequest\x1a;.admiral.api.serviceaccount.v1.CreateServiceAccountResponse\"u\xbaG,\n" +
 	"\x10Service Accounts\x12\x18Create a service account\xa2\x97$\x16\n" +
-	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/service-accounts\x12\x83\x02\n" +
-	"\x11GetServiceAccount\x127.admiral.api.serviceaccount.v1.GetServiceAccountRequest\x1a8.admiral.api.serviceaccount.v1.GetServiceAccountResponse\"{\xbaG.\n" +
+	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02&:\x0fservice_account\"\x13/v1/serviceAccounts\x12\xf6\x01\n" +
+	"\x11GetServiceAccount\x127.admiral.api.serviceaccount.v1.GetServiceAccountRequest\x1a8.admiral.api.serviceaccount.v1.GetServiceAccountResponse\"n\xbaG.\n" +
 	"\x10Service Accounts\x12\x1aRetrieve a service account\xa2\x97$\x15\n" +
-	"\x13serviceaccount:read\x82\xd3\xe4\x93\x02+\x12)/v1/service-accounts/{service_account_id}\x12\xef\x01\n" +
-	"\x13ListServiceAccounts\x129.admiral.api.serviceaccount.v1.ListServiceAccountsRequest\x1a:.admiral.api.serviceaccount.v1.ListServiceAccountsResponse\"a\xbaG)\n" +
+	"\x13serviceaccount:read\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/{name=serviceAccounts/*}\x12\xee\x01\n" +
+	"\x13ListServiceAccounts\x129.admiral.api.serviceaccount.v1.ListServiceAccountsRequest\x1a:.admiral.api.serviceaccount.v1.ListServiceAccountsResponse\"`\xbaG)\n" +
 	"\x10Service Accounts\x12\x15List service accounts\xa2\x97$\x15\n" +
-	"\x13serviceaccount:read\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/service-accounts\x12\x8b\x02\n" +
-	"\x14DeleteServiceAccount\x12:.admiral.api.serviceaccount.v1.DeleteServiceAccountRequest\x1a;.admiral.api.serviceaccount.v1.DeleteServiceAccountResponse\"z\xbaG,\n" +
+	"\x13serviceaccount:read\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/serviceAccounts\x12\x88\x02\n" +
+	"\x14RenameServiceAccount\x12:.admiral.api.serviceaccount.v1.RenameServiceAccountRequest\x1a;.admiral.api.serviceaccount.v1.RenameServiceAccountResponse\"w\xbaG,\n" +
+	"\x10Service Accounts\x12\x18Rename a service account\xa2\x97$\x16\n" +
+	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/{name=serviceAccounts/*}/rename\x12\xfe\x01\n" +
+	"\x14DeleteServiceAccount\x12:.admiral.api.serviceaccount.v1.DeleteServiceAccountRequest\x1a;.admiral.api.serviceaccount.v1.DeleteServiceAccountResponse\"m\xbaG,\n" +
 	"\x10Service Accounts\x12\x18Delete a service account\xa2\x97$\x16\n" +
-	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02+*)/v1/service-accounts/{service_account_id}2\x96\b\n" +
-	"\tIssuerAPI\x12\xc9\x01\n" +
-	"\fCreateIssuer\x122.admiral.api.serviceaccount.v1.CreateIssuerRequest\x1a3.admiral.api.serviceaccount.v1.CreateIssuerResponse\"P\xbaG\x1d\n" +
+	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02\x1e*\x1c/v1/{name=serviceAccounts/*}2\xf0\t\n" +
+	"\tIssuerAPI\x12\xce\x01\n" +
+	"\fCreateIssuer\x122.admiral.api.serviceaccount.v1.CreateIssuerRequest\x1a3.admiral.api.serviceaccount.v1.CreateIssuerResponse\"U\xbaG\x1d\n" +
 	"\aIssuers\x12\x12Register an issuer\xa2\x97$\x16\n" +
-	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02\x10:\x01*\"\v/v1/issuers\x12\xc8\x01\n" +
-	"\tGetIssuer\x12/.admiral.api.serviceaccount.v1.GetIssuerRequest\x1a0.admiral.api.serviceaccount.v1.GetIssuerResponse\"X\xbaG\x1d\n" +
+	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02\x15:\x06issuer\"\v/v1/issuers\x12\xc5\x01\n" +
+	"\tGetIssuer\x12/.admiral.api.serviceaccount.v1.GetIssuerRequest\x1a0.admiral.api.serviceaccount.v1.GetIssuerResponse\"U\xbaG\x1d\n" +
 	"\aIssuers\x12\x12Retrieve an issuer\xa2\x97$\x15\n" +
-	"\x13serviceaccount:read\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/issuers/{issuer_id}\x12\xbc\x01\n" +
+	"\x13serviceaccount:read\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/{name=issuers/*}\x12\xbc\x01\n" +
 	"\vListIssuers\x121.admiral.api.serviceaccount.v1.ListIssuersRequest\x1a2.admiral.api.serviceaccount.v1.ListIssuersResponse\"F\xbaG\x17\n" +
 	"\aIssuers\x12\fList issuers\xa2\x97$\x15\n" +
-	"\x13serviceaccount:read\x82\xd3\xe4\x93\x02\r\x12\v/v1/issuers\x12\xdf\x01\n" +
-	"\rSetIssuerKeys\x123.admiral.api.serviceaccount.v1.SetIssuerKeysRequest\x1a4.admiral.api.serviceaccount.v1.SetIssuerKeysResponse\"c\xbaG\x1f\n" +
+	"\x13serviceaccount:read\x82\xd3\xe4\x93\x02\r\x12\v/v1/issuers\x12\xe0\x01\n" +
+	"\rSetIssuerKeys\x123.admiral.api.serviceaccount.v1.SetIssuerKeysRequest\x1a4.admiral.api.serviceaccount.v1.SetIssuerKeysResponse\"d\xbaG\x1f\n" +
 	"\aIssuers\x12\x14Set an issuer's keys\xa2\x97$\x16\n" +
-	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/issuers/{issuer_id}/keys\x12\xd0\x01\n" +
-	"\fDeleteIssuer\x122.admiral.api.serviceaccount.v1.DeleteIssuerRequest\x1a3.admiral.api.serviceaccount.v1.DeleteIssuerResponse\"W\xbaG\x1b\n" +
+	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/{name=issuers/*}/set-keys\x12\xd7\x01\n" +
+	"\fRenameIssuer\x122.admiral.api.serviceaccount.v1.RenameIssuerRequest\x1a3.admiral.api.serviceaccount.v1.RenameIssuerResponse\"^\xbaG\x1b\n" +
+	"\aIssuers\x12\x10Rename an issuer\xa2\x97$\x16\n" +
+	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/{name=issuers/*}/rename\x12\xcd\x01\n" +
+	"\fDeleteIssuer\x122.admiral.api.serviceaccount.v1.DeleteIssuerRequest\x1a3.admiral.api.serviceaccount.v1.DeleteIssuerResponse\"T\xbaG\x1b\n" +
 	"\aIssuers\x12\x10Delete an issuer\xa2\x97$\x16\n" +
-	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02\x19*\x17/v1/issuers/{issuer_id}B\x97\x02\n" +
+	"\x14serviceaccount:write\x82\xd3\xe4\x93\x02\x16*\x14/v1/{name=issuers/*}B\x97\x02\n" +
 	"!com.admiral.api.serviceaccount.v1B\x13ServiceaccountProtoP\x01ZFgo.admiral.io/sdk/proto/admiral/api/serviceaccount/v1;serviceaccountv1\xa2\x02\x03AAS\xaa\x02\x1dAdmiral.Api.Serviceaccount.V1\xca\x02\x1dAdmiral\\Api\\Serviceaccount\\V1\xe2\x02)Admiral\\Api\\Serviceaccount\\V1\\GPBMetadata\xea\x02 Admiral::Api::Serviceaccount::V1b\x06proto3"
 
 var (
@@ -1466,7 +1858,7 @@ func file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP() []byt
 	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescData
 }
 
-var file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_admiral_api_serviceaccount_v1_serviceaccount_proto_goTypes = []any{
 	(*ServiceAccount)(nil),                     // 0: admiral.api.serviceaccount.v1.ServiceAccount
 	(*Issuer)(nil),                             // 1: admiral.api.serviceaccount.v1.Issuer
@@ -1477,67 +1869,77 @@ var file_admiral_api_serviceaccount_v1_serviceaccount_proto_goTypes = []any{
 	(*GetServiceAccountResponse)(nil),          // 6: admiral.api.serviceaccount.v1.GetServiceAccountResponse
 	(*ListServiceAccountsRequest)(nil),         // 7: admiral.api.serviceaccount.v1.ListServiceAccountsRequest
 	(*ListServiceAccountsResponse)(nil),        // 8: admiral.api.serviceaccount.v1.ListServiceAccountsResponse
-	(*DeleteServiceAccountRequest)(nil),        // 9: admiral.api.serviceaccount.v1.DeleteServiceAccountRequest
-	(*DeleteServiceAccountResponse)(nil),       // 10: admiral.api.serviceaccount.v1.DeleteServiceAccountResponse
-	(*CreateIssuerRequest)(nil),                // 11: admiral.api.serviceaccount.v1.CreateIssuerRequest
-	(*CreateIssuerResponse)(nil),               // 12: admiral.api.serviceaccount.v1.CreateIssuerResponse
-	(*GetIssuerRequest)(nil),                   // 13: admiral.api.serviceaccount.v1.GetIssuerRequest
-	(*GetIssuerResponse)(nil),                  // 14: admiral.api.serviceaccount.v1.GetIssuerResponse
-	(*ListIssuersRequest)(nil),                 // 15: admiral.api.serviceaccount.v1.ListIssuersRequest
-	(*ListIssuersResponse)(nil),                // 16: admiral.api.serviceaccount.v1.ListIssuersResponse
-	(*SetIssuerKeysRequest)(nil),               // 17: admiral.api.serviceaccount.v1.SetIssuerKeysRequest
-	(*SetIssuerKeysResponse)(nil),              // 18: admiral.api.serviceaccount.v1.SetIssuerKeysResponse
-	(*DeleteIssuerRequest)(nil),                // 19: admiral.api.serviceaccount.v1.DeleteIssuerRequest
-	(*DeleteIssuerResponse)(nil),               // 20: admiral.api.serviceaccount.v1.DeleteIssuerResponse
-	(*IssuerKeys_Reported)(nil),                // 21: admiral.api.serviceaccount.v1.IssuerKeys.Reported
-	(*SetIssuerKeysRequest_AcceptPending)(nil), // 22: admiral.api.serviceaccount.v1.SetIssuerKeysRequest.AcceptPending
-	(*timestamppb.Timestamp)(nil),              // 23: google.protobuf.Timestamp
-	(*v1.ActorRef)(nil),                        // 24: admiral.common.v1.ActorRef
+	(*RenameServiceAccountRequest)(nil),        // 9: admiral.api.serviceaccount.v1.RenameServiceAccountRequest
+	(*RenameServiceAccountResponse)(nil),       // 10: admiral.api.serviceaccount.v1.RenameServiceAccountResponse
+	(*DeleteServiceAccountRequest)(nil),        // 11: admiral.api.serviceaccount.v1.DeleteServiceAccountRequest
+	(*DeleteServiceAccountResponse)(nil),       // 12: admiral.api.serviceaccount.v1.DeleteServiceAccountResponse
+	(*CreateIssuerRequest)(nil),                // 13: admiral.api.serviceaccount.v1.CreateIssuerRequest
+	(*CreateIssuerResponse)(nil),               // 14: admiral.api.serviceaccount.v1.CreateIssuerResponse
+	(*GetIssuerRequest)(nil),                   // 15: admiral.api.serviceaccount.v1.GetIssuerRequest
+	(*GetIssuerResponse)(nil),                  // 16: admiral.api.serviceaccount.v1.GetIssuerResponse
+	(*ListIssuersRequest)(nil),                 // 17: admiral.api.serviceaccount.v1.ListIssuersRequest
+	(*ListIssuersResponse)(nil),                // 18: admiral.api.serviceaccount.v1.ListIssuersResponse
+	(*SetIssuerKeysRequest)(nil),               // 19: admiral.api.serviceaccount.v1.SetIssuerKeysRequest
+	(*SetIssuerKeysResponse)(nil),              // 20: admiral.api.serviceaccount.v1.SetIssuerKeysResponse
+	(*RenameIssuerRequest)(nil),                // 21: admiral.api.serviceaccount.v1.RenameIssuerRequest
+	(*RenameIssuerResponse)(nil),               // 22: admiral.api.serviceaccount.v1.RenameIssuerResponse
+	(*DeleteIssuerRequest)(nil),                // 23: admiral.api.serviceaccount.v1.DeleteIssuerRequest
+	(*DeleteIssuerResponse)(nil),               // 24: admiral.api.serviceaccount.v1.DeleteIssuerResponse
+	(*IssuerKeys_Reported)(nil),                // 25: admiral.api.serviceaccount.v1.IssuerKeys.Reported
+	(*SetIssuerKeysRequest_AcceptPending)(nil), // 26: admiral.api.serviceaccount.v1.SetIssuerKeysRequest.AcceptPending
+	(*timestamppb.Timestamp)(nil),              // 27: google.protobuf.Timestamp
+	(*v1.ActorRef)(nil),                        // 28: admiral.common.v1.ActorRef
 }
 var file_admiral_api_serviceaccount_v1_serviceaccount_proto_depIdxs = []int32{
-	23, // 0: admiral.api.serviceaccount.v1.ServiceAccount.enrolled_at:type_name -> google.protobuf.Timestamp
-	24, // 1: admiral.api.serviceaccount.v1.ServiceAccount.created_by:type_name -> admiral.common.v1.ActorRef
-	23, // 2: admiral.api.serviceaccount.v1.ServiceAccount.created_at:type_name -> google.protobuf.Timestamp
+	27, // 0: admiral.api.serviceaccount.v1.ServiceAccount.enrolled_at:type_name -> google.protobuf.Timestamp
+	28, // 1: admiral.api.serviceaccount.v1.ServiceAccount.created_by:type_name -> admiral.common.v1.ActorRef
+	27, // 2: admiral.api.serviceaccount.v1.ServiceAccount.created_at:type_name -> google.protobuf.Timestamp
 	2,  // 3: admiral.api.serviceaccount.v1.Issuer.keys:type_name -> admiral.api.serviceaccount.v1.IssuerKeys
-	23, // 4: admiral.api.serviceaccount.v1.Issuer.keys_updated_at:type_name -> google.protobuf.Timestamp
-	23, // 5: admiral.api.serviceaccount.v1.Issuer.pending_keys_at:type_name -> google.protobuf.Timestamp
-	24, // 6: admiral.api.serviceaccount.v1.Issuer.created_by:type_name -> admiral.common.v1.ActorRef
-	23, // 7: admiral.api.serviceaccount.v1.Issuer.created_at:type_name -> google.protobuf.Timestamp
-	21, // 8: admiral.api.serviceaccount.v1.IssuerKeys.reported:type_name -> admiral.api.serviceaccount.v1.IssuerKeys.Reported
+	27, // 4: admiral.api.serviceaccount.v1.Issuer.keys_updated_at:type_name -> google.protobuf.Timestamp
+	27, // 5: admiral.api.serviceaccount.v1.Issuer.pending_keys_at:type_name -> google.protobuf.Timestamp
+	28, // 6: admiral.api.serviceaccount.v1.Issuer.created_by:type_name -> admiral.common.v1.ActorRef
+	27, // 7: admiral.api.serviceaccount.v1.Issuer.created_at:type_name -> google.protobuf.Timestamp
+	25, // 8: admiral.api.serviceaccount.v1.IssuerKeys.reported:type_name -> admiral.api.serviceaccount.v1.IssuerKeys.Reported
 	0,  // 9: admiral.api.serviceaccount.v1.CreateServiceAccountRequest.service_account:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
 	0,  // 10: admiral.api.serviceaccount.v1.CreateServiceAccountResponse.service_account:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
 	0,  // 11: admiral.api.serviceaccount.v1.GetServiceAccountResponse.service_account:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
 	0,  // 12: admiral.api.serviceaccount.v1.ListServiceAccountsResponse.service_accounts:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
-	1,  // 13: admiral.api.serviceaccount.v1.CreateIssuerRequest.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
-	1,  // 14: admiral.api.serviceaccount.v1.CreateIssuerResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
-	1,  // 15: admiral.api.serviceaccount.v1.GetIssuerResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
-	1,  // 16: admiral.api.serviceaccount.v1.ListIssuersResponse.issuers:type_name -> admiral.api.serviceaccount.v1.Issuer
-	2,  // 17: admiral.api.serviceaccount.v1.SetIssuerKeysRequest.keys:type_name -> admiral.api.serviceaccount.v1.IssuerKeys
-	22, // 18: admiral.api.serviceaccount.v1.SetIssuerKeysRequest.accept_pending:type_name -> admiral.api.serviceaccount.v1.SetIssuerKeysRequest.AcceptPending
-	1,  // 19: admiral.api.serviceaccount.v1.SetIssuerKeysResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
-	3,  // 20: admiral.api.serviceaccount.v1.ServiceAccountAPI.CreateServiceAccount:input_type -> admiral.api.serviceaccount.v1.CreateServiceAccountRequest
-	5,  // 21: admiral.api.serviceaccount.v1.ServiceAccountAPI.GetServiceAccount:input_type -> admiral.api.serviceaccount.v1.GetServiceAccountRequest
-	7,  // 22: admiral.api.serviceaccount.v1.ServiceAccountAPI.ListServiceAccounts:input_type -> admiral.api.serviceaccount.v1.ListServiceAccountsRequest
-	9,  // 23: admiral.api.serviceaccount.v1.ServiceAccountAPI.DeleteServiceAccount:input_type -> admiral.api.serviceaccount.v1.DeleteServiceAccountRequest
-	11, // 24: admiral.api.serviceaccount.v1.IssuerAPI.CreateIssuer:input_type -> admiral.api.serviceaccount.v1.CreateIssuerRequest
-	13, // 25: admiral.api.serviceaccount.v1.IssuerAPI.GetIssuer:input_type -> admiral.api.serviceaccount.v1.GetIssuerRequest
-	15, // 26: admiral.api.serviceaccount.v1.IssuerAPI.ListIssuers:input_type -> admiral.api.serviceaccount.v1.ListIssuersRequest
-	17, // 27: admiral.api.serviceaccount.v1.IssuerAPI.SetIssuerKeys:input_type -> admiral.api.serviceaccount.v1.SetIssuerKeysRequest
-	19, // 28: admiral.api.serviceaccount.v1.IssuerAPI.DeleteIssuer:input_type -> admiral.api.serviceaccount.v1.DeleteIssuerRequest
-	4,  // 29: admiral.api.serviceaccount.v1.ServiceAccountAPI.CreateServiceAccount:output_type -> admiral.api.serviceaccount.v1.CreateServiceAccountResponse
-	6,  // 30: admiral.api.serviceaccount.v1.ServiceAccountAPI.GetServiceAccount:output_type -> admiral.api.serviceaccount.v1.GetServiceAccountResponse
-	8,  // 31: admiral.api.serviceaccount.v1.ServiceAccountAPI.ListServiceAccounts:output_type -> admiral.api.serviceaccount.v1.ListServiceAccountsResponse
-	10, // 32: admiral.api.serviceaccount.v1.ServiceAccountAPI.DeleteServiceAccount:output_type -> admiral.api.serviceaccount.v1.DeleteServiceAccountResponse
-	12, // 33: admiral.api.serviceaccount.v1.IssuerAPI.CreateIssuer:output_type -> admiral.api.serviceaccount.v1.CreateIssuerResponse
-	14, // 34: admiral.api.serviceaccount.v1.IssuerAPI.GetIssuer:output_type -> admiral.api.serviceaccount.v1.GetIssuerResponse
-	16, // 35: admiral.api.serviceaccount.v1.IssuerAPI.ListIssuers:output_type -> admiral.api.serviceaccount.v1.ListIssuersResponse
-	18, // 36: admiral.api.serviceaccount.v1.IssuerAPI.SetIssuerKeys:output_type -> admiral.api.serviceaccount.v1.SetIssuerKeysResponse
-	20, // 37: admiral.api.serviceaccount.v1.IssuerAPI.DeleteIssuer:output_type -> admiral.api.serviceaccount.v1.DeleteIssuerResponse
-	29, // [29:38] is the sub-list for method output_type
-	20, // [20:29] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	0,  // 13: admiral.api.serviceaccount.v1.RenameServiceAccountResponse.service_account:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
+	1,  // 14: admiral.api.serviceaccount.v1.CreateIssuerRequest.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
+	1,  // 15: admiral.api.serviceaccount.v1.CreateIssuerResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
+	1,  // 16: admiral.api.serviceaccount.v1.GetIssuerResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
+	1,  // 17: admiral.api.serviceaccount.v1.ListIssuersResponse.issuers:type_name -> admiral.api.serviceaccount.v1.Issuer
+	2,  // 18: admiral.api.serviceaccount.v1.SetIssuerKeysRequest.keys:type_name -> admiral.api.serviceaccount.v1.IssuerKeys
+	26, // 19: admiral.api.serviceaccount.v1.SetIssuerKeysRequest.accept_pending:type_name -> admiral.api.serviceaccount.v1.SetIssuerKeysRequest.AcceptPending
+	1,  // 20: admiral.api.serviceaccount.v1.SetIssuerKeysResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
+	1,  // 21: admiral.api.serviceaccount.v1.RenameIssuerResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
+	3,  // 22: admiral.api.serviceaccount.v1.ServiceAccountAPI.CreateServiceAccount:input_type -> admiral.api.serviceaccount.v1.CreateServiceAccountRequest
+	5,  // 23: admiral.api.serviceaccount.v1.ServiceAccountAPI.GetServiceAccount:input_type -> admiral.api.serviceaccount.v1.GetServiceAccountRequest
+	7,  // 24: admiral.api.serviceaccount.v1.ServiceAccountAPI.ListServiceAccounts:input_type -> admiral.api.serviceaccount.v1.ListServiceAccountsRequest
+	9,  // 25: admiral.api.serviceaccount.v1.ServiceAccountAPI.RenameServiceAccount:input_type -> admiral.api.serviceaccount.v1.RenameServiceAccountRequest
+	11, // 26: admiral.api.serviceaccount.v1.ServiceAccountAPI.DeleteServiceAccount:input_type -> admiral.api.serviceaccount.v1.DeleteServiceAccountRequest
+	13, // 27: admiral.api.serviceaccount.v1.IssuerAPI.CreateIssuer:input_type -> admiral.api.serviceaccount.v1.CreateIssuerRequest
+	15, // 28: admiral.api.serviceaccount.v1.IssuerAPI.GetIssuer:input_type -> admiral.api.serviceaccount.v1.GetIssuerRequest
+	17, // 29: admiral.api.serviceaccount.v1.IssuerAPI.ListIssuers:input_type -> admiral.api.serviceaccount.v1.ListIssuersRequest
+	19, // 30: admiral.api.serviceaccount.v1.IssuerAPI.SetIssuerKeys:input_type -> admiral.api.serviceaccount.v1.SetIssuerKeysRequest
+	21, // 31: admiral.api.serviceaccount.v1.IssuerAPI.RenameIssuer:input_type -> admiral.api.serviceaccount.v1.RenameIssuerRequest
+	23, // 32: admiral.api.serviceaccount.v1.IssuerAPI.DeleteIssuer:input_type -> admiral.api.serviceaccount.v1.DeleteIssuerRequest
+	4,  // 33: admiral.api.serviceaccount.v1.ServiceAccountAPI.CreateServiceAccount:output_type -> admiral.api.serviceaccount.v1.CreateServiceAccountResponse
+	6,  // 34: admiral.api.serviceaccount.v1.ServiceAccountAPI.GetServiceAccount:output_type -> admiral.api.serviceaccount.v1.GetServiceAccountResponse
+	8,  // 35: admiral.api.serviceaccount.v1.ServiceAccountAPI.ListServiceAccounts:output_type -> admiral.api.serviceaccount.v1.ListServiceAccountsResponse
+	10, // 36: admiral.api.serviceaccount.v1.ServiceAccountAPI.RenameServiceAccount:output_type -> admiral.api.serviceaccount.v1.RenameServiceAccountResponse
+	12, // 37: admiral.api.serviceaccount.v1.ServiceAccountAPI.DeleteServiceAccount:output_type -> admiral.api.serviceaccount.v1.DeleteServiceAccountResponse
+	14, // 38: admiral.api.serviceaccount.v1.IssuerAPI.CreateIssuer:output_type -> admiral.api.serviceaccount.v1.CreateIssuerResponse
+	16, // 39: admiral.api.serviceaccount.v1.IssuerAPI.GetIssuer:output_type -> admiral.api.serviceaccount.v1.GetIssuerResponse
+	18, // 40: admiral.api.serviceaccount.v1.IssuerAPI.ListIssuers:output_type -> admiral.api.serviceaccount.v1.ListIssuersResponse
+	20, // 41: admiral.api.serviceaccount.v1.IssuerAPI.SetIssuerKeys:output_type -> admiral.api.serviceaccount.v1.SetIssuerKeysResponse
+	22, // 42: admiral.api.serviceaccount.v1.IssuerAPI.RenameIssuer:output_type -> admiral.api.serviceaccount.v1.RenameIssuerResponse
+	24, // 43: admiral.api.serviceaccount.v1.IssuerAPI.DeleteIssuer:output_type -> admiral.api.serviceaccount.v1.DeleteIssuerResponse
+	33, // [33:44] is the sub-list for method output_type
+	22, // [22:33] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_serviceaccount_v1_serviceaccount_proto_init() }
@@ -1545,12 +1947,14 @@ func file_admiral_api_serviceaccount_v1_serviceaccount_proto_init() {
 	if File_admiral_api_serviceaccount_v1_serviceaccount_proto != nil {
 		return
 	}
+	file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[0].OneofWrappers = []any{}
+	file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[1].OneofWrappers = []any{}
 	file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[2].OneofWrappers = []any{
 		(*IssuerKeys_JwksUri)(nil),
 		(*IssuerKeys_Jwks)(nil),
 		(*IssuerKeys_Reported_)(nil),
 	}
-	file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[17].OneofWrappers = []any{
+	file_admiral_api_serviceaccount_v1_serviceaccount_proto_msgTypes[19].OneofWrappers = []any{
 		(*SetIssuerKeysRequest_Keys)(nil),
 		(*SetIssuerKeysRequest_AcceptPending_)(nil),
 	}
@@ -1560,7 +1964,7 @@ func file_admiral_api_serviceaccount_v1_serviceaccount_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc), len(file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   23,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

@@ -26,232 +26,177 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Kind is fixed at create and selects which settings block is populated.
-type Integration_Kind int32
+type Connection_Status int32
 
 const (
-	Integration_KIND_UNSPECIFIED Integration_Kind = 0
-	// Admiral's own GitHub App, installed on a GitHub organization or user.
-	Integration_KIND_GITHUB Integration_Kind = 1
-)
-
-// Enum value maps for Integration_Kind.
-var (
-	Integration_Kind_name = map[int32]string{
-		0: "KIND_UNSPECIFIED",
-		1: "KIND_GITHUB",
-	}
-	Integration_Kind_value = map[string]int32{
-		"KIND_UNSPECIFIED": 0,
-		"KIND_GITHUB":      1,
-	}
-)
-
-func (x Integration_Kind) Enum() *Integration_Kind {
-	p := new(Integration_Kind)
-	*p = x
-	return p
-}
-
-func (x Integration_Kind) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (Integration_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_integration_v1_integration_proto_enumTypes[0].Descriptor()
-}
-
-func (Integration_Kind) Type() protoreflect.EnumType {
-	return &file_admiral_api_integration_v1_integration_proto_enumTypes[0]
-}
-
-func (x Integration_Kind) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use Integration_Kind.Descriptor instead.
-func (Integration_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{0, 0}
-}
-
-type Integration_Status int32
-
-const (
-	Integration_STATUS_UNSPECIFIED Integration_Status = 0
+	Connection_STATUS_UNSPECIFIED Connection_Status = 0
 	// Reachable, and the last time Admiral used it, it worked.
-	Integration_STATUS_CONNECTED Integration_Status = 1
+	Connection_CONNECTED Connection_Status = 1
 	// Still installed on the other side, but Admiral cannot use it: GitHub
 	// suspended the installation, or the last use failed. `status_reason`
 	// says which.
-	Integration_STATUS_NEEDS_ATTENTION Integration_Status = 2
+	Connection_NEEDS_ATTENTION Connection_Status = 2
 	// Removed on the other side, such as an App uninstalled on GitHub. The
-	// integration stays until an administrator deletes it or installs again.
-	Integration_STATUS_DISCONNECTED Integration_Status = 3
+	// connection stays until an administrator deletes it or installs again.
+	Connection_DISCONNECTED Connection_Status = 3
 )
 
-// Enum value maps for Integration_Status.
+// Enum value maps for Connection_Status.
 var (
-	Integration_Status_name = map[int32]string{
+	Connection_Status_name = map[int32]string{
 		0: "STATUS_UNSPECIFIED",
-		1: "STATUS_CONNECTED",
-		2: "STATUS_NEEDS_ATTENTION",
-		3: "STATUS_DISCONNECTED",
+		1: "CONNECTED",
+		2: "NEEDS_ATTENTION",
+		3: "DISCONNECTED",
 	}
-	Integration_Status_value = map[string]int32{
-		"STATUS_UNSPECIFIED":     0,
-		"STATUS_CONNECTED":       1,
-		"STATUS_NEEDS_ATTENTION": 2,
-		"STATUS_DISCONNECTED":    3,
+	Connection_Status_value = map[string]int32{
+		"STATUS_UNSPECIFIED": 0,
+		"CONNECTED":          1,
+		"NEEDS_ATTENTION":    2,
+		"DISCONNECTED":       3,
 	}
 )
 
-func (x Integration_Status) Enum() *Integration_Status {
-	p := new(Integration_Status)
+func (x Connection_Status) Enum() *Connection_Status {
+	p := new(Connection_Status)
 	*p = x
 	return p
 }
 
-func (x Integration_Status) String() string {
+func (x Connection_Status) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (Integration_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_integration_v1_integration_proto_enumTypes[1].Descriptor()
+func (Connection_Status) Descriptor() protoreflect.EnumDescriptor {
+	return file_admiral_api_integration_v1_integration_proto_enumTypes[0].Descriptor()
 }
 
-func (Integration_Status) Type() protoreflect.EnumType {
-	return &file_admiral_api_integration_v1_integration_proto_enumTypes[1]
+func (Connection_Status) Type() protoreflect.EnumType {
+	return &file_admiral_api_integration_v1_integration_proto_enumTypes[0]
 }
 
-func (x Integration_Status) Number() protoreflect.EnumNumber {
+func (x Connection_Status) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use Integration_Status.Descriptor instead.
-func (Integration_Status) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{0, 1}
+// Deprecated: Use Connection_Status.Descriptor instead.
+func (Connection_Status) EnumDescriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{1, 0}
 }
 
 // AccountType is what the App is installed on.
-type GitHubIntegrationSettings_AccountType int32
+type GitHubConnectionSettings_AccountType int32
 
 const (
-	GitHubIntegrationSettings_ACCOUNT_TYPE_UNSPECIFIED  GitHubIntegrationSettings_AccountType = 0
-	GitHubIntegrationSettings_ACCOUNT_TYPE_ORGANIZATION GitHubIntegrationSettings_AccountType = 1
-	GitHubIntegrationSettings_ACCOUNT_TYPE_USER         GitHubIntegrationSettings_AccountType = 2
+	GitHubConnectionSettings_ACCOUNT_TYPE_UNSPECIFIED GitHubConnectionSettings_AccountType = 0
+	GitHubConnectionSettings_ORGANIZATION             GitHubConnectionSettings_AccountType = 1
+	GitHubConnectionSettings_USER                     GitHubConnectionSettings_AccountType = 2
 )
 
-// Enum value maps for GitHubIntegrationSettings_AccountType.
+// Enum value maps for GitHubConnectionSettings_AccountType.
 var (
-	GitHubIntegrationSettings_AccountType_name = map[int32]string{
+	GitHubConnectionSettings_AccountType_name = map[int32]string{
 		0: "ACCOUNT_TYPE_UNSPECIFIED",
-		1: "ACCOUNT_TYPE_ORGANIZATION",
-		2: "ACCOUNT_TYPE_USER",
+		1: "ORGANIZATION",
+		2: "USER",
 	}
-	GitHubIntegrationSettings_AccountType_value = map[string]int32{
-		"ACCOUNT_TYPE_UNSPECIFIED":  0,
-		"ACCOUNT_TYPE_ORGANIZATION": 1,
-		"ACCOUNT_TYPE_USER":         2,
+	GitHubConnectionSettings_AccountType_value = map[string]int32{
+		"ACCOUNT_TYPE_UNSPECIFIED": 0,
+		"ORGANIZATION":             1,
+		"USER":                     2,
 	}
 )
 
-func (x GitHubIntegrationSettings_AccountType) Enum() *GitHubIntegrationSettings_AccountType {
-	p := new(GitHubIntegrationSettings_AccountType)
+func (x GitHubConnectionSettings_AccountType) Enum() *GitHubConnectionSettings_AccountType {
+	p := new(GitHubConnectionSettings_AccountType)
 	*p = x
 	return p
 }
 
-func (x GitHubIntegrationSettings_AccountType) String() string {
+func (x GitHubConnectionSettings_AccountType) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (GitHubIntegrationSettings_AccountType) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_integration_v1_integration_proto_enumTypes[2].Descriptor()
+func (GitHubConnectionSettings_AccountType) Descriptor() protoreflect.EnumDescriptor {
+	return file_admiral_api_integration_v1_integration_proto_enumTypes[1].Descriptor()
 }
 
-func (GitHubIntegrationSettings_AccountType) Type() protoreflect.EnumType {
-	return &file_admiral_api_integration_v1_integration_proto_enumTypes[2]
+func (GitHubConnectionSettings_AccountType) Type() protoreflect.EnumType {
+	return &file_admiral_api_integration_v1_integration_proto_enumTypes[1]
 }
 
-func (x GitHubIntegrationSettings_AccountType) Number() protoreflect.EnumNumber {
+func (x GitHubConnectionSettings_AccountType) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use GitHubIntegrationSettings_AccountType.Descriptor instead.
-func (GitHubIntegrationSettings_AccountType) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{2, 0}
+// Deprecated: Use GitHubConnectionSettings_AccountType.Descriptor instead.
+func (GitHubConnectionSettings_AccountType) EnumDescriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{3, 0}
 }
 
 // RepositorySelection is how the installation was scoped on GitHub.
-type GitHubIntegrationSettings_RepositorySelection int32
+type GitHubConnectionSettings_RepositorySelection int32
 
 const (
-	GitHubIntegrationSettings_REPOSITORY_SELECTION_UNSPECIFIED GitHubIntegrationSettings_RepositorySelection = 0
+	GitHubConnectionSettings_REPOSITORY_SELECTION_UNSPECIFIED GitHubConnectionSettings_RepositorySelection = 0
 	// Every repository the account has, including ones created later.
-	GitHubIntegrationSettings_REPOSITORY_SELECTION_ALL GitHubIntegrationSettings_RepositorySelection = 1
+	GitHubConnectionSettings_ALL GitHubConnectionSettings_RepositorySelection = 1
 	// The repositories listed in `repositories` and no others.
-	GitHubIntegrationSettings_REPOSITORY_SELECTION_SELECTED GitHubIntegrationSettings_RepositorySelection = 2
+	GitHubConnectionSettings_SELECTED GitHubConnectionSettings_RepositorySelection = 2
 )
 
-// Enum value maps for GitHubIntegrationSettings_RepositorySelection.
+// Enum value maps for GitHubConnectionSettings_RepositorySelection.
 var (
-	GitHubIntegrationSettings_RepositorySelection_name = map[int32]string{
+	GitHubConnectionSettings_RepositorySelection_name = map[int32]string{
 		0: "REPOSITORY_SELECTION_UNSPECIFIED",
-		1: "REPOSITORY_SELECTION_ALL",
-		2: "REPOSITORY_SELECTION_SELECTED",
+		1: "ALL",
+		2: "SELECTED",
 	}
-	GitHubIntegrationSettings_RepositorySelection_value = map[string]int32{
+	GitHubConnectionSettings_RepositorySelection_value = map[string]int32{
 		"REPOSITORY_SELECTION_UNSPECIFIED": 0,
-		"REPOSITORY_SELECTION_ALL":         1,
-		"REPOSITORY_SELECTION_SELECTED":    2,
+		"ALL":                              1,
+		"SELECTED":                         2,
 	}
 )
 
-func (x GitHubIntegrationSettings_RepositorySelection) Enum() *GitHubIntegrationSettings_RepositorySelection {
-	p := new(GitHubIntegrationSettings_RepositorySelection)
+func (x GitHubConnectionSettings_RepositorySelection) Enum() *GitHubConnectionSettings_RepositorySelection {
+	p := new(GitHubConnectionSettings_RepositorySelection)
 	*p = x
 	return p
 }
 
-func (x GitHubIntegrationSettings_RepositorySelection) String() string {
+func (x GitHubConnectionSettings_RepositorySelection) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (GitHubIntegrationSettings_RepositorySelection) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_integration_v1_integration_proto_enumTypes[3].Descriptor()
+func (GitHubConnectionSettings_RepositorySelection) Descriptor() protoreflect.EnumDescriptor {
+	return file_admiral_api_integration_v1_integration_proto_enumTypes[2].Descriptor()
 }
 
-func (GitHubIntegrationSettings_RepositorySelection) Type() protoreflect.EnumType {
-	return &file_admiral_api_integration_v1_integration_proto_enumTypes[3]
+func (GitHubConnectionSettings_RepositorySelection) Type() protoreflect.EnumType {
+	return &file_admiral_api_integration_v1_integration_proto_enumTypes[2]
 }
 
-func (x GitHubIntegrationSettings_RepositorySelection) Number() protoreflect.EnumNumber {
+func (x GitHubConnectionSettings_RepositorySelection) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use GitHubIntegrationSettings_RepositorySelection.Descriptor instead.
-func (GitHubIntegrationSettings_RepositorySelection) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{2, 1}
+// Deprecated: Use GitHubConnectionSettings_RepositorySelection.Descriptor instead.
+func (GitHubConnectionSettings_RepositorySelection) EnumDescriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{3, 1}
 }
 
-// Integration is a connection your organization holds to an outside
-// service.
+// Integration is a kind of outside service Admiral connects to, such as
+// GitHub. It is the same for every organization and read only.
 type Integration struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// Unique within the organization. Derived from the vendor account for an
-	// installed kind, so it may start with a digit.
-	Name   string             `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Kind   Integration_Kind   `protobuf:"varint,4,opt,name=kind,proto3,enum=admiral.api.integration.v1.Integration_Kind" json:"kind,omitempty"`
-	Status Integration_Status `protobuf:"varint,5,opt,name=status,proto3,enum=admiral.api.integration.v1.Integration_Status" json:"status,omitempty"`
-	// Why, and when, the status last left CONNECTED. Empty while connected.
-	StatusReason string `protobuf:"bytes,6,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
-	// The block for `kind`. Exactly one variant is populated.
-	Settings *IntegrationSettings `protobuf:"bytes,7,opt,name=settings,proto3" json:"settings,omitempty"`
-	// Who connected it.
-	CreatedBy     *v1.ActorRef           `protobuf:"bytes,20,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// The integration's name, `integrations/{integration}`, such as
+	// `integrations/github`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A label for people, such as "GitHub".
+	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// What connecting the integration lets Admiral do.
+	Description   string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -286,13 +231,6 @@ func (*Integration) Descriptor() ([]byte, []int) {
 	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Integration) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
 func (x *Integration) GetName() string {
 	if x != nil {
 		return x.Name
@@ -300,80 +238,62 @@ func (x *Integration) GetName() string {
 	return ""
 }
 
-func (x *Integration) GetKind() Integration_Kind {
+func (x *Integration) GetDisplayName() string {
 	if x != nil {
-		return x.Kind
-	}
-	return Integration_KIND_UNSPECIFIED
-}
-
-func (x *Integration) GetStatus() Integration_Status {
-	if x != nil {
-		return x.Status
-	}
-	return Integration_STATUS_UNSPECIFIED
-}
-
-func (x *Integration) GetStatusReason() string {
-	if x != nil {
-		return x.StatusReason
+		return x.DisplayName
 	}
 	return ""
 }
 
-func (x *Integration) GetSettings() *IntegrationSettings {
+func (x *Integration) GetDescription() string {
 	if x != nil {
-		return x.Settings
+		return x.Description
 	}
-	return nil
+	return ""
 }
 
-func (x *Integration) GetCreatedBy() *v1.ActorRef {
-	if x != nil {
-		return x.CreatedBy
-	}
-	return nil
-}
-
-func (x *Integration) GetCreatedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.CreatedAt
-	}
-	return nil
-}
-
-func (x *Integration) GetUpdatedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.UpdatedAt
-	}
-	return nil
-}
-
-// IntegrationSettings is what an integration connects to, one block per kind.
-type IntegrationSettings struct {
+// Connection is what your organization holds to one account on an
+// integration's service.
+type Connection struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Types that are valid to be assigned to Kind:
-	//
-	//	*IntegrationSettings_Github
-	Kind          isIntegrationSettings_Kind `protobuf_oneof:"kind"`
+	// The connection's name,
+	// `integrations/{integration}/connections/{connection}`, such as
+	// `integrations/github/connections/acme`. The id defaults to the vendor
+	// account's login, so it may start with a digit.
+	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// `int-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the connection holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// The block for the integration. Exactly one variant is populated.
+	Settings *ConnectionSettings `protobuf:"bytes,7,opt,name=settings,proto3" json:"settings,omitempty"`
+	Status   Connection_Status   `protobuf:"varint,5,opt,name=status,proto3,enum=admiral.api.integration.v1.Connection_Status" json:"status,omitempty"`
+	// Why, and when, the status last left CONNECTED. Empty while connected.
+	StatusReason string `protobuf:"bytes,6,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
+	// Changes whenever the connection does. Send it back on rename or delete
+	// to refuse the change if someone else changed the connection first.
+	Etag string `protobuf:"bytes,9,opt,name=etag,proto3" json:"etag,omitempty"`
+	// Who connected it.
+	CreatedBy     *v1.ActorRef           `protobuf:"bytes,20,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *IntegrationSettings) Reset() {
-	*x = IntegrationSettings{}
+func (x *Connection) Reset() {
+	*x = Connection{}
 	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *IntegrationSettings) String() string {
+func (x *Connection) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*IntegrationSettings) ProtoMessage() {}
+func (*Connection) ProtoMessage() {}
 
-func (x *IntegrationSettings) ProtoReflect() protoreflect.Message {
+func (x *Connection) ProtoReflect() protoreflect.Message {
 	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -385,53 +305,158 @@ func (x *IntegrationSettings) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use IntegrationSettings.ProtoReflect.Descriptor instead.
-func (*IntegrationSettings) Descriptor() ([]byte, []int) {
+// Deprecated: Use Connection.ProtoReflect.Descriptor instead.
+func (*Connection) Descriptor() ([]byte, []int) {
 	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *IntegrationSettings) GetKind() isIntegrationSettings_Kind {
+func (x *Connection) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Connection) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *Connection) GetSettings() *ConnectionSettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+func (x *Connection) GetStatus() Connection_Status {
+	if x != nil {
+		return x.Status
+	}
+	return Connection_STATUS_UNSPECIFIED
+}
+
+func (x *Connection) GetStatusReason() string {
+	if x != nil {
+		return x.StatusReason
+	}
+	return ""
+}
+
+func (x *Connection) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *Connection) GetCreatedBy() *v1.ActorRef {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return nil
+}
+
+func (x *Connection) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Connection) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+// ConnectionSettings is what a connection reaches, one block per
+// integration.
+type ConnectionSettings struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Kind:
+	//
+	//	*ConnectionSettings_Github
+	Kind          isConnectionSettings_Kind `protobuf_oneof:"kind"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectionSettings) Reset() {
+	*x = ConnectionSettings{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectionSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectionSettings) ProtoMessage() {}
+
+func (x *ConnectionSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectionSettings.ProtoReflect.Descriptor instead.
+func (*ConnectionSettings) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ConnectionSettings) GetKind() isConnectionSettings_Kind {
 	if x != nil {
 		return x.Kind
 	}
 	return nil
 }
 
-func (x *IntegrationSettings) GetGithub() *GitHubIntegrationSettings {
+func (x *ConnectionSettings) GetGithub() *GitHubConnectionSettings {
 	if x != nil {
-		if x, ok := x.Kind.(*IntegrationSettings_Github); ok {
+		if x, ok := x.Kind.(*ConnectionSettings_Github); ok {
 			return x.Github
 		}
 	}
 	return nil
 }
 
-type isIntegrationSettings_Kind interface {
-	isIntegrationSettings_Kind()
+type isConnectionSettings_Kind interface {
+	isConnectionSettings_Kind()
 }
 
-type IntegrationSettings_Github struct {
-	Github *GitHubIntegrationSettings `protobuf:"bytes,1,opt,name=github,proto3,oneof"`
+type ConnectionSettings_Github struct {
+	Github *GitHubConnectionSettings `protobuf:"bytes,1,opt,name=github,proto3,oneof"`
 }
 
-func (*IntegrationSettings_Github) isIntegrationSettings_Kind() {}
+func (*ConnectionSettings_Github) isConnectionSettings_Kind() {}
 
-// GitHubIntegrationSettings describes one installation of Admiral's GitHub
+// GitHubConnectionSettings describes one installation of Admiral's GitHub
 // App. GitHub is the source of every field, so all of it is read only.
-type GitHubIntegrationSettings struct {
+type GitHubConnectionSettings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// GitHub's id for the installation.
 	InstallationId int64 `protobuf:"varint,1,opt,name=installation_id,json=installationId,proto3" json:"installation_id,omitempty"`
 	// The login of the organization or user the App is installed on, as GitHub
 	// spells it.
-	AccountLogin        string                                        `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
-	AccountType         GitHubIntegrationSettings_AccountType         `protobuf:"varint,3,opt,name=account_type,json=accountType,proto3,enum=admiral.api.integration.v1.GitHubIntegrationSettings_AccountType" json:"account_type,omitempty"`
-	RepositorySelection GitHubIntegrationSettings_RepositorySelection `protobuf:"varint,4,opt,name=repository_selection,json=repositorySelection,proto3,enum=admiral.api.integration.v1.GitHubIntegrationSettings_RepositorySelection" json:"repository_selection,omitempty"`
+	AccountLogin        string                                       `protobuf:"bytes,2,opt,name=account_login,json=accountLogin,proto3" json:"account_login,omitempty"`
+	AccountType         GitHubConnectionSettings_AccountType         `protobuf:"varint,3,opt,name=account_type,json=accountType,proto3,enum=admiral.api.integration.v1.GitHubConnectionSettings_AccountType" json:"account_type,omitempty"`
+	RepositorySelection GitHubConnectionSettings_RepositorySelection `protobuf:"varint,4,opt,name=repository_selection,json=repositorySelection,proto3,enum=admiral.api.integration.v1.GitHubConnectionSettings_RepositorySelection" json:"repository_selection,omitempty"`
 	// Full names, `owner/name`, when the selection is SELECTED. Empty when it
-	// is ALL, and empty on a DISCONNECTED integration.
+	// is ALL, and empty on a DISCONNECTED connection.
 	Repositories []string `protobuf:"bytes,5,rep,name=repositories,proto3" json:"repositories,omitempty"`
 	// The page on GitHub where the installation is managed. Empty on a
-	// DISCONNECTED integration.
+	// DISCONNECTED connection.
 	Url string `protobuf:"bytes,6,opt,name=url,proto3" json:"url,omitempty"`
 	// Set while GitHub has the installation suspended.
 	SuspendedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=suspended_at,json=suspendedAt,proto3" json:"suspended_at,omitempty"`
@@ -439,21 +464,21 @@ type GitHubIntegrationSettings struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GitHubIntegrationSettings) Reset() {
-	*x = GitHubIntegrationSettings{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[2]
+func (x *GitHubConnectionSettings) Reset() {
+	*x = GitHubConnectionSettings{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GitHubIntegrationSettings) String() string {
+func (x *GitHubConnectionSettings) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GitHubIntegrationSettings) ProtoMessage() {}
+func (*GitHubConnectionSettings) ProtoMessage() {}
 
-func (x *GitHubIntegrationSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[2]
+func (x *GitHubConnectionSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -464,72 +489,67 @@ func (x *GitHubIntegrationSettings) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GitHubIntegrationSettings.ProtoReflect.Descriptor instead.
-func (*GitHubIntegrationSettings) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{2}
+// Deprecated: Use GitHubConnectionSettings.ProtoReflect.Descriptor instead.
+func (*GitHubConnectionSettings) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GitHubIntegrationSettings) GetInstallationId() int64 {
+func (x *GitHubConnectionSettings) GetInstallationId() int64 {
 	if x != nil {
 		return x.InstallationId
 	}
 	return 0
 }
 
-func (x *GitHubIntegrationSettings) GetAccountLogin() string {
+func (x *GitHubConnectionSettings) GetAccountLogin() string {
 	if x != nil {
 		return x.AccountLogin
 	}
 	return ""
 }
 
-func (x *GitHubIntegrationSettings) GetAccountType() GitHubIntegrationSettings_AccountType {
+func (x *GitHubConnectionSettings) GetAccountType() GitHubConnectionSettings_AccountType {
 	if x != nil {
 		return x.AccountType
 	}
-	return GitHubIntegrationSettings_ACCOUNT_TYPE_UNSPECIFIED
+	return GitHubConnectionSettings_ACCOUNT_TYPE_UNSPECIFIED
 }
 
-func (x *GitHubIntegrationSettings) GetRepositorySelection() GitHubIntegrationSettings_RepositorySelection {
+func (x *GitHubConnectionSettings) GetRepositorySelection() GitHubConnectionSettings_RepositorySelection {
 	if x != nil {
 		return x.RepositorySelection
 	}
-	return GitHubIntegrationSettings_REPOSITORY_SELECTION_UNSPECIFIED
+	return GitHubConnectionSettings_REPOSITORY_SELECTION_UNSPECIFIED
 }
 
-func (x *GitHubIntegrationSettings) GetRepositories() []string {
+func (x *GitHubConnectionSettings) GetRepositories() []string {
 	if x != nil {
 		return x.Repositories
 	}
 	return nil
 }
 
-func (x *GitHubIntegrationSettings) GetUrl() string {
+func (x *GitHubConnectionSettings) GetUrl() string {
 	if x != nil {
 		return x.Url
 	}
 	return ""
 }
 
-func (x *GitHubIntegrationSettings) GetSuspendedAt() *timestamppb.Timestamp {
+func (x *GitHubConnectionSettings) GetSuspendedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.SuspendedAt
 	}
 	return nil
 }
 
+// ListIntegrationsRequest pages through the integrations Admiral offers.
 type ListIntegrationsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL.
-	//
-	// Filterable fields:
-	//   - `name`: filter by integration name.
-	//   - `kind`: filter by kind.
-	//   - `status`: filter by status.
-	//
-	// Example: `field['kind'] = 'KIND_GITHUB' AND field['status'] = 'STATUS_CONNECTED'`
-	Filter        string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
-	PageSize      int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Maximum number of integrations to return per page. Defaults to 50 when
+	// omitted or 0; must not exceed 100.
+	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Opaque pagination token from a previous response.
 	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -537,7 +557,7 @@ type ListIntegrationsRequest struct {
 
 func (x *ListIntegrationsRequest) Reset() {
 	*x = ListIntegrationsRequest{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[3]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -549,7 +569,7 @@ func (x *ListIntegrationsRequest) String() string {
 func (*ListIntegrationsRequest) ProtoMessage() {}
 
 func (x *ListIntegrationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[3]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -562,14 +582,7 @@ func (x *ListIntegrationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIntegrationsRequest.ProtoReflect.Descriptor instead.
 func (*ListIntegrationsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *ListIntegrationsRequest) GetFilter() string {
-	if x != nil {
-		return x.Filter
-	}
-	return ""
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListIntegrationsRequest) GetPageSize() int32 {
@@ -586,6 +599,7 @@ func (x *ListIntegrationsRequest) GetPageToken() string {
 	return ""
 }
 
+// ListIntegrationsResponse contains a page of integrations.
 type ListIntegrationsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Integrations  []*Integration         `protobuf:"bytes,1,rep,name=integrations,proto3" json:"integrations,omitempty"`
@@ -596,7 +610,7 @@ type ListIntegrationsResponse struct {
 
 func (x *ListIntegrationsResponse) Reset() {
 	*x = ListIntegrationsResponse{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[4]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -608,7 +622,7 @@ func (x *ListIntegrationsResponse) String() string {
 func (*ListIntegrationsResponse) ProtoMessage() {}
 
 func (x *ListIntegrationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[4]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -621,7 +635,7 @@ func (x *ListIntegrationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIntegrationsResponse.ProtoReflect.Descriptor instead.
 func (*ListIntegrationsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{4}
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListIntegrationsResponse) GetIntegrations() []*Integration {
@@ -638,16 +652,18 @@ func (x *ListIntegrationsResponse) GetNextPageToken() string {
 	return ""
 }
 
+// GetIntegrationRequest identifies an integration to retrieve.
 type GetIntegrationRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	IntegrationId string                 `protobuf:"bytes,2,opt,name=integration_id,json=integrationId,proto3" json:"integration_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The integration's name, `integrations/{integration}`.
+	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetIntegrationRequest) Reset() {
 	*x = GetIntegrationRequest{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[5]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -659,7 +675,7 @@ func (x *GetIntegrationRequest) String() string {
 func (*GetIntegrationRequest) ProtoMessage() {}
 
 func (x *GetIntegrationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[5]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -672,16 +688,17 @@ func (x *GetIntegrationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIntegrationRequest.ProtoReflect.Descriptor instead.
 func (*GetIntegrationRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{5}
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *GetIntegrationRequest) GetIntegrationId() string {
+func (x *GetIntegrationRequest) GetName() string {
 	if x != nil {
-		return x.IntegrationId
+		return x.Name
 	}
 	return ""
 }
 
+// GetIntegrationResponse contains the requested integration.
 type GetIntegrationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Integration   *Integration           `protobuf:"bytes,1,opt,name=integration,proto3" json:"integration,omitempty"`
@@ -691,7 +708,7 @@ type GetIntegrationResponse struct {
 
 func (x *GetIntegrationResponse) Reset() {
 	*x = GetIntegrationResponse{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[6]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -703,7 +720,7 @@ func (x *GetIntegrationResponse) String() string {
 func (*GetIntegrationResponse) ProtoMessage() {}
 
 func (x *GetIntegrationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[6]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -716,7 +733,7 @@ func (x *GetIntegrationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIntegrationResponse.ProtoReflect.Descriptor instead.
 func (*GetIntegrationResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{6}
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetIntegrationResponse) GetIntegration() *Integration {
@@ -726,28 +743,44 @@ func (x *GetIntegrationResponse) GetIntegration() *Integration {
 	return nil
 }
 
-type DeleteIntegrationRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	IntegrationId string                 `protobuf:"bytes,2,opt,name=integration_id,json=integrationId,proto3" json:"integration_id,omitempty"`
+// ListConnectionsRequest pages through your organization's connections.
+type ListConnectionsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The integration whose connections to list, `integrations/{integration}`.
+	// `integrations/-` lists the connections to every integration.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Maximum number of connections to return per page. Defaults to 50 when
+	// omitted or 0; must not exceed 100.
+	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Opaque pagination token from a previous response.
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields are `name` and
+	// `status`.
+	//
+	// Example: `status = NEEDS_ATTENTION`
+	//
+	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
+	// them by uid in one call.
+	Filter        string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeleteIntegrationRequest) Reset() {
-	*x = DeleteIntegrationRequest{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[7]
+func (x *ListConnectionsRequest) Reset() {
+	*x = ListConnectionsRequest{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeleteIntegrationRequest) String() string {
+func (x *ListConnectionsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeleteIntegrationRequest) ProtoMessage() {}
+func (*ListConnectionsRequest) ProtoMessage() {}
 
-func (x *DeleteIntegrationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[7]
+func (x *ListConnectionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -758,39 +791,63 @@ func (x *DeleteIntegrationRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeleteIntegrationRequest.ProtoReflect.Descriptor instead.
-func (*DeleteIntegrationRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{7}
+// Deprecated: Use ListConnectionsRequest.ProtoReflect.Descriptor instead.
+func (*ListConnectionsRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *DeleteIntegrationRequest) GetIntegrationId() string {
+func (x *ListConnectionsRequest) GetParent() string {
 	if x != nil {
-		return x.IntegrationId
+		return x.Parent
 	}
 	return ""
 }
 
-type DeleteIntegrationResponse struct {
+func (x *ListConnectionsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListConnectionsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListConnectionsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+// ListConnectionsResponse contains a page of connections.
+type ListConnectionsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Connections   []*Connection          `protobuf:"bytes,1,rep,name=connections,proto3" json:"connections,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeleteIntegrationResponse) Reset() {
-	*x = DeleteIntegrationResponse{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[8]
+func (x *ListConnectionsResponse) Reset() {
+	*x = ListConnectionsResponse{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeleteIntegrationResponse) String() string {
+func (x *ListConnectionsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeleteIntegrationResponse) ProtoMessage() {}
+func (*ListConnectionsResponse) ProtoMessage() {}
 
-func (x *DeleteIntegrationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[8]
+func (x *ListConnectionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -801,21 +858,336 @@ func (x *DeleteIntegrationResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeleteIntegrationResponse.ProtoReflect.Descriptor instead.
-func (*DeleteIntegrationResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{8}
+// Deprecated: Use ListConnectionsResponse.ProtoReflect.Descriptor instead.
+func (*ListConnectionsResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{9}
 }
 
-type InstallIntegrationRequest struct {
+func (x *ListConnectionsResponse) GetConnections() []*Connection {
+	if x != nil {
+		return x.Connections
+	}
+	return nil
+}
+
+func (x *ListConnectionsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// GetConnectionRequest identifies a connection to retrieve.
+type GetConnectionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The connection's name, by its id or its uid. The integration may be
+	// `-` when the last segment is a uid.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetConnectionRequest) Reset() {
+	*x = GetConnectionRequest{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetConnectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetConnectionRequest) ProtoMessage() {}
+
+func (x *GetConnectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetConnectionRequest.ProtoReflect.Descriptor instead.
+func (*GetConnectionRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetConnectionRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// GetConnectionResponse contains the requested connection.
+type GetConnectionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          Integration_Kind       `protobuf:"varint,2,opt,name=kind,proto3,enum=admiral.api.integration.v1.Integration_Kind" json:"kind,omitempty"`
+	Connection    *Connection            `protobuf:"bytes,1,opt,name=connection,proto3" json:"connection,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetConnectionResponse) Reset() {
+	*x = GetConnectionResponse{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetConnectionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetConnectionResponse) ProtoMessage() {}
+
+func (x *GetConnectionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetConnectionResponse.ProtoReflect.Descriptor instead.
+func (*GetConnectionResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetConnectionResponse) GetConnection() *Connection {
+	if x != nil {
+		return x.Connection
+	}
+	return nil
+}
+
+// RenameConnectionRequest gives a connection a new id.
+type RenameConnectionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The connection's current name, by its id or its uid.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The new id. Lowercase letters, digits and hyphens, starting and ending
+	// with a letter or digit, 1 to 63 characters. It may not have the shape of
+	// a uid (`int-` and twelve characters).
+	ConnectionId string `protobuf:"bytes,2,opt,name=connection_id,json=connectionId,proto3" json:"connection_id,omitempty"`
+	// When set, the rename is refused unless it matches the connection's
+	// current etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameConnectionRequest) Reset() {
+	*x = RenameConnectionRequest{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameConnectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameConnectionRequest) ProtoMessage() {}
+
+func (x *RenameConnectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameConnectionRequest.ProtoReflect.Descriptor instead.
+func (*RenameConnectionRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *RenameConnectionRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RenameConnectionRequest) GetConnectionId() string {
+	if x != nil {
+		return x.ConnectionId
+	}
+	return ""
+}
+
+func (x *RenameConnectionRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+// RenameConnectionResponse contains the renamed connection.
+type RenameConnectionResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The connection under its new name.
+	Connection    *Connection `protobuf:"bytes,1,opt,name=connection,proto3" json:"connection,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameConnectionResponse) Reset() {
+	*x = RenameConnectionResponse{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameConnectionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameConnectionResponse) ProtoMessage() {}
+
+func (x *RenameConnectionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameConnectionResponse.ProtoReflect.Descriptor instead.
+func (*RenameConnectionResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *RenameConnectionResponse) GetConnection() *Connection {
+	if x != nil {
+		return x.Connection
+	}
+	return nil
+}
+
+// DeleteConnectionRequest identifies a connection to delete.
+type DeleteConnectionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The connection's name, by its id or its uid.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// When set, the delete is refused unless it matches the connection's
+	// current etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteConnectionRequest) Reset() {
+	*x = DeleteConnectionRequest{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteConnectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteConnectionRequest) ProtoMessage() {}
+
+func (x *DeleteConnectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteConnectionRequest.ProtoReflect.Descriptor instead.
+func (*DeleteConnectionRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DeleteConnectionRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteConnectionRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+// DeleteConnectionResponse is empty on success.
+type DeleteConnectionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteConnectionResponse) Reset() {
+	*x = DeleteConnectionResponse{}
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteConnectionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteConnectionResponse) ProtoMessage() {}
+
+func (x *DeleteConnectionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteConnectionResponse.ProtoReflect.Descriptor instead.
+func (*DeleteConnectionResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{15}
+}
+
+// InstallIntegrationRequest starts installing Admiral's app for an
+// integration.
+type InstallIntegrationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The integration to install, such as `integrations/github`.
+	Name          string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *InstallIntegrationRequest) Reset() {
 	*x = InstallIntegrationRequest{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[9]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -827,7 +1199,7 @@ func (x *InstallIntegrationRequest) String() string {
 func (*InstallIntegrationRequest) ProtoMessage() {}
 
 func (x *InstallIntegrationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[9]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -840,16 +1212,17 @@ func (x *InstallIntegrationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallIntegrationRequest.ProtoReflect.Descriptor instead.
 func (*InstallIntegrationRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{9}
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *InstallIntegrationRequest) GetKind() Integration_Kind {
+func (x *InstallIntegrationRequest) GetName() string {
 	if x != nil {
-		return x.Kind
+		return x.Name
 	}
-	return Integration_KIND_UNSPECIFIED
+	return ""
 }
 
+// InstallIntegrationResponse says where to send the browser.
 type InstallIntegrationResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Where to send the browser: the vendor's install page with the signed
@@ -861,7 +1234,7 @@ type InstallIntegrationResponse struct {
 
 func (x *InstallIntegrationResponse) Reset() {
 	*x = InstallIntegrationResponse{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[10]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -873,7 +1246,7 @@ func (x *InstallIntegrationResponse) String() string {
 func (*InstallIntegrationResponse) ProtoMessage() {}
 
 func (x *InstallIntegrationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[10]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -886,7 +1259,7 @@ func (x *InstallIntegrationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallIntegrationResponse.ProtoReflect.Descriptor instead.
 func (*InstallIntegrationResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{10}
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *InstallIntegrationResponse) GetUrl() string {
@@ -908,7 +1281,7 @@ type GitHubInstallCallback struct {
 
 func (x *GitHubInstallCallback) Reset() {
 	*x = GitHubInstallCallback{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[11]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -920,7 +1293,7 @@ func (x *GitHubInstallCallback) String() string {
 func (*GitHubInstallCallback) ProtoMessage() {}
 
 func (x *GitHubInstallCallback) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[11]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -933,7 +1306,7 @@ func (x *GitHubInstallCallback) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubInstallCallback.ProtoReflect.Descriptor instead.
 func (*GitHubInstallCallback) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{11}
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GitHubInstallCallback) GetInstallationId() int64 {
@@ -943,28 +1316,43 @@ func (x *GitHubInstallCallback) GetInstallationId() int64 {
 	return 0
 }
 
+// ConnectIntegrationRequest turns a vendor's callback into a connection.
 type ConnectIntegrationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Kind  Integration_Kind       `protobuf:"varint,2,opt,name=kind,proto3,enum=admiral.api.integration.v1.Integration_Kind" json:"kind,omitempty"`
+	// The integration the callback is for, such as `integrations/github`.
+	Parent string `protobuf:"bytes,5,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The new connection's id, the last segment of its name. Optional; it
+	// defaults to the vendor account's login, lowercased. Lowercase letters,
+	// digits and hyphens, starting and ending with a letter or digit, 1 to 63
+	// characters. It may not have the shape of a uid (`int-` and twelve
+	// characters).
+	ConnectionId string `protobuf:"bytes,6,opt,name=connection_id,json=connectionId,proto3" json:"connection_id,omitempty"`
 	// `state` from the callback query, as InstallIntegration issued it.
 	State string `protobuf:"bytes,3,opt,name=state,proto3" json:"state,omitempty"`
 	// `code` from the callback query: the vendor's single-use user
 	// authorization code.
 	Code string `protobuf:"bytes,4,opt,name=code,proto3" json:"code,omitempty"`
-	// What the vendor's callback carries beyond code and state, for the kinds
-	// whose callback does. Required for KIND_GITHUB.
+	// What the vendor's callback carries beyond code and state, for the
+	// integrations whose callback does. Required for `integrations/github`.
 	//
 	// Types that are valid to be assigned to Callback:
 	//
 	//	*ConnectIntegrationRequest_Github
-	Callback      isConnectIntegrationRequest_Callback `protobuf_oneof:"callback"`
+	Callback isConnectIntegrationRequest_Callback `protobuf_oneof:"callback"`
+	// A UUID the client generates once per create and sends again on every
+	// retry. A repeat within 24 hours returns the first result and creates
+	// nothing. The same id with a different request is refused with
+	// INVALID_ARGUMENT. Without one, every call creates.
+	// A repeat returns the connection the first call made, even though the
+	// vendor's code is single-use.
+	RequestId     string `protobuf:"bytes,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ConnectIntegrationRequest) Reset() {
 	*x = ConnectIntegrationRequest{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[12]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -976,7 +1364,7 @@ func (x *ConnectIntegrationRequest) String() string {
 func (*ConnectIntegrationRequest) ProtoMessage() {}
 
 func (x *ConnectIntegrationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[12]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -989,14 +1377,21 @@ func (x *ConnectIntegrationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectIntegrationRequest.ProtoReflect.Descriptor instead.
 func (*ConnectIntegrationRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{12}
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *ConnectIntegrationRequest) GetKind() Integration_Kind {
+func (x *ConnectIntegrationRequest) GetParent() string {
 	if x != nil {
-		return x.Kind
+		return x.Parent
 	}
-	return Integration_KIND_UNSPECIFIED
+	return ""
+}
+
+func (x *ConnectIntegrationRequest) GetConnectionId() string {
+	if x != nil {
+		return x.ConnectionId
+	}
+	return ""
 }
 
 func (x *ConnectIntegrationRequest) GetState() string {
@@ -1029,6 +1424,13 @@ func (x *ConnectIntegrationRequest) GetGithub() *GitHubInstallCallback {
 	return nil
 }
 
+func (x *ConnectIntegrationRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 type isConnectIntegrationRequest_Callback interface {
 	isConnectIntegrationRequest_Callback()
 }
@@ -1039,16 +1441,17 @@ type ConnectIntegrationRequest_Github struct {
 
 func (*ConnectIntegrationRequest_Github) isConnectIntegrationRequest_Callback() {}
 
+// ConnectIntegrationResponse contains the connection.
 type ConnectIntegrationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Integration   *Integration           `protobuf:"bytes,1,opt,name=integration,proto3" json:"integration,omitempty"`
+	Connection    *Connection            `protobuf:"bytes,1,opt,name=connection,proto3" json:"connection,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ConnectIntegrationResponse) Reset() {
 	*x = ConnectIntegrationResponse{}
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[13]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1060,7 +1463,7 @@ func (x *ConnectIntegrationResponse) String() string {
 func (*ConnectIntegrationResponse) ProtoMessage() {}
 
 func (x *ConnectIntegrationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[13]
+	mi := &file_admiral_api_integration_v1_integration_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1073,12 +1476,12 @@ func (x *ConnectIntegrationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectIntegrationResponse.ProtoReflect.Descriptor instead.
 func (*ConnectIntegrationResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{13}
+	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *ConnectIntegrationResponse) GetIntegration() *Integration {
+func (x *ConnectIntegrationResponse) GetConnection() *Connection {
 	if x != nil {
-		return x.Integration
+		return x.Connection
 	}
 	return nil
 }
@@ -1087,96 +1490,147 @@ var File_admiral_api_integration_v1_integration_proto protoreflect.FileDescripto
 
 const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\n" +
-	",admiral/api/integration/v1/integration.proto\x12\x1aadmiral.api.integration.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x05\n" +
-	"\vIntegration\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^int-[0-9a-z]+$R\x02id\x12I\n" +
-	"\x04name\x18\x03 \x01(\tB5\xe0A\x03\xbaH/\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12E\n" +
-	"\x04kind\x18\x04 \x01(\x0e2,.admiral.api.integration.v1.Integration.KindB\x03\xe0A\x05R\x04kind\x12K\n" +
-	"\x06status\x18\x05 \x01(\x0e2..admiral.api.integration.v1.Integration.StatusB\x03\xe0A\x03R\x06status\x12(\n" +
-	"\rstatus_reason\x18\x06 \x01(\tB\x03\xe0A\x03R\fstatusReason\x12K\n" +
-	"\bsettings\x18\a \x01(\v2/.admiral.api.integration.v1.IntegrationSettingsR\bsettings\x12?\n" +
+	",admiral/api/integration/v1/integration.proto\x12\x1aadmiral.api.integration.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x02\n" +
+	"\vIntegration\x12O\n" +
+	"\x04name\x18\x01 \x01(\tB;\xe0A\b\xbaH5\xd8\x01\x01r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12&\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x03R\vdisplayName\x12%\n" +
+	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x03R\vdescription:R\xeaAO\n" +
+	"\x16admiral.io/Integration\x12\x1aintegrations/{integration}*\fintegrations2\vintegration\"\xcb\x06\n" +
+	"\n" +
+	"Connection\x12~\n" +
+	"\x04name\x18\x03 \x01(\tBj\xe0A\b\xbaHd\xd8\x01\x01r_2]^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^int-[0-9a-z]+$R\x03uid\x12J\n" +
+	"\bsettings\x18\a \x01(\v2..admiral.api.integration.v1.ConnectionSettingsR\bsettings\x12J\n" +
+	"\x06status\x18\x05 \x01(\x0e2-.admiral.api.integration.v1.Connection.StatusB\x03\xe0A\x03R\x06status\x12(\n" +
+	"\rstatus_reason\x18\x06 \x01(\tB\x03\xe0A\x03R\fstatusReason\x12\x17\n" +
+	"\x04etag\x18\t \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +
 	"\n" +
 	"created_by\x18\x14 \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
 	"\n" +
 	"created_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
 	"\n" +
-	"updated_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\"-\n" +
-	"\x04Kind\x12\x14\n" +
-	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0f\n" +
-	"\vKIND_GITHUB\x10\x01\"k\n" +
+	"updated_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\"V\n" +
 	"\x06Status\x12\x16\n" +
-	"\x12STATUS_UNSPECIFIED\x10\x00\x12\x14\n" +
-	"\x10STATUS_CONNECTED\x10\x01\x12\x1a\n" +
-	"\x16STATUS_NEEDS_ATTENTION\x10\x02\x12\x17\n" +
-	"\x13STATUS_DISCONNECTED\x10\x03J\x04\b\x02\x10\x03R\ttenant_id\"n\n" +
-	"\x13IntegrationSettings\x12O\n" +
-	"\x06github\x18\x01 \x01(\v25.admiral.api.integration.v1.GitHubIntegrationSettingsH\x00R\x06githubB\x06\n" +
-	"\x04kind\"\xc7\x05\n" +
-	"\x19GitHubIntegrationSettings\x12,\n" +
+	"\x12STATUS_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tCONNECTED\x10\x01\x12\x13\n" +
+	"\x0fNEEDS_ATTENTION\x10\x02\x12\x10\n" +
+	"\fDISCONNECTED\x10\x03:h\xeaAe\n" +
+	"\x15admiral.io/Connection\x123integrations/{integration}/connections/{connection}*\vconnections2\n" +
+	"connectionJ\x04\b\x02\x10\x03J\x04\b\x04\x10\x05J\x04\b\b\x10\tR\ttenant_idR\x04kindR\fdisplay_name\"l\n" +
+	"\x12ConnectionSettings\x12N\n" +
+	"\x06github\x18\x01 \x01(\v24.admiral.api.integration.v1.GitHubConnectionSettingsH\x00R\x06githubB\x06\n" +
+	"\x04kind\"\x80\x05\n" +
+	"\x18GitHubConnectionSettings\x12,\n" +
 	"\x0finstallation_id\x18\x01 \x01(\x03B\x03\xe0A\x03R\x0einstallationId\x12(\n" +
-	"\raccount_login\x18\x02 \x01(\tB\x03\xe0A\x03R\faccountLogin\x12i\n" +
-	"\faccount_type\x18\x03 \x01(\x0e2A.admiral.api.integration.v1.GitHubIntegrationSettings.AccountTypeB\x03\xe0A\x03R\vaccountType\x12\x81\x01\n" +
-	"\x14repository_selection\x18\x04 \x01(\x0e2I.admiral.api.integration.v1.GitHubIntegrationSettings.RepositorySelectionB\x03\xe0A\x03R\x13repositorySelection\x12'\n" +
+	"\raccount_login\x18\x02 \x01(\tB\x03\xe0A\x03R\faccountLogin\x12h\n" +
+	"\faccount_type\x18\x03 \x01(\x0e2@.admiral.api.integration.v1.GitHubConnectionSettings.AccountTypeB\x03\xe0A\x03R\vaccountType\x12\x80\x01\n" +
+	"\x14repository_selection\x18\x04 \x01(\x0e2H.admiral.api.integration.v1.GitHubConnectionSettings.RepositorySelectionB\x03\xe0A\x03R\x13repositorySelection\x12'\n" +
 	"\frepositories\x18\x05 \x03(\tB\x03\xe0A\x03R\frepositories\x12\x15\n" +
 	"\x03url\x18\x06 \x01(\tB\x03\xe0A\x03R\x03url\x12B\n" +
-	"\fsuspended_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\vsuspendedAt\"a\n" +
+	"\fsuspended_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\vsuspendedAt\"G\n" +
 	"\vAccountType\x12\x1c\n" +
-	"\x18ACCOUNT_TYPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
-	"\x19ACCOUNT_TYPE_ORGANIZATION\x10\x01\x12\x15\n" +
-	"\x11ACCOUNT_TYPE_USER\x10\x02\"|\n" +
+	"\x18ACCOUNT_TYPE_UNSPECIFIED\x10\x00\x12\x10\n" +
+	"\fORGANIZATION\x10\x01\x12\b\n" +
+	"\x04USER\x10\x02\"R\n" +
 	"\x13RepositorySelection\x12$\n" +
-	" REPOSITORY_SELECTION_UNSPECIFIED\x10\x00\x12\x1c\n" +
-	"\x18REPOSITORY_SELECTION_ALL\x10\x01\x12!\n" +
-	"\x1dREPOSITORY_SELECTION_SELECTED\x10\x02\"\x93\x01\n" +
-	"\x17ListIntegrationsRequest\x12 \n" +
-	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	" REPOSITORY_SELECTION_UNSPECIFIED\x10\x00\x12\a\n" +
+	"\x03ALL\x10\x01\x12\f\n" +
+	"\bSELECTED\x10\x02\"\x7f\n" +
+	"\x17ListIntegrationsRequest\x12&\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageTokenJ\x04\b\x01\x10\x02R\ttenant_id\"\x8f\x01\n" +
+	"page_token\x18\x04 \x01(\tR\tpageTokenJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\ttenant_idR\x06filter\"\x8f\x01\n" +
 	"\x18ListIntegrationsResponse\x12K\n" +
 	"\fintegrations\x18\x01 \x03(\v2'.admiral.api.integration.v1.IntegrationR\fintegrations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"j\n" +
-	"\x15GetIntegrationRequest\x12@\n" +
-	"\x0eintegration_id\x18\x02 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^int-[0-9a-z]+$R\rintegrationIdJ\x04\b\x01\x10\x02R\ttenant_id\"c\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x91\x01\n" +
+	"\x15GetIntegrationRequest\x12g\n" +
+	"\x04name\x18\x02 \x01(\tBS\xe0A\x02\xfaA\x18\n" +
+	"\x16admiral.io/Integration\xbaH2r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04nameJ\x04\b\x01\x10\x02R\ttenant_id\"c\n" +
 	"\x16GetIntegrationResponse\x12I\n" +
-	"\vintegration\x18\x01 \x01(\v2'.admiral.api.integration.v1.IntegrationR\vintegration\"m\n" +
-	"\x18DeleteIntegrationRequest\x12@\n" +
-	"\x0eintegration_id\x18\x02 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^int-[0-9a-z]+$R\rintegrationIdJ\x04\b\x01\x10\x02R\ttenant_id\"\x1b\n" +
-	"\x19DeleteIntegrationResponse\"}\n" +
-	"\x19InstallIntegrationRequest\x12O\n" +
-	"\x04kind\x18\x02 \x01(\x0e2,.admiral.api.integration.v1.Integration.KindB\r\xe0A\x02\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kindJ\x04\b\x01\x10\x02R\ttenant_id\".\n" +
+	"\vintegration\x18\x01 \x01(\v2'.admiral.api.integration.v1.IntegrationR\vintegration\"\xf1\x01\n" +
+	"\x16ListConnectionsRequest\x12n\n" +
+	"\x06parent\x18\x01 \x01(\tBV\xe0A\x02\xfaA\x17\x12\x15admiral.io/Connection\xbaH6r422^integrations/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)$R\x06parent\x12&\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"\x8b\x01\n" +
+	"\x17ListConnectionsResponse\x12H\n" +
+	"\vconnections\x18\x01 \x03(\v2&.admiral.api.integration.v1.ConnectionR\vconnections\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb3\x01\n" +
+	"\x14GetConnectionRequest\x12\x9a\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x85\x01\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/Connection\xbaHerc2a^integrations/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"_\n" +
+	"\x15GetConnectionResponse\x12F\n" +
+	"\n" +
+	"connection\x18\x01 \x01(\v2&.admiral.api.integration.v1.ConnectionR\n" +
+	"connection\"\x96\x03\n" +
+	"\x17RenameConnectionRequest\x12\x9a\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x85\x01\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/Connection\xbaHerc2a^integrations/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xc9\x01\n" +
+	"\rconnection_id\x18\x02 \x01(\tB\xa3\x01\xe0A\x02\xbaH\x9c\x01\xba\x01m\n" +
+	"\x15connection_id.not_uid\x12/a connection id may not have the shape of a uid\x1a#!this.matches('^int-[0-9a-z]{12}$')r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\fconnectionId\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\"b\n" +
+	"\x18RenameConnectionResponse\x12F\n" +
+	"\n" +
+	"connection\x18\x01 \x01(\v2&.admiral.api.integration.v1.ConnectionR\n" +
+	"connection\"\xdb\x01\n" +
+	"\x17DeleteConnectionRequest\x12\x9a\x01\n" +
+	"\x04name\x18\x02 \x01(\tB\x85\x01\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/Connection\xbaHerc2a^integrations/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etagJ\x04\b\x01\x10\x02R\ttenant_id\"\x1a\n" +
+	"\x18DeleteConnectionResponse\"\xa1\x01\n" +
+	"\x19InstallIntegrationRequest\x12g\n" +
+	"\x04name\x18\x03 \x01(\tBS\xe0A\x02\xfaA\x18\n" +
+	"\x16admiral.io/Integration\xbaH2r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04nameJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\ttenant_idR\x04kind\".\n" +
 	"\x1aInstallIntegrationResponse\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\"L\n" +
 	"\x15GitHubInstallCallback\x123\n" +
 	"\x0finstallation_id\x18\x01 \x01(\x03B\n" +
-	"\xe0A\x02\xbaH\x04\"\x02 \x00R\x0einstallationId\"\x88\x03\n" +
-	"\x19ConnectIntegrationRequest\x12O\n" +
-	"\x04kind\x18\x02 \x01(\x0e2,.admiral.api.integration.v1.Integration.KindB\r\xe0A\x02\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x12#\n" +
+	"\xe0A\x02\xbaH\x04\"\x02 \x00R\x0einstallationId\"\xbf\x06\n" +
+	"\x19ConnectIntegrationRequest\x12k\n" +
+	"\x06parent\x18\x05 \x01(\tBS\xe0A\x02\xfaA\x18\n" +
+	"\x16admiral.io/Integration\xbaH2r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x06parent\x12\xc9\x01\n" +
+	"\rconnection_id\x18\x06 \x01(\tB\xa3\x01\xbaH\x9f\x01\xba\x01m\n" +
+	"\x15connection_id.not_uid\x12/a connection id may not have the shape of a uid\x1a#!this.matches('^int-[0-9a-z]{12}$')\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\fconnectionId\x12#\n" +
 	"\x05state\x18\x03 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\x10R\x05state\x12!\n" +
 	"\x04code\x18\x04 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\x02R\x04code\x12K\n" +
 	"\x06github\x18\n" +
-	" \x01(\v21.admiral.api.integration.v1.GitHubInstallCallbackH\x00R\x06github:h\xbaHe\x1ac\n" +
-	"\x15callback_matches_kind\x12$the callback variant must match kind\x1a$(this.kind == 1) == has(this.github)B\n" +
+	" \x01(\v21.admiral.api.integration.v1.GitHubInstallCallbackH\x00R\x06github\x12\x9a\x01\n" +
 	"\n" +
-	"\bcallbackJ\x04\b\x01\x10\x02R\ttenant_id\"g\n" +
-	"\x1aConnectIntegrationResponse\x12I\n" +
-	"\vintegration\x18\x01 \x01(\v2'.admiral.api.integration.v1.IntegrationR\vintegration2\x8a\t\n" +
+	"request_id\x18\a \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestId:\x8d\x01\xbaH\x89\x01\x1a\x86\x01\n" +
+	"\x17callback_matches_parent\x12/the callback variant must match the integration\x1a:(this.parent == 'integrations/github') == has(this.github)B\n" +
+	"\n" +
+	"\bcallbackJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\ttenant_idR\x04kind\"d\n" +
+	"\x1aConnectIntegrationResponse\x12F\n" +
+	"\n" +
+	"connection\x18\x01 \x01(\v2&.admiral.api.integration.v1.ConnectionR\n" +
+	"connection2\xe3\x0e\n" +
 	"\x0eIntegrationAPI\x12\xd1\x01\n" +
 	"\x10ListIntegrations\x123.admiral.api.integration.v1.ListIntegrationsRequest\x1a4.admiral.api.integration.v1.ListIntegrationsResponse\"R\xbaG!\n" +
 	"\fIntegrations\x12\x11List integrations\xa2\x97$\x12\n" +
-	"\x10integration:read\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/integrations\x12\xdd\x01\n" +
-	"\x0eGetIntegration\x121.admiral.api.integration.v1.GetIntegrationRequest\x1a2.admiral.api.integration.v1.GetIntegrationResponse\"d\xbaG\"\n" +
+	"\x10integration:read\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/integrations\x12\xd5\x01\n" +
+	"\x0eGetIntegration\x121.admiral.api.integration.v1.GetIntegrationRequest\x1a2.admiral.api.integration.v1.GetIntegrationResponse\"\\\xbaG\"\n" +
 	"\fIntegrations\x12\x12Get an integration\xa2\x97$\x12\n" +
-	"\x10integration:read\x82\xd3\xe4\x93\x02#\x12!/v1/integrations/{integration_id}\x12\xea\x01\n" +
-	"\x11DeleteIntegration\x124.admiral.api.integration.v1.DeleteIntegrationRequest\x1a5.admiral.api.integration.v1.DeleteIntegrationResponse\"h\xbaG%\n" +
-	"\fIntegrations\x12\x15Delete an integration\xa2\x97$\x13\n" +
-	"\x11integration:write\x82\xd3\xe4\x93\x02#*!/v1/integrations/{integration_id}\x12\xe9\x01\n" +
-	"\x12InstallIntegration\x125.admiral.api.integration.v1.InstallIntegrationRequest\x1a6.admiral.api.integration.v1.InstallIntegrationResponse\"d\xbaG'\n" +
+	"\x10integration:read\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/{name=integrations/*}\x12\xe4\x01\n" +
+	"\x0fListConnections\x122.admiral.api.integration.v1.ListConnectionsRequest\x1a3.admiral.api.integration.v1.ListConnectionsResponse\"h\xbaG \n" +
+	"\fIntegrations\x12\x10List connections\xa2\x97$\x12\n" +
+	"\x10integration:read\x82\xd3\xe4\x93\x02)\x12'/v1/{parent=integrations/*}/connections\x12\xde\x01\n" +
+	"\rGetConnection\x120.admiral.api.integration.v1.GetConnectionRequest\x1a1.admiral.api.integration.v1.GetConnectionResponse\"h\xbaG \n" +
+	"\fIntegrations\x12\x10Get a connection\xa2\x97$\x12\n" +
+	"\x10integration:read\x82\xd3\xe4\x93\x02)\x12'/v1/{name=integrations/*/connections/*}\x12\xf5\x01\n" +
+	"\x10RenameConnection\x123.admiral.api.integration.v1.RenameConnectionRequest\x1a4.admiral.api.integration.v1.RenameConnectionResponse\"v\xbaG#\n" +
+	"\fIntegrations\x12\x13Rename a connection\xa2\x97$\x13\n" +
+	"\x11integration:write\x82\xd3\xe4\x93\x023:\x01*\"./v1/{name=integrations/*/connections/*}/rename\x12\xeb\x01\n" +
+	"\x10DeleteConnection\x123.admiral.api.integration.v1.DeleteConnectionRequest\x1a4.admiral.api.integration.v1.DeleteConnectionResponse\"l\xbaG#\n" +
+	"\fIntegrations\x12\x13Delete a connection\xa2\x97$\x13\n" +
+	"\x11integration:write\x82\xd3\xe4\x93\x02)*'/v1/{name=integrations/*/connections/*}\x12\xf2\x01\n" +
+	"\x12InstallIntegration\x125.admiral.api.integration.v1.InstallIntegrationRequest\x1a6.admiral.api.integration.v1.InstallIntegrationResponse\"m\xbaG'\n" +
 	"\fIntegrations\x12\x17Start installing an app\xa2\x97$\x13\n" +
-	"\x11integration:write\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/integrations/install\x12\xea\x01\n" +
-	"\x12ConnectIntegration\x125.admiral.api.integration.v1.ConnectIntegrationRequest\x1a6.admiral.api.integration.v1.ConnectIntegrationResponse\"e\xbaG(\n" +
+	"\x11integration:write\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/{name=integrations/*}/install\x12\x81\x02\n" +
+	"\x12ConnectIntegration\x125.admiral.api.integration.v1.ConnectIntegrationRequest\x1a6.admiral.api.integration.v1.ConnectIntegrationResponse\"|\xbaG(\n" +
 	"\fIntegrations\x12\x18Connect an installed app\xa2\x97$\x13\n" +
-	"\x11integration:write\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/integrations/connectB\xff\x01\n" +
+	"\x11integration:write\x82\xd3\xe4\x93\x024:\x01*\"//v1/{parent=integrations/*}/connections/connectB\xff\x01\n" +
 	"\x1ecom.admiral.api.integration.v1B\x10IntegrationProtoP\x01Z@go.admiral.io/sdk/proto/admiral/api/integration/v1;integrationv1\xa2\x02\x03AAI\xaa\x02\x1aAdmiral.Api.Integration.V1\xca\x02\x1aAdmiral\\Api\\Integration\\V1\xe2\x02&Admiral\\Api\\Integration\\V1\\GPBMetadata\xea\x02\x1dAdmiral::Api::Integration::V1b\x06proto3"
 
 var (
@@ -1191,59 +1645,71 @@ func file_admiral_api_integration_v1_integration_proto_rawDescGZIP() []byte {
 	return file_admiral_api_integration_v1_integration_proto_rawDescData
 }
 
-var file_admiral_api_integration_v1_integration_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_admiral_api_integration_v1_integration_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_admiral_api_integration_v1_integration_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_admiral_api_integration_v1_integration_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_admiral_api_integration_v1_integration_proto_goTypes = []any{
-	(Integration_Kind)(0),                              // 0: admiral.api.integration.v1.Integration.Kind
-	(Integration_Status)(0),                            // 1: admiral.api.integration.v1.Integration.Status
-	(GitHubIntegrationSettings_AccountType)(0),         // 2: admiral.api.integration.v1.GitHubIntegrationSettings.AccountType
-	(GitHubIntegrationSettings_RepositorySelection)(0), // 3: admiral.api.integration.v1.GitHubIntegrationSettings.RepositorySelection
-	(*Integration)(nil),                                // 4: admiral.api.integration.v1.Integration
-	(*IntegrationSettings)(nil),                        // 5: admiral.api.integration.v1.IntegrationSettings
-	(*GitHubIntegrationSettings)(nil),                  // 6: admiral.api.integration.v1.GitHubIntegrationSettings
-	(*ListIntegrationsRequest)(nil),                    // 7: admiral.api.integration.v1.ListIntegrationsRequest
-	(*ListIntegrationsResponse)(nil),                   // 8: admiral.api.integration.v1.ListIntegrationsResponse
-	(*GetIntegrationRequest)(nil),                      // 9: admiral.api.integration.v1.GetIntegrationRequest
-	(*GetIntegrationResponse)(nil),                     // 10: admiral.api.integration.v1.GetIntegrationResponse
-	(*DeleteIntegrationRequest)(nil),                   // 11: admiral.api.integration.v1.DeleteIntegrationRequest
-	(*DeleteIntegrationResponse)(nil),                  // 12: admiral.api.integration.v1.DeleteIntegrationResponse
-	(*InstallIntegrationRequest)(nil),                  // 13: admiral.api.integration.v1.InstallIntegrationRequest
-	(*InstallIntegrationResponse)(nil),                 // 14: admiral.api.integration.v1.InstallIntegrationResponse
-	(*GitHubInstallCallback)(nil),                      // 15: admiral.api.integration.v1.GitHubInstallCallback
-	(*ConnectIntegrationRequest)(nil),                  // 16: admiral.api.integration.v1.ConnectIntegrationRequest
-	(*ConnectIntegrationResponse)(nil),                 // 17: admiral.api.integration.v1.ConnectIntegrationResponse
-	(*v1.ActorRef)(nil),                                // 18: admiral.common.v1.ActorRef
-	(*timestamppb.Timestamp)(nil),                      // 19: google.protobuf.Timestamp
+	(Connection_Status)(0),                            // 0: admiral.api.integration.v1.Connection.Status
+	(GitHubConnectionSettings_AccountType)(0),         // 1: admiral.api.integration.v1.GitHubConnectionSettings.AccountType
+	(GitHubConnectionSettings_RepositorySelection)(0), // 2: admiral.api.integration.v1.GitHubConnectionSettings.RepositorySelection
+	(*Integration)(nil),                               // 3: admiral.api.integration.v1.Integration
+	(*Connection)(nil),                                // 4: admiral.api.integration.v1.Connection
+	(*ConnectionSettings)(nil),                        // 5: admiral.api.integration.v1.ConnectionSettings
+	(*GitHubConnectionSettings)(nil),                  // 6: admiral.api.integration.v1.GitHubConnectionSettings
+	(*ListIntegrationsRequest)(nil),                   // 7: admiral.api.integration.v1.ListIntegrationsRequest
+	(*ListIntegrationsResponse)(nil),                  // 8: admiral.api.integration.v1.ListIntegrationsResponse
+	(*GetIntegrationRequest)(nil),                     // 9: admiral.api.integration.v1.GetIntegrationRequest
+	(*GetIntegrationResponse)(nil),                    // 10: admiral.api.integration.v1.GetIntegrationResponse
+	(*ListConnectionsRequest)(nil),                    // 11: admiral.api.integration.v1.ListConnectionsRequest
+	(*ListConnectionsResponse)(nil),                   // 12: admiral.api.integration.v1.ListConnectionsResponse
+	(*GetConnectionRequest)(nil),                      // 13: admiral.api.integration.v1.GetConnectionRequest
+	(*GetConnectionResponse)(nil),                     // 14: admiral.api.integration.v1.GetConnectionResponse
+	(*RenameConnectionRequest)(nil),                   // 15: admiral.api.integration.v1.RenameConnectionRequest
+	(*RenameConnectionResponse)(nil),                  // 16: admiral.api.integration.v1.RenameConnectionResponse
+	(*DeleteConnectionRequest)(nil),                   // 17: admiral.api.integration.v1.DeleteConnectionRequest
+	(*DeleteConnectionResponse)(nil),                  // 18: admiral.api.integration.v1.DeleteConnectionResponse
+	(*InstallIntegrationRequest)(nil),                 // 19: admiral.api.integration.v1.InstallIntegrationRequest
+	(*InstallIntegrationResponse)(nil),                // 20: admiral.api.integration.v1.InstallIntegrationResponse
+	(*GitHubInstallCallback)(nil),                     // 21: admiral.api.integration.v1.GitHubInstallCallback
+	(*ConnectIntegrationRequest)(nil),                 // 22: admiral.api.integration.v1.ConnectIntegrationRequest
+	(*ConnectIntegrationResponse)(nil),                // 23: admiral.api.integration.v1.ConnectIntegrationResponse
+	(*v1.ActorRef)(nil),                               // 24: admiral.common.v1.ActorRef
+	(*timestamppb.Timestamp)(nil),                     // 25: google.protobuf.Timestamp
 }
 var file_admiral_api_integration_v1_integration_proto_depIdxs = []int32{
-	0,  // 0: admiral.api.integration.v1.Integration.kind:type_name -> admiral.api.integration.v1.Integration.Kind
-	1,  // 1: admiral.api.integration.v1.Integration.status:type_name -> admiral.api.integration.v1.Integration.Status
-	5,  // 2: admiral.api.integration.v1.Integration.settings:type_name -> admiral.api.integration.v1.IntegrationSettings
-	18, // 3: admiral.api.integration.v1.Integration.created_by:type_name -> admiral.common.v1.ActorRef
-	19, // 4: admiral.api.integration.v1.Integration.created_at:type_name -> google.protobuf.Timestamp
-	19, // 5: admiral.api.integration.v1.Integration.updated_at:type_name -> google.protobuf.Timestamp
-	6,  // 6: admiral.api.integration.v1.IntegrationSettings.github:type_name -> admiral.api.integration.v1.GitHubIntegrationSettings
-	2,  // 7: admiral.api.integration.v1.GitHubIntegrationSettings.account_type:type_name -> admiral.api.integration.v1.GitHubIntegrationSettings.AccountType
-	3,  // 8: admiral.api.integration.v1.GitHubIntegrationSettings.repository_selection:type_name -> admiral.api.integration.v1.GitHubIntegrationSettings.RepositorySelection
-	19, // 9: admiral.api.integration.v1.GitHubIntegrationSettings.suspended_at:type_name -> google.protobuf.Timestamp
-	4,  // 10: admiral.api.integration.v1.ListIntegrationsResponse.integrations:type_name -> admiral.api.integration.v1.Integration
-	4,  // 11: admiral.api.integration.v1.GetIntegrationResponse.integration:type_name -> admiral.api.integration.v1.Integration
-	0,  // 12: admiral.api.integration.v1.InstallIntegrationRequest.kind:type_name -> admiral.api.integration.v1.Integration.Kind
-	0,  // 13: admiral.api.integration.v1.ConnectIntegrationRequest.kind:type_name -> admiral.api.integration.v1.Integration.Kind
-	15, // 14: admiral.api.integration.v1.ConnectIntegrationRequest.github:type_name -> admiral.api.integration.v1.GitHubInstallCallback
-	4,  // 15: admiral.api.integration.v1.ConnectIntegrationResponse.integration:type_name -> admiral.api.integration.v1.Integration
+	5,  // 0: admiral.api.integration.v1.Connection.settings:type_name -> admiral.api.integration.v1.ConnectionSettings
+	0,  // 1: admiral.api.integration.v1.Connection.status:type_name -> admiral.api.integration.v1.Connection.Status
+	24, // 2: admiral.api.integration.v1.Connection.created_by:type_name -> admiral.common.v1.ActorRef
+	25, // 3: admiral.api.integration.v1.Connection.created_at:type_name -> google.protobuf.Timestamp
+	25, // 4: admiral.api.integration.v1.Connection.updated_at:type_name -> google.protobuf.Timestamp
+	6,  // 5: admiral.api.integration.v1.ConnectionSettings.github:type_name -> admiral.api.integration.v1.GitHubConnectionSettings
+	1,  // 6: admiral.api.integration.v1.GitHubConnectionSettings.account_type:type_name -> admiral.api.integration.v1.GitHubConnectionSettings.AccountType
+	2,  // 7: admiral.api.integration.v1.GitHubConnectionSettings.repository_selection:type_name -> admiral.api.integration.v1.GitHubConnectionSettings.RepositorySelection
+	25, // 8: admiral.api.integration.v1.GitHubConnectionSettings.suspended_at:type_name -> google.protobuf.Timestamp
+	3,  // 9: admiral.api.integration.v1.ListIntegrationsResponse.integrations:type_name -> admiral.api.integration.v1.Integration
+	3,  // 10: admiral.api.integration.v1.GetIntegrationResponse.integration:type_name -> admiral.api.integration.v1.Integration
+	4,  // 11: admiral.api.integration.v1.ListConnectionsResponse.connections:type_name -> admiral.api.integration.v1.Connection
+	4,  // 12: admiral.api.integration.v1.GetConnectionResponse.connection:type_name -> admiral.api.integration.v1.Connection
+	4,  // 13: admiral.api.integration.v1.RenameConnectionResponse.connection:type_name -> admiral.api.integration.v1.Connection
+	21, // 14: admiral.api.integration.v1.ConnectIntegrationRequest.github:type_name -> admiral.api.integration.v1.GitHubInstallCallback
+	4,  // 15: admiral.api.integration.v1.ConnectIntegrationResponse.connection:type_name -> admiral.api.integration.v1.Connection
 	7,  // 16: admiral.api.integration.v1.IntegrationAPI.ListIntegrations:input_type -> admiral.api.integration.v1.ListIntegrationsRequest
 	9,  // 17: admiral.api.integration.v1.IntegrationAPI.GetIntegration:input_type -> admiral.api.integration.v1.GetIntegrationRequest
-	11, // 18: admiral.api.integration.v1.IntegrationAPI.DeleteIntegration:input_type -> admiral.api.integration.v1.DeleteIntegrationRequest
-	13, // 19: admiral.api.integration.v1.IntegrationAPI.InstallIntegration:input_type -> admiral.api.integration.v1.InstallIntegrationRequest
-	16, // 20: admiral.api.integration.v1.IntegrationAPI.ConnectIntegration:input_type -> admiral.api.integration.v1.ConnectIntegrationRequest
-	8,  // 21: admiral.api.integration.v1.IntegrationAPI.ListIntegrations:output_type -> admiral.api.integration.v1.ListIntegrationsResponse
-	10, // 22: admiral.api.integration.v1.IntegrationAPI.GetIntegration:output_type -> admiral.api.integration.v1.GetIntegrationResponse
-	12, // 23: admiral.api.integration.v1.IntegrationAPI.DeleteIntegration:output_type -> admiral.api.integration.v1.DeleteIntegrationResponse
-	14, // 24: admiral.api.integration.v1.IntegrationAPI.InstallIntegration:output_type -> admiral.api.integration.v1.InstallIntegrationResponse
-	17, // 25: admiral.api.integration.v1.IntegrationAPI.ConnectIntegration:output_type -> admiral.api.integration.v1.ConnectIntegrationResponse
-	21, // [21:26] is the sub-list for method output_type
-	16, // [16:21] is the sub-list for method input_type
+	11, // 18: admiral.api.integration.v1.IntegrationAPI.ListConnections:input_type -> admiral.api.integration.v1.ListConnectionsRequest
+	13, // 19: admiral.api.integration.v1.IntegrationAPI.GetConnection:input_type -> admiral.api.integration.v1.GetConnectionRequest
+	15, // 20: admiral.api.integration.v1.IntegrationAPI.RenameConnection:input_type -> admiral.api.integration.v1.RenameConnectionRequest
+	17, // 21: admiral.api.integration.v1.IntegrationAPI.DeleteConnection:input_type -> admiral.api.integration.v1.DeleteConnectionRequest
+	19, // 22: admiral.api.integration.v1.IntegrationAPI.InstallIntegration:input_type -> admiral.api.integration.v1.InstallIntegrationRequest
+	22, // 23: admiral.api.integration.v1.IntegrationAPI.ConnectIntegration:input_type -> admiral.api.integration.v1.ConnectIntegrationRequest
+	8,  // 24: admiral.api.integration.v1.IntegrationAPI.ListIntegrations:output_type -> admiral.api.integration.v1.ListIntegrationsResponse
+	10, // 25: admiral.api.integration.v1.IntegrationAPI.GetIntegration:output_type -> admiral.api.integration.v1.GetIntegrationResponse
+	12, // 26: admiral.api.integration.v1.IntegrationAPI.ListConnections:output_type -> admiral.api.integration.v1.ListConnectionsResponse
+	14, // 27: admiral.api.integration.v1.IntegrationAPI.GetConnection:output_type -> admiral.api.integration.v1.GetConnectionResponse
+	16, // 28: admiral.api.integration.v1.IntegrationAPI.RenameConnection:output_type -> admiral.api.integration.v1.RenameConnectionResponse
+	18, // 29: admiral.api.integration.v1.IntegrationAPI.DeleteConnection:output_type -> admiral.api.integration.v1.DeleteConnectionResponse
+	20, // 30: admiral.api.integration.v1.IntegrationAPI.InstallIntegration:output_type -> admiral.api.integration.v1.InstallIntegrationResponse
+	23, // 31: admiral.api.integration.v1.IntegrationAPI.ConnectIntegration:output_type -> admiral.api.integration.v1.ConnectIntegrationResponse
+	24, // [24:32] is the sub-list for method output_type
+	16, // [16:24] is the sub-list for method input_type
 	16, // [16:16] is the sub-list for extension type_name
 	16, // [16:16] is the sub-list for extension extendee
 	0,  // [0:16] is the sub-list for field type_name
@@ -1254,10 +1720,10 @@ func file_admiral_api_integration_v1_integration_proto_init() {
 	if File_admiral_api_integration_v1_integration_proto != nil {
 		return
 	}
-	file_admiral_api_integration_v1_integration_proto_msgTypes[1].OneofWrappers = []any{
-		(*IntegrationSettings_Github)(nil),
+	file_admiral_api_integration_v1_integration_proto_msgTypes[2].OneofWrappers = []any{
+		(*ConnectionSettings_Github)(nil),
 	}
-	file_admiral_api_integration_v1_integration_proto_msgTypes[12].OneofWrappers = []any{
+	file_admiral_api_integration_v1_integration_proto_msgTypes[19].OneofWrappers = []any{
 		(*ConnectIntegrationRequest_Github)(nil),
 	}
 	type x struct{}
@@ -1265,8 +1731,8 @@ func file_admiral_api_integration_v1_integration_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_integration_v1_integration_proto_rawDesc), len(file_admiral_api_integration_v1_integration_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   14,
+			NumEnums:      3,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

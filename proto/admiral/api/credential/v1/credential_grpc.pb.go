@@ -23,6 +23,7 @@ const (
 	CredentialAPI_GetCredential_FullMethodName    = "/admiral.api.credential.v1.CredentialAPI/GetCredential"
 	CredentialAPI_ListCredentials_FullMethodName  = "/admiral.api.credential.v1.CredentialAPI/ListCredentials"
 	CredentialAPI_UpdateCredential_FullMethodName = "/admiral.api.credential.v1.CredentialAPI/UpdateCredential"
+	CredentialAPI_RenameCredential_FullMethodName = "/admiral.api.credential.v1.CredentialAPI/RenameCredential"
 	CredentialAPI_DeleteCredential_FullMethodName = "/admiral.api.credential.v1.CredentialAPI/DeleteCredential"
 )
 
@@ -45,43 +46,71 @@ const (
 // Secrets are write-only: accepted on create and update, encrypted at rest,
 // decrypted only inside a publish, and never returned. Get and List return
 // metadata only.
+//
+// A credential's name is `credentials/{credential}`, such as
+// `credentials/ghcr-read`, and its `uid` addresses it too, as
+// `credentials/cred-01jd8x4q2m7a`. An id can be renamed with
+// RenameCredential. A source holds the credential's `uid`, so a rename
+// leaves it bound.
 type CredentialAPIClient interface {
-	// CreateCredential registers a credential within the caller's organization.
+	// CreateCredential registers a credential in the caller's organization,
+	// with the id given in `credential_id`. The `type` and the populated
+	// `auth_config` variant must agree.
 	//
-	// The `type` and the populated `auth_config` variant must agree.
-	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ALREADY_EXISTS when the organization already has a credential with
+	//     that id.
 	//
 	// Scope: `credential:write`
 	CreateCredential(ctx context.Context, in *CreateCredentialRequest, opts ...grpc.CallOption) (*CreateCredentialResponse, error)
-	// GetCredential retrieves a credential's metadata by id. The secret is
+	// GetCredential returns a credential's metadata by name. The secret is
 	// never included.
+	//
+	//   - NOT_FOUND when no credential has that name.
 	//
 	// Scope: `credential:read`
 	GetCredential(ctx context.Context, in *GetCredentialRequest, opts ...grpc.CallOption) (*GetCredentialResponse, error)
-	// ListCredentials pages through the caller's organization's credentials.
-	// Secrets are never included.
+	// ListCredentials pages through the caller's organization's credentials,
+	// ordered by id. Secrets are never included.
 	//
 	// Scope: `credential:read`
 	ListCredentials(ctx context.Context, in *ListCredentialsRequest, opts ...grpc.CallOption) (*ListCredentialsResponse, error)
-	// UpdateCredential changes a credential's description, labels, allowed
-	// hosts, or secret. The name and type are immutable. A new secret
-	// replaces the old one whole; a rotation is an update with `auth_config`
-	// in the mask.
+	// UpdateCredential changes the fields named in `update_mask`: a
+	// credential's display name, description, labels, allowed hosts, or
+	// secret. The type is immutable, and the id changes with
+	// RenameCredential. A new secret replaces the old one whole; a rotation is
+	// an update with `auth_config` in the mask.
 	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
 	//
 	// Scope: `credential:write`
 	UpdateCredential(ctx context.Context, in *UpdateCredentialRequest, opts ...grpc.CallOption) (*UpdateCredentialResponse, error)
+	// RenameCredential gives a credential a new id. Its `uid`, its secret and
+	// the sources that hold it stay the same. Afterwards the old name is not
+	// found, and a new credential may take the old id.
+	//
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ALREADY_EXISTS when another credential has the new id.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
+	//
+	// Scope: `credential:write`
+	RenameCredential(ctx context.Context, in *RenameCredentialRequest, opts ...grpc.CallOption) (*RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's id and name as history. A source that held it moves to
+	// credential's uid and id as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
 	//
 	// Scope: `credential:write`
 	DeleteCredential(ctx context.Context, in *DeleteCredentialRequest, opts ...grpc.CallOption) (*DeleteCredentialResponse, error)
@@ -135,6 +164,16 @@ func (c *credentialAPIClient) UpdateCredential(ctx context.Context, in *UpdateCr
 	return out, nil
 }
 
+func (c *credentialAPIClient) RenameCredential(ctx context.Context, in *RenameCredentialRequest, opts ...grpc.CallOption) (*RenameCredentialResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RenameCredentialResponse)
+	err := c.cc.Invoke(ctx, CredentialAPI_RenameCredential_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *credentialAPIClient) DeleteCredential(ctx context.Context, in *DeleteCredentialRequest, opts ...grpc.CallOption) (*DeleteCredentialResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteCredentialResponse)
@@ -164,43 +203,71 @@ func (c *credentialAPIClient) DeleteCredential(ctx context.Context, in *DeleteCr
 // Secrets are write-only: accepted on create and update, encrypted at rest,
 // decrypted only inside a publish, and never returned. Get and List return
 // metadata only.
+//
+// A credential's name is `credentials/{credential}`, such as
+// `credentials/ghcr-read`, and its `uid` addresses it too, as
+// `credentials/cred-01jd8x4q2m7a`. An id can be renamed with
+// RenameCredential. A source holds the credential's `uid`, so a rename
+// leaves it bound.
 type CredentialAPIServer interface {
-	// CreateCredential registers a credential within the caller's organization.
+	// CreateCredential registers a credential in the caller's organization,
+	// with the id given in `credential_id`. The `type` and the populated
+	// `auth_config` variant must agree.
 	//
-	// The `type` and the populated `auth_config` variant must agree.
-	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ALREADY_EXISTS when the organization already has a credential with
+	//     that id.
 	//
 	// Scope: `credential:write`
 	CreateCredential(context.Context, *CreateCredentialRequest) (*CreateCredentialResponse, error)
-	// GetCredential retrieves a credential's metadata by id. The secret is
+	// GetCredential returns a credential's metadata by name. The secret is
 	// never included.
+	//
+	//   - NOT_FOUND when no credential has that name.
 	//
 	// Scope: `credential:read`
 	GetCredential(context.Context, *GetCredentialRequest) (*GetCredentialResponse, error)
-	// ListCredentials pages through the caller's organization's credentials.
-	// Secrets are never included.
+	// ListCredentials pages through the caller's organization's credentials,
+	// ordered by id. Secrets are never included.
 	//
 	// Scope: `credential:read`
 	ListCredentials(context.Context, *ListCredentialsRequest) (*ListCredentialsResponse, error)
-	// UpdateCredential changes a credential's description, labels, allowed
-	// hosts, or secret. The name and type are immutable. A new secret
-	// replaces the old one whole; a rotation is an update with `auth_config`
-	// in the mask.
+	// UpdateCredential changes the fields named in `update_mask`: a
+	// credential's display name, description, labels, allowed hosts, or
+	// secret. The type is immutable, and the id changes with
+	// RenameCredential. A new secret replaces the old one whole; a rotation is
+	// an update with `auth_config` in the mask.
 	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
 	//
 	// Scope: `credential:write`
 	UpdateCredential(context.Context, *UpdateCredentialRequest) (*UpdateCredentialResponse, error)
+	// RenameCredential gives a credential a new id. Its `uid`, its secret and
+	// the sources that hold it stay the same. Afterwards the old name is not
+	// found, and a new credential may take the old id.
+	//
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ALREADY_EXISTS when another credential has the new id.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
+	//
+	// Scope: `credential:write`
+	RenameCredential(context.Context, *RenameCredentialRequest) (*RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's id and name as history. A source that held it moves to
+	// credential's uid and id as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
 	//
 	// Scope: `credential:write`
 	DeleteCredential(context.Context, *DeleteCredentialRequest) (*DeleteCredentialResponse, error)
@@ -224,6 +291,9 @@ func (UnimplementedCredentialAPIServer) ListCredentials(context.Context, *ListCr
 }
 func (UnimplementedCredentialAPIServer) UpdateCredential(context.Context, *UpdateCredentialRequest) (*UpdateCredentialResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateCredential not implemented")
+}
+func (UnimplementedCredentialAPIServer) RenameCredential(context.Context, *RenameCredentialRequest) (*RenameCredentialResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RenameCredential not implemented")
 }
 func (UnimplementedCredentialAPIServer) DeleteCredential(context.Context, *DeleteCredentialRequest) (*DeleteCredentialResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteCredential not implemented")
@@ -320,6 +390,24 @@ func _CredentialAPI_UpdateCredential_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CredentialAPI_RenameCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameCredentialRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CredentialAPIServer).RenameCredential(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CredentialAPI_RenameCredential_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CredentialAPIServer).RenameCredential(ctx, req.(*RenameCredentialRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _CredentialAPI_DeleteCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteCredentialRequest)
 	if err := dec(in); err != nil {
@@ -360,6 +448,10 @@ var CredentialAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateCredential",
 			Handler:    _CredentialAPI_UpdateCredential_Handler,
+		},
+		{
+			MethodName: "RenameCredential",
+			Handler:    _CredentialAPI_RenameCredential_Handler,
 		},
 		{
 			MethodName: "DeleteCredential",

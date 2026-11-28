@@ -32,8 +32,8 @@ const (
 //
 // An invitation is its own resource: it has a lifecycle (PENDING, ACCEPTED,
 // EXPIRED, REVOKED) and a user exists only once it is redeemed. Creating one
-// sends the mail; the link in it leads to the sign-in service, which is where
-// the person proves the address and joins. The token in that link never
+// sends the mail; the link in it leads to Admiral's sign-in page, where the
+// person proves the address and joins. The token in that link never
 // appears on this surface.
 //
 // Keyed on the address, one live invitation per address. Creating a second one
@@ -41,27 +41,35 @@ const (
 // how "send it again" works; there is no resend procedure.
 //
 // Every request acts on the caller's own organization; none names one.
+//
+// An invitation's name is `invitations/{invitation}`, where the segment is
+// the invitation's `uid`, such as `invitations/inv-01jm4c7v2x9q`.
 type InvitationAPIClient interface {
 	// CreateInvitation invites an address into the caller's organization for a role and
 	// sends the mail. Returns the invitation; the link is only ever in the mail.
 	//
 	// A live invitation for the same address is retired and replaced, so a retry
-	// or a "send it again" is this same call. ALREADY_EXISTS when the address is
-	// already a member. INVALID_ARGUMENT for OWNER, which moves by transfer, never by
-	// invitation.
+	// or a "send it again" is this same call.
+	//
+	//   - ALREADY_EXISTS when the address is already a member.
+	//   - INVALID_ARGUMENT for OWNER. An organization has exactly one owner.
 	//
 	// Scope: `user:write`
 	CreateInvitation(ctx context.Context, in *CreateInvitationRequest, opts ...grpc.CallOption) (*CreateInvitationResponse, error)
 	// ListInvitations returns a page of the caller's organization's invitations, every
 	// status included, so an administrator can see what is outstanding, what
-	// expired and what was withdrawn.
+	// expired and what was withdrawn. Oldest first.
 	//
 	// Scope: `user:read`
 	ListInvitations(ctx context.Context, in *ListInvitationsRequest, opts ...grpc.CallOption) (*ListInvitationsResponse, error)
 	// RevokeInvitation withdraws a PENDING invitation; the link in the mail stops
 	// working at once. Idempotent: revoking one already revoked succeeds and
-	// changes nothing. FAILED_PRECONDITION when it was already accepted: there is
-	// a member now, and that is a different act.
+	// changes nothing.
+	//
+	//   - NOT_FOUND when the caller's organization has no invitation with that
+	//     name.
+	//   - FAILED_PRECONDITION when it was already accepted. There is a member
+	//     now, and that is a different act.
 	//
 	// Scope: `user:write`
 	RevokeInvitation(ctx context.Context, in *RevokeInvitationRequest, opts ...grpc.CallOption) (*RevokeInvitationResponse, error)
@@ -113,8 +121,8 @@ func (c *invitationAPIClient) RevokeInvitation(ctx context.Context, in *RevokeIn
 //
 // An invitation is its own resource: it has a lifecycle (PENDING, ACCEPTED,
 // EXPIRED, REVOKED) and a user exists only once it is redeemed. Creating one
-// sends the mail; the link in it leads to the sign-in service, which is where
-// the person proves the address and joins. The token in that link never
+// sends the mail; the link in it leads to Admiral's sign-in page, where the
+// person proves the address and joins. The token in that link never
 // appears on this surface.
 //
 // Keyed on the address, one live invitation per address. Creating a second one
@@ -122,27 +130,35 @@ func (c *invitationAPIClient) RevokeInvitation(ctx context.Context, in *RevokeIn
 // how "send it again" works; there is no resend procedure.
 //
 // Every request acts on the caller's own organization; none names one.
+//
+// An invitation's name is `invitations/{invitation}`, where the segment is
+// the invitation's `uid`, such as `invitations/inv-01jm4c7v2x9q`.
 type InvitationAPIServer interface {
 	// CreateInvitation invites an address into the caller's organization for a role and
 	// sends the mail. Returns the invitation; the link is only ever in the mail.
 	//
 	// A live invitation for the same address is retired and replaced, so a retry
-	// or a "send it again" is this same call. ALREADY_EXISTS when the address is
-	// already a member. INVALID_ARGUMENT for OWNER, which moves by transfer, never by
-	// invitation.
+	// or a "send it again" is this same call.
+	//
+	//   - ALREADY_EXISTS when the address is already a member.
+	//   - INVALID_ARGUMENT for OWNER. An organization has exactly one owner.
 	//
 	// Scope: `user:write`
 	CreateInvitation(context.Context, *CreateInvitationRequest) (*CreateInvitationResponse, error)
 	// ListInvitations returns a page of the caller's organization's invitations, every
 	// status included, so an administrator can see what is outstanding, what
-	// expired and what was withdrawn.
+	// expired and what was withdrawn. Oldest first.
 	//
 	// Scope: `user:read`
 	ListInvitations(context.Context, *ListInvitationsRequest) (*ListInvitationsResponse, error)
 	// RevokeInvitation withdraws a PENDING invitation; the link in the mail stops
 	// working at once. Idempotent: revoking one already revoked succeeds and
-	// changes nothing. FAILED_PRECONDITION when it was already accepted: there is
-	// a member now, and that is a different act.
+	// changes nothing.
+	//
+	//   - NOT_FOUND when the caller's organization has no invitation with that
+	//     name.
+	//   - FAILED_PRECONDITION when it was already accepted. There is a member
+	//     now, and that is a different act.
 	//
 	// Scope: `user:write`
 	RevokeInvitation(context.Context, *RevokeInvitationRequest) (*RevokeInvitationResponse, error)

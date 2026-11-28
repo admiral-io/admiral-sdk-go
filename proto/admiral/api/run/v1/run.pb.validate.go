@@ -60,7 +60,9 @@ func (m *Run) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
+	// no validation rules for Name
+
+	// no validation rules for Uid
 
 	// no validation rules for EnvironmentId
 
@@ -130,6 +132,35 @@ func (m *Run) validate(all bool) error {
 		}
 	}
 
+	if all {
+		switch v := interface{}(m.GetRequiredApproval()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RunValidationError{
+					field:  "RequiredApproval",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RunValidationError{
+					field:  "RequiredApproval",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetRequiredApproval()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RunValidationError{
+				field:  "RequiredApproval",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	for idx, item := range m.GetApprovals() {
 		_, _ = idx, item
 
@@ -162,6 +193,35 @@ func (m *Run) validate(all bool) error {
 			}
 		}
 
+	}
+
+	if all {
+		switch v := interface{}(m.GetFinishedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RunValidationError{
+					field:  "FinishedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RunValidationError{
+					field:  "FinishedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetFinishedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RunValidationError{
+				field:  "FinishedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
 	}
 
 	if all {
@@ -216,64 +276,6 @@ func (m *Run) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return RunValidationError{
 				field:  "CreatedAt",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetFinishedAt()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, RunValidationError{
-					field:  "FinishedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, RunValidationError{
-					field:  "FinishedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetFinishedAt()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return RunValidationError{
-				field:  "FinishedAt",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetRequiredApproval()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, RunValidationError{
-					field:  "RequiredApproval",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, RunValidationError{
-					field:  "RequiredApproval",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetRequiredApproval()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return RunValidationError{
-				field:  "RequiredApproval",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -747,7 +749,7 @@ func (m *PlanPhase) validate(all bool) error {
 
 	}
 
-	// no validation rules for Message
+	// no validation rules for StatusReason
 
 	if all {
 		switch v := interface{}(m.GetStartedAt()).(type) {
@@ -974,36 +976,41 @@ func (m *ApplyPhase) validate(all bool) error {
 
 	}
 
-	// no validation rules for Message
+	for idx, item := range m.GetPlannedComponents() {
+		_, _ = idx, item
 
-	if all {
-		switch v := interface{}(m.GetAppliedBy()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, ApplyPhaseValidationError{
-					field:  "AppliedBy",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ApplyPhaseValidationError{
+						field:  fmt.Sprintf("PlannedComponents[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ApplyPhaseValidationError{
+						field:  fmt.Sprintf("PlannedComponents[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
 			}
-		case interface{ Validate() error }:
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				errors = append(errors, ApplyPhaseValidationError{
-					field:  "AppliedBy",
+				return ApplyPhaseValidationError{
+					field:  fmt.Sprintf("PlannedComponents[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
-				})
+				}
 			}
 		}
-	} else if v, ok := interface{}(m.GetAppliedBy()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return ApplyPhaseValidationError{
-				field:  "AppliedBy",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
+
 	}
+
+	// no validation rules for StatusReason
 
 	if all {
 		switch v := interface{}(m.GetStartedAt()).(type) {
@@ -1057,6 +1064,35 @@ func (m *ApplyPhase) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return ApplyPhaseValidationError{
 				field:  "FinishedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetAppliedBy()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ApplyPhaseValidationError{
+					field:  "AppliedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ApplyPhaseValidationError{
+					field:  "AppliedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetAppliedBy()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ApplyPhaseValidationError{
+				field:  "AppliedBy",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -1121,40 +1157,6 @@ func (m *ApplyPhase) validate(all bool) error {
 				cause:  err,
 			}
 		}
-	}
-
-	for idx, item := range m.GetPlanned() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, ApplyPhaseValidationError{
-						field:  fmt.Sprintf("Planned[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, ApplyPhaseValidationError{
-						field:  fmt.Sprintf("Planned[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return ApplyPhaseValidationError{
-					field:  fmt.Sprintf("Planned[%v]", idx),
-					reason: "embedded message failed validation",
-					cause:  err,
-				}
-			}
-		}
-
 	}
 
 	if m.Generation != nil {
@@ -1261,9 +1263,9 @@ func (m *RunJob) validate(all bool) error {
 
 	// no validation rules for JobId
 
-	// no validation rules for AssignmentId
-
 	// no validation rules for AgentId
+
+	// no validation rules for AssignmentId
 
 	// no validation rules for Status
 
@@ -1372,7 +1374,7 @@ func (m *ComponentApply) validate(all bool) error {
 
 	// no validation rules for Status
 
-	// no validation rules for Message
+	// no validation rules for StatusReason
 
 	if len(errors) > 0 {
 		return ComponentApplyMultiError(errors)
@@ -1476,6 +1478,10 @@ func (m *Approval) validate(all bool) error {
 
 	// no validation rules for PlanDigest
 
+	// no validation rules for Reason
+
+	// no validation rules for CarriedFromRunId
+
 	if all {
 		switch v := interface{}(m.GetApprovedBy()).(type) {
 		case interface{ ValidateAll() error }:
@@ -1505,8 +1511,6 @@ func (m *Approval) validate(all bool) error {
 		}
 	}
 
-	// no validation rules for Reason
-
 	if all {
 		switch v := interface{}(m.GetApprovedAt()).(type) {
 		case interface{ ValidateAll() error }:
@@ -1535,8 +1539,6 @@ func (m *Approval) validate(all bool) error {
 			}
 		}
 	}
-
-	// no validation rules for CarriedFromRunId
 
 	if len(errors) > 0 {
 		return ApprovalMultiError(errors)
@@ -1637,7 +1639,7 @@ func (m *CreateRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for EnvironmentId
+	// no validation rules for Parent
 
 	if all {
 		switch v := interface{}(m.GetRun()).(type) {
@@ -1667,6 +1669,8 @@ func (m *CreateRunRequest) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for RequestId
 
 	if len(errors) > 0 {
 		return CreateRunRequestMultiError(errors)
@@ -1899,7 +1903,7 @@ func (m *GetRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for RunId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetRunRequestMultiError(errors)
@@ -2130,11 +2134,13 @@ func (m *ListRunsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
+	// no validation rules for Parent
 
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListRunsRequestMultiError(errors)
@@ -2372,7 +2378,7 @@ func (m *ApproveRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for RunId
+	// no validation rules for Name
 
 	// no validation rules for PlanDigest
 
@@ -2611,7 +2617,7 @@ func (m *ApplyRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for RunId
+	// no validation rules for Name
 
 	// no validation rules for PlanDigest
 
@@ -2844,7 +2850,7 @@ func (m *AcceptRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for RunId
+	// no validation rules for Name
 
 	// no validation rules for Reason
 
@@ -3079,7 +3085,7 @@ func (m *CancelRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for RunId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return CancelRunRequestMultiError(errors)
@@ -3312,7 +3318,7 @@ func (m *GetRunPlanDiffRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for RunId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetRunPlanDiffRequestMultiError(errors)

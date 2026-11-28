@@ -36,6 +36,8 @@ const (
 	AgentAPIListAgentsProcedure = "/admiral.api.agent.v1.AgentAPI/ListAgents"
 	// AgentAPIUpdateAgentProcedure is the procedure name of the AgentAPI's UpdateAgent RPC.
 	AgentAPIUpdateAgentProcedure = "/admiral.api.agent.v1.AgentAPI/UpdateAgent"
+	// AgentAPIRenameAgentProcedure is the procedure name of the AgentAPI's RenameAgent RPC.
+	AgentAPIRenameAgentProcedure = "/admiral.api.agent.v1.AgentAPI/RenameAgent"
 	// AgentAPIDeleteAgentProcedure is the procedure name of the AgentAPI's DeleteAgent RPC.
 	AgentAPIDeleteAgentProcedure = "/admiral.api.agent.v1.AgentAPI/DeleteAgent"
 	// AgentAPICreateEnrollmentKeyProcedure is the procedure name of the AgentAPI's CreateEnrollmentKey
@@ -116,6 +118,13 @@ var (
 			Procedure:  AgentAPIUpdateAgentProcedure,
 		}
 	})
+	agentAPIRenameAgentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentAPI").Methods().ByName("RenameAgent"),
+			Procedure:  AgentAPIRenameAgentProcedure,
+		}
+	})
 	agentAPIDeleteAgentSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -155,30 +164,55 @@ var (
 
 // AgentAPIClient is a client for the admiral.api.agent.v1.AgentAPI service.
 type AgentAPIClient interface {
-	// CreateAgent records an agent and the service account it runs as, and
-	// returns the single-use key it enrolls with. Nothing about where it runs is
-	// named here: its issuer and subject are learned when it enrolls.
+	// CreateAgent records an agent and the service account it runs as, with the
+	// id given in `agent_id`, and returns the single-use key it enrolls with.
+	// Nothing about where it runs is named here: its issuer and subject are
+	// learned when it enrolls. The request body carries the agent and its
+	// grants, since who may use it is part of the act.
+	//
+	//   - ALREADY_EXISTS when the organization already has an agent with that
+	//     id.
+	//   - ALREADY_EXISTS when a service account that runs no agent already has
+	//     that id, since the agent's service account takes the same id.
 	//
 	// Scope: `agent:write`
 	CreateAgent(context.Context, *v1.CreateAgentRequest) (*v1.CreateAgentResponse, error)
-	// GetAgent returns an agent, what it last reported, and its settings.
+	// GetAgent returns an agent by name, what it last reported, and its
+	// settings.
+	//
+	//   - NOT_FOUND when no agent has that name.
 	//
 	// Scope: `agent:read`
 	GetAgent(context.Context, *v1.GetAgentRequest) (*v1.GetAgentResponse, error)
-	// ListAgents lists agents. Narrow it with `filter`, by kind or by what an
-	// agent may be assigned to.
+	// ListAgents pages through the organization's agents, ordered by id.
+	// Narrow it with `filter`, by kind or by what an agent may be assigned to.
 	//
 	// Scope: `agent:read`
 	ListAgents(context.Context, *v1.ListAgentsRequest) (*v1.ListAgentsResponse, error)
-	// UpdateAgent changes an agent's name, settings, approval rule and allowed
-	// components. Settings are set here and only here; an agent never reports
-	// them.
+	// UpdateAgent changes the fields named in `update_mask`: an agent's display
+	// name, settings, approval rule and allowed components. Settings are set
+	// here and only here; an agent never reports them. An agent's id is changed
+	// with RenameAgent, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the agent changed since it was read.
 	//
 	// Scope: `agent:write`
 	UpdateAgent(context.Context, *v1.UpdateAgentRequest) (*v1.UpdateAgentResponse, error)
-	// DeleteAgent removes an agent. Its leases end at once. FAILED_PRECONDITION
-	// while any environment has it assigned (the message names them); remove
-	// those assignments first.
+	// RenameAgent gives an agent a new id. Its `uid`, its service account, its
+	// grants and its assignments stay the same. Afterwards the old name is not
+	// found, and a new agent may take the old id.
+	//
+	//   - ALREADY_EXISTS when another agent has the new id.
+	//   - ABORTED when `etag` is set and the agent changed since it was read.
+	//
+	// Scope: `agent:write`
+	RenameAgent(context.Context, *v1.RenameAgentRequest) (*v1.RenameAgentResponse, error)
+	// DeleteAgent removes an agent. Its leases end at once.
+	//
+	//   - FAILED_PRECONDITION while any environment has it assigned (the
+	//     message names them). Remove those assignments first.
+	//   - ABORTED when `etag` is set and the agent changed since it was read.
 	//
 	// Scope: `agent:write`
 	DeleteAgent(context.Context, *v1.DeleteAgentRequest) (*v1.DeleteAgentResponse, error)
@@ -187,22 +221,34 @@ type AgentAPIClient interface {
 	// Kubernetes service account, say). It can do nothing else, expires within
 	// an hour, and is revoked the moment it is used.
 	//
+	//   - NOT_FOUND when no agent has that name.
+	//
 	// Scope: `agent:write`
 	CreateEnrollmentKey(context.Context, *v1.CreateEnrollmentKeyRequest) (*v1.CreateEnrollmentKeyResponse, error)
 	// GrantAgentUse lets the organization, a team, a project's
 	// environments, or one environment be assigned an agent. Only the agent's owner
 	// or an organization admin may.
 	//
+	//   - NOT_FOUND when no agent has that name.
+	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
+	//     organization admin.
+	//
 	// Scope: `agent:write`
 	GrantAgentUse(context.Context, *v1.GrantAgentUseRequest) (*v1.GrantAgentUseResponse, error)
-	// RevokeAgentUse withdraws the grant to a target.
-	// Environments assigned the agent
-	// under it keep the assignment until they change it, and their new jobs wait
-	// with WAIT_REASON_AGENT_NOT_GRANTED.
+	// RevokeAgentUse withdraws the grant to a target. Environments assigned the
+	// agent under it keep the assignment until they change it, and their new
+	// jobs wait with the reason AGENT_NOT_GRANTED.
+	//
+	//   - NOT_FOUND when no agent has that name.
 	//
 	// Scope: `agent:write`
 	RevokeAgentUse(context.Context, *v1.RevokeAgentUseRequest) (*v1.RevokeAgentUseResponse, error)
 	// ListAgentGrants lists who may use an agent.
+	//
+	// It takes the agent's `name`, not a `parent`, because a grant is not a
+	// resource of its own.
+	//
+	//   - NOT_FOUND when no agent has that name.
 	//
 	// Scope: `agent:read`
 	ListAgentGrants(context.Context, *v1.ListAgentGrantsRequest) (*v1.ListAgentGrantsResponse, error)
@@ -216,30 +262,55 @@ func NewAgentAPIClient(client *connect.Client) AgentAPIClient {
 
 // AgentAPIHandler is an implementation of the admiral.api.agent.v1.AgentAPI service.
 type AgentAPIHandler interface {
-	// CreateAgent records an agent and the service account it runs as, and
-	// returns the single-use key it enrolls with. Nothing about where it runs is
-	// named here: its issuer and subject are learned when it enrolls.
+	// CreateAgent records an agent and the service account it runs as, with the
+	// id given in `agent_id`, and returns the single-use key it enrolls with.
+	// Nothing about where it runs is named here: its issuer and subject are
+	// learned when it enrolls. The request body carries the agent and its
+	// grants, since who may use it is part of the act.
+	//
+	//   - ALREADY_EXISTS when the organization already has an agent with that
+	//     id.
+	//   - ALREADY_EXISTS when a service account that runs no agent already has
+	//     that id, since the agent's service account takes the same id.
 	//
 	// Scope: `agent:write`
 	CreateAgent(context.Context, *v1.CreateAgentRequest) (*v1.CreateAgentResponse, error)
-	// GetAgent returns an agent, what it last reported, and its settings.
+	// GetAgent returns an agent by name, what it last reported, and its
+	// settings.
+	//
+	//   - NOT_FOUND when no agent has that name.
 	//
 	// Scope: `agent:read`
 	GetAgent(context.Context, *v1.GetAgentRequest) (*v1.GetAgentResponse, error)
-	// ListAgents lists agents. Narrow it with `filter`, by kind or by what an
-	// agent may be assigned to.
+	// ListAgents pages through the organization's agents, ordered by id.
+	// Narrow it with `filter`, by kind or by what an agent may be assigned to.
 	//
 	// Scope: `agent:read`
 	ListAgents(context.Context, *v1.ListAgentsRequest) (*v1.ListAgentsResponse, error)
-	// UpdateAgent changes an agent's name, settings, approval rule and allowed
-	// components. Settings are set here and only here; an agent never reports
-	// them.
+	// UpdateAgent changes the fields named in `update_mask`: an agent's display
+	// name, settings, approval rule and allowed components. Settings are set
+	// here and only here; an agent never reports them. An agent's id is changed
+	// with RenameAgent, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the agent changed since it was read.
 	//
 	// Scope: `agent:write`
 	UpdateAgent(context.Context, *v1.UpdateAgentRequest) (*v1.UpdateAgentResponse, error)
-	// DeleteAgent removes an agent. Its leases end at once. FAILED_PRECONDITION
-	// while any environment has it assigned (the message names them); remove
-	// those assignments first.
+	// RenameAgent gives an agent a new id. Its `uid`, its service account, its
+	// grants and its assignments stay the same. Afterwards the old name is not
+	// found, and a new agent may take the old id.
+	//
+	//   - ALREADY_EXISTS when another agent has the new id.
+	//   - ABORTED when `etag` is set and the agent changed since it was read.
+	//
+	// Scope: `agent:write`
+	RenameAgent(context.Context, *v1.RenameAgentRequest) (*v1.RenameAgentResponse, error)
+	// DeleteAgent removes an agent. Its leases end at once.
+	//
+	//   - FAILED_PRECONDITION while any environment has it assigned (the
+	//     message names them). Remove those assignments first.
+	//   - ABORTED when `etag` is set and the agent changed since it was read.
 	//
 	// Scope: `agent:write`
 	DeleteAgent(context.Context, *v1.DeleteAgentRequest) (*v1.DeleteAgentResponse, error)
@@ -248,22 +319,34 @@ type AgentAPIHandler interface {
 	// Kubernetes service account, say). It can do nothing else, expires within
 	// an hour, and is revoked the moment it is used.
 	//
+	//   - NOT_FOUND when no agent has that name.
+	//
 	// Scope: `agent:write`
 	CreateEnrollmentKey(context.Context, *v1.CreateEnrollmentKeyRequest) (*v1.CreateEnrollmentKeyResponse, error)
 	// GrantAgentUse lets the organization, a team, a project's
 	// environments, or one environment be assigned an agent. Only the agent's owner
 	// or an organization admin may.
 	//
+	//   - NOT_FOUND when no agent has that name.
+	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
+	//     organization admin.
+	//
 	// Scope: `agent:write`
 	GrantAgentUse(context.Context, *v1.GrantAgentUseRequest) (*v1.GrantAgentUseResponse, error)
-	// RevokeAgentUse withdraws the grant to a target.
-	// Environments assigned the agent
-	// under it keep the assignment until they change it, and their new jobs wait
-	// with WAIT_REASON_AGENT_NOT_GRANTED.
+	// RevokeAgentUse withdraws the grant to a target. Environments assigned the
+	// agent under it keep the assignment until they change it, and their new
+	// jobs wait with the reason AGENT_NOT_GRANTED.
+	//
+	//   - NOT_FOUND when no agent has that name.
 	//
 	// Scope: `agent:write`
 	RevokeAgentUse(context.Context, *v1.RevokeAgentUseRequest) (*v1.RevokeAgentUseResponse, error)
 	// ListAgentGrants lists who may use an agent.
+	//
+	// It takes the agent's `name`, not a `parent`, because a grant is not a
+	// resource of its own.
+	//
+	//   - NOT_FOUND when no agent has that name.
 	//
 	// Scope: `agent:read`
 	ListAgentGrants(context.Context, *v1.ListAgentGrantsRequest) (*v1.ListAgentGrantsResponse, error)
@@ -278,6 +361,7 @@ func RegisterAgentAPIHandler(server *connect.Server, svc AgentAPIHandler) {
 		connect.Method{Spec: agentAPIGetAgentSpec(), Handler: adapter.getAgent},
 		connect.Method{Spec: agentAPIListAgentsSpec(), Handler: adapter.listAgents},
 		connect.Method{Spec: agentAPIUpdateAgentSpec(), Handler: adapter.updateAgent},
+		connect.Method{Spec: agentAPIRenameAgentSpec(), Handler: adapter.renameAgent},
 		connect.Method{Spec: agentAPIDeleteAgentSpec(), Handler: adapter.deleteAgent},
 		connect.Method{Spec: agentAPICreateEnrollmentKeySpec(), Handler: adapter.createEnrollmentKey},
 		connect.Method{Spec: agentAPIGrantAgentUseSpec(), Handler: adapter.grantAgentUse},
@@ -303,6 +387,10 @@ func (UnimplementedAgentAPIHandler) ListAgents(context.Context, *v1.ListAgentsRe
 
 func (UnimplementedAgentAPIHandler) UpdateAgent(context.Context, *v1.UpdateAgentRequest) (*v1.UpdateAgentResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.UpdateAgent is not implemented")
+}
+
+func (UnimplementedAgentAPIHandler) RenameAgent(context.Context, *v1.RenameAgentRequest) (*v1.RenameAgentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.RenameAgent is not implemented")
 }
 
 func (UnimplementedAgentAPIHandler) DeleteAgent(context.Context, *v1.DeleteAgentRequest) (*v1.DeleteAgentResponse, error) {
@@ -356,6 +444,14 @@ func (c *agentAPIClient) ListAgents(ctx context.Context, req *v1.ListAgentsReque
 func (c *agentAPIClient) UpdateAgent(ctx context.Context, req *v1.UpdateAgentRequest) (*v1.UpdateAgentResponse, error) {
 	var res v1.UpdateAgentResponse
 	if err := c.client.CallUnary(ctx, agentAPIUpdateAgentSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentAPIClient) RenameAgent(ctx context.Context, req *v1.RenameAgentRequest) (*v1.RenameAgentResponse, error) {
+	var res v1.RenameAgentResponse
+	if err := c.client.CallUnary(ctx, agentAPIRenameAgentSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -445,6 +541,18 @@ func (h agentAPIHandler) updateAgent(ctx context.Context, _ connect.Spec, stream
 		return err
 	}
 	res, err := h.svc.UpdateAgent(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentAPIHandler) renameAgent(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RenameAgentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RenameAgent(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -546,6 +654,8 @@ var (
 type JobAPIClient interface {
 	// GetJob returns a job, with why it is waiting when it is.
 	//
+	//   - NOT_FOUND when no job has that name.
+	//
 	// Scope: `agent:read`
 	GetJob(context.Context, *v1.GetJobRequest) (*v1.GetJobResponse, error)
 	// GetJobLog returns a job's output from `offset`: the whole log from 0,
@@ -553,14 +663,22 @@ type JobAPIClient interface {
 	// running job. `complete` is set once the job has finished and nothing
 	// more will be written.
 	//
+	//   - NOT_FOUND when no job has that name.
+	//
 	// Scope: `agent:read`
 	GetJobLog(context.Context, *v1.GetJobLogRequest) (*v1.GetJobLogResponse, error)
-	// ListJobs lists jobs for an agent or an environment, newest first.
+	// ListJobs pages through the jobs under a run or an agent, newest first.
+	// Under a run they are its plan and apply jobs; under an agent, its probes.
+	// `-` in a parent segment reads across parents, so
+	// `projects/-/environments/-/runs/-` with the filter `agent_id = "agt-…"`
+	// lists every plan and apply job an agent ran.
 	//
 	// Scope: `agent:read`
 	ListJobs(context.Context, *v1.ListJobsRequest) (*v1.ListJobsResponse, error)
 	// CancelJob asks for a job to stop. A queued job is cancelled at once; a
 	// running one learns it on its next lease renewal.
+	//
+	//   - NOT_FOUND when no job has that name.
 	//
 	// Scope: `agent:write`
 	CancelJob(context.Context, *v1.CancelJobRequest) (*v1.CancelJobResponse, error)
@@ -576,6 +694,8 @@ func NewJobAPIClient(client *connect.Client) JobAPIClient {
 type JobAPIHandler interface {
 	// GetJob returns a job, with why it is waiting when it is.
 	//
+	//   - NOT_FOUND when no job has that name.
+	//
 	// Scope: `agent:read`
 	GetJob(context.Context, *v1.GetJobRequest) (*v1.GetJobResponse, error)
 	// GetJobLog returns a job's output from `offset`: the whole log from 0,
@@ -583,14 +703,22 @@ type JobAPIHandler interface {
 	// running job. `complete` is set once the job has finished and nothing
 	// more will be written.
 	//
+	//   - NOT_FOUND when no job has that name.
+	//
 	// Scope: `agent:read`
 	GetJobLog(context.Context, *v1.GetJobLogRequest) (*v1.GetJobLogResponse, error)
-	// ListJobs lists jobs for an agent or an environment, newest first.
+	// ListJobs pages through the jobs under a run or an agent, newest first.
+	// Under a run they are its plan and apply jobs; under an agent, its probes.
+	// `-` in a parent segment reads across parents, so
+	// `projects/-/environments/-/runs/-` with the filter `agent_id = "agt-…"`
+	// lists every plan and apply job an agent ran.
 	//
 	// Scope: `agent:read`
 	ListJobs(context.Context, *v1.ListJobsRequest) (*v1.ListJobsResponse, error)
 	// CancelJob asks for a job to stop. A queued job is cancelled at once; a
 	// running one learns it on its next lease renewal.
+	//
+	//   - NOT_FOUND when no job has that name.
 	//
 	// Scope: `agent:write`
 	CancelJob(context.Context, *v1.CancelJobRequest) (*v1.CancelJobResponse, error)
@@ -892,7 +1020,7 @@ type AgentRuntimeAPIClient interface {
 	// Scope: `agent:exec`
 	CheckJobPlan(context.Context, *v1.CheckJobPlanRequest) (*v1.CheckJobPlanResponse, error)
 	// FinishJob ends an attempt. Repeating it with the same
-	// `finish_request_id` returns the first answer. A report from an attempt that lost
+	// `request_id` returns the first answer. A report from an attempt that lost
 	// its lease is kept as evidence and changes no state.
 	//
 	// Scope: `agent:exec`
@@ -998,7 +1126,7 @@ type AgentRuntimeAPIHandler interface {
 	// Scope: `agent:exec`
 	CheckJobPlan(context.Context, *v1.CheckJobPlanRequest) (*v1.CheckJobPlanResponse, error)
 	// FinishJob ends an attempt. Repeating it with the same
-	// `finish_request_id` returns the first answer. A report from an attempt that lost
+	// `request_id` returns the first answer. A report from an attempt that lost
 	// its lease is kept as evidence and changes no state.
 	//
 	// Scope: `agent:exec`

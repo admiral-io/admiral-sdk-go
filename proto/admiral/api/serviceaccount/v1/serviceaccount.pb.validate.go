@@ -57,13 +57,15 @@ func (m *ServiceAccount) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
+	// no validation rules for Name
 
-	// no validation rules for AgentId
+	// no validation rules for Uid
+
+	// no validation rules for Subject
 
 	// no validation rules for IssuerId
 
-	// no validation rules for Subject
+	// no validation rules for AgentId
 
 	if all {
 		switch v := interface{}(m.GetEnrolledAt()).(type) {
@@ -93,6 +95,8 @@ func (m *ServiceAccount) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for Etag
 
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
@@ -152,7 +156,9 @@ func (m *ServiceAccount) validate(all bool) error {
 		}
 	}
 
-	// no validation rules for Name
+	if m.DisplayName != nil {
+		// no validation rules for DisplayName
+	}
 
 	if len(errors) > 0 {
 		return ServiceAccountMultiError(errors)
@@ -253,9 +259,9 @@ func (m *Issuer) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
-
 	// no validation rules for Name
+
+	// no validation rules for Uid
 
 	// no validation rules for Iss
 
@@ -346,6 +352,8 @@ func (m *Issuer) validate(all bool) error {
 		}
 	}
 
+	// no validation rules for Etag
+
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
 		case interface{ ValidateAll() error }:
@@ -402,6 +410,10 @@ func (m *Issuer) validate(all bool) error {
 				cause:  err,
 			}
 		}
+	}
+
+	if m.DisplayName != nil {
+		// no validation rules for DisplayName
 	}
 
 	if len(errors) > 0 {
@@ -672,6 +684,8 @@ func (m *CreateServiceAccountRequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ServiceAccountId
+
 	if all {
 		switch v := interface{}(m.GetServiceAccount()).(type) {
 		case interface{ ValidateAll() error }:
@@ -700,6 +714,8 @@ func (m *CreateServiceAccountRequest) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for RequestId
 
 	if len(errors) > 0 {
 		return CreateServiceAccountRequestMultiError(errors)
@@ -936,7 +952,7 @@ func (m *GetServiceAccountRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ServiceAccountId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetServiceAccountRequestMultiError(errors)
@@ -1171,11 +1187,11 @@ func (m *ListServiceAccountsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
-
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListServiceAccountsRequestMultiError(errors)
@@ -1396,6 +1412,247 @@ var _ interface {
 	ErrorName() string
 } = ListServiceAccountsResponseValidationError{}
 
+// Validate checks the field values on RenameServiceAccountRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameServiceAccountRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameServiceAccountRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameServiceAccountRequestMultiError, or nil if none found.
+func (m *RenameServiceAccountRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameServiceAccountRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for ServiceAccountId
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return RenameServiceAccountRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameServiceAccountRequestMultiError is an error wrapping multiple
+// validation errors returned by RenameServiceAccountRequest.ValidateAll() if
+// the designated constraints aren't met.
+type RenameServiceAccountRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameServiceAccountRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameServiceAccountRequestMultiError) AllErrors() []error { return m }
+
+// RenameServiceAccountRequestValidationError is the validation error returned
+// by RenameServiceAccountRequest.Validate if the designated constraints
+// aren't met.
+type RenameServiceAccountRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameServiceAccountRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameServiceAccountRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameServiceAccountRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameServiceAccountRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameServiceAccountRequestValidationError) ErrorName() string {
+	return "RenameServiceAccountRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameServiceAccountRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameServiceAccountRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameServiceAccountRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameServiceAccountRequestValidationError{}
+
+// Validate checks the field values on RenameServiceAccountResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameServiceAccountResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameServiceAccountResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameServiceAccountResponseMultiError, or nil if none found.
+func (m *RenameServiceAccountResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameServiceAccountResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetServiceAccount()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RenameServiceAccountResponseValidationError{
+					field:  "ServiceAccount",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RenameServiceAccountResponseValidationError{
+					field:  "ServiceAccount",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetServiceAccount()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RenameServiceAccountResponseValidationError{
+				field:  "ServiceAccount",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RenameServiceAccountResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameServiceAccountResponseMultiError is an error wrapping multiple
+// validation errors returned by RenameServiceAccountResponse.ValidateAll() if
+// the designated constraints aren't met.
+type RenameServiceAccountResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameServiceAccountResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameServiceAccountResponseMultiError) AllErrors() []error { return m }
+
+// RenameServiceAccountResponseValidationError is the validation error returned
+// by RenameServiceAccountResponse.Validate if the designated constraints
+// aren't met.
+type RenameServiceAccountResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameServiceAccountResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameServiceAccountResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameServiceAccountResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameServiceAccountResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameServiceAccountResponseValidationError) ErrorName() string {
+	return "RenameServiceAccountResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameServiceAccountResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameServiceAccountResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameServiceAccountResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameServiceAccountResponseValidationError{}
+
 // Validate checks the field values on DeleteServiceAccountRequest with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -1418,7 +1675,9 @@ func (m *DeleteServiceAccountRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ServiceAccountId
+	// no validation rules for Name
+
+	// no validation rules for Etag
 
 	if len(errors) > 0 {
 		return DeleteServiceAccountRequestMultiError(errors)
@@ -1626,6 +1885,8 @@ func (m *CreateIssuerRequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for IssuerId
+
 	if all {
 		switch v := interface{}(m.GetIssuer()).(type) {
 		case interface{ ValidateAll() error }:
@@ -1654,6 +1915,8 @@ func (m *CreateIssuerRequest) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for RequestId
 
 	if len(errors) > 0 {
 		return CreateIssuerRequestMultiError(errors)
@@ -1888,7 +2151,7 @@ func (m *GetIssuerRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for IssuerId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetIssuerRequestMultiError(errors)
@@ -2121,11 +2384,11 @@ func (m *ListIssuersRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
-
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListIssuersRequestMultiError(errors)
@@ -2367,7 +2630,7 @@ func (m *SetIssuerKeysRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for IssuerId
+	// no validation rules for Name
 
 	switch v := m.Change.(type) {
 	case *SetIssuerKeysRequest_Keys:
@@ -2667,6 +2930,245 @@ var _ interface {
 	ErrorName() string
 } = SetIssuerKeysResponseValidationError{}
 
+// Validate checks the field values on RenameIssuerRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameIssuerRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameIssuerRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameIssuerRequestMultiError, or nil if none found.
+func (m *RenameIssuerRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameIssuerRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for IssuerId
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return RenameIssuerRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameIssuerRequestMultiError is an error wrapping multiple validation
+// errors returned by RenameIssuerRequest.ValidateAll() if the designated
+// constraints aren't met.
+type RenameIssuerRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameIssuerRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameIssuerRequestMultiError) AllErrors() []error { return m }
+
+// RenameIssuerRequestValidationError is the validation error returned by
+// RenameIssuerRequest.Validate if the designated constraints aren't met.
+type RenameIssuerRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameIssuerRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameIssuerRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameIssuerRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameIssuerRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameIssuerRequestValidationError) ErrorName() string {
+	return "RenameIssuerRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameIssuerRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameIssuerRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameIssuerRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameIssuerRequestValidationError{}
+
+// Validate checks the field values on RenameIssuerResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameIssuerResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameIssuerResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameIssuerResponseMultiError, or nil if none found.
+func (m *RenameIssuerResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameIssuerResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetIssuer()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RenameIssuerResponseValidationError{
+					field:  "Issuer",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RenameIssuerResponseValidationError{
+					field:  "Issuer",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetIssuer()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RenameIssuerResponseValidationError{
+				field:  "Issuer",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RenameIssuerResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameIssuerResponseMultiError is an error wrapping multiple validation
+// errors returned by RenameIssuerResponse.ValidateAll() if the designated
+// constraints aren't met.
+type RenameIssuerResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameIssuerResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameIssuerResponseMultiError) AllErrors() []error { return m }
+
+// RenameIssuerResponseValidationError is the validation error returned by
+// RenameIssuerResponse.Validate if the designated constraints aren't met.
+type RenameIssuerResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameIssuerResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameIssuerResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameIssuerResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameIssuerResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameIssuerResponseValidationError) ErrorName() string {
+	return "RenameIssuerResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameIssuerResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameIssuerResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameIssuerResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameIssuerResponseValidationError{}
+
 // Validate checks the field values on DeleteIssuerRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -2689,7 +3191,9 @@ func (m *DeleteIssuerRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for IssuerId
+	// no validation rules for Name
+
+	// no validation rules for Etag
 
 	if len(errors) > 0 {
 		return DeleteIssuerRequestMultiError(errors)

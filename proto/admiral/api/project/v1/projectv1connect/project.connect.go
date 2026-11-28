@@ -32,6 +32,8 @@ const (
 	ProjectAPIListProjectsProcedure = "/admiral.api.project.v1.ProjectAPI/ListProjects"
 	// ProjectAPIUpdateProjectProcedure is the procedure name of the ProjectAPI's UpdateProject RPC.
 	ProjectAPIUpdateProjectProcedure = "/admiral.api.project.v1.ProjectAPI/UpdateProject"
+	// ProjectAPIRenameProjectProcedure is the procedure name of the ProjectAPI's RenameProject RPC.
+	ProjectAPIRenameProjectProcedure = "/admiral.api.project.v1.ProjectAPI/RenameProject"
 	// ProjectAPIDeleteProjectProcedure is the procedure name of the ProjectAPI's DeleteProject RPC.
 	ProjectAPIDeleteProjectProcedure = "/admiral.api.project.v1.ProjectAPI/DeleteProject"
 )
@@ -65,6 +67,13 @@ var (
 			Procedure:  ProjectAPIUpdateProjectProcedure,
 		}
 	})
+	projectAPIRenameProjectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_project_v1_project_proto.Services().ByName("ProjectAPI").Methods().ByName("RenameProject"),
+			Procedure:  ProjectAPIRenameProjectProcedure,
+		}
+	})
 	projectAPIDeleteProjectSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -76,28 +85,53 @@ var (
 
 // ProjectAPIClient is a client for the admiral.api.project.v1.ProjectAPI service.
 type ProjectAPIClient interface {
-	// CreateProject creates a new project within the caller's organization.
+	// CreateProject creates a project in the caller's organization, with the
+	// id given in `project_id`.
+	//
+	//   - ALREADY_EXISTS when the organization already has a project with
+	//     that id.
 	//
 	// Scope: `project:write`
 	CreateProject(context.Context, *v1.CreateProjectRequest) (*v1.CreateProjectResponse, error)
-	// GetProject retrieves a project by ID.
+	// GetProject returns a project by name.
+	//
+	//   - NOT_FOUND when no project has that name.
 	//
 	// Scope: `project:read`
 	GetProject(context.Context, *v1.GetProjectRequest) (*v1.GetProjectResponse, error)
-	// ListProjects returns a paginated list of projects within the
-	// caller's organization.
+	// ListProjects pages through the projects in the caller's organization,
+	// ordered by id.
 	//
 	// Scope: `project:read`
 	ListProjects(context.Context, *v1.ListProjectsRequest) (*v1.ListProjectsResponse, error)
-	// UpdateProject updates a project's mutable fields.
-	// Use the `update_mask` to specify which fields to update.
+	// UpdateProject changes the fields named in `update_mask`. A project's id
+	// is changed with RenameProject, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
 	UpdateProject(context.Context, *v1.UpdateProjectRequest) (*v1.UpdateProjectResponse, error)
-	// DeleteProject permanently deletes a project. Fails with
-	// FAILED_PRECONDITION while the project has environments: delete them
-	// first, each of which refuses while it manages anything. This action
-	// cannot be undone.
+	// RenameProject gives a project a new id. Its `uid` and everything in it
+	// stay the same. Afterwards the old name is not found, and a new project
+	// may take the old id.
+	//
+	// A Terraform workspace on Admiral's hosted state is named
+	// `<project>_<environment>_<component>`, so a `cloud` block that names the
+	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
+	//
+	//   - ALREADY_EXISTS when another project has the new id.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
+	//
+	// Scope: `project:write`
+	RenameProject(context.Context, *v1.RenameProjectRequest) (*v1.RenameProjectResponse, error)
+	// DeleteProject permanently deletes a project. This action cannot be
+	// undone.
+	//
+	//   - FAILED_PRECONDITION while the project has environments. Delete them
+	//     first, each of which refuses while it manages anything.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
 	DeleteProject(context.Context, *v1.DeleteProjectRequest) (*v1.DeleteProjectResponse, error)
@@ -111,28 +145,53 @@ func NewProjectAPIClient(client *connect.Client) ProjectAPIClient {
 
 // ProjectAPIHandler is an implementation of the admiral.api.project.v1.ProjectAPI service.
 type ProjectAPIHandler interface {
-	// CreateProject creates a new project within the caller's organization.
+	// CreateProject creates a project in the caller's organization, with the
+	// id given in `project_id`.
+	//
+	//   - ALREADY_EXISTS when the organization already has a project with
+	//     that id.
 	//
 	// Scope: `project:write`
 	CreateProject(context.Context, *v1.CreateProjectRequest) (*v1.CreateProjectResponse, error)
-	// GetProject retrieves a project by ID.
+	// GetProject returns a project by name.
+	//
+	//   - NOT_FOUND when no project has that name.
 	//
 	// Scope: `project:read`
 	GetProject(context.Context, *v1.GetProjectRequest) (*v1.GetProjectResponse, error)
-	// ListProjects returns a paginated list of projects within the
-	// caller's organization.
+	// ListProjects pages through the projects in the caller's organization,
+	// ordered by id.
 	//
 	// Scope: `project:read`
 	ListProjects(context.Context, *v1.ListProjectsRequest) (*v1.ListProjectsResponse, error)
-	// UpdateProject updates a project's mutable fields.
-	// Use the `update_mask` to specify which fields to update.
+	// UpdateProject changes the fields named in `update_mask`. A project's id
+	// is changed with RenameProject, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
 	UpdateProject(context.Context, *v1.UpdateProjectRequest) (*v1.UpdateProjectResponse, error)
-	// DeleteProject permanently deletes a project. Fails with
-	// FAILED_PRECONDITION while the project has environments: delete them
-	// first, each of which refuses while it manages anything. This action
-	// cannot be undone.
+	// RenameProject gives a project a new id. Its `uid` and everything in it
+	// stay the same. Afterwards the old name is not found, and a new project
+	// may take the old id.
+	//
+	// A Terraform workspace on Admiral's hosted state is named
+	// `<project>_<environment>_<component>`, so a `cloud` block that names the
+	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
+	//
+	//   - ALREADY_EXISTS when another project has the new id.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
+	//
+	// Scope: `project:write`
+	RenameProject(context.Context, *v1.RenameProjectRequest) (*v1.RenameProjectResponse, error)
+	// DeleteProject permanently deletes a project. This action cannot be
+	// undone.
+	//
+	//   - FAILED_PRECONDITION while the project has environments. Delete them
+	//     first, each of which refuses while it manages anything.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
 	DeleteProject(context.Context, *v1.DeleteProjectRequest) (*v1.DeleteProjectResponse, error)
@@ -147,6 +206,7 @@ func RegisterProjectAPIHandler(server *connect.Server, svc ProjectAPIHandler) {
 		connect.Method{Spec: projectAPIGetProjectSpec(), Handler: adapter.getProject},
 		connect.Method{Spec: projectAPIListProjectsSpec(), Handler: adapter.listProjects},
 		connect.Method{Spec: projectAPIUpdateProjectSpec(), Handler: adapter.updateProject},
+		connect.Method{Spec: projectAPIRenameProjectSpec(), Handler: adapter.renameProject},
 		connect.Method{Spec: projectAPIDeleteProjectSpec(), Handler: adapter.deleteProject},
 	)
 }
@@ -168,6 +228,10 @@ func (UnimplementedProjectAPIHandler) ListProjects(context.Context, *v1.ListProj
 
 func (UnimplementedProjectAPIHandler) UpdateProject(context.Context, *v1.UpdateProjectRequest) (*v1.UpdateProjectResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.project.v1.ProjectAPI.UpdateProject is not implemented")
+}
+
+func (UnimplementedProjectAPIHandler) RenameProject(context.Context, *v1.RenameProjectRequest) (*v1.RenameProjectResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.project.v1.ProjectAPI.RenameProject is not implemented")
 }
 
 func (UnimplementedProjectAPIHandler) DeleteProject(context.Context, *v1.DeleteProjectRequest) (*v1.DeleteProjectResponse, error) {
@@ -205,6 +269,14 @@ func (c *projectAPIClient) ListProjects(ctx context.Context, req *v1.ListProject
 func (c *projectAPIClient) UpdateProject(ctx context.Context, req *v1.UpdateProjectRequest) (*v1.UpdateProjectResponse, error) {
 	var res v1.UpdateProjectResponse
 	if err := c.client.CallUnary(ctx, projectAPIUpdateProjectSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *projectAPIClient) RenameProject(ctx context.Context, req *v1.RenameProjectRequest) (*v1.RenameProjectResponse, error) {
+	var res v1.RenameProjectResponse
+	if err := c.client.CallUnary(ctx, projectAPIRenameProjectSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -262,6 +334,18 @@ func (h projectAPIHandler) updateProject(ctx context.Context, _ connect.Spec, st
 		return err
 	}
 	res, err := h.svc.UpdateProject(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h projectAPIHandler) renameProject(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RenameProjectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RenameProject(ctx, &req)
 	if err != nil {
 		return err
 	}

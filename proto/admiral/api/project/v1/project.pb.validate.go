@@ -56,13 +56,15 @@ func (m *Project) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
-
 	// no validation rules for Name
+
+	// no validation rules for Uid
 
 	// no validation rules for Description
 
 	// no validation rules for Labels
+
+	// no validation rules for Etag
 
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
@@ -149,6 +151,10 @@ func (m *Project) validate(all bool) error {
 				cause:  err,
 			}
 		}
+	}
+
+	if m.DisplayName != nil {
+		// no validation rules for DisplayName
 	}
 
 	if len(errors) > 0 {
@@ -250,6 +256,8 @@ func (m *CreateProjectRequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ProjectId
+
 	if all {
 		switch v := interface{}(m.GetProject()).(type) {
 		case interface{ ValidateAll() error }:
@@ -278,6 +286,8 @@ func (m *CreateProjectRequest) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for RequestId
 
 	if len(errors) > 0 {
 		return CreateProjectRequestMultiError(errors)
@@ -512,7 +522,7 @@ func (m *GetProjectRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ProjectId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetProjectRequestMultiError(errors)
@@ -747,11 +757,11 @@ func (m *ListProjectsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
-
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListProjectsRequestMultiError(errors)
@@ -1262,6 +1272,245 @@ var _ interface {
 	ErrorName() string
 } = UpdateProjectResponseValidationError{}
 
+// Validate checks the field values on RenameProjectRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameProjectRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameProjectRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameProjectRequestMultiError, or nil if none found.
+func (m *RenameProjectRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameProjectRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for ProjectId
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return RenameProjectRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameProjectRequestMultiError is an error wrapping multiple validation
+// errors returned by RenameProjectRequest.ValidateAll() if the designated
+// constraints aren't met.
+type RenameProjectRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameProjectRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameProjectRequestMultiError) AllErrors() []error { return m }
+
+// RenameProjectRequestValidationError is the validation error returned by
+// RenameProjectRequest.Validate if the designated constraints aren't met.
+type RenameProjectRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameProjectRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameProjectRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameProjectRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameProjectRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameProjectRequestValidationError) ErrorName() string {
+	return "RenameProjectRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameProjectRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameProjectRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameProjectRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameProjectRequestValidationError{}
+
+// Validate checks the field values on RenameProjectResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameProjectResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameProjectResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameProjectResponseMultiError, or nil if none found.
+func (m *RenameProjectResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameProjectResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetProject()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RenameProjectResponseValidationError{
+					field:  "Project",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RenameProjectResponseValidationError{
+					field:  "Project",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetProject()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RenameProjectResponseValidationError{
+				field:  "Project",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RenameProjectResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameProjectResponseMultiError is an error wrapping multiple validation
+// errors returned by RenameProjectResponse.ValidateAll() if the designated
+// constraints aren't met.
+type RenameProjectResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameProjectResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameProjectResponseMultiError) AllErrors() []error { return m }
+
+// RenameProjectResponseValidationError is the validation error returned by
+// RenameProjectResponse.Validate if the designated constraints aren't met.
+type RenameProjectResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameProjectResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameProjectResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameProjectResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameProjectResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameProjectResponseValidationError) ErrorName() string {
+	return "RenameProjectResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameProjectResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameProjectResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameProjectResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameProjectResponseValidationError{}
+
 // Validate checks the field values on DeleteProjectRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -1284,7 +1533,9 @@ func (m *DeleteProjectRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ProjectId
+	// no validation rules for Name
+
+	// no validation rules for Etag
 
 	if len(errors) > 0 {
 		return DeleteProjectRequestMultiError(errors)

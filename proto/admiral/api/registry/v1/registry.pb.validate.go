@@ -57,13 +57,15 @@ func (m *Component) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
-
 	// no validation rules for Name
+
+	// no validation rules for Uid
 
 	// no validation rules for Description
 
 	// no validation rules for Labels
+
+	// no validation rules for Kind
 
 	if all {
 		switch v := interface{}(m.GetOrigin()).(type) {
@@ -127,6 +129,43 @@ func (m *Component) validate(all bool) error {
 		}
 
 	}
+
+	// no validation rules for Status
+
+	// no validation rules for StatusReason
+
+	if all {
+		switch v := interface{}(m.GetStatusChangedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ComponentValidationError{
+					field:  "StatusChangedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ComponentValidationError{
+					field:  "StatusChangedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetStatusChangedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ComponentValidationError{
+				field:  "StatusChangedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for SuccessorComponentId
+
+	// no validation rules for Etag
 
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
@@ -215,40 +254,9 @@ func (m *Component) validate(all bool) error {
 		}
 	}
 
-	// no validation rules for Status
-
-	// no validation rules for StatusReason
-
-	if all {
-		switch v := interface{}(m.GetStatusChangedAt()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, ComponentValidationError{
-					field:  "StatusChangedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, ComponentValidationError{
-					field:  "StatusChangedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetStatusChangedAt()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return ComponentValidationError{
-				field:  "StatusChangedAt",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
+	if m.DisplayName != nil {
+		// no validation rules for DisplayName
 	}
-
-	// no validation rules for SuccessorComponentId
 
 	if len(errors) > 0 {
 		return ComponentMultiError(errors)
@@ -738,7 +746,9 @@ func (m *Version) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
+	// no validation rules for Name
+
+	// no validation rules for Uid
 
 	// no validation rules for ComponentId
 
@@ -776,6 +786,10 @@ func (m *Version) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for BaselineValuesJson
+
+	// no validation rules for RequiredVersion
 
 	if all {
 		switch v := interface{}(m.GetProvenance()).(type) {
@@ -842,6 +856,8 @@ func (m *Version) validate(all bool) error {
 
 	// no validation rules for Status
 
+	// no validation rules for StatusReason
+
 	if all {
 		switch v := interface{}(m.GetStatusChangedAt()).(type) {
 		case interface{ ValidateAll() error }:
@@ -870,8 +886,6 @@ func (m *Version) validate(all bool) error {
 			}
 		}
 	}
-
-	// no validation rules for StatusReason
 
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
@@ -930,10 +944,6 @@ func (m *Version) validate(all bool) error {
 			}
 		}
 	}
-
-	// no validation rules for BaselineValuesJson
-
-	// no validation rules for RequiredVersion
 
 	if len(errors) > 0 {
 		return VersionMultiError(errors)
@@ -1144,6 +1154,8 @@ func (m *Tag) validate(all bool) error {
 	// no validation rules for Digest
 
 	// no validation rules for Immutable
+
+	// no validation rules for Etag
 
 	if all {
 		switch v := interface{}(m.GetCreatedAt()).(type) {
@@ -2074,7 +2086,7 @@ func (m *PresentedCredential) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
+	// no validation rules for CredentialId
 
 	// no validation rules for Name
 
@@ -2976,11 +2988,11 @@ func (m *ListComponentsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
-
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListComponentsRequestMultiError(errors)
@@ -3222,7 +3234,7 @@ func (m *GetComponentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Component
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetComponentRequestMultiError(errors)
@@ -3748,7 +3760,7 @@ func (m *SetComponentStatusRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ComponentId
+	// no validation rules for Name
 
 	// no validation rules for Status
 
@@ -3989,7 +4001,7 @@ func (m *SetComponentOriginRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ComponentId
+	// no validation rules for Name
 
 	if all {
 		switch v := interface{}(m.GetOrigin()).(type) {
@@ -4253,7 +4265,9 @@ func (m *DeleteComponentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ComponentId
+	// no validation rules for Name
+
+	// no validation rules for Etag
 
 	if len(errors) > 0 {
 		return DeleteComponentRequestMultiError(errors)
@@ -4459,13 +4473,13 @@ func (m *ListVersionsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ComponentId
-
-	// no validation rules for Filter
+	// no validation rules for Parent
 
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListVersionsRequestMultiError(errors)
@@ -4707,9 +4721,7 @@ func (m *GetVersionRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ComponentId
-
-	// no validation rules for Reference
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetVersionRequestMultiError(errors)
@@ -4944,9 +4956,7 @@ func (m *SetVersionStatusRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ComponentId
-
-	// no validation rules for Digest
+	// no validation rules for Name
 
 	// no validation rules for Status
 
@@ -5185,8 +5195,6 @@ func (m *SetTagRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ComponentId
-
 	// no validation rules for Name
 
 	// no validation rules for Digest
@@ -5420,9 +5428,9 @@ func (m *DeleteTagRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ComponentId
-
 	// no validation rules for Name
+
+	// no validation rules for Etag
 
 	if len(errors) > 0 {
 		return DeleteTagRequestMultiError(errors)

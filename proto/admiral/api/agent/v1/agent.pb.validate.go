@@ -36,7 +36,7 @@ var (
 	_ = anypb.Any{}
 	_ = sort.Sort
 
-	_ = registryv1.InfraEngine(0)
+	_ = registryv1.InfraEngineVersion_Engine(0)
 )
 
 // Validate checks the field values on Agent with the rules defined in the
@@ -60,98 +60,9 @@ func (m *Agent) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
-
 	// no validation rules for Name
 
-	// no validation rules for Health
-
-	if all {
-		switch v := interface{}(m.GetReport()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, AgentValidationError{
-					field:  "Report",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, AgentValidationError{
-					field:  "Report",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetReport()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return AgentValidationError{
-				field:  "Report",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetCreatedBy()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, AgentValidationError{
-					field:  "CreatedBy",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, AgentValidationError{
-					field:  "CreatedBy",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetCreatedBy()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return AgentValidationError{
-				field:  "CreatedBy",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetCreatedAt()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, AgentValidationError{
-					field:  "CreatedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, AgentValidationError{
-					field:  "CreatedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetCreatedAt()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return AgentValidationError{
-				field:  "CreatedAt",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
+	// no validation rules for Uid
 
 	// no validation rules for Kind
 
@@ -214,6 +125,101 @@ func (m *Agent) validate(all bool) error {
 	}
 
 	// no validation rules for ServiceAccountId
+
+	// no validation rules for Health
+
+	if all {
+		switch v := interface{}(m.GetReport()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, AgentValidationError{
+					field:  "Report",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, AgentValidationError{
+					field:  "Report",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetReport()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return AgentValidationError{
+				field:  "Report",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for Etag
+
+	if all {
+		switch v := interface{}(m.GetCreatedBy()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, AgentValidationError{
+					field:  "CreatedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, AgentValidationError{
+					field:  "CreatedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCreatedBy()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return AgentValidationError{
+				field:  "CreatedBy",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetCreatedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, AgentValidationError{
+					field:  "CreatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, AgentValidationError{
+					field:  "CreatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCreatedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return AgentValidationError{
+				field:  "CreatedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if m.DisplayName != nil {
+		// no validation rules for DisplayName
+	}
 
 	if len(errors) > 0 {
 		return AgentMultiError(errors)
@@ -2178,25 +2184,27 @@ func (m *Job) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
+	// no validation rules for Name
 
-	// no validation rules for Kind
-
-	// no validation rules for Status
-
-	// no validation rules for AgentId
+	// no validation rules for Uid
 
 	// no validation rules for EnvironmentId
 
 	// no validation rules for RunId
 
-	// no validation rules for AssignmentId
+	// no validation rules for AgentId
+
+	// no validation rules for Kind
 
 	// no validation rules for ArtifactDigest
 
-	// no validation rules for Attempt
+	// no validation rules for AssignmentId
+
+	// no validation rules for Status
 
 	// no validation rules for WaitReason
+
+	// no validation rules for Attempt
 
 	if all {
 		switch v := interface{}(m.GetResult()).(type) {
@@ -2221,35 +2229,6 @@ func (m *Job) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return JobValidationError{
 				field:  "Result",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetCreatedAt()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, JobValidationError{
-					field:  "CreatedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, JobValidationError{
-					field:  "CreatedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetCreatedAt()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return JobValidationError{
-				field:  "CreatedAt",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -2308,6 +2287,35 @@ func (m *Job) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return JobValidationError{
 				field:  "FinishedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetCreatedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, JobValidationError{
+					field:  "CreatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, JobValidationError{
+					field:  "CreatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCreatedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return JobValidationError{
+				field:  "CreatedAt",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -2415,7 +2423,7 @@ func (m *JobResult) validate(all bool) error {
 
 	// no validation rules for Status
 
-	// no validation rules for Message
+	// no validation rules for StatusReason
 
 	for idx, item := range m.GetSteps() {
 		_, _ = idx, item
@@ -2480,7 +2488,7 @@ func (m *JobResult) validate(all bool) error {
 		}
 	}
 
-	for idx, item := range m.GetInventory() {
+	for idx, item := range m.GetInventories() {
 		_, _ = idx, item
 
 		if all {
@@ -2488,7 +2496,7 @@ func (m *JobResult) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, JobResultValidationError{
-						field:  fmt.Sprintf("Inventory[%v]", idx),
+						field:  fmt.Sprintf("Inventories[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -2496,7 +2504,7 @@ func (m *JobResult) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, JobResultValidationError{
-						field:  fmt.Sprintf("Inventory[%v]", idx),
+						field:  fmt.Sprintf("Inventories[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -2505,7 +2513,7 @@ func (m *JobResult) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return JobResultValidationError{
-					field:  fmt.Sprintf("Inventory[%v]", idx),
+					field:  fmt.Sprintf("Inventories[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -3525,7 +3533,7 @@ func (m *DeferredPlan) validate(all bool) error {
 
 	var errors []error
 
-	for idx, item := range m.GetWaitsFor() {
+	for idx, item := range m.GetPendingInputs() {
 		_, _ = idx, item
 
 		if all {
@@ -3533,7 +3541,7 @@ func (m *DeferredPlan) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, DeferredPlanValidationError{
-						field:  fmt.Sprintf("WaitsFor[%v]", idx),
+						field:  fmt.Sprintf("PendingInputs[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3541,7 +3549,7 @@ func (m *DeferredPlan) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, DeferredPlanValidationError{
-						field:  fmt.Sprintf("WaitsFor[%v]", idx),
+						field:  fmt.Sprintf("PendingInputs[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3550,7 +3558,7 @@ func (m *DeferredPlan) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return DeferredPlanValidationError{
-					field:  fmt.Sprintf("WaitsFor[%v]", idx),
+					field:  fmt.Sprintf("PendingInputs[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -3964,7 +3972,7 @@ func (m *PlanDiff) validate(all bool) error {
 
 	}
 
-	for idx, item := range m.GetDrift() {
+	for idx, item := range m.GetDriftedResources() {
 		_, _ = idx, item
 
 		if all {
@@ -3972,7 +3980,7 @@ func (m *PlanDiff) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, PlanDiffValidationError{
-						field:  fmt.Sprintf("Drift[%v]", idx),
+						field:  fmt.Sprintf("DriftedResources[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3980,7 +3988,7 @@ func (m *PlanDiff) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, PlanDiffValidationError{
-						field:  fmt.Sprintf("Drift[%v]", idx),
+						field:  fmt.Sprintf("DriftedResources[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3989,7 +3997,7 @@ func (m *PlanDiff) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return PlanDiffValidationError{
-					field:  fmt.Sprintf("Drift[%v]", idx),
+					field:  fmt.Sprintf("DriftedResources[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -4903,7 +4911,7 @@ func (m *KubernetesChange) validate(all bool) error {
 
 	var errors []error
 
-	for idx, item := range m.GetTaken() {
+	for idx, item := range m.GetTakenFields() {
 		_, _ = idx, item
 
 		if all {
@@ -4911,7 +4919,7 @@ func (m *KubernetesChange) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, KubernetesChangeValidationError{
-						field:  fmt.Sprintf("Taken[%v]", idx),
+						field:  fmt.Sprintf("TakenFields[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -4919,7 +4927,7 @@ func (m *KubernetesChange) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, KubernetesChangeValidationError{
-						field:  fmt.Sprintf("Taken[%v]", idx),
+						field:  fmt.Sprintf("TakenFields[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -4928,7 +4936,7 @@ func (m *KubernetesChange) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return KubernetesChangeValidationError{
-					field:  fmt.Sprintf("Taken[%v]", idx),
+					field:  fmt.Sprintf("TakenFields[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -6229,7 +6237,7 @@ func (m *Step) validate(all bool) error {
 
 	// no validation rules for Status
 
-	// no validation rules for Message
+	// no validation rules for StatusReason
 
 	// no validation rules for Failure
 
@@ -6464,6 +6472,8 @@ func (m *CreateAgentRequest) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for AgentId
 
 	if all {
 		switch v := interface{}(m.GetAgent()).(type) {
@@ -6955,7 +6965,7 @@ func (m *GetAgentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for AgentId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetAgentRequestMultiError(errors)
@@ -7186,11 +7196,11 @@ func (m *ListAgentsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
-
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListAgentsRequestMultiError(errors)
@@ -7701,6 +7711,245 @@ var _ interface {
 	ErrorName() string
 } = UpdateAgentResponseValidationError{}
 
+// Validate checks the field values on RenameAgentRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameAgentRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameAgentRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameAgentRequestMultiError, or nil if none found.
+func (m *RenameAgentRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameAgentRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for AgentId
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return RenameAgentRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameAgentRequestMultiError is an error wrapping multiple validation errors
+// returned by RenameAgentRequest.ValidateAll() if the designated constraints
+// aren't met.
+type RenameAgentRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameAgentRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameAgentRequestMultiError) AllErrors() []error { return m }
+
+// RenameAgentRequestValidationError is the validation error returned by
+// RenameAgentRequest.Validate if the designated constraints aren't met.
+type RenameAgentRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameAgentRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameAgentRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameAgentRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameAgentRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameAgentRequestValidationError) ErrorName() string {
+	return "RenameAgentRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameAgentRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameAgentRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameAgentRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameAgentRequestValidationError{}
+
+// Validate checks the field values on RenameAgentResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameAgentResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameAgentResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameAgentResponseMultiError, or nil if none found.
+func (m *RenameAgentResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameAgentResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetAgent()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RenameAgentResponseValidationError{
+					field:  "Agent",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RenameAgentResponseValidationError{
+					field:  "Agent",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetAgent()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RenameAgentResponseValidationError{
+				field:  "Agent",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RenameAgentResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameAgentResponseMultiError is an error wrapping multiple validation
+// errors returned by RenameAgentResponse.ValidateAll() if the designated
+// constraints aren't met.
+type RenameAgentResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameAgentResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameAgentResponseMultiError) AllErrors() []error { return m }
+
+// RenameAgentResponseValidationError is the validation error returned by
+// RenameAgentResponse.Validate if the designated constraints aren't met.
+type RenameAgentResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameAgentResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameAgentResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameAgentResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameAgentResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameAgentResponseValidationError) ErrorName() string {
+	return "RenameAgentResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameAgentResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameAgentResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameAgentResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameAgentResponseValidationError{}
+
 // Validate checks the field values on DeleteAgentRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -7723,7 +7972,9 @@ func (m *DeleteAgentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for AgentId
+	// no validation rules for Name
+
+	// no validation rules for Etag
 
 	if len(errors) > 0 {
 		return DeleteAgentRequestMultiError(errors)
@@ -7929,7 +8180,7 @@ func (m *CreateEnrollmentKeyRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for AgentId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return CreateEnrollmentKeyRequestMultiError(errors)
@@ -8165,7 +8416,7 @@ func (m *GrantAgentUseRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for AgentId
+	// no validation rules for Name
 
 	if all {
 		switch v := interface{}(m.GetGrant()).(type) {
@@ -8400,7 +8651,7 @@ func (m *RevokeAgentUseRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for AgentId
+	// no validation rules for Name
 
 	if all {
 		switch v := interface{}(m.GetGrant()).(type) {
@@ -8635,7 +8886,7 @@ func (m *ListAgentGrantsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for AgentId
+	// no validation rules for Name
 
 	// no validation rules for PageSize
 
@@ -8881,7 +9132,7 @@ func (m *GetJobRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for JobId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetJobRequestMultiError(errors)
@@ -9112,19 +9363,13 @@ func (m *ListJobsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
+	// no validation rules for Parent
 
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
 
-	if m.AgentId != nil {
-		// no validation rules for AgentId
-	}
-
-	if m.EnvironmentId != nil {
-		// no validation rules for EnvironmentId
-	}
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListJobsRequestMultiError(errors)
@@ -9362,7 +9607,7 @@ func (m *CancelJobRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for JobId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return CancelJobRequestMultiError(errors)
@@ -11641,7 +11886,7 @@ func (m *GetJobArtifactResponse) validate(all bool) error {
 
 	// no validation rules for Artifact
 
-	for idx, item := range m.GetPreviousInventory() {
+	for idx, item := range m.GetPreviousInventories() {
 		_, _ = idx, item
 
 		if all {
@@ -11649,7 +11894,7 @@ func (m *GetJobArtifactResponse) validate(all bool) error {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, GetJobArtifactResponseValidationError{
-						field:  fmt.Sprintf("PreviousInventory[%v]", idx),
+						field:  fmt.Sprintf("PreviousInventories[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -11657,7 +11902,7 @@ func (m *GetJobArtifactResponse) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, GetJobArtifactResponseValidationError{
-						field:  fmt.Sprintf("PreviousInventory[%v]", idx),
+						field:  fmt.Sprintf("PreviousInventories[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -11666,7 +11911,7 @@ func (m *GetJobArtifactResponse) validate(all bool) error {
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return GetJobArtifactResponseValidationError{
-					field:  fmt.Sprintf("PreviousInventory[%v]", idx),
+					field:  fmt.Sprintf("PreviousInventories[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -12560,7 +12805,7 @@ func (m *FinishJobRequest) validate(all bool) error {
 		}
 	}
 
-	// no validation rules for FinishRequestId
+	// no validation rules for RequestId
 
 	if all {
 		switch v := interface{}(m.GetResult()).(type) {
@@ -13300,7 +13545,7 @@ func (m *GetJobLogRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for JobId
+	// no validation rules for Name
 
 	// no validation rules for Offset
 

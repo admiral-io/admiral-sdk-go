@@ -23,6 +23,7 @@ const (
 	SourceAPI_GetSource_FullMethodName           = "/admiral.api.source.v1.SourceAPI/GetSource"
 	SourceAPI_CreateSource_FullMethodName        = "/admiral.api.source.v1.SourceAPI/CreateSource"
 	SourceAPI_UpdateSource_FullMethodName        = "/admiral.api.source.v1.SourceAPI/UpdateSource"
+	SourceAPI_RenameSource_FullMethodName        = "/admiral.api.source.v1.SourceAPI/RenameSource"
 	SourceAPI_DeleteSource_FullMethodName        = "/admiral.api.source.v1.SourceAPI/DeleteSource"
 	SourceAPI_ListSourceArtifacts_FullMethodName = "/admiral.api.source.v1.SourceAPI/ListSourceArtifacts"
 	SourceAPI_ListSourceVersions_FullMethodName  = "/admiral.api.source.v1.SourceAPI/ListSourceVersions"
@@ -41,6 +42,11 @@ const (
 //
 // The organization comes from the caller's token, so no request names it.
 //
+// A source's name is `sources/{source}`, such as `sources/bitnami`, and its
+// `uid` addresses it too, as `sources/src-01jd8x4q2m7a`. An id can be renamed
+// with RenameSource. A component's origin holds the source's `uid`, so a
+// rename leaves it in place.
+//
 // A source's trigger says what causes a version to exist. With REQUEST, a
 // person imports a version through the source with the registry's
 // ImportComponent, and nothing imports on its own. With PUSH, Admiral's
@@ -50,21 +56,25 @@ const (
 // Nothing on this service returns a credential or a token. A member who
 // imports through a source uses its grant and never sees it.
 type SourceAPIClient interface {
-	// ListSources pages through an organization's sources, every status included.
+	// ListSources pages through an organization's sources, every status
+	// included, ordered by id.
 	//
 	// Scope: `source:read`
 	ListSources(ctx context.Context, in *ListSourcesRequest, opts ...grpc.CallOption) (*ListSourcesResponse, error)
-	// GetSource returns one source by id.
+	// GetSource returns one source by name.
+	//
+	//   - NOT_FOUND when no source has that name.
 	//
 	// Scope: `source:read`
 	GetSource(ctx context.Context, in *GetSourceRequest, opts ...grpc.CallOption) (*GetSourceResponse, error)
-	// CreateSource records a source. Creating a source is the approval: it
+	// CreateSource records a source, with the id given in `source_id`.
+	// Creating a source is the approval: it
 	// chooses the location, the grant and `allows`, and nothing that comes in
 	// through the source is approved a second time.
 	//
 	// Creating a source needs permission to create sources in the organization,
 	// which organization admins hold unless it is granted further. Setting a
-	// grant (`credential_id` or `integration_id`) needs permission to grant
+	// grant (`credential_id` or `connection_id`) needs permission to grant
 	// sources, which organization admins hold, whoever creates the source.
 	// PERMISSION_DENIED otherwise, naming the permission. A source on a public
 	// upstream needs no grant.
@@ -75,8 +85,8 @@ type SourceAPIClient interface {
 	// must reach the location. Admiral checks that differently for each kind of
 	// grant:
 	//
-	//   - An integration grant is checked here, with no network call. The
-	//     integration must be a CONNECTED GitHub integration of this organization
+	//   - A connection grant is checked here, with no network call. The
+	//     connection must be a CONNECTED GitHub connection of this organization
 	//     and the location must be a repository its installation reaches:
 	//     under the installation's account, and in its repository list when
 	//     the selection is SELECTED. FAILED_PRECONDITION otherwise, naming
@@ -86,14 +96,16 @@ type SourceAPIClient interface {
 	//     must exist in this organization and allow the location's host.
 	//     FAILED_PRECONDITION when it does not.
 	//
-	// ALREADY_EXISTS when the organization has a source of this name.
+	// ALREADY_EXISTS when the organization has a source with that id.
 	//
 	// Scope: `source:write`
 	CreateSource(ctx context.Context, in *CreateSourceRequest, opts ...grpc.CallOption) (*CreateSourceResponse, error)
-	// UpdateSource changes the description, the grant, the trigger, `allows`
-	// and the settings. The kind and the location are immutable: a component's
-	// origin and every version's provenance name the source, so a source
-	// always means one location. Another location is another source.
+	// UpdateSource changes the fields named in `update_mask`: the display
+	// name, the description, the grant, the trigger, `allows` and the
+	// settings. The kind and the location are immutable: a component's origin
+	// and every version's provenance name the source, so a source always
+	// means one location. Another location is another source. The id changes
+	// with RenameSource.
 	//
 	// Updating a source needs permission to create sources, and permission to
 	// grant sources when the source holds a grant or the update sets one.
@@ -103,12 +115,30 @@ type SourceAPIClient interface {
 	// Tightening `allows` never touches a running environment, which runs its
 	// own stored copy; it bounds new imports and new pushes only.
 	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the source changed since it was read.
+	//
 	// Scope: `source:write`
 	UpdateSource(ctx context.Context, in *UpdateSourceRequest, opts ...grpc.CallOption) (*UpdateSourceResponse, error)
-	// DeleteSource removes a source. FAILED_PRECONDITION while any
-	// component's origin names it, listing those components; move each with
-	// SetComponentOrigin or delete it first. Versions that came through the
-	// source keep their provenance. A PUSH source stops publishing at once.
+	// RenameSource gives a source a new id. Its `uid`, its location and
+	// everything that came through it stay the same. Afterwards the old name
+	// is not found, and a new source may take the old id.
+	//
+	// Renaming a source needs permission to create sources; PERMISSION_DENIED
+	// otherwise.
+	//
+	//   - ALREADY_EXISTS when another source has the new id.
+	//   - ABORTED when `etag` is set and the source changed since it was read.
+	//
+	// Scope: `source:write`
+	RenameSource(ctx context.Context, in *RenameSourceRequest, opts ...grpc.CallOption) (*RenameSourceResponse, error)
+	// DeleteSource removes a source. Versions that came through the source
+	// keep their provenance. A PUSH source stops publishing at once.
+	//
+	//   - FAILED_PRECONDITION while any component's origin names it, listing
+	//     those components. Move each with SetComponentOrigin or delete it
+	//     first.
+	//   - ABORTED when `etag` is set and the source changed since it was read.
 	//
 	// Scope: `source:write`
 	DeleteSource(ctx context.Context, in *DeleteSourceRequest, opts ...grpc.CallOption) (*DeleteSourceResponse, error)
@@ -116,11 +146,14 @@ type SourceAPIClient interface {
 	// and a Terraform registry it reads the upstream's catalog: the
 	// repository's index, the registry's namespace. A container registry does
 	// not list, and a git repository's artifacts are paths, so for
-	// KIND_OCI_REGISTRY and KIND_GIT it shows what is already known instead:
+	// OCI_REGISTRY and GIT it shows what is already known instead:
 	// each name `allows` spells out in full, and each artifact already
 	// imported through the source. The upstream is not asked, so
 	// `refreshed_at` is unset. Either way the list is bounded by the name
 	// patterns in `allows`; what the upstream has beyond them is not shown.
+	//
+	// It takes the source's `name`, not a `parent`, because an artifact is not
+	// a resource of its own.
 	//
 	// Scope: `source:read`
 	ListSourceArtifacts(ctx context.Context, in *ListSourceArtifactsRequest, opts ...grpc.CallOption) (*ListSourceArtifactsResponse, error)
@@ -130,6 +163,9 @@ type SourceAPIClient interface {
 	// when the upstream fails, never refreshed in the background. A version
 	// is ordered when the protocol orders it, a tag or a registry version; a
 	// branch is a moving head and carries the commit it points at.
+	//
+	// It takes the source's `name`, not a `parent`, because a version at a
+	// source is not a resource of its own.
 	//
 	// Only the versions `allows` permits are listed: an entry with a version
 	// range hides the artifact's versions outside it.
@@ -189,6 +225,16 @@ func (c *sourceAPIClient) UpdateSource(ctx context.Context, in *UpdateSourceRequ
 	return out, nil
 }
 
+func (c *sourceAPIClient) RenameSource(ctx context.Context, in *RenameSourceRequest, opts ...grpc.CallOption) (*RenameSourceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RenameSourceResponse)
+	err := c.cc.Invoke(ctx, SourceAPI_RenameSource_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *sourceAPIClient) DeleteSource(ctx context.Context, in *DeleteSourceRequest, opts ...grpc.CallOption) (*DeleteSourceResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteSourceResponse)
@@ -232,6 +278,11 @@ func (c *sourceAPIClient) ListSourceVersions(ctx context.Context, in *ListSource
 //
 // The organization comes from the caller's token, so no request names it.
 //
+// A source's name is `sources/{source}`, such as `sources/bitnami`, and its
+// `uid` addresses it too, as `sources/src-01jd8x4q2m7a`. An id can be renamed
+// with RenameSource. A component's origin holds the source's `uid`, so a
+// rename leaves it in place.
+//
 // A source's trigger says what causes a version to exist. With REQUEST, a
 // person imports a version through the source with the registry's
 // ImportComponent, and nothing imports on its own. With PUSH, Admiral's
@@ -241,21 +292,25 @@ func (c *sourceAPIClient) ListSourceVersions(ctx context.Context, in *ListSource
 // Nothing on this service returns a credential or a token. A member who
 // imports through a source uses its grant and never sees it.
 type SourceAPIServer interface {
-	// ListSources pages through an organization's sources, every status included.
+	// ListSources pages through an organization's sources, every status
+	// included, ordered by id.
 	//
 	// Scope: `source:read`
 	ListSources(context.Context, *ListSourcesRequest) (*ListSourcesResponse, error)
-	// GetSource returns one source by id.
+	// GetSource returns one source by name.
+	//
+	//   - NOT_FOUND when no source has that name.
 	//
 	// Scope: `source:read`
 	GetSource(context.Context, *GetSourceRequest) (*GetSourceResponse, error)
-	// CreateSource records a source. Creating a source is the approval: it
+	// CreateSource records a source, with the id given in `source_id`.
+	// Creating a source is the approval: it
 	// chooses the location, the grant and `allows`, and nothing that comes in
 	// through the source is approved a second time.
 	//
 	// Creating a source needs permission to create sources in the organization,
 	// which organization admins hold unless it is granted further. Setting a
-	// grant (`credential_id` or `integration_id`) needs permission to grant
+	// grant (`credential_id` or `connection_id`) needs permission to grant
 	// sources, which organization admins hold, whoever creates the source.
 	// PERMISSION_DENIED otherwise, naming the permission. A source on a public
 	// upstream needs no grant.
@@ -266,8 +321,8 @@ type SourceAPIServer interface {
 	// must reach the location. Admiral checks that differently for each kind of
 	// grant:
 	//
-	//   - An integration grant is checked here, with no network call. The
-	//     integration must be a CONNECTED GitHub integration of this organization
+	//   - A connection grant is checked here, with no network call. The
+	//     connection must be a CONNECTED GitHub connection of this organization
 	//     and the location must be a repository its installation reaches:
 	//     under the installation's account, and in its repository list when
 	//     the selection is SELECTED. FAILED_PRECONDITION otherwise, naming
@@ -277,14 +332,16 @@ type SourceAPIServer interface {
 	//     must exist in this organization and allow the location's host.
 	//     FAILED_PRECONDITION when it does not.
 	//
-	// ALREADY_EXISTS when the organization has a source of this name.
+	// ALREADY_EXISTS when the organization has a source with that id.
 	//
 	// Scope: `source:write`
 	CreateSource(context.Context, *CreateSourceRequest) (*CreateSourceResponse, error)
-	// UpdateSource changes the description, the grant, the trigger, `allows`
-	// and the settings. The kind and the location are immutable: a component's
-	// origin and every version's provenance name the source, so a source
-	// always means one location. Another location is another source.
+	// UpdateSource changes the fields named in `update_mask`: the display
+	// name, the description, the grant, the trigger, `allows` and the
+	// settings. The kind and the location are immutable: a component's origin
+	// and every version's provenance name the source, so a source always
+	// means one location. Another location is another source. The id changes
+	// with RenameSource.
 	//
 	// Updating a source needs permission to create sources, and permission to
 	// grant sources when the source holds a grant or the update sets one.
@@ -294,12 +351,30 @@ type SourceAPIServer interface {
 	// Tightening `allows` never touches a running environment, which runs its
 	// own stored copy; it bounds new imports and new pushes only.
 	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the source changed since it was read.
+	//
 	// Scope: `source:write`
 	UpdateSource(context.Context, *UpdateSourceRequest) (*UpdateSourceResponse, error)
-	// DeleteSource removes a source. FAILED_PRECONDITION while any
-	// component's origin names it, listing those components; move each with
-	// SetComponentOrigin or delete it first. Versions that came through the
-	// source keep their provenance. A PUSH source stops publishing at once.
+	// RenameSource gives a source a new id. Its `uid`, its location and
+	// everything that came through it stay the same. Afterwards the old name
+	// is not found, and a new source may take the old id.
+	//
+	// Renaming a source needs permission to create sources; PERMISSION_DENIED
+	// otherwise.
+	//
+	//   - ALREADY_EXISTS when another source has the new id.
+	//   - ABORTED when `etag` is set and the source changed since it was read.
+	//
+	// Scope: `source:write`
+	RenameSource(context.Context, *RenameSourceRequest) (*RenameSourceResponse, error)
+	// DeleteSource removes a source. Versions that came through the source
+	// keep their provenance. A PUSH source stops publishing at once.
+	//
+	//   - FAILED_PRECONDITION while any component's origin names it, listing
+	//     those components. Move each with SetComponentOrigin or delete it
+	//     first.
+	//   - ABORTED when `etag` is set and the source changed since it was read.
 	//
 	// Scope: `source:write`
 	DeleteSource(context.Context, *DeleteSourceRequest) (*DeleteSourceResponse, error)
@@ -307,11 +382,14 @@ type SourceAPIServer interface {
 	// and a Terraform registry it reads the upstream's catalog: the
 	// repository's index, the registry's namespace. A container registry does
 	// not list, and a git repository's artifacts are paths, so for
-	// KIND_OCI_REGISTRY and KIND_GIT it shows what is already known instead:
+	// OCI_REGISTRY and GIT it shows what is already known instead:
 	// each name `allows` spells out in full, and each artifact already
 	// imported through the source. The upstream is not asked, so
 	// `refreshed_at` is unset. Either way the list is bounded by the name
 	// patterns in `allows`; what the upstream has beyond them is not shown.
+	//
+	// It takes the source's `name`, not a `parent`, because an artifact is not
+	// a resource of its own.
 	//
 	// Scope: `source:read`
 	ListSourceArtifacts(context.Context, *ListSourceArtifactsRequest) (*ListSourceArtifactsResponse, error)
@@ -321,6 +399,9 @@ type SourceAPIServer interface {
 	// when the upstream fails, never refreshed in the background. A version
 	// is ordered when the protocol orders it, a tag or a registry version; a
 	// branch is a moving head and carries the commit it points at.
+	//
+	// It takes the source's `name`, not a `parent`, because a version at a
+	// source is not a resource of its own.
 	//
 	// Only the versions `allows` permits are listed: an entry with a version
 	// range hides the artifact's versions outside it.
@@ -350,6 +431,9 @@ func (UnimplementedSourceAPIServer) CreateSource(context.Context, *CreateSourceR
 }
 func (UnimplementedSourceAPIServer) UpdateSource(context.Context, *UpdateSourceRequest) (*UpdateSourceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateSource not implemented")
+}
+func (UnimplementedSourceAPIServer) RenameSource(context.Context, *RenameSourceRequest) (*RenameSourceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RenameSource not implemented")
 }
 func (UnimplementedSourceAPIServer) DeleteSource(context.Context, *DeleteSourceRequest) (*DeleteSourceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteSource not implemented")
@@ -452,6 +536,24 @@ func _SourceAPI_UpdateSource_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SourceAPI_RenameSource_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameSourceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SourceAPIServer).RenameSource(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SourceAPI_RenameSource_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SourceAPIServer).RenameSource(ctx, req.(*RenameSourceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _SourceAPI_DeleteSource_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteSourceRequest)
 	if err := dec(in); err != nil {
@@ -528,6 +630,10 @@ var SourceAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateSource",
 			Handler:    _SourceAPI_UpdateSource_Handler,
+		},
+		{
+			MethodName: "RenameSource",
+			Handler:    _SourceAPI_RenameSource_Handler,
 		},
 		{
 			MethodName: "DeleteSource",

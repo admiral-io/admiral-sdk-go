@@ -57,131 +57,11 @@ func (m *Integration) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
-
 	// no validation rules for Name
 
-	// no validation rules for Kind
+	// no validation rules for DisplayName
 
-	// no validation rules for Status
-
-	// no validation rules for StatusReason
-
-	if all {
-		switch v := interface{}(m.GetSettings()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, IntegrationValidationError{
-					field:  "Settings",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, IntegrationValidationError{
-					field:  "Settings",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetSettings()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return IntegrationValidationError{
-				field:  "Settings",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetCreatedBy()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, IntegrationValidationError{
-					field:  "CreatedBy",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, IntegrationValidationError{
-					field:  "CreatedBy",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetCreatedBy()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return IntegrationValidationError{
-				field:  "CreatedBy",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetCreatedAt()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, IntegrationValidationError{
-					field:  "CreatedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, IntegrationValidationError{
-					field:  "CreatedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetCreatedAt()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return IntegrationValidationError{
-				field:  "CreatedAt",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
-	if all {
-		switch v := interface{}(m.GetUpdatedAt()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, IntegrationValidationError{
-					field:  "UpdatedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, IntegrationValidationError{
-					field:  "UpdatedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetUpdatedAt()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return IntegrationValidationError{
-				field:  "UpdatedAt",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
+	// no validation rules for Description
 
 	if len(errors) > 0 {
 		return IntegrationMultiError(errors)
@@ -260,22 +140,247 @@ var _ interface {
 	ErrorName() string
 } = IntegrationValidationError{}
 
-// Validate checks the field values on IntegrationSettings with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *IntegrationSettings) Validate() error {
+// Validate checks the field values on Connection with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *Connection) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on IntegrationSettings with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the result is a list of violation errors wrapped in
-// IntegrationSettingsMultiError, or nil if none found.
-func (m *IntegrationSettings) ValidateAll() error {
+// ValidateAll checks the field values on Connection with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in ConnectionMultiError, or
+// nil if none found.
+func (m *Connection) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *IntegrationSettings) validate(all bool) error {
+func (m *Connection) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for Uid
+
+	if all {
+		switch v := interface{}(m.GetSettings()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ConnectionValidationError{
+					field:  "Settings",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ConnectionValidationError{
+					field:  "Settings",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetSettings()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ConnectionValidationError{
+				field:  "Settings",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for Status
+
+	// no validation rules for StatusReason
+
+	// no validation rules for Etag
+
+	if all {
+		switch v := interface{}(m.GetCreatedBy()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ConnectionValidationError{
+					field:  "CreatedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ConnectionValidationError{
+					field:  "CreatedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCreatedBy()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ConnectionValidationError{
+				field:  "CreatedBy",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetCreatedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ConnectionValidationError{
+					field:  "CreatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ConnectionValidationError{
+					field:  "CreatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCreatedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ConnectionValidationError{
+				field:  "CreatedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetUpdatedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ConnectionValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ConnectionValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetUpdatedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ConnectionValidationError{
+				field:  "UpdatedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return ConnectionMultiError(errors)
+	}
+
+	return nil
+}
+
+// ConnectionMultiError is an error wrapping multiple validation errors
+// returned by Connection.ValidateAll() if the designated constraints aren't met.
+type ConnectionMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ConnectionMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ConnectionMultiError) AllErrors() []error { return m }
+
+// ConnectionValidationError is the validation error returned by
+// Connection.Validate if the designated constraints aren't met.
+type ConnectionValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ConnectionValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ConnectionValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ConnectionValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ConnectionValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ConnectionValidationError) ErrorName() string { return "ConnectionValidationError" }
+
+// Error satisfies the builtin error interface
+func (e ConnectionValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sConnection.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ConnectionValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ConnectionValidationError{}
+
+// Validate checks the field values on ConnectionSettings with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ConnectionSettings) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ConnectionSettings with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ConnectionSettingsMultiError, or nil if none found.
+func (m *ConnectionSettings) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ConnectionSettings) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -283,9 +388,9 @@ func (m *IntegrationSettings) validate(all bool) error {
 	var errors []error
 
 	switch v := m.Kind.(type) {
-	case *IntegrationSettings_Github:
+	case *ConnectionSettings_Github:
 		if v == nil {
-			err := IntegrationSettingsValidationError{
+			err := ConnectionSettingsValidationError{
 				field:  "Kind",
 				reason: "oneof value cannot be a typed-nil",
 			}
@@ -299,7 +404,7 @@ func (m *IntegrationSettings) validate(all bool) error {
 			switch v := interface{}(m.GetGithub()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, IntegrationSettingsValidationError{
+					errors = append(errors, ConnectionSettingsValidationError{
 						field:  "Github",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -307,7 +412,7 @@ func (m *IntegrationSettings) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, IntegrationSettingsValidationError{
+					errors = append(errors, ConnectionSettingsValidationError{
 						field:  "Github",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -316,7 +421,7 @@ func (m *IntegrationSettings) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(m.GetGithub()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return IntegrationSettingsValidationError{
+				return ConnectionSettingsValidationError{
 					field:  "Github",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -329,19 +434,19 @@ func (m *IntegrationSettings) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return IntegrationSettingsMultiError(errors)
+		return ConnectionSettingsMultiError(errors)
 	}
 
 	return nil
 }
 
-// IntegrationSettingsMultiError is an error wrapping multiple validation
-// errors returned by IntegrationSettings.ValidateAll() if the designated
-// constraints aren't met.
-type IntegrationSettingsMultiError []error
+// ConnectionSettingsMultiError is an error wrapping multiple validation errors
+// returned by ConnectionSettings.ValidateAll() if the designated constraints
+// aren't met.
+type ConnectionSettingsMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m IntegrationSettingsMultiError) Error() string {
+func (m ConnectionSettingsMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -350,11 +455,11 @@ func (m IntegrationSettingsMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m IntegrationSettingsMultiError) AllErrors() []error { return m }
+func (m ConnectionSettingsMultiError) AllErrors() []error { return m }
 
-// IntegrationSettingsValidationError is the validation error returned by
-// IntegrationSettings.Validate if the designated constraints aren't met.
-type IntegrationSettingsValidationError struct {
+// ConnectionSettingsValidationError is the validation error returned by
+// ConnectionSettings.Validate if the designated constraints aren't met.
+type ConnectionSettingsValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -362,24 +467,24 @@ type IntegrationSettingsValidationError struct {
 }
 
 // Field function returns field value.
-func (e IntegrationSettingsValidationError) Field() string { return e.field }
+func (e ConnectionSettingsValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e IntegrationSettingsValidationError) Reason() string { return e.reason }
+func (e ConnectionSettingsValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e IntegrationSettingsValidationError) Cause() error { return e.cause }
+func (e ConnectionSettingsValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e IntegrationSettingsValidationError) Key() bool { return e.key }
+func (e ConnectionSettingsValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e IntegrationSettingsValidationError) ErrorName() string {
-	return "IntegrationSettingsValidationError"
+func (e ConnectionSettingsValidationError) ErrorName() string {
+	return "ConnectionSettingsValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e IntegrationSettingsValidationError) Error() string {
+func (e ConnectionSettingsValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -391,14 +496,14 @@ func (e IntegrationSettingsValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sIntegrationSettings.%s: %s%s",
+		"invalid %sConnectionSettings.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = IntegrationSettingsValidationError{}
+var _ error = ConnectionSettingsValidationError{}
 
 var _ interface {
 	Field() string
@@ -406,24 +511,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = IntegrationSettingsValidationError{}
+} = ConnectionSettingsValidationError{}
 
-// Validate checks the field values on GitHubIntegrationSettings with the rules
+// Validate checks the field values on GitHubConnectionSettings with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GitHubIntegrationSettings) Validate() error {
+func (m *GitHubConnectionSettings) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GitHubIntegrationSettings with the
+// ValidateAll checks the field values on GitHubConnectionSettings with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GitHubIntegrationSettingsMultiError, or nil if none found.
-func (m *GitHubIntegrationSettings) ValidateAll() error {
+// GitHubConnectionSettingsMultiError, or nil if none found.
+func (m *GitHubConnectionSettings) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GitHubIntegrationSettings) validate(all bool) error {
+func (m *GitHubConnectionSettings) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -444,7 +549,7 @@ func (m *GitHubIntegrationSettings) validate(all bool) error {
 		switch v := interface{}(m.GetSuspendedAt()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, GitHubIntegrationSettingsValidationError{
+				errors = append(errors, GitHubConnectionSettingsValidationError{
 					field:  "SuspendedAt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -452,7 +557,7 @@ func (m *GitHubIntegrationSettings) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, GitHubIntegrationSettingsValidationError{
+				errors = append(errors, GitHubConnectionSettingsValidationError{
 					field:  "SuspendedAt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -461,7 +566,7 @@ func (m *GitHubIntegrationSettings) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetSuspendedAt()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return GitHubIntegrationSettingsValidationError{
+			return GitHubConnectionSettingsValidationError{
 				field:  "SuspendedAt",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -470,19 +575,19 @@ func (m *GitHubIntegrationSettings) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GitHubIntegrationSettingsMultiError(errors)
+		return GitHubConnectionSettingsMultiError(errors)
 	}
 
 	return nil
 }
 
-// GitHubIntegrationSettingsMultiError is an error wrapping multiple validation
-// errors returned by GitHubIntegrationSettings.ValidateAll() if the
-// designated constraints aren't met.
-type GitHubIntegrationSettingsMultiError []error
+// GitHubConnectionSettingsMultiError is an error wrapping multiple validation
+// errors returned by GitHubConnectionSettings.ValidateAll() if the designated
+// constraints aren't met.
+type GitHubConnectionSettingsMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GitHubIntegrationSettingsMultiError) Error() string {
+func (m GitHubConnectionSettingsMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -491,11 +596,11 @@ func (m GitHubIntegrationSettingsMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GitHubIntegrationSettingsMultiError) AllErrors() []error { return m }
+func (m GitHubConnectionSettingsMultiError) AllErrors() []error { return m }
 
-// GitHubIntegrationSettingsValidationError is the validation error returned by
-// GitHubIntegrationSettings.Validate if the designated constraints aren't met.
-type GitHubIntegrationSettingsValidationError struct {
+// GitHubConnectionSettingsValidationError is the validation error returned by
+// GitHubConnectionSettings.Validate if the designated constraints aren't met.
+type GitHubConnectionSettingsValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -503,24 +608,24 @@ type GitHubIntegrationSettingsValidationError struct {
 }
 
 // Field function returns field value.
-func (e GitHubIntegrationSettingsValidationError) Field() string { return e.field }
+func (e GitHubConnectionSettingsValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GitHubIntegrationSettingsValidationError) Reason() string { return e.reason }
+func (e GitHubConnectionSettingsValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GitHubIntegrationSettingsValidationError) Cause() error { return e.cause }
+func (e GitHubConnectionSettingsValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GitHubIntegrationSettingsValidationError) Key() bool { return e.key }
+func (e GitHubConnectionSettingsValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GitHubIntegrationSettingsValidationError) ErrorName() string {
-	return "GitHubIntegrationSettingsValidationError"
+func (e GitHubConnectionSettingsValidationError) ErrorName() string {
+	return "GitHubConnectionSettingsValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GitHubIntegrationSettingsValidationError) Error() string {
+func (e GitHubConnectionSettingsValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -532,14 +637,14 @@ func (e GitHubIntegrationSettingsValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGitHubIntegrationSettings.%s: %s%s",
+		"invalid %sGitHubConnectionSettings.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GitHubIntegrationSettingsValidationError{}
+var _ error = GitHubConnectionSettingsValidationError{}
 
 var _ interface {
 	Field() string
@@ -547,7 +652,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GitHubIntegrationSettingsValidationError{}
+} = GitHubConnectionSettingsValidationError{}
 
 // Validate checks the field values on ListIntegrationsRequest with the rules
 // defined in the proto definition for this message. If any rules are
@@ -570,8 +675,6 @@ func (m *ListIntegrationsRequest) validate(all bool) error {
 	}
 
 	var errors []error
-
-	// no validation rules for Filter
 
 	// no validation rules for PageSize
 
@@ -817,7 +920,7 @@ func (m *GetIntegrationRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for IntegrationId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetIntegrationRequestMultiError(errors)
@@ -1030,44 +1133,50 @@ var _ interface {
 	ErrorName() string
 } = GetIntegrationResponseValidationError{}
 
-// Validate checks the field values on DeleteIntegrationRequest with the rules
+// Validate checks the field values on ListConnectionsRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *DeleteIntegrationRequest) Validate() error {
+func (m *ListConnectionsRequest) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on DeleteIntegrationRequest with the
-// rules defined in the proto definition for this message. If any rules are
+// ValidateAll checks the field values on ListConnectionsRequest with the rules
+// defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// DeleteIntegrationRequestMultiError, or nil if none found.
-func (m *DeleteIntegrationRequest) ValidateAll() error {
+// ListConnectionsRequestMultiError, or nil if none found.
+func (m *ListConnectionsRequest) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *DeleteIntegrationRequest) validate(all bool) error {
+func (m *ListConnectionsRequest) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
 
 	var errors []error
 
-	// no validation rules for IntegrationId
+	// no validation rules for Parent
+
+	// no validation rules for PageSize
+
+	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
-		return DeleteIntegrationRequestMultiError(errors)
+		return ListConnectionsRequestMultiError(errors)
 	}
 
 	return nil
 }
 
-// DeleteIntegrationRequestMultiError is an error wrapping multiple validation
-// errors returned by DeleteIntegrationRequest.ValidateAll() if the designated
+// ListConnectionsRequestMultiError is an error wrapping multiple validation
+// errors returned by ListConnectionsRequest.ValidateAll() if the designated
 // constraints aren't met.
-type DeleteIntegrationRequestMultiError []error
+type ListConnectionsRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m DeleteIntegrationRequestMultiError) Error() string {
+func (m ListConnectionsRequestMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -1076,11 +1185,11 @@ func (m DeleteIntegrationRequestMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m DeleteIntegrationRequestMultiError) AllErrors() []error { return m }
+func (m ListConnectionsRequestMultiError) AllErrors() []error { return m }
 
-// DeleteIntegrationRequestValidationError is the validation error returned by
-// DeleteIntegrationRequest.Validate if the designated constraints aren't met.
-type DeleteIntegrationRequestValidationError struct {
+// ListConnectionsRequestValidationError is the validation error returned by
+// ListConnectionsRequest.Validate if the designated constraints aren't met.
+type ListConnectionsRequestValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -1088,24 +1197,24 @@ type DeleteIntegrationRequestValidationError struct {
 }
 
 // Field function returns field value.
-func (e DeleteIntegrationRequestValidationError) Field() string { return e.field }
+func (e ListConnectionsRequestValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e DeleteIntegrationRequestValidationError) Reason() string { return e.reason }
+func (e ListConnectionsRequestValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e DeleteIntegrationRequestValidationError) Cause() error { return e.cause }
+func (e ListConnectionsRequestValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e DeleteIntegrationRequestValidationError) Key() bool { return e.key }
+func (e ListConnectionsRequestValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e DeleteIntegrationRequestValidationError) ErrorName() string {
-	return "DeleteIntegrationRequestValidationError"
+func (e ListConnectionsRequestValidationError) ErrorName() string {
+	return "ListConnectionsRequestValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e DeleteIntegrationRequestValidationError) Error() string {
+func (e ListConnectionsRequestValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -1117,14 +1226,14 @@ func (e DeleteIntegrationRequestValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sDeleteIntegrationRequest.%s: %s%s",
+		"invalid %sListConnectionsRequest.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = DeleteIntegrationRequestValidationError{}
+var _ error = ListConnectionsRequestValidationError{}
 
 var _ interface {
 	Field() string
@@ -1132,24 +1241,742 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = DeleteIntegrationRequestValidationError{}
+} = ListConnectionsRequestValidationError{}
 
-// Validate checks the field values on DeleteIntegrationResponse with the rules
+// Validate checks the field values on ListConnectionsResponse with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *DeleteIntegrationResponse) Validate() error {
+func (m *ListConnectionsResponse) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on DeleteIntegrationResponse with the
+// ValidateAll checks the field values on ListConnectionsResponse with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// DeleteIntegrationResponseMultiError, or nil if none found.
-func (m *DeleteIntegrationResponse) ValidateAll() error {
+// ListConnectionsResponseMultiError, or nil if none found.
+func (m *ListConnectionsResponse) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *DeleteIntegrationResponse) validate(all bool) error {
+func (m *ListConnectionsResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetConnections() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ListConnectionsResponseValidationError{
+						field:  fmt.Sprintf("Connections[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ListConnectionsResponseValidationError{
+						field:  fmt.Sprintf("Connections[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ListConnectionsResponseValidationError{
+					field:  fmt.Sprintf("Connections[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for NextPageToken
+
+	if len(errors) > 0 {
+		return ListConnectionsResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListConnectionsResponseMultiError is an error wrapping multiple validation
+// errors returned by ListConnectionsResponse.ValidateAll() if the designated
+// constraints aren't met.
+type ListConnectionsResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListConnectionsResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListConnectionsResponseMultiError) AllErrors() []error { return m }
+
+// ListConnectionsResponseValidationError is the validation error returned by
+// ListConnectionsResponse.Validate if the designated constraints aren't met.
+type ListConnectionsResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListConnectionsResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListConnectionsResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListConnectionsResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListConnectionsResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListConnectionsResponseValidationError) ErrorName() string {
+	return "ListConnectionsResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ListConnectionsResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListConnectionsResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListConnectionsResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListConnectionsResponseValidationError{}
+
+// Validate checks the field values on GetConnectionRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GetConnectionRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GetConnectionRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GetConnectionRequestMultiError, or nil if none found.
+func (m *GetConnectionRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GetConnectionRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	if len(errors) > 0 {
+		return GetConnectionRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetConnectionRequestMultiError is an error wrapping multiple validation
+// errors returned by GetConnectionRequest.ValidateAll() if the designated
+// constraints aren't met.
+type GetConnectionRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetConnectionRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetConnectionRequestMultiError) AllErrors() []error { return m }
+
+// GetConnectionRequestValidationError is the validation error returned by
+// GetConnectionRequest.Validate if the designated constraints aren't met.
+type GetConnectionRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetConnectionRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetConnectionRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetConnectionRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetConnectionRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetConnectionRequestValidationError) ErrorName() string {
+	return "GetConnectionRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetConnectionRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetConnectionRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetConnectionRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetConnectionRequestValidationError{}
+
+// Validate checks the field values on GetConnectionResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GetConnectionResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GetConnectionResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GetConnectionResponseMultiError, or nil if none found.
+func (m *GetConnectionResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GetConnectionResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetConnection()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, GetConnectionResponseValidationError{
+					field:  "Connection",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, GetConnectionResponseValidationError{
+					field:  "Connection",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetConnection()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return GetConnectionResponseValidationError{
+				field:  "Connection",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return GetConnectionResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetConnectionResponseMultiError is an error wrapping multiple validation
+// errors returned by GetConnectionResponse.ValidateAll() if the designated
+// constraints aren't met.
+type GetConnectionResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetConnectionResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetConnectionResponseMultiError) AllErrors() []error { return m }
+
+// GetConnectionResponseValidationError is the validation error returned by
+// GetConnectionResponse.Validate if the designated constraints aren't met.
+type GetConnectionResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetConnectionResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetConnectionResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetConnectionResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetConnectionResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetConnectionResponseValidationError) ErrorName() string {
+	return "GetConnectionResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetConnectionResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetConnectionResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetConnectionResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetConnectionResponseValidationError{}
+
+// Validate checks the field values on RenameConnectionRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameConnectionRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameConnectionRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameConnectionRequestMultiError, or nil if none found.
+func (m *RenameConnectionRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameConnectionRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for ConnectionId
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return RenameConnectionRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameConnectionRequestMultiError is an error wrapping multiple validation
+// errors returned by RenameConnectionRequest.ValidateAll() if the designated
+// constraints aren't met.
+type RenameConnectionRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameConnectionRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameConnectionRequestMultiError) AllErrors() []error { return m }
+
+// RenameConnectionRequestValidationError is the validation error returned by
+// RenameConnectionRequest.Validate if the designated constraints aren't met.
+type RenameConnectionRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameConnectionRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameConnectionRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameConnectionRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameConnectionRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameConnectionRequestValidationError) ErrorName() string {
+	return "RenameConnectionRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameConnectionRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameConnectionRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameConnectionRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameConnectionRequestValidationError{}
+
+// Validate checks the field values on RenameConnectionResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameConnectionResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameConnectionResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameConnectionResponseMultiError, or nil if none found.
+func (m *RenameConnectionResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameConnectionResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetConnection()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RenameConnectionResponseValidationError{
+					field:  "Connection",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RenameConnectionResponseValidationError{
+					field:  "Connection",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetConnection()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RenameConnectionResponseValidationError{
+				field:  "Connection",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RenameConnectionResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameConnectionResponseMultiError is an error wrapping multiple validation
+// errors returned by RenameConnectionResponse.ValidateAll() if the designated
+// constraints aren't met.
+type RenameConnectionResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameConnectionResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameConnectionResponseMultiError) AllErrors() []error { return m }
+
+// RenameConnectionResponseValidationError is the validation error returned by
+// RenameConnectionResponse.Validate if the designated constraints aren't met.
+type RenameConnectionResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameConnectionResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameConnectionResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameConnectionResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameConnectionResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameConnectionResponseValidationError) ErrorName() string {
+	return "RenameConnectionResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameConnectionResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameConnectionResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameConnectionResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameConnectionResponseValidationError{}
+
+// Validate checks the field values on DeleteConnectionRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *DeleteConnectionRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on DeleteConnectionRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// DeleteConnectionRequestMultiError, or nil if none found.
+func (m *DeleteConnectionRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *DeleteConnectionRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return DeleteConnectionRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// DeleteConnectionRequestMultiError is an error wrapping multiple validation
+// errors returned by DeleteConnectionRequest.ValidateAll() if the designated
+// constraints aren't met.
+type DeleteConnectionRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m DeleteConnectionRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m DeleteConnectionRequestMultiError) AllErrors() []error { return m }
+
+// DeleteConnectionRequestValidationError is the validation error returned by
+// DeleteConnectionRequest.Validate if the designated constraints aren't met.
+type DeleteConnectionRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e DeleteConnectionRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e DeleteConnectionRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e DeleteConnectionRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e DeleteConnectionRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e DeleteConnectionRequestValidationError) ErrorName() string {
+	return "DeleteConnectionRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e DeleteConnectionRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sDeleteConnectionRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = DeleteConnectionRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = DeleteConnectionRequestValidationError{}
+
+// Validate checks the field values on DeleteConnectionResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *DeleteConnectionResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on DeleteConnectionResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// DeleteConnectionResponseMultiError, or nil if none found.
+func (m *DeleteConnectionResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *DeleteConnectionResponse) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -1157,19 +1984,19 @@ func (m *DeleteIntegrationResponse) validate(all bool) error {
 	var errors []error
 
 	if len(errors) > 0 {
-		return DeleteIntegrationResponseMultiError(errors)
+		return DeleteConnectionResponseMultiError(errors)
 	}
 
 	return nil
 }
 
-// DeleteIntegrationResponseMultiError is an error wrapping multiple validation
-// errors returned by DeleteIntegrationResponse.ValidateAll() if the
-// designated constraints aren't met.
-type DeleteIntegrationResponseMultiError []error
+// DeleteConnectionResponseMultiError is an error wrapping multiple validation
+// errors returned by DeleteConnectionResponse.ValidateAll() if the designated
+// constraints aren't met.
+type DeleteConnectionResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m DeleteIntegrationResponseMultiError) Error() string {
+func (m DeleteConnectionResponseMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -1178,11 +2005,11 @@ func (m DeleteIntegrationResponseMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m DeleteIntegrationResponseMultiError) AllErrors() []error { return m }
+func (m DeleteConnectionResponseMultiError) AllErrors() []error { return m }
 
-// DeleteIntegrationResponseValidationError is the validation error returned by
-// DeleteIntegrationResponse.Validate if the designated constraints aren't met.
-type DeleteIntegrationResponseValidationError struct {
+// DeleteConnectionResponseValidationError is the validation error returned by
+// DeleteConnectionResponse.Validate if the designated constraints aren't met.
+type DeleteConnectionResponseValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -1190,24 +2017,24 @@ type DeleteIntegrationResponseValidationError struct {
 }
 
 // Field function returns field value.
-func (e DeleteIntegrationResponseValidationError) Field() string { return e.field }
+func (e DeleteConnectionResponseValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e DeleteIntegrationResponseValidationError) Reason() string { return e.reason }
+func (e DeleteConnectionResponseValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e DeleteIntegrationResponseValidationError) Cause() error { return e.cause }
+func (e DeleteConnectionResponseValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e DeleteIntegrationResponseValidationError) Key() bool { return e.key }
+func (e DeleteConnectionResponseValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e DeleteIntegrationResponseValidationError) ErrorName() string {
-	return "DeleteIntegrationResponseValidationError"
+func (e DeleteConnectionResponseValidationError) ErrorName() string {
+	return "DeleteConnectionResponseValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e DeleteIntegrationResponseValidationError) Error() string {
+func (e DeleteConnectionResponseValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -1219,14 +2046,14 @@ func (e DeleteIntegrationResponseValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sDeleteIntegrationResponse.%s: %s%s",
+		"invalid %sDeleteConnectionResponse.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = DeleteIntegrationResponseValidationError{}
+var _ error = DeleteConnectionResponseValidationError{}
 
 var _ interface {
 	Field() string
@@ -1234,7 +2061,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = DeleteIntegrationResponseValidationError{}
+} = DeleteConnectionResponseValidationError{}
 
 // Validate checks the field values on InstallIntegrationRequest with the rules
 // defined in the proto definition for this message. If any rules are
@@ -1258,7 +2085,7 @@ func (m *InstallIntegrationRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Kind
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return InstallIntegrationRequestMultiError(errors)
@@ -1570,11 +2397,15 @@ func (m *ConnectIntegrationRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Kind
+	// no validation rules for Parent
+
+	// no validation rules for ConnectionId
 
 	// no validation rules for State
 
 	// no validation rules for Code
+
+	// no validation rules for RequestId
 
 	switch v := m.Callback.(type) {
 	case *ConnectIntegrationRequest_Github:
@@ -1725,11 +2556,11 @@ func (m *ConnectIntegrationResponse) validate(all bool) error {
 	var errors []error
 
 	if all {
-		switch v := interface{}(m.GetIntegration()).(type) {
+		switch v := interface{}(m.GetConnection()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
 				errors = append(errors, ConnectIntegrationResponseValidationError{
-					field:  "Integration",
+					field:  "Connection",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
@@ -1737,16 +2568,16 @@ func (m *ConnectIntegrationResponse) validate(all bool) error {
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
 				errors = append(errors, ConnectIntegrationResponseValidationError{
-					field:  "Integration",
+					field:  "Connection",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
 			}
 		}
-	} else if v, ok := interface{}(m.GetIntegration()).(interface{ Validate() error }); ok {
+	} else if v, ok := interface{}(m.GetConnection()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
 			return ConnectIntegrationResponseValidationError{
-				field:  "Integration",
+				field:  "Connection",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}

@@ -56,9 +56,9 @@ func (m *Source) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
-
 	// no validation rules for Name
+
+	// no validation rules for Uid
 
 	// no validation rules for Description
 
@@ -100,6 +100,8 @@ func (m *Source) validate(all bool) error {
 	// no validation rules for Status
 
 	// no validation rules for StatusReason
+
+	// no validation rules for Etag
 
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
@@ -201,7 +203,7 @@ func (m *Source) validate(all bool) error {
 			errors = append(errors, err)
 		}
 		// no validation rules for CredentialId
-	case *Source_IntegrationId:
+	case *Source_ConnectionId:
 		if v == nil {
 			err := SourceValidationError{
 				field:  "Grant",
@@ -212,9 +214,13 @@ func (m *Source) validate(all bool) error {
 			}
 			errors = append(errors, err)
 		}
-		// no validation rules for IntegrationId
+		// no validation rules for ConnectionId
 	default:
 		_ = v // ensures v is used
+	}
+
+	if m.DisplayName != nil {
+		// no validation rules for DisplayName
 	}
 
 	if len(errors) > 0 {
@@ -809,11 +815,11 @@ func (m *ListSourcesRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
-
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListSourcesRequestMultiError(errors)
@@ -1055,7 +1061,7 @@ func (m *GetSourceRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for SourceId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetSourceRequestMultiError(errors)
@@ -1288,6 +1294,8 @@ func (m *CreateSourceRequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for SourceId
+
 	if all {
 		switch v := interface{}(m.GetSource()).(type) {
 		case interface{ ValidateAll() error }:
@@ -1316,6 +1324,8 @@ func (m *CreateSourceRequest) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for RequestId
 
 	if len(errors) > 0 {
 		return CreateSourceRequestMultiError(errors)
@@ -1819,6 +1829,245 @@ var _ interface {
 	ErrorName() string
 } = UpdateSourceResponseValidationError{}
 
+// Validate checks the field values on RenameSourceRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameSourceRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameSourceRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameSourceRequestMultiError, or nil if none found.
+func (m *RenameSourceRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameSourceRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for SourceId
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return RenameSourceRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameSourceRequestMultiError is an error wrapping multiple validation
+// errors returned by RenameSourceRequest.ValidateAll() if the designated
+// constraints aren't met.
+type RenameSourceRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameSourceRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameSourceRequestMultiError) AllErrors() []error { return m }
+
+// RenameSourceRequestValidationError is the validation error returned by
+// RenameSourceRequest.Validate if the designated constraints aren't met.
+type RenameSourceRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameSourceRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameSourceRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameSourceRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameSourceRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameSourceRequestValidationError) ErrorName() string {
+	return "RenameSourceRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameSourceRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameSourceRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameSourceRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameSourceRequestValidationError{}
+
+// Validate checks the field values on RenameSourceResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameSourceResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameSourceResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameSourceResponseMultiError, or nil if none found.
+func (m *RenameSourceResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameSourceResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetSource()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RenameSourceResponseValidationError{
+					field:  "Source",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RenameSourceResponseValidationError{
+					field:  "Source",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetSource()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RenameSourceResponseValidationError{
+				field:  "Source",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RenameSourceResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameSourceResponseMultiError is an error wrapping multiple validation
+// errors returned by RenameSourceResponse.ValidateAll() if the designated
+// constraints aren't met.
+type RenameSourceResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameSourceResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameSourceResponseMultiError) AllErrors() []error { return m }
+
+// RenameSourceResponseValidationError is the validation error returned by
+// RenameSourceResponse.Validate if the designated constraints aren't met.
+type RenameSourceResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameSourceResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameSourceResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameSourceResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameSourceResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameSourceResponseValidationError) ErrorName() string {
+	return "RenameSourceResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameSourceResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameSourceResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameSourceResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameSourceResponseValidationError{}
+
 // Validate checks the field values on DeleteSourceRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -1841,7 +2090,9 @@ func (m *DeleteSourceRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for SourceId
+	// no validation rules for Name
+
+	// no validation rules for Etag
 
 	if len(errors) > 0 {
 		return DeleteSourceRequestMultiError(errors)
@@ -2047,7 +2298,7 @@ func (m *ListSourceArtifactsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for SourceId
+	// no validation rules for Name
 
 	// no validation rules for PageSize
 
@@ -2325,7 +2576,7 @@ func (m *ListSourceVersionsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for SourceId
+	// no validation rules for Name
 
 	// no validation rules for Artifact
 

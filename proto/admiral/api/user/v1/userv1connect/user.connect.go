@@ -63,13 +63,16 @@ type UserAPIClient interface {
 	//
 	// Scope: any authenticated key (no specific scope required).
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
-	// GetUser retrieves a user's profile by ID.
+	// GetUser returns a user's profile by name.
+	//
+	//   - NOT_FOUND when no member of the caller's organization has that name.
 	//
 	// Scope: `user:read`
 	GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error)
 	// ListUsers returns a page of the caller's organization's members: everyone who
 	// has joined, whatever their role or status. People who have been invited but
 	// have not joined are not users yet; they are listed by InvitationAPI.
+	// Oldest first.
 	//
 	// Scope: `user:read`
 	ListUsers(context.Context, *v1.ListUsersRequest) (*v1.ListUsersResponse, error)
@@ -88,13 +91,16 @@ type UserAPIHandler interface {
 	//
 	// Scope: any authenticated key (no specific scope required).
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
-	// GetUser retrieves a user's profile by ID.
+	// GetUser returns a user's profile by name.
+	//
+	//   - NOT_FOUND when no member of the caller's organization has that name.
 	//
 	// Scope: `user:read`
 	GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error)
 	// ListUsers returns a page of the caller's organization's members: everyone who
 	// has joined, whatever their role or status. People who have been invited but
 	// have not joined are not users yet; they are listed by InvitationAPI.
+	// Oldest first.
 	//
 	// Scope: `user:read`
 	ListUsers(context.Context, *v1.ListUsersRequest) (*v1.ListUsersResponse, error)

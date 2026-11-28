@@ -56,11 +56,17 @@ func (m *User) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
+	// no validation rules for Name
+
+	// no validation rules for Uid
 
 	// no validation rules for Email
 
 	// no validation rules for EmailVerified
+
+	// no validation rules for Role
+
+	// no validation rules for Status
 
 	if all {
 		switch v := interface{}(m.GetCreatedAt()).(type) {
@@ -119,10 +125,6 @@ func (m *User) validate(all bool) error {
 			}
 		}
 	}
-
-	// no validation rules for Role
-
-	// no validation rules for Status
 
 	if m.DisplayName != nil {
 		// no validation rules for DisplayName
@@ -467,7 +469,7 @@ func (m *GetUserRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for UserId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetUserRequestMultiError(errors)
@@ -698,11 +700,11 @@ func (m *ListUsersRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
-
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListUsersRequestMultiError(errors)

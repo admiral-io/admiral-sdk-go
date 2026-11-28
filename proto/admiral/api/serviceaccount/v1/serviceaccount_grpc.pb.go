@@ -22,6 +22,7 @@ const (
 	ServiceAccountAPI_CreateServiceAccount_FullMethodName = "/admiral.api.serviceaccount.v1.ServiceAccountAPI/CreateServiceAccount"
 	ServiceAccountAPI_GetServiceAccount_FullMethodName    = "/admiral.api.serviceaccount.v1.ServiceAccountAPI/GetServiceAccount"
 	ServiceAccountAPI_ListServiceAccounts_FullMethodName  = "/admiral.api.serviceaccount.v1.ServiceAccountAPI/ListServiceAccounts"
+	ServiceAccountAPI_RenameServiceAccount_FullMethodName = "/admiral.api.serviceaccount.v1.ServiceAccountAPI/RenameServiceAccount"
 	ServiceAccountAPI_DeleteServiceAccount_FullMethodName = "/admiral.api.serviceaccount.v1.ServiceAccountAPI/DeleteServiceAccount"
 )
 
@@ -29,34 +30,57 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// ServiceAccountAPI reads the organization's service accounts. A service
+// ServiceAccountAPI manages the organization's service accounts. A service
 // account is a non-human principal: it holds roles, and signs in with an
 // `adms_` key or with a token from an issuer it trusts. Every agent runs as
 // one, made with the agent; one that runs no agent, such as CI's, is made
 // with CreateServiceAccount.
+//
+// A service account's name is `serviceAccounts/{service_account}`, such as
+// `serviceAccounts/ci-deployer`. Its `uid` addresses it too, as
+// `serviceAccounts/sa-01jk2r8m4q7t`. An id can be changed with
+// RenameServiceAccount. A client that keeps a reference to a service account
+// keeps its `uid`, which never changes.
 type ServiceAccountAPIClient interface {
-	// CreateServiceAccount makes a service account that runs no agent, which
-	// signs in with a token from `issuer_id` carrying `subject`. For GitHub
-	// Actions the subject names the repository and the ref or environment, so
-	// a run from anywhere else cannot sign in as it. ALREADY_EXISTS when
-	// another service account has the name, or trusts the same issuer and
-	// subject.
+	// CreateServiceAccount makes a service account that runs no agent, with the
+	// id given in `service_account_id`, which signs in with a token from
+	// `issuer_id` carrying `subject`. For GitHub Actions the subject names the
+	// repository and the ref or environment, so a run from anywhere else cannot
+	// sign in as it.
+	//
+	//   - ALREADY_EXISTS when another service account has that id, or trusts
+	//     the same issuer and subject.
 	//
 	// Scope: `serviceaccount:write`
 	CreateServiceAccount(ctx context.Context, in *CreateServiceAccountRequest, opts ...grpc.CallOption) (*CreateServiceAccountResponse, error)
-	// GetServiceAccount returns a service account, and the issuer and subject
-	// it signs in with once known.
+	// GetServiceAccount returns a service account by name, and the issuer and
+	// subject it signs in with once known.
+	//
+	//   - NOT_FOUND when no service account has that name.
 	//
 	// Scope: `serviceaccount:read`
 	GetServiceAccount(ctx context.Context, in *GetServiceAccountRequest, opts ...grpc.CallOption) (*GetServiceAccountResponse, error)
-	// ListServiceAccounts lists the organization's service accounts. Narrow it
-	// with `filter`, by issuer or by agent.
+	// ListServiceAccounts pages through the organization's service accounts,
+	// oldest first. Narrow it with `filter`, by issuer or by agent.
 	//
 	// Scope: `serviceaccount:read`
 	ListServiceAccounts(ctx context.Context, in *ListServiceAccountsRequest, opts ...grpc.CallOption) (*ListServiceAccountsResponse, error)
+	// RenameServiceAccount gives a service account a new id. Its `uid`, roles,
+	// keys and the issuer and subject it trusts stay the same. Afterwards the
+	// old name is not found, and a new service account may take the old id.
+	//
+	//   - ALREADY_EXISTS when another service account has the new id.
+	//   - ABORTED when `etag` is set and the service account changed since it
+	//     was read.
+	//
+	// Scope: `serviceaccount:write`
+	RenameServiceAccount(ctx context.Context, in *RenameServiceAccountRequest, opts ...grpc.CallOption) (*RenameServiceAccountResponse, error)
 	// DeleteServiceAccount removes a service account that runs no agent, and
-	// the roles it holds. FAILED_PRECONDITION for an agent's, which goes with
-	// its agent.
+	// the roles it holds.
+	//
+	//   - FAILED_PRECONDITION for an agent's, which goes with its agent.
+	//   - ABORTED when `etag` is set and the service account changed since it
+	//     was read.
 	//
 	// Scope: `serviceaccount:write`
 	DeleteServiceAccount(ctx context.Context, in *DeleteServiceAccountRequest, opts ...grpc.CallOption) (*DeleteServiceAccountResponse, error)
@@ -100,6 +124,16 @@ func (c *serviceAccountAPIClient) ListServiceAccounts(ctx context.Context, in *L
 	return out, nil
 }
 
+func (c *serviceAccountAPIClient) RenameServiceAccount(ctx context.Context, in *RenameServiceAccountRequest, opts ...grpc.CallOption) (*RenameServiceAccountResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RenameServiceAccountResponse)
+	err := c.cc.Invoke(ctx, ServiceAccountAPI_RenameServiceAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *serviceAccountAPIClient) DeleteServiceAccount(ctx context.Context, in *DeleteServiceAccountRequest, opts ...grpc.CallOption) (*DeleteServiceAccountResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteServiceAccountResponse)
@@ -114,34 +148,57 @@ func (c *serviceAccountAPIClient) DeleteServiceAccount(ctx context.Context, in *
 // All implementations should embed UnimplementedServiceAccountAPIServer
 // for forward compatibility.
 //
-// ServiceAccountAPI reads the organization's service accounts. A service
+// ServiceAccountAPI manages the organization's service accounts. A service
 // account is a non-human principal: it holds roles, and signs in with an
 // `adms_` key or with a token from an issuer it trusts. Every agent runs as
 // one, made with the agent; one that runs no agent, such as CI's, is made
 // with CreateServiceAccount.
+//
+// A service account's name is `serviceAccounts/{service_account}`, such as
+// `serviceAccounts/ci-deployer`. Its `uid` addresses it too, as
+// `serviceAccounts/sa-01jk2r8m4q7t`. An id can be changed with
+// RenameServiceAccount. A client that keeps a reference to a service account
+// keeps its `uid`, which never changes.
 type ServiceAccountAPIServer interface {
-	// CreateServiceAccount makes a service account that runs no agent, which
-	// signs in with a token from `issuer_id` carrying `subject`. For GitHub
-	// Actions the subject names the repository and the ref or environment, so
-	// a run from anywhere else cannot sign in as it. ALREADY_EXISTS when
-	// another service account has the name, or trusts the same issuer and
-	// subject.
+	// CreateServiceAccount makes a service account that runs no agent, with the
+	// id given in `service_account_id`, which signs in with a token from
+	// `issuer_id` carrying `subject`. For GitHub Actions the subject names the
+	// repository and the ref or environment, so a run from anywhere else cannot
+	// sign in as it.
+	//
+	//   - ALREADY_EXISTS when another service account has that id, or trusts
+	//     the same issuer and subject.
 	//
 	// Scope: `serviceaccount:write`
 	CreateServiceAccount(context.Context, *CreateServiceAccountRequest) (*CreateServiceAccountResponse, error)
-	// GetServiceAccount returns a service account, and the issuer and subject
-	// it signs in with once known.
+	// GetServiceAccount returns a service account by name, and the issuer and
+	// subject it signs in with once known.
+	//
+	//   - NOT_FOUND when no service account has that name.
 	//
 	// Scope: `serviceaccount:read`
 	GetServiceAccount(context.Context, *GetServiceAccountRequest) (*GetServiceAccountResponse, error)
-	// ListServiceAccounts lists the organization's service accounts. Narrow it
-	// with `filter`, by issuer or by agent.
+	// ListServiceAccounts pages through the organization's service accounts,
+	// oldest first. Narrow it with `filter`, by issuer or by agent.
 	//
 	// Scope: `serviceaccount:read`
 	ListServiceAccounts(context.Context, *ListServiceAccountsRequest) (*ListServiceAccountsResponse, error)
+	// RenameServiceAccount gives a service account a new id. Its `uid`, roles,
+	// keys and the issuer and subject it trusts stay the same. Afterwards the
+	// old name is not found, and a new service account may take the old id.
+	//
+	//   - ALREADY_EXISTS when another service account has the new id.
+	//   - ABORTED when `etag` is set and the service account changed since it
+	//     was read.
+	//
+	// Scope: `serviceaccount:write`
+	RenameServiceAccount(context.Context, *RenameServiceAccountRequest) (*RenameServiceAccountResponse, error)
 	// DeleteServiceAccount removes a service account that runs no agent, and
-	// the roles it holds. FAILED_PRECONDITION for an agent's, which goes with
-	// its agent.
+	// the roles it holds.
+	//
+	//   - FAILED_PRECONDITION for an agent's, which goes with its agent.
+	//   - ABORTED when `etag` is set and the service account changed since it
+	//     was read.
 	//
 	// Scope: `serviceaccount:write`
 	DeleteServiceAccount(context.Context, *DeleteServiceAccountRequest) (*DeleteServiceAccountResponse, error)
@@ -162,6 +219,9 @@ func (UnimplementedServiceAccountAPIServer) GetServiceAccount(context.Context, *
 }
 func (UnimplementedServiceAccountAPIServer) ListServiceAccounts(context.Context, *ListServiceAccountsRequest) (*ListServiceAccountsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListServiceAccounts not implemented")
+}
+func (UnimplementedServiceAccountAPIServer) RenameServiceAccount(context.Context, *RenameServiceAccountRequest) (*RenameServiceAccountResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RenameServiceAccount not implemented")
 }
 func (UnimplementedServiceAccountAPIServer) DeleteServiceAccount(context.Context, *DeleteServiceAccountRequest) (*DeleteServiceAccountResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteServiceAccount not implemented")
@@ -240,6 +300,24 @@ func _ServiceAccountAPI_ListServiceAccounts_Handler(srv interface{}, ctx context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ServiceAccountAPI_RenameServiceAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameServiceAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ServiceAccountAPIServer).RenameServiceAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ServiceAccountAPI_RenameServiceAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ServiceAccountAPIServer).RenameServiceAccount(ctx, req.(*RenameServiceAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ServiceAccountAPI_DeleteServiceAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteServiceAccountRequest)
 	if err := dec(in); err != nil {
@@ -278,6 +356,10 @@ var ServiceAccountAPI_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ServiceAccountAPI_ListServiceAccounts_Handler,
 		},
 		{
+			MethodName: "RenameServiceAccount",
+			Handler:    _ServiceAccountAPI_RenameServiceAccount_Handler,
+		},
+		{
 			MethodName: "DeleteServiceAccount",
 			Handler:    _ServiceAccountAPI_DeleteServiceAccount_Handler,
 		},
@@ -291,6 +373,7 @@ const (
 	IssuerAPI_GetIssuer_FullMethodName     = "/admiral.api.serviceaccount.v1.IssuerAPI/GetIssuer"
 	IssuerAPI_ListIssuers_FullMethodName   = "/admiral.api.serviceaccount.v1.IssuerAPI/ListIssuers"
 	IssuerAPI_SetIssuerKeys_FullMethodName = "/admiral.api.serviceaccount.v1.IssuerAPI/SetIssuerKeys"
+	IssuerAPI_RenameIssuer_FullMethodName  = "/admiral.api.serviceaccount.v1.IssuerAPI/RenameIssuer"
 	IssuerAPI_DeleteIssuer_FullMethodName  = "/admiral.api.serviceaccount.v1.IssuerAPI/DeleteIssuer"
 )
 
@@ -305,28 +388,50 @@ const (
 //
 // An agent's issuer is found or made when it enrolls, so this API is for an
 // issuer named before anything enrolls, and for accepting rotated keys.
+//
+// An issuer's name is `issuers/{issuer}`, such as `issuers/github-actions`.
+// Its `uid` addresses it too, as `issuers/iss-4m8q2x7k1p9c`. An id can be
+// changed with RenameIssuer.
 type IssuerAPIClient interface {
-	// CreateIssuer records an issuer to trust: give `jwks_uri` when its keys
-	// are public (GKE, EKS, GitHub Actions, Google, AWS), or the keys themselves
-	// when not.
+	// CreateIssuer records an issuer to trust, with the id given in
+	// `issuer_id`: give `jwks_uri` when its keys are public (GKE, EKS, GitHub
+	// Actions, Google, AWS), or the keys themselves when not.
+	//
+	//   - ALREADY_EXISTS when another issuer has that id.
 	//
 	// Scope: `serviceaccount:write`
 	CreateIssuer(ctx context.Context, in *CreateIssuerRequest, opts ...grpc.CallOption) (*CreateIssuerResponse, error)
-	// GetIssuer returns an issuer and the key ids it trusts.
+	// GetIssuer returns an issuer by name, and the key ids it trusts.
+	//
+	//   - NOT_FOUND when no issuer has that name.
 	//
 	// Scope: `serviceaccount:read`
 	GetIssuer(ctx context.Context, in *GetIssuerRequest, opts ...grpc.CallOption) (*GetIssuerResponse, error)
-	// ListIssuers lists the organization's issuers.
+	// ListIssuers pages through the organization's issuers, oldest first.
 	//
 	// Scope: `serviceaccount:read`
 	ListIssuers(ctx context.Context, in *ListIssuersRequest, opts ...grpc.CallOption) (*ListIssuersResponse, error)
 	// SetIssuerKeys replaces where an issuer's keys come from, or accepts the
 	// keys an agent last reported.
 	//
+	//   - NOT_FOUND when no issuer has that name.
+	//
 	// Scope: `serviceaccount:write`
 	SetIssuerKeys(ctx context.Context, in *SetIssuerKeysRequest, opts ...grpc.CallOption) (*SetIssuerKeysResponse, error)
-	// DeleteIssuer removes an issuer. FAILED_PRECONDITION while any service
-	// account trusts it (the message names them).
+	// RenameIssuer gives an issuer a new id. Its `uid`, `iss`, keys and the
+	// service accounts that trust it stay the same. Afterwards the old name is
+	// not found, and a new issuer may take the old id.
+	//
+	//   - ALREADY_EXISTS when another issuer has the new id.
+	//   - ABORTED when `etag` is set and the issuer changed since it was read.
+	//
+	// Scope: `serviceaccount:write`
+	RenameIssuer(ctx context.Context, in *RenameIssuerRequest, opts ...grpc.CallOption) (*RenameIssuerResponse, error)
+	// DeleteIssuer removes an issuer.
+	//
+	//   - FAILED_PRECONDITION while any service account trusts it (the message
+	//     names them).
+	//   - ABORTED when `etag` is set and the issuer changed since it was read.
 	//
 	// Scope: `serviceaccount:write`
 	DeleteIssuer(ctx context.Context, in *DeleteIssuerRequest, opts ...grpc.CallOption) (*DeleteIssuerResponse, error)
@@ -380,6 +485,16 @@ func (c *issuerAPIClient) SetIssuerKeys(ctx context.Context, in *SetIssuerKeysRe
 	return out, nil
 }
 
+func (c *issuerAPIClient) RenameIssuer(ctx context.Context, in *RenameIssuerRequest, opts ...grpc.CallOption) (*RenameIssuerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RenameIssuerResponse)
+	err := c.cc.Invoke(ctx, IssuerAPI_RenameIssuer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *issuerAPIClient) DeleteIssuer(ctx context.Context, in *DeleteIssuerRequest, opts ...grpc.CallOption) (*DeleteIssuerResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteIssuerResponse)
@@ -401,28 +516,50 @@ func (c *issuerAPIClient) DeleteIssuer(ctx context.Context, in *DeleteIssuerRequ
 //
 // An agent's issuer is found or made when it enrolls, so this API is for an
 // issuer named before anything enrolls, and for accepting rotated keys.
+//
+// An issuer's name is `issuers/{issuer}`, such as `issuers/github-actions`.
+// Its `uid` addresses it too, as `issuers/iss-4m8q2x7k1p9c`. An id can be
+// changed with RenameIssuer.
 type IssuerAPIServer interface {
-	// CreateIssuer records an issuer to trust: give `jwks_uri` when its keys
-	// are public (GKE, EKS, GitHub Actions, Google, AWS), or the keys themselves
-	// when not.
+	// CreateIssuer records an issuer to trust, with the id given in
+	// `issuer_id`: give `jwks_uri` when its keys are public (GKE, EKS, GitHub
+	// Actions, Google, AWS), or the keys themselves when not.
+	//
+	//   - ALREADY_EXISTS when another issuer has that id.
 	//
 	// Scope: `serviceaccount:write`
 	CreateIssuer(context.Context, *CreateIssuerRequest) (*CreateIssuerResponse, error)
-	// GetIssuer returns an issuer and the key ids it trusts.
+	// GetIssuer returns an issuer by name, and the key ids it trusts.
+	//
+	//   - NOT_FOUND when no issuer has that name.
 	//
 	// Scope: `serviceaccount:read`
 	GetIssuer(context.Context, *GetIssuerRequest) (*GetIssuerResponse, error)
-	// ListIssuers lists the organization's issuers.
+	// ListIssuers pages through the organization's issuers, oldest first.
 	//
 	// Scope: `serviceaccount:read`
 	ListIssuers(context.Context, *ListIssuersRequest) (*ListIssuersResponse, error)
 	// SetIssuerKeys replaces where an issuer's keys come from, or accepts the
 	// keys an agent last reported.
 	//
+	//   - NOT_FOUND when no issuer has that name.
+	//
 	// Scope: `serviceaccount:write`
 	SetIssuerKeys(context.Context, *SetIssuerKeysRequest) (*SetIssuerKeysResponse, error)
-	// DeleteIssuer removes an issuer. FAILED_PRECONDITION while any service
-	// account trusts it (the message names them).
+	// RenameIssuer gives an issuer a new id. Its `uid`, `iss`, keys and the
+	// service accounts that trust it stay the same. Afterwards the old name is
+	// not found, and a new issuer may take the old id.
+	//
+	//   - ALREADY_EXISTS when another issuer has the new id.
+	//   - ABORTED when `etag` is set and the issuer changed since it was read.
+	//
+	// Scope: `serviceaccount:write`
+	RenameIssuer(context.Context, *RenameIssuerRequest) (*RenameIssuerResponse, error)
+	// DeleteIssuer removes an issuer.
+	//
+	//   - FAILED_PRECONDITION while any service account trusts it (the message
+	//     names them).
+	//   - ABORTED when `etag` is set and the issuer changed since it was read.
 	//
 	// Scope: `serviceaccount:write`
 	DeleteIssuer(context.Context, *DeleteIssuerRequest) (*DeleteIssuerResponse, error)
@@ -446,6 +583,9 @@ func (UnimplementedIssuerAPIServer) ListIssuers(context.Context, *ListIssuersReq
 }
 func (UnimplementedIssuerAPIServer) SetIssuerKeys(context.Context, *SetIssuerKeysRequest) (*SetIssuerKeysResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetIssuerKeys not implemented")
+}
+func (UnimplementedIssuerAPIServer) RenameIssuer(context.Context, *RenameIssuerRequest) (*RenameIssuerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RenameIssuer not implemented")
 }
 func (UnimplementedIssuerAPIServer) DeleteIssuer(context.Context, *DeleteIssuerRequest) (*DeleteIssuerResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteIssuer not implemented")
@@ -542,6 +682,24 @@ func _IssuerAPI_SetIssuerKeys_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _IssuerAPI_RenameIssuer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameIssuerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IssuerAPIServer).RenameIssuer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IssuerAPI_RenameIssuer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IssuerAPIServer).RenameIssuer(ctx, req.(*RenameIssuerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _IssuerAPI_DeleteIssuer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteIssuerRequest)
 	if err := dec(in); err != nil {
@@ -582,6 +740,10 @@ var IssuerAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetIssuerKeys",
 			Handler:    _IssuerAPI_SetIssuerKeys_Handler,
+		},
+		{
+			MethodName: "RenameIssuer",
+			Handler:    _IssuerAPI_RenameIssuer_Handler,
 		},
 		{
 			MethodName: "DeleteIssuer",

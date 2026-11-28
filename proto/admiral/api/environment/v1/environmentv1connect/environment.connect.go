@@ -36,12 +36,18 @@ const (
 	// EnvironmentAPIUpdateEnvironmentProcedure is the procedure name of the EnvironmentAPI's
 	// UpdateEnvironment RPC.
 	EnvironmentAPIUpdateEnvironmentProcedure = "/admiral.api.environment.v1.EnvironmentAPI/UpdateEnvironment"
+	// EnvironmentAPIRenameEnvironmentProcedure is the procedure name of the EnvironmentAPI's
+	// RenameEnvironment RPC.
+	EnvironmentAPIRenameEnvironmentProcedure = "/admiral.api.environment.v1.EnvironmentAPI/RenameEnvironment"
 	// EnvironmentAPIDeleteEnvironmentProcedure is the procedure name of the EnvironmentAPI's
 	// DeleteEnvironment RPC.
 	EnvironmentAPIDeleteEnvironmentProcedure = "/admiral.api.environment.v1.EnvironmentAPI/DeleteEnvironment"
 	// EnvironmentAPIListEnvironmentComponentsProcedure is the procedure name of the EnvironmentAPI's
 	// ListEnvironmentComponents RPC.
 	EnvironmentAPIListEnvironmentComponentsProcedure = "/admiral.api.environment.v1.EnvironmentAPI/ListEnvironmentComponents"
+	// EnvironmentAPIGetEnvironmentComponentProcedure is the procedure name of the EnvironmentAPI's
+	// GetEnvironmentComponent RPC.
+	EnvironmentAPIGetEnvironmentComponentProcedure = "/admiral.api.environment.v1.EnvironmentAPI/GetEnvironmentComponent"
 	// EnvironmentAPIGetEnvironmentComponentValuesProcedure is the procedure name of the
 	// EnvironmentAPI's GetEnvironmentComponentValues RPC.
 	EnvironmentAPIGetEnvironmentComponentValuesProcedure = "/admiral.api.environment.v1.EnvironmentAPI/GetEnvironmentComponentValues"
@@ -76,6 +82,13 @@ var (
 			Procedure:  EnvironmentAPIUpdateEnvironmentProcedure,
 		}
 	})
+	environmentAPIRenameEnvironmentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_environment_v1_environment_proto.Services().ByName("EnvironmentAPI").Methods().ByName("RenameEnvironment"),
+			Procedure:  EnvironmentAPIRenameEnvironmentProcedure,
+		}
+	})
 	environmentAPIDeleteEnvironmentSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -90,6 +103,13 @@ var (
 			Procedure:  EnvironmentAPIListEnvironmentComponentsProcedure,
 		}
 	})
+	environmentAPIGetEnvironmentComponentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_environment_v1_environment_proto.Services().ByName("EnvironmentAPI").Methods().ByName("GetEnvironmentComponent"),
+			Procedure:  EnvironmentAPIGetEnvironmentComponentProcedure,
+		}
+	})
 	environmentAPIGetEnvironmentComponentValuesSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -101,45 +121,83 @@ var (
 
 // EnvironmentAPIClient is a client for the admiral.api.environment.v1.EnvironmentAPI service.
 type EnvironmentAPIClient interface {
-	// CreateEnvironment creates a new environment for the specified project.
+	// CreateEnvironment creates an environment in a project, with the id given
+	// in `environment_id`.
+	//
+	//   - NOT_FOUND when the project does not exist.
+	//   - ALREADY_EXISTS when the project already has an environment with that
+	//     id.
 	//
 	// Scope: `env:write`
 	CreateEnvironment(context.Context, *v1.CreateEnvironmentRequest) (*v1.CreateEnvironmentResponse, error)
-	// GetEnvironment retrieves an environment by ID.
+	// GetEnvironment returns an environment by name.
+	//
+	//   - NOT_FOUND when no environment has that name.
 	//
 	// Scope: `env:read`
 	GetEnvironment(context.Context, *v1.GetEnvironmentRequest) (*v1.GetEnvironmentResponse, error)
-	// ListEnvironments returns a paginated list of environments, in one
-	// project or across all of them. Use the filter to narrow by name or
-	// labels.
+	// ListEnvironments pages through the environments in one project, or in
+	// every project with `projects/-`, oldest first.
 	//
 	// Scope: `env:read`
 	ListEnvironments(context.Context, *v1.ListEnvironmentsRequest) (*v1.ListEnvironmentsResponse, error)
-	// UpdateEnvironment updates an environment's mutable fields.
-	// Use the `update_mask` to specify which fields to update.
+	// UpdateEnvironment changes the fields named in `update_mask`. An
+	// environment's id is changed with RenameEnvironment, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(context.Context, *v1.UpdateEnvironmentRequest) (*v1.UpdateEnvironmentResponse, error)
+	// RenameEnvironment gives an environment a new id. Its `uid`, what it runs
+	// and its change sets stay the same. Afterwards the old name is not found,
+	// and a new environment in the project may take the old id.
+	//
+	// A Terraform workspace on Admiral's hosted state is named
+	// `<project>_<environment>_<component>`, so a `cloud` block that names the
+	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
+	//
+	//   - ALREADY_EXISTS when another environment in the project has the new
+	//     id.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
+	//
+	// Scope: `env:write`
+	RenameEnvironment(context.Context, *v1.RenameEnvironmentRequest) (*v1.RenameEnvironmentResponse, error)
 	// DeleteEnvironment permanently deletes an environment and discards its
-	// open change sets. Fails with FAILED_PRECONDITION while the environment
-	// manages anything: a live component, a running apply, or a hold. Apply a
-	// change set that destroys or orphans every component first. This action
-	// cannot be undone.
+	// open change sets. This action cannot be undone.
+	//
+	//   - FAILED_PRECONDITION while the environment manages anything: a live
+	//     component, a running apply, or a hold. Apply a change set that
+	//     destroys or orphans every component first.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
 	//
 	// Scope: `env:write`
 	DeleteEnvironment(context.Context, *v1.DeleteEnvironmentRequest) (*v1.DeleteEnvironmentResponse, error)
 	// ListEnvironmentComponents returns live components: the version each runs
-	// and the apply that last changed it. In one environment, or, without one,
-	// across every environment, which is how "who runs this component, at which
+	// and the apply that last changed it, sorted by environment and then name.
+	// In one environment, or with `-` for the environment, the project or both,
+	// across environments, which is how "who runs this component, at which
 	// version" is answered. Only environments the caller can read are listed;
 	// the rest are counted.
 	//
 	// Scope: `env:read`
 	ListEnvironmentComponents(context.Context, *v1.ListEnvironmentComponentsRequest) (*v1.ListEnvironmentComponentsResponse, error)
+	// GetEnvironmentComponent returns one live component by name.
+	//
+	//   - NOT_FOUND when no live component has that name.
+	//
+	// Scope: `env:read`
+	GetEnvironmentComponent(context.Context, *v1.GetEnvironmentComponentRequest) (*v1.GetEnvironmentComponentResponse, error)
 	// GetEnvironmentComponentValues returns the values a live component runs
 	// with, without opening a change set: by default only the values set on
 	// it, with `effective` the whole tree it receives, each value labelled with
 	// where it came from.
+	//
+	//   - NOT_FOUND when no live component has that name.
 	//
 	// Scope: `env:read`
 	GetEnvironmentComponentValues(context.Context, *v1.GetEnvironmentComponentValuesRequest) (*v1.GetEnvironmentComponentValuesResponse, error)
@@ -154,45 +212,83 @@ func NewEnvironmentAPIClient(client *connect.Client) EnvironmentAPIClient {
 // EnvironmentAPIHandler is an implementation of the admiral.api.environment.v1.EnvironmentAPI
 // service.
 type EnvironmentAPIHandler interface {
-	// CreateEnvironment creates a new environment for the specified project.
+	// CreateEnvironment creates an environment in a project, with the id given
+	// in `environment_id`.
+	//
+	//   - NOT_FOUND when the project does not exist.
+	//   - ALREADY_EXISTS when the project already has an environment with that
+	//     id.
 	//
 	// Scope: `env:write`
 	CreateEnvironment(context.Context, *v1.CreateEnvironmentRequest) (*v1.CreateEnvironmentResponse, error)
-	// GetEnvironment retrieves an environment by ID.
+	// GetEnvironment returns an environment by name.
+	//
+	//   - NOT_FOUND when no environment has that name.
 	//
 	// Scope: `env:read`
 	GetEnvironment(context.Context, *v1.GetEnvironmentRequest) (*v1.GetEnvironmentResponse, error)
-	// ListEnvironments returns a paginated list of environments, in one
-	// project or across all of them. Use the filter to narrow by name or
-	// labels.
+	// ListEnvironments pages through the environments in one project, or in
+	// every project with `projects/-`, oldest first.
 	//
 	// Scope: `env:read`
 	ListEnvironments(context.Context, *v1.ListEnvironmentsRequest) (*v1.ListEnvironmentsResponse, error)
-	// UpdateEnvironment updates an environment's mutable fields.
-	// Use the `update_mask` to specify which fields to update.
+	// UpdateEnvironment changes the fields named in `update_mask`. An
+	// environment's id is changed with RenameEnvironment, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(context.Context, *v1.UpdateEnvironmentRequest) (*v1.UpdateEnvironmentResponse, error)
+	// RenameEnvironment gives an environment a new id. Its `uid`, what it runs
+	// and its change sets stay the same. Afterwards the old name is not found,
+	// and a new environment in the project may take the old id.
+	//
+	// A Terraform workspace on Admiral's hosted state is named
+	// `<project>_<environment>_<component>`, so a `cloud` block that names the
+	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
+	//
+	//   - ALREADY_EXISTS when another environment in the project has the new
+	//     id.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
+	//
+	// Scope: `env:write`
+	RenameEnvironment(context.Context, *v1.RenameEnvironmentRequest) (*v1.RenameEnvironmentResponse, error)
 	// DeleteEnvironment permanently deletes an environment and discards its
-	// open change sets. Fails with FAILED_PRECONDITION while the environment
-	// manages anything: a live component, a running apply, or a hold. Apply a
-	// change set that destroys or orphans every component first. This action
-	// cannot be undone.
+	// open change sets. This action cannot be undone.
+	//
+	//   - FAILED_PRECONDITION while the environment manages anything: a live
+	//     component, a running apply, or a hold. Apply a change set that
+	//     destroys or orphans every component first.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
 	//
 	// Scope: `env:write`
 	DeleteEnvironment(context.Context, *v1.DeleteEnvironmentRequest) (*v1.DeleteEnvironmentResponse, error)
 	// ListEnvironmentComponents returns live components: the version each runs
-	// and the apply that last changed it. In one environment, or, without one,
-	// across every environment, which is how "who runs this component, at which
+	// and the apply that last changed it, sorted by environment and then name.
+	// In one environment, or with `-` for the environment, the project or both,
+	// across environments, which is how "who runs this component, at which
 	// version" is answered. Only environments the caller can read are listed;
 	// the rest are counted.
 	//
 	// Scope: `env:read`
 	ListEnvironmentComponents(context.Context, *v1.ListEnvironmentComponentsRequest) (*v1.ListEnvironmentComponentsResponse, error)
+	// GetEnvironmentComponent returns one live component by name.
+	//
+	//   - NOT_FOUND when no live component has that name.
+	//
+	// Scope: `env:read`
+	GetEnvironmentComponent(context.Context, *v1.GetEnvironmentComponentRequest) (*v1.GetEnvironmentComponentResponse, error)
 	// GetEnvironmentComponentValues returns the values a live component runs
 	// with, without opening a change set: by default only the values set on
 	// it, with `effective` the whole tree it receives, each value labelled with
 	// where it came from.
+	//
+	//   - NOT_FOUND when no live component has that name.
 	//
 	// Scope: `env:read`
 	GetEnvironmentComponentValues(context.Context, *v1.GetEnvironmentComponentValuesRequest) (*v1.GetEnvironmentComponentValuesResponse, error)
@@ -207,8 +303,10 @@ func RegisterEnvironmentAPIHandler(server *connect.Server, svc EnvironmentAPIHan
 		connect.Method{Spec: environmentAPIGetEnvironmentSpec(), Handler: adapter.getEnvironment},
 		connect.Method{Spec: environmentAPIListEnvironmentsSpec(), Handler: adapter.listEnvironments},
 		connect.Method{Spec: environmentAPIUpdateEnvironmentSpec(), Handler: adapter.updateEnvironment},
+		connect.Method{Spec: environmentAPIRenameEnvironmentSpec(), Handler: adapter.renameEnvironment},
 		connect.Method{Spec: environmentAPIDeleteEnvironmentSpec(), Handler: adapter.deleteEnvironment},
 		connect.Method{Spec: environmentAPIListEnvironmentComponentsSpec(), Handler: adapter.listEnvironmentComponents},
+		connect.Method{Spec: environmentAPIGetEnvironmentComponentSpec(), Handler: adapter.getEnvironmentComponent},
 		connect.Method{Spec: environmentAPIGetEnvironmentComponentValuesSpec(), Handler: adapter.getEnvironmentComponentValues},
 	)
 }
@@ -232,12 +330,20 @@ func (UnimplementedEnvironmentAPIHandler) UpdateEnvironment(context.Context, *v1
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.environment.v1.EnvironmentAPI.UpdateEnvironment is not implemented")
 }
 
+func (UnimplementedEnvironmentAPIHandler) RenameEnvironment(context.Context, *v1.RenameEnvironmentRequest) (*v1.RenameEnvironmentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.environment.v1.EnvironmentAPI.RenameEnvironment is not implemented")
+}
+
 func (UnimplementedEnvironmentAPIHandler) DeleteEnvironment(context.Context, *v1.DeleteEnvironmentRequest) (*v1.DeleteEnvironmentResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.environment.v1.EnvironmentAPI.DeleteEnvironment is not implemented")
 }
 
 func (UnimplementedEnvironmentAPIHandler) ListEnvironmentComponents(context.Context, *v1.ListEnvironmentComponentsRequest) (*v1.ListEnvironmentComponentsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.environment.v1.EnvironmentAPI.ListEnvironmentComponents is not implemented")
+}
+
+func (UnimplementedEnvironmentAPIHandler) GetEnvironmentComponent(context.Context, *v1.GetEnvironmentComponentRequest) (*v1.GetEnvironmentComponentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.environment.v1.EnvironmentAPI.GetEnvironmentComponent is not implemented")
 }
 
 func (UnimplementedEnvironmentAPIHandler) GetEnvironmentComponentValues(context.Context, *v1.GetEnvironmentComponentValuesRequest) (*v1.GetEnvironmentComponentValuesResponse, error) {
@@ -280,6 +386,14 @@ func (c *environmentAPIClient) UpdateEnvironment(ctx context.Context, req *v1.Up
 	return &res, nil
 }
 
+func (c *environmentAPIClient) RenameEnvironment(ctx context.Context, req *v1.RenameEnvironmentRequest) (*v1.RenameEnvironmentResponse, error) {
+	var res v1.RenameEnvironmentResponse
+	if err := c.client.CallUnary(ctx, environmentAPIRenameEnvironmentSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 func (c *environmentAPIClient) DeleteEnvironment(ctx context.Context, req *v1.DeleteEnvironmentRequest) (*v1.DeleteEnvironmentResponse, error) {
 	var res v1.DeleteEnvironmentResponse
 	if err := c.client.CallUnary(ctx, environmentAPIDeleteEnvironmentSpec(), req, &res); err != nil {
@@ -291,6 +405,14 @@ func (c *environmentAPIClient) DeleteEnvironment(ctx context.Context, req *v1.De
 func (c *environmentAPIClient) ListEnvironmentComponents(ctx context.Context, req *v1.ListEnvironmentComponentsRequest) (*v1.ListEnvironmentComponentsResponse, error) {
 	var res v1.ListEnvironmentComponentsResponse
 	if err := c.client.CallUnary(ctx, environmentAPIListEnvironmentComponentsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *environmentAPIClient) GetEnvironmentComponent(ctx context.Context, req *v1.GetEnvironmentComponentRequest) (*v1.GetEnvironmentComponentResponse, error) {
+	var res v1.GetEnvironmentComponentResponse
+	if err := c.client.CallUnary(ctx, environmentAPIGetEnvironmentComponentSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -354,6 +476,18 @@ func (h environmentAPIHandler) updateEnvironment(ctx context.Context, _ connect.
 	return stream.Send(res)
 }
 
+func (h environmentAPIHandler) renameEnvironment(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RenameEnvironmentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RenameEnvironment(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
 func (h environmentAPIHandler) deleteEnvironment(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
 	var req v1.DeleteEnvironmentRequest
 	if err := stream.Receive(&req); err != nil {
@@ -372,6 +506,18 @@ func (h environmentAPIHandler) listEnvironmentComponents(ctx context.Context, _ 
 		return err
 	}
 	res, err := h.svc.ListEnvironmentComponents(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h environmentAPIHandler) getEnvironmentComponent(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetEnvironmentComponentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetEnvironmentComponent(ctx, &req)
 	if err != nil {
 		return err
 	}

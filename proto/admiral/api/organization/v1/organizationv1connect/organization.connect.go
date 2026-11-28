@@ -57,9 +57,13 @@ type OrganizationAPIClient interface {
 	GetOrganization(context.Context, *v1.GetOrganizationRequest) (*v1.GetOrganizationResponse, error)
 	// UpdateOrganization updates the caller's own organization's mutable settings.
 	//
-	// Only `display_name` is mutable. `slug` is part of the account's identity
-	// and `status` is set by lifecycle operations, neither of which an
+	// Only `display_name` is mutable. The id in `name` is part of the account's
+	// identity and `status` is set by lifecycle operations, neither of which an
 	// organization performs on itself. The logo is set in the console.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the organization changed since it was
+	//     read.
 	//
 	// Scope: `organization:write`
 	UpdateOrganization(context.Context, *v1.UpdateOrganizationRequest) (*v1.UpdateOrganizationResponse, error)
@@ -80,9 +84,13 @@ type OrganizationAPIHandler interface {
 	GetOrganization(context.Context, *v1.GetOrganizationRequest) (*v1.GetOrganizationResponse, error)
 	// UpdateOrganization updates the caller's own organization's mutable settings.
 	//
-	// Only `display_name` is mutable. `slug` is part of the account's identity
-	// and `status` is set by lifecycle operations, neither of which an
+	// Only `display_name` is mutable. The id in `name` is part of the account's
+	// identity and `status` is set by lifecycle operations, neither of which an
 	// organization performs on itself. The logo is set in the console.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the organization changed since it was
+	//     read.
 	//
 	// Scope: `organization:write`
 	UpdateOrganization(context.Context, *v1.UpdateOrganizationRequest) (*v1.UpdateOrganizationResponse, error)

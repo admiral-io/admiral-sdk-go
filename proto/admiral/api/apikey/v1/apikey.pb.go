@@ -31,24 +31,31 @@ const (
 // once, by CreateApiKey, and never again.
 type ApiKey struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Unique identifier for the key.
-	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// URL-safe, human-readable identifier (e.g., "ci-deploy-key"), unique among
-	// the caller's keys.
+	// The key's name, such as `users/usr-01j9t5b6c3h1/apiKeys/ci-deploy`. Its
+	// parent says whose key it is. Identifies the key on update.
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// `key-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the key holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// A label for people, such as "CI deploy". Optional; clients show the id
+	// when it is unset.
+	DisplayName *string `protobuf:"bytes,11,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// The scopes granted to this key, and the ceiling on any access token minted
 	// from it. Must be a subset of the caller's own scopes.
-	Scopes []string        `protobuf:"bytes,4,rep,name=scopes,proto3" json:"scopes,omitempty"`
-	Status v1.ApiKeyStatus `protobuf:"varint,5,opt,name=status,proto3,enum=admiral.common.v1.ApiKeyStatus" json:"status,omitempty"`
+	Scopes []string `protobuf:"bytes,4,rep,name=scopes,proto3" json:"scopes,omitempty"`
 	// When the key expires. Unset never expires. Fixed at creation; organization
 	// policy may cap it.
 	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Status    v1.ApiKeyStatus        `protobuf:"varint,5,opt,name=status,proto3,enum=admiral.common.v1.ApiKeyStatus" json:"status,omitempty"`
 	// When the key was last exchanged for an access token. Minted tokens are
 	// reused for their lifetime, so this reads as "still in use" at that
 	// granularity, not as the time of the last request.
 	LastUsedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=last_used_at,json=lastUsedAt,proto3" json:"last_used_at,omitempty"`
 	// Set when the key was revoked.
-	RevokedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=revoked_at,json=revokedAt,proto3" json:"revoked_at,omitempty"`
+	RevokedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=revoked_at,json=revokedAt,proto3" json:"revoked_at,omitempty"`
+	// Changes whenever the key does. Send it back on update or rename to
+	// refuse the change if someone else changed the key first.
+	Etag          string                 `protobuf:"bytes,12,opt,name=etag,proto3" json:"etag,omitempty"`
 	CreatedBy     *v1.ActorRef           `protobuf:"bytes,9,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -85,16 +92,23 @@ func (*ApiKey) Descriptor() ([]byte, []int) {
 	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ApiKey) GetId() string {
+func (x *ApiKey) GetName() string {
 	if x != nil {
-		return x.Id
+		return x.Name
 	}
 	return ""
 }
 
-func (x *ApiKey) GetName() string {
+func (x *ApiKey) GetUid() string {
 	if x != nil {
-		return x.Name
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *ApiKey) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
@@ -106,18 +120,18 @@ func (x *ApiKey) GetScopes() []string {
 	return nil
 }
 
-func (x *ApiKey) GetStatus() v1.ApiKeyStatus {
-	if x != nil {
-		return x.Status
-	}
-	return v1.ApiKeyStatus(0)
-}
-
 func (x *ApiKey) GetExpiresAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.ExpiresAt
 	}
 	return nil
+}
+
+func (x *ApiKey) GetStatus() v1.ApiKeyStatus {
+	if x != nil {
+		return x.Status
+	}
+	return v1.ApiKeyStatus(0)
 }
 
 func (x *ApiKey) GetLastUsedAt() *timestamppb.Timestamp {
@@ -132,6 +146,13 @@ func (x *ApiKey) GetRevokedAt() *timestamppb.Timestamp {
 		return x.RevokedAt
 	}
 	return nil
+}
+
+func (x *ApiKey) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
 }
 
 func (x *ApiKey) GetCreatedBy() *v1.ActorRef {
@@ -151,7 +172,15 @@ func (x *ApiKey) GetCreatedAt() *timestamppb.Timestamp {
 // CreateApiKeyRequest creates an API key for the caller.
 type CreateApiKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The key to create: `name`, `scopes`, and optionally `expires_at`.
+	// Whose key it is: `users/{user}`, with the caller's own user uid.
+	Parent string `protobuf:"bytes,5,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The new key's id, the last segment of its name. Lowercase letters,
+	// digits and hyphens, starting with a letter and ending with a letter or
+	// digit, 1 to 63 characters. It may not have the shape of a uid (`key-` and
+	// twelve characters).
+	ApiKeyId string `protobuf:"bytes,6,opt,name=api_key_id,json=apiKeyId,proto3" json:"api_key_id,omitempty"`
+	// The key to create: `scopes`, and optionally `display_name` and
+	// `expires_at`. Output-only fields and `name` are ignored.
 	ApiKey        *ApiKey `protobuf:"bytes,4,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -187,6 +216,20 @@ func (*CreateApiKeyRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{1}
 }
 
+func (x *CreateApiKeyRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateApiKeyRequest) GetApiKeyId() string {
+	if x != nil {
+		return x.ApiKeyId
+	}
+	return ""
+}
+
 func (x *CreateApiKeyRequest) GetApiKey() *ApiKey {
 	if x != nil {
 		return x.ApiKey
@@ -200,7 +243,7 @@ type CreateApiKeyResponse struct {
 	// The created key metadata.
 	ApiKey *ApiKey `protobuf:"bytes,1,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
 	// The raw secret, shown exactly once and never again. It reads
-	// `admp_<id suffix>_<secret>`: the key `key-8r3t6w1y4n9z` has a secret
+	// `admp_<uid suffix>_<secret>`: the key `key-8r3t6w1y4n9z` has a secret
 	// starting `admp_8r3t6w1y4n9z_`, so a secret found anywhere names its key.
 	Secret        string `protobuf:"bytes,2,opt,name=secret,proto3" json:"secret,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -254,21 +297,22 @@ func (x *CreateApiKeyResponse) GetSecret() string {
 // ListApiKeysRequest contains pagination and filter parameters.
 type ListApiKeysRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL (see the
-	// API documentation for the full operator and predicate reference).
-	//
-	// Filterable fields:
-	//   - `name`: filter by key name.
-	//   - `status`: filter by key status (API_KEY_STATUS_ACTIVE,
-	//     API_KEY_STATUS_REVOKED).
-	//
-	// Example: `field['status'] = 'API_KEY_STATUS_ACTIVE'`
-	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Whose keys to list: `users/{user}`, with the caller's own user uid. One
+	// parent per call; `-` is not accepted.
+	Parent string `protobuf:"bytes,4,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Maximum number of keys to return per page. Defaults to 50 when omitted
 	// or 0; must not exceed 100.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields are `name` and `status`
+	// (`ACTIVE` or `REVOKED`).
+	//
+	// Example: `status = ACTIVE`
+	//
+	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
+	// them by uid in one call.
+	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -303,9 +347,9 @@ func (*ListApiKeysRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *ListApiKeysRequest) GetFilter() string {
+func (x *ListApiKeysRequest) GetParent() string {
 	if x != nil {
-		return x.Filter
+		return x.Parent
 	}
 	return ""
 }
@@ -320,6 +364,13 @@ func (x *ListApiKeysRequest) GetPageSize() int32 {
 func (x *ListApiKeysRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListApiKeysRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
 	}
 	return ""
 }
@@ -382,8 +433,9 @@ func (x *ListApiKeysResponse) GetNextPageToken() string {
 // GetApiKeyRequest identifies an API key to retrieve.
 type GetApiKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The unique identifier of the key.
-	ApiKeyId      string `protobuf:"bytes,1,opt,name=api_key_id,json=apiKeyId,proto3" json:"api_key_id,omitempty"`
+	// The key's name, by its id or its uid. With the uid, the parent may be
+	// `-`.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -418,9 +470,9 @@ func (*GetApiKeyRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *GetApiKeyRequest) GetApiKeyId() string {
+func (x *GetApiKeyRequest) GetName() string {
 	if x != nil {
-		return x.ApiKeyId
+		return x.Name
 	}
 	return ""
 }
@@ -474,10 +526,11 @@ func (x *GetApiKeyResponse) GetApiKey() *ApiKey {
 // UpdateApiKeyRequest updates one of the caller's keys.
 type UpdateApiKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The key with updated fields. Its `id` identifies the key; only fields
-	// named in `update_mask` are applied.
+	// The key with updated fields. Its `name` identifies the key, and only the
+	// fields named in `update_mask` are applied. Its `etag`, when set, must
+	// match the key's current one.
 	ApiKey *ApiKey `protobuf:"bytes,4,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
-	// The set of fields to update. Supported fields: `name`, `scopes`.
+	// The fields to update: `display_name` and `scopes`.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,5,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -573,18 +626,129 @@ func (x *UpdateApiKeyResponse) GetApiKey() *ApiKey {
 	return nil
 }
 
+// RenameApiKeyRequest gives an API key a new id.
+type RenameApiKeyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The key's current name, by its id or its uid.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The new id, under the same rules as CreateApiKey's `api_key_id`.
+	ApiKeyId string `protobuf:"bytes,2,opt,name=api_key_id,json=apiKeyId,proto3" json:"api_key_id,omitempty"`
+	// When set, the rename is refused unless it matches the key's current
+	// etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameApiKeyRequest) Reset() {
+	*x = RenameApiKeyRequest{}
+	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameApiKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameApiKeyRequest) ProtoMessage() {}
+
+func (x *RenameApiKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameApiKeyRequest.ProtoReflect.Descriptor instead.
+func (*RenameApiKeyRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *RenameApiKeyRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RenameApiKeyRequest) GetApiKeyId() string {
+	if x != nil {
+		return x.ApiKeyId
+	}
+	return ""
+}
+
+func (x *RenameApiKeyRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+// RenameApiKeyResponse contains the renamed API key.
+type RenameApiKeyResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The key under its new name.
+	ApiKey        *ApiKey `protobuf:"bytes,1,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameApiKeyResponse) Reset() {
+	*x = RenameApiKeyResponse{}
+	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameApiKeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameApiKeyResponse) ProtoMessage() {}
+
+func (x *RenameApiKeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameApiKeyResponse.ProtoReflect.Descriptor instead.
+func (*RenameApiKeyResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *RenameApiKeyResponse) GetApiKey() *ApiKey {
+	if x != nil {
+		return x.ApiKey
+	}
+	return nil
+}
+
 // RevokeApiKeyRequest identifies an API key to revoke.
 type RevokeApiKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The unique identifier of the key to revoke.
-	ApiKeyId      string `protobuf:"bytes,1,opt,name=api_key_id,json=apiKeyId,proto3" json:"api_key_id,omitempty"`
+	// The key's name, by its id or its uid.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RevokeApiKeyRequest) Reset() {
 	*x = RevokeApiKeyRequest{}
-	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[9]
+	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -596,7 +760,7 @@ func (x *RevokeApiKeyRequest) String() string {
 func (*RevokeApiKeyRequest) ProtoMessage() {}
 
 func (x *RevokeApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[9]
+	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -609,12 +773,12 @@ func (x *RevokeApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*RevokeApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{9}
+	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *RevokeApiKeyRequest) GetApiKeyId() string {
+func (x *RevokeApiKeyRequest) GetName() string {
 	if x != nil {
-		return x.ApiKeyId
+		return x.Name
 	}
 	return ""
 }
@@ -630,7 +794,7 @@ type RevokeApiKeyResponse struct {
 
 func (x *RevokeApiKeyResponse) Reset() {
 	*x = RevokeApiKeyResponse{}
-	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[10]
+	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -642,7 +806,7 @@ func (x *RevokeApiKeyResponse) String() string {
 func (*RevokeApiKeyResponse) ProtoMessage() {}
 
 func (x *RevokeApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[10]
+	mi := &file_admiral_api_apikey_v1_apikey_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -655,7 +819,7 @@ func (x *RevokeApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*RevokeApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{10}
+	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RevokeApiKeyResponse) GetApiKey() *ApiKey {
@@ -669,41 +833,51 @@ var File_admiral_api_apikey_v1_apikey_proto protoreflect.FileDescriptor
 
 const file_admiral_api_apikey_v1_apikey_proto_rawDesc = "" +
 	"\n" +
-	"\"admiral/api/apikey/v1/apikey.proto\x12\x15admiral.api.apikey.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1eadmiral/common/v1/apikey.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb7\x04\n" +
-	"\x06ApiKey\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^key-[0-9a-z]+$R\x02id\x12@\n" +
-	"\x04name\x18\x02 \x01(\tB,\xbaH)r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12)\n" +
-	"\x06scopes\x18\x04 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10\xff\x01\"\x06r\x04\x10\x01\x18@R\x06scopes\x12<\n" +
-	"\x06status\x18\x05 \x01(\x0e2\x1f.admiral.common.v1.ApiKeyStatusB\x03\xe0A\x03R\x06status\x12>\n" +
+	"\"admiral/api/apikey/v1/apikey.proto\x12\x15admiral.api.apikey.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1eadmiral/common/v1/apikey.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xed\x06\n" +
+	"\x06ApiKey\x12\x99\x01\n" +
+	"\x04name\x18\x02 \x01(\tB\x84\x01\xe0A\b\xbaH~\xd8\x01\x01ry2w^(users/(usr-[0-9a-z]+|-)|serviceAccounts/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^key-[0-9a-z]+$R\x03uid\x120\n" +
+	"\fdisplay_name\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12)\n" +
+	"\x06scopes\x18\x04 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10\xff\x01\"\x06r\x04\x10\x01\x18@R\x06scopes\x12>\n" +
 	"\n" +
-	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x05R\texpiresAt\x12A\n" +
+	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x05R\texpiresAt\x12<\n" +
+	"\x06status\x18\x05 \x01(\x0e2\x1f.admiral.common.v1.ApiKeyStatusB\x03\xe0A\x03R\x06status\x12A\n" +
 	"\flast_used_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
 	"lastUsedAt\x12>\n" +
 	"\n" +
-	"revoked_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\trevokedAt\x12?\n" +
+	"revoked_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\trevokedAt\x12\x17\n" +
+	"\x04etag\x18\f \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +
 	"\n" +
 	"created_by\x18\t \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
 	"\n" +
 	"created_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAtJ\x04\b\x03\x10\x04R\n" +
-	"key_prefix\"\x84\x01\n" +
-	"\x13CreateApiKeyRequest\x12A\n" +
-	"\aapi_key\x18\x04 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x06apiKeyJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x04nameR\x06scopesR\n" +
-	"expires_at\"k\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt:|\xeaAy\n" +
+	"\x11admiral.io/ApiKey\x12\x1eusers/{user}/apiKeys/{api_key}\x123serviceAccounts/{service_account}/apiKeys/{api_key}*\aapiKeys2\x06apiKeyB\x0f\n" +
+	"\r_display_nameJ\x04\b\x03\x10\x04R\n" +
+	"key_prefix\"\xd4\x03\n" +
+	"\x13CreateApiKeyRequest\x12\x7f\n" +
+	"\x06parent\x18\x05 \x01(\tBg\xe0A\x02\xfaA\x13\x12\x11admiral.io/ApiKey\xbaHKrI2G^(users/usr-[0-9a-z]+|serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$R\x06parent\x12\xba\x01\n" +
+	"\n" +
+	"api_key_id\x18\x06 \x01(\tB\x9b\x01\xe0A\x02\xbaH\x94\x01\xba\x01h\n" +
+	"\x12api_key_id.not_uid\x12-an API key id may not have the shape of a uid\x1a#!this.matches('^key-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\bapiKeyId\x12A\n" +
+	"\aapi_key\x18\x04 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x06apiKeyJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\a\x10\bR\x04nameR\x06scopesR\n" +
+	"expires_atR\n" +
+	"request_id\"k\n" +
 	"\x14CreateApiKeyResponse\x126\n" +
 	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey\x12\x1b\n" +
-	"\x06secret\x18\x02 \x01(\tB\x03\x80\x01\x01R\x06secret\"}\n" +
-	"\x12ListApiKeysRequest\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	"\x06secret\x18\x02 \x01(\tB\x03\x80\x01\x01R\x06secret\"\xfe\x01\n" +
+	"\x12ListApiKeysRequest\x12\x7f\n" +
+	"\x06parent\x18\x04 \x01(\tBg\xe0A\x02\xfaA\x13\x12\x11admiral.io/ApiKey\xbaHKrI2G^(users/usr-[0-9a-z]+|serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$R\x06parent\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"w\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"w\n" +
 	"\x13ListApiKeysResponse\x128\n" +
 	"\bapi_keys\x18\x01 \x03(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\aapiKeys\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"K\n" +
-	"\x10GetApiKeyRequest\x127\n" +
-	"\n" +
-	"api_key_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^key-[0-9a-z]+$R\bapiKeyId\"K\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc1\x01\n" +
+	"\x10GetApiKeyRequest\x12\xac\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x97\x01\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/ApiKey\xbaH{ry2w^(users/(usr-[0-9a-z]+|-)|serviceAccounts/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"K\n" +
 	"\x11GetApiKeyResponse\x126\n" +
 	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey\"\xc1\x01\n" +
 	"\x13UpdateApiKeyRequest\x12A\n" +
@@ -712,28 +886,40 @@ const file_admiral_api_apikey_v1_apikey_proto_rawDesc = "" +
 	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\n" +
 	"api_key_idR\x04nameR\x06scopes\"N\n" +
 	"\x14UpdateApiKeyResponse\x126\n" +
-	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey\"N\n" +
-	"\x13RevokeApiKeyRequest\x127\n" +
+	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey\"\x95\x03\n" +
+	"\x13RenameApiKeyRequest\x12\xac\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x97\x01\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/ApiKey\xbaH{ry2w^(users/(usr-[0-9a-z]+|-)|serviceAccounts/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xba\x01\n" +
 	"\n" +
-	"api_key_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^key-[0-9a-z]+$R\bapiKeyId\"N\n" +
+	"api_key_id\x18\x02 \x01(\tB\x9b\x01\xe0A\x02\xbaH\x94\x01\xba\x01h\n" +
+	"\x12api_key_id.not_uid\x12-an API key id may not have the shape of a uid\x1a#!this.matches('^key-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\bapiKeyId\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\"N\n" +
+	"\x14RenameApiKeyResponse\x126\n" +
+	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey\"\xc4\x01\n" +
+	"\x13RevokeApiKeyRequest\x12\xac\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x97\x01\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/ApiKey\xbaH{ry2w^(users/(usr-[0-9a-z]+|-)|serviceAccounts/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"N\n" +
 	"\x14RevokeApiKeyResponse\x126\n" +
-	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey2\xac\a\n" +
-	"\tApiKeyAPI\x12\xb2\x01\n" +
-	"\fCreateApiKey\x12*.admiral.api.apikey.v1.CreateApiKeyRequest\x1a+.admiral.api.apikey.v1.CreateApiKeyResponse\"I\xbaG\x1d\n" +
+	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey2\xb5\t\n" +
+	"\tApiKeyAPI\x12\xc8\x01\n" +
+	"\fCreateApiKey\x12*.admiral.api.apikey.v1.CreateApiKeyRequest\x1a+.admiral.api.apikey.v1.CreateApiKeyResponse\"_\xbaG\x1d\n" +
 	"\bAPI Keys\x12\x11Create an API key\xa2\x97$\x0e\n" +
-	"\fapikey:write\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/api-keys\x12\xa7\x01\n" +
-	"\vListApiKeys\x12).admiral.api.apikey.v1.ListApiKeysRequest\x1a*.admiral.api.apikey.v1.ListApiKeysResponse\"A\xbaG\x19\n" +
+	"\fapikey:write\x82\xd3\xe4\x93\x02':\aapi_key\"\x1c/v1/{parent=users/*}/apiKeys\x12\xb7\x01\n" +
+	"\vListApiKeys\x12).admiral.api.apikey.v1.ListApiKeysRequest\x1a*.admiral.api.apikey.v1.ListApiKeysResponse\"Q\xbaG\x19\n" +
 	"\bAPI Keys\x12\rList API keys\xa2\x97$\r\n" +
-	"\vapikey:read\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/api-keys\x12\xb4\x01\n" +
-	"\tGetApiKey\x12'.admiral.api.apikey.v1.GetApiKeyRequest\x1a(.admiral.api.apikey.v1.GetApiKeyResponse\"T\xbaG\x1f\n" +
+	"\vapikey:read\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/{parent=users/*}/apiKeys\x12\xb7\x01\n" +
+	"\tGetApiKey\x12'.admiral.api.apikey.v1.GetApiKeyRequest\x1a(.admiral.api.apikey.v1.GetApiKeyResponse\"W\xbaG\x1f\n" +
 	"\bAPI Keys\x12\x13Retrieve an API key\xa2\x97$\r\n" +
-	"\vapikey:read\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/api-keys/{api_key_id}\x12\xbf\x01\n" +
-	"\fUpdateApiKey\x12*.admiral.api.apikey.v1.UpdateApiKeyRequest\x1a+.admiral.api.apikey.v1.UpdateApiKeyResponse\"V\xbaG\x1d\n" +
+	"\vapikey:read\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/{name=users/*/apiKeys/*}\x12\xd0\x01\n" +
+	"\fUpdateApiKey\x12*.admiral.api.apikey.v1.UpdateApiKeyRequest\x1a+.admiral.api.apikey.v1.UpdateApiKeyResponse\"g\xbaG\x1d\n" +
 	"\bAPI Keys\x12\x11Update an API key\xa2\x97$\x0e\n" +
-	"\fapikey:write\x82\xd3\xe4\x93\x02\x1e:\x01*2\x19/v1/api-keys/{api_key.id}\x12\xc6\x01\n" +
-	"\fRevokeApiKey\x12*.admiral.api.apikey.v1.RevokeApiKeyRequest\x1a+.admiral.api.apikey.v1.RevokeApiKeyResponse\"]\xbaG\x1d\n" +
+	"\fapikey:write\x82\xd3\xe4\x93\x02/:\aapi_key2$/v1/{api_key.name=users/*/apiKeys/*}\x12\xc9\x01\n" +
+	"\fRenameApiKey\x12*.admiral.api.apikey.v1.RenameApiKeyRequest\x1a+.admiral.api.apikey.v1.RenameApiKeyResponse\"`\xbaG\x1d\n" +
+	"\bAPI Keys\x12\x11Rename an API key\xa2\x97$\x0e\n" +
+	"\fapikey:write\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/{name=users/*/apiKeys/*}/rename\x12\xc9\x01\n" +
+	"\fRevokeApiKey\x12*.admiral.api.apikey.v1.RevokeApiKeyRequest\x1a+.admiral.api.apikey.v1.RevokeApiKeyResponse\"`\xbaG\x1d\n" +
 	"\bAPI Keys\x12\x11Revoke an API key\xa2\x97$\x0e\n" +
-	"\fapikey:write\x82\xd3\xe4\x93\x02%:\x01*\" /v1/api-keys/{api_key_id}/revokeB\xd7\x01\n" +
+	"\fapikey:write\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/{name=users/*/apiKeys/*}/revokeB\xd7\x01\n" +
 	"\x19com.admiral.api.apikey.v1B\vApikeyProtoP\x01Z6go.admiral.io/sdk/proto/admiral/api/apikey/v1;apikeyv1\xa2\x02\x03AAA\xaa\x02\x15Admiral.Api.Apikey.V1\xca\x02\x15Admiral\\Api\\Apikey\\V1\xe2\x02!Admiral\\Api\\Apikey\\V1\\GPBMetadata\xea\x02\x18Admiral::Api::Apikey::V1b\x06proto3"
 
 var (
@@ -748,7 +934,7 @@ func file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP() []byte {
 	return file_admiral_api_apikey_v1_apikey_proto_rawDescData
 }
 
-var file_admiral_api_apikey_v1_apikey_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_admiral_api_apikey_v1_apikey_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_admiral_api_apikey_v1_apikey_proto_goTypes = []any{
 	(*ApiKey)(nil),                // 0: admiral.api.apikey.v1.ApiKey
 	(*CreateApiKeyRequest)(nil),   // 1: admiral.api.apikey.v1.CreateApiKeyRequest
@@ -759,43 +945,48 @@ var file_admiral_api_apikey_v1_apikey_proto_goTypes = []any{
 	(*GetApiKeyResponse)(nil),     // 6: admiral.api.apikey.v1.GetApiKeyResponse
 	(*UpdateApiKeyRequest)(nil),   // 7: admiral.api.apikey.v1.UpdateApiKeyRequest
 	(*UpdateApiKeyResponse)(nil),  // 8: admiral.api.apikey.v1.UpdateApiKeyResponse
-	(*RevokeApiKeyRequest)(nil),   // 9: admiral.api.apikey.v1.RevokeApiKeyRequest
-	(*RevokeApiKeyResponse)(nil),  // 10: admiral.api.apikey.v1.RevokeApiKeyResponse
-	(v1.ApiKeyStatus)(0),          // 11: admiral.common.v1.ApiKeyStatus
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(*v1.ActorRef)(nil),           // 13: admiral.common.v1.ActorRef
-	(*fieldmaskpb.FieldMask)(nil), // 14: google.protobuf.FieldMask
+	(*RenameApiKeyRequest)(nil),   // 9: admiral.api.apikey.v1.RenameApiKeyRequest
+	(*RenameApiKeyResponse)(nil),  // 10: admiral.api.apikey.v1.RenameApiKeyResponse
+	(*RevokeApiKeyRequest)(nil),   // 11: admiral.api.apikey.v1.RevokeApiKeyRequest
+	(*RevokeApiKeyResponse)(nil),  // 12: admiral.api.apikey.v1.RevokeApiKeyResponse
+	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
+	(v1.ApiKeyStatus)(0),          // 14: admiral.common.v1.ApiKeyStatus
+	(*v1.ActorRef)(nil),           // 15: admiral.common.v1.ActorRef
+	(*fieldmaskpb.FieldMask)(nil), // 16: google.protobuf.FieldMask
 }
 var file_admiral_api_apikey_v1_apikey_proto_depIdxs = []int32{
-	11, // 0: admiral.api.apikey.v1.ApiKey.status:type_name -> admiral.common.v1.ApiKeyStatus
-	12, // 1: admiral.api.apikey.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
-	12, // 2: admiral.api.apikey.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
-	12, // 3: admiral.api.apikey.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
-	13, // 4: admiral.api.apikey.v1.ApiKey.created_by:type_name -> admiral.common.v1.ActorRef
-	12, // 5: admiral.api.apikey.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
+	13, // 0: admiral.api.apikey.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
+	14, // 1: admiral.api.apikey.v1.ApiKey.status:type_name -> admiral.common.v1.ApiKeyStatus
+	13, // 2: admiral.api.apikey.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
+	13, // 3: admiral.api.apikey.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
+	15, // 4: admiral.api.apikey.v1.ApiKey.created_by:type_name -> admiral.common.v1.ActorRef
+	13, // 5: admiral.api.apikey.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 6: admiral.api.apikey.v1.CreateApiKeyRequest.api_key:type_name -> admiral.api.apikey.v1.ApiKey
 	0,  // 7: admiral.api.apikey.v1.CreateApiKeyResponse.api_key:type_name -> admiral.api.apikey.v1.ApiKey
 	0,  // 8: admiral.api.apikey.v1.ListApiKeysResponse.api_keys:type_name -> admiral.api.apikey.v1.ApiKey
 	0,  // 9: admiral.api.apikey.v1.GetApiKeyResponse.api_key:type_name -> admiral.api.apikey.v1.ApiKey
 	0,  // 10: admiral.api.apikey.v1.UpdateApiKeyRequest.api_key:type_name -> admiral.api.apikey.v1.ApiKey
-	14, // 11: admiral.api.apikey.v1.UpdateApiKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
+	16, // 11: admiral.api.apikey.v1.UpdateApiKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 12: admiral.api.apikey.v1.UpdateApiKeyResponse.api_key:type_name -> admiral.api.apikey.v1.ApiKey
-	0,  // 13: admiral.api.apikey.v1.RevokeApiKeyResponse.api_key:type_name -> admiral.api.apikey.v1.ApiKey
-	1,  // 14: admiral.api.apikey.v1.ApiKeyAPI.CreateApiKey:input_type -> admiral.api.apikey.v1.CreateApiKeyRequest
-	3,  // 15: admiral.api.apikey.v1.ApiKeyAPI.ListApiKeys:input_type -> admiral.api.apikey.v1.ListApiKeysRequest
-	5,  // 16: admiral.api.apikey.v1.ApiKeyAPI.GetApiKey:input_type -> admiral.api.apikey.v1.GetApiKeyRequest
-	7,  // 17: admiral.api.apikey.v1.ApiKeyAPI.UpdateApiKey:input_type -> admiral.api.apikey.v1.UpdateApiKeyRequest
-	9,  // 18: admiral.api.apikey.v1.ApiKeyAPI.RevokeApiKey:input_type -> admiral.api.apikey.v1.RevokeApiKeyRequest
-	2,  // 19: admiral.api.apikey.v1.ApiKeyAPI.CreateApiKey:output_type -> admiral.api.apikey.v1.CreateApiKeyResponse
-	4,  // 20: admiral.api.apikey.v1.ApiKeyAPI.ListApiKeys:output_type -> admiral.api.apikey.v1.ListApiKeysResponse
-	6,  // 21: admiral.api.apikey.v1.ApiKeyAPI.GetApiKey:output_type -> admiral.api.apikey.v1.GetApiKeyResponse
-	8,  // 22: admiral.api.apikey.v1.ApiKeyAPI.UpdateApiKey:output_type -> admiral.api.apikey.v1.UpdateApiKeyResponse
-	10, // 23: admiral.api.apikey.v1.ApiKeyAPI.RevokeApiKey:output_type -> admiral.api.apikey.v1.RevokeApiKeyResponse
-	19, // [19:24] is the sub-list for method output_type
-	14, // [14:19] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	0,  // 13: admiral.api.apikey.v1.RenameApiKeyResponse.api_key:type_name -> admiral.api.apikey.v1.ApiKey
+	0,  // 14: admiral.api.apikey.v1.RevokeApiKeyResponse.api_key:type_name -> admiral.api.apikey.v1.ApiKey
+	1,  // 15: admiral.api.apikey.v1.ApiKeyAPI.CreateApiKey:input_type -> admiral.api.apikey.v1.CreateApiKeyRequest
+	3,  // 16: admiral.api.apikey.v1.ApiKeyAPI.ListApiKeys:input_type -> admiral.api.apikey.v1.ListApiKeysRequest
+	5,  // 17: admiral.api.apikey.v1.ApiKeyAPI.GetApiKey:input_type -> admiral.api.apikey.v1.GetApiKeyRequest
+	7,  // 18: admiral.api.apikey.v1.ApiKeyAPI.UpdateApiKey:input_type -> admiral.api.apikey.v1.UpdateApiKeyRequest
+	9,  // 19: admiral.api.apikey.v1.ApiKeyAPI.RenameApiKey:input_type -> admiral.api.apikey.v1.RenameApiKeyRequest
+	11, // 20: admiral.api.apikey.v1.ApiKeyAPI.RevokeApiKey:input_type -> admiral.api.apikey.v1.RevokeApiKeyRequest
+	2,  // 21: admiral.api.apikey.v1.ApiKeyAPI.CreateApiKey:output_type -> admiral.api.apikey.v1.CreateApiKeyResponse
+	4,  // 22: admiral.api.apikey.v1.ApiKeyAPI.ListApiKeys:output_type -> admiral.api.apikey.v1.ListApiKeysResponse
+	6,  // 23: admiral.api.apikey.v1.ApiKeyAPI.GetApiKey:output_type -> admiral.api.apikey.v1.GetApiKeyResponse
+	8,  // 24: admiral.api.apikey.v1.ApiKeyAPI.UpdateApiKey:output_type -> admiral.api.apikey.v1.UpdateApiKeyResponse
+	10, // 25: admiral.api.apikey.v1.ApiKeyAPI.RenameApiKey:output_type -> admiral.api.apikey.v1.RenameApiKeyResponse
+	12, // 26: admiral.api.apikey.v1.ApiKeyAPI.RevokeApiKey:output_type -> admiral.api.apikey.v1.RevokeApiKeyResponse
+	21, // [21:27] is the sub-list for method output_type
+	15, // [15:21] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_apikey_v1_apikey_proto_init() }
@@ -803,13 +994,14 @@ func file_admiral_api_apikey_v1_apikey_proto_init() {
 	if File_admiral_api_apikey_v1_apikey_proto != nil {
 		return
 	}
+	file_admiral_api_apikey_v1_apikey_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_apikey_v1_apikey_proto_rawDesc), len(file_admiral_api_apikey_v1_apikey_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

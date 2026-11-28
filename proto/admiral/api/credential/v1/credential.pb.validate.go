@@ -741,11 +741,13 @@ func (m *Credential) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Id
-
 	// no validation rules for Name
 
+	// no validation rules for Uid
+
 	// no validation rules for Description
+
+	// no validation rules for Labels
 
 	// no validation rules for Type
 
@@ -778,7 +780,36 @@ func (m *Credential) validate(all bool) error {
 		}
 	}
 
-	// no validation rules for Labels
+	if all {
+		switch v := interface{}(m.GetLastUsedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, CredentialValidationError{
+					field:  "LastUsedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, CredentialValidationError{
+					field:  "LastUsedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetLastUsedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return CredentialValidationError{
+				field:  "LastUsedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for Etag
 
 	if all {
 		switch v := interface{}(m.GetCreatedBy()).(type) {
@@ -867,33 +898,8 @@ func (m *Credential) validate(all bool) error {
 		}
 	}
 
-	if all {
-		switch v := interface{}(m.GetLastUsedAt()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, CredentialValidationError{
-					field:  "LastUsedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, CredentialValidationError{
-					field:  "LastUsedAt",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetLastUsedAt()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return CredentialValidationError{
-				field:  "LastUsedAt",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
+	if m.DisplayName != nil {
+		// no validation rules for DisplayName
 	}
 
 	if len(errors) > 0 {
@@ -995,6 +1001,8 @@ func (m *CreateCredentialRequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for CredentialId
+
 	if all {
 		switch v := interface{}(m.GetCredential()).(type) {
 		case interface{ ValidateAll() error }:
@@ -1023,6 +1031,8 @@ func (m *CreateCredentialRequest) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for RequestId
 
 	if len(errors) > 0 {
 		return CreateCredentialRequestMultiError(errors)
@@ -1257,7 +1267,7 @@ func (m *GetCredentialRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for CredentialId
+	// no validation rules for Name
 
 	if len(errors) > 0 {
 		return GetCredentialRequestMultiError(errors)
@@ -1492,11 +1502,11 @@ func (m *ListCredentialsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Filter
-
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
 
 	if len(errors) > 0 {
 		return ListCredentialsRequestMultiError(errors)
@@ -2007,6 +2017,245 @@ var _ interface {
 	ErrorName() string
 } = UpdateCredentialResponseValidationError{}
 
+// Validate checks the field values on RenameCredentialRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameCredentialRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameCredentialRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameCredentialRequestMultiError, or nil if none found.
+func (m *RenameCredentialRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameCredentialRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for CredentialId
+
+	// no validation rules for Etag
+
+	if len(errors) > 0 {
+		return RenameCredentialRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameCredentialRequestMultiError is an error wrapping multiple validation
+// errors returned by RenameCredentialRequest.ValidateAll() if the designated
+// constraints aren't met.
+type RenameCredentialRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameCredentialRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameCredentialRequestMultiError) AllErrors() []error { return m }
+
+// RenameCredentialRequestValidationError is the validation error returned by
+// RenameCredentialRequest.Validate if the designated constraints aren't met.
+type RenameCredentialRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameCredentialRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameCredentialRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameCredentialRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameCredentialRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameCredentialRequestValidationError) ErrorName() string {
+	return "RenameCredentialRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameCredentialRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameCredentialRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameCredentialRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameCredentialRequestValidationError{}
+
+// Validate checks the field values on RenameCredentialResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameCredentialResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameCredentialResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameCredentialResponseMultiError, or nil if none found.
+func (m *RenameCredentialResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameCredentialResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetCredential()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RenameCredentialResponseValidationError{
+					field:  "Credential",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RenameCredentialResponseValidationError{
+					field:  "Credential",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCredential()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RenameCredentialResponseValidationError{
+				field:  "Credential",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RenameCredentialResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameCredentialResponseMultiError is an error wrapping multiple validation
+// errors returned by RenameCredentialResponse.ValidateAll() if the designated
+// constraints aren't met.
+type RenameCredentialResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameCredentialResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameCredentialResponseMultiError) AllErrors() []error { return m }
+
+// RenameCredentialResponseValidationError is the validation error returned by
+// RenameCredentialResponse.Validate if the designated constraints aren't met.
+type RenameCredentialResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameCredentialResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameCredentialResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameCredentialResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameCredentialResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameCredentialResponseValidationError) ErrorName() string {
+	return "RenameCredentialResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameCredentialResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameCredentialResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameCredentialResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameCredentialResponseValidationError{}
+
 // Validate checks the field values on DeleteCredentialRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -2029,7 +2278,9 @@ func (m *DeleteCredentialRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for CredentialId
+	// no validation rules for Name
+
+	// no validation rules for Etag
 
 	if len(errors) > 0 {
 		return DeleteCredentialRequestMultiError(errors)

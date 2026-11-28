@@ -36,33 +36,33 @@ type Source_Kind int32
 const (
 	Source_KIND_UNSPECIFIED Source_Kind = 0
 	// One git repository. The location is its clone URL.
-	Source_KIND_GIT Source_Kind = 1
+	Source_GIT Source_Kind = 1
 	// One Helm repository served over HTTP. The location is the repository
 	// URL whose index.yaml lists the charts.
-	Source_KIND_HELM_REPO Source_Kind = 2
+	Source_HELM_REPO Source_Kind = 2
 	// One namespace in a container registry. The location is `oci://` plus
 	// the host and namespace; artifacts are the names under it.
-	Source_KIND_OCI_REGISTRY Source_Kind = 3
+	Source_OCI_REGISTRY Source_Kind = 3
 	// One namespace in a Terraform registry. The location is the host and
 	// namespace; artifacts are `name/provider`.
-	Source_KIND_TERRAFORM_REGISTRY Source_Kind = 4
+	Source_TERRAFORM_REGISTRY Source_Kind = 4
 )
 
 // Enum value maps for Source_Kind.
 var (
 	Source_Kind_name = map[int32]string{
 		0: "KIND_UNSPECIFIED",
-		1: "KIND_GIT",
-		2: "KIND_HELM_REPO",
-		3: "KIND_OCI_REGISTRY",
-		4: "KIND_TERRAFORM_REGISTRY",
+		1: "GIT",
+		2: "HELM_REPO",
+		3: "OCI_REGISTRY",
+		4: "TERRAFORM_REGISTRY",
 	}
 	Source_Kind_value = map[string]int32{
-		"KIND_UNSPECIFIED":        0,
-		"KIND_GIT":                1,
-		"KIND_HELM_REPO":          2,
-		"KIND_OCI_REGISTRY":       3,
-		"KIND_TERRAFORM_REGISTRY": 4,
+		"KIND_UNSPECIFIED":   0,
+		"GIT":                1,
+		"HELM_REPO":          2,
+		"OCI_REGISTRY":       3,
+		"TERRAFORM_REGISTRY": 4,
 	}
 )
 
@@ -100,25 +100,25 @@ const (
 	Source_TRIGGER_UNSPECIFIED Source_Trigger = 0
 	// A person imports through the source, choosing a version. Nothing
 	// imports on its own.
-	Source_TRIGGER_REQUEST Source_Trigger = 1
+	Source_REQUEST Source_Trigger = 1
 	// Admiral's GitHub App publishes what the repository's admiral.yaml
 	// declares when a branch or a tag the git settings name is pushed. Each
-	// push is checked as an import is. KIND_GIT through an integration
+	// push is checked as an import is. GIT through a GitHub connection
 	// only.
-	Source_TRIGGER_PUSH Source_Trigger = 2
+	Source_PUSH Source_Trigger = 2
 )
 
 // Enum value maps for Source_Trigger.
 var (
 	Source_Trigger_name = map[int32]string{
 		0: "TRIGGER_UNSPECIFIED",
-		1: "TRIGGER_REQUEST",
-		2: "TRIGGER_PUSH",
+		1: "REQUEST",
+		2: "PUSH",
 	}
 	Source_Trigger_value = map[string]int32{
 		"TRIGGER_UNSPECIFIED": 0,
-		"TRIGGER_REQUEST":     1,
-		"TRIGGER_PUSH":        2,
+		"REQUEST":             1,
+		"PUSH":                2,
 	}
 )
 
@@ -154,25 +154,25 @@ type Source_Status int32
 const (
 	Source_STATUS_UNSPECIFIED Source_Status = 0
 	// The grant reaches the location as far as Admiral knows.
-	Source_STATUS_READY Source_Status = 1
-	// The grant no longer reaches the location: the integration is not
+	Source_READY Source_Status = 1
+	// The grant no longer reaches the location: the connection is not
 	// connected or its installation lost the repository, or the credential
 	// was deleted. `status_reason` says which. The source stays so what
 	// came through it keeps its provenance.
-	Source_STATUS_NEEDS_ATTENTION Source_Status = 2
+	Source_NEEDS_ATTENTION Source_Status = 2
 )
 
 // Enum value maps for Source_Status.
 var (
 	Source_Status_name = map[int32]string{
 		0: "STATUS_UNSPECIFIED",
-		1: "STATUS_READY",
-		2: "STATUS_NEEDS_ATTENTION",
+		1: "READY",
+		2: "NEEDS_ATTENTION",
 	}
 	Source_Status_value = map[string]int32{
-		"STATUS_UNSPECIFIED":     0,
-		"STATUS_READY":           1,
-		"STATUS_NEEDS_ATTENTION": 2,
+		"STATUS_UNSPECIFIED": 0,
+		"READY":              1,
+		"NEEDS_ATTENTION":    2,
 	}
 )
 
@@ -212,26 +212,26 @@ const (
 	GitSourceSettings_PULL_REQUEST_COMMENT_UNSPECIFIED GitSourceSettings_PullRequestComment = 0
 	// Counts per component, with the resources listed only where a plan
 	// failed, destroys or replaces.
-	GitSourceSettings_PULL_REQUEST_COMMENT_SUMMARY GitSourceSettings_PullRequestComment = 1
+	GitSourceSettings_SUMMARY GitSourceSettings_PullRequestComment = 1
 	// Every resource with its action.
-	GitSourceSettings_PULL_REQUEST_COMMENT_FULL GitSourceSettings_PullRequestComment = 2
+	GitSourceSettings_FULL GitSourceSettings_PullRequestComment = 2
 	// No comment; the check run only.
-	GitSourceSettings_PULL_REQUEST_COMMENT_OFF GitSourceSettings_PullRequestComment = 3
+	GitSourceSettings_OFF GitSourceSettings_PullRequestComment = 3
 )
 
 // Enum value maps for GitSourceSettings_PullRequestComment.
 var (
 	GitSourceSettings_PullRequestComment_name = map[int32]string{
 		0: "PULL_REQUEST_COMMENT_UNSPECIFIED",
-		1: "PULL_REQUEST_COMMENT_SUMMARY",
-		2: "PULL_REQUEST_COMMENT_FULL",
-		3: "PULL_REQUEST_COMMENT_OFF",
+		1: "SUMMARY",
+		2: "FULL",
+		3: "OFF",
 	}
 	GitSourceSettings_PullRequestComment_value = map[string]int32{
 		"PULL_REQUEST_COMMENT_UNSPECIFIED": 0,
-		"PULL_REQUEST_COMMENT_SUMMARY":     1,
-		"PULL_REQUEST_COMMENT_FULL":        2,
-		"PULL_REQUEST_COMMENT_OFF":         3,
+		"SUMMARY":                          1,
+		"FULL":                             2,
+		"OFF":                              3,
 	}
 )
 
@@ -268,22 +268,22 @@ type SourceVersion_Kind int32
 const (
 	SourceVersion_KIND_UNSPECIFIED SourceVersion_Kind = 0
 	// An ordered version: a chart version, a registry version, a git tag.
-	SourceVersion_KIND_VERSION SourceVersion_Kind = 1
+	SourceVersion_VERSION SourceVersion_Kind = 1
 	// A moving head. `commit` says where it points now.
-	SourceVersion_KIND_BRANCH SourceVersion_Kind = 2
+	SourceVersion_BRANCH SourceVersion_Kind = 2
 )
 
 // Enum value maps for SourceVersion_Kind.
 var (
 	SourceVersion_Kind_name = map[int32]string{
 		0: "KIND_UNSPECIFIED",
-		1: "KIND_VERSION",
-		2: "KIND_BRANCH",
+		1: "VERSION",
+		2: "BRANCH",
 	}
 	SourceVersion_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED": 0,
-		"KIND_VERSION":     1,
-		"KIND_BRANCH":      2,
+		"VERSION":          1,
+		"BRANCH":           2,
 	}
 )
 
@@ -316,10 +316,15 @@ func (SourceVersion_Kind) EnumDescriptor() ([]byte, []int) {
 
 type Source struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// Unique within the organization. Typed by the administrator who creates the
-	// source, so like a credential's name it starts with a letter.
-	Name        string      `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// The source's name, `sources/{source}`, such as `sources/bitnami`.
+	// Identifies the source on update.
+	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// `src-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the source holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// A label for people, such as "Bitnami charts". Optional; clients show the
+	// id when it is unset.
+	DisplayName *string     `protobuf:"bytes,14,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	Description string      `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	Kind        Source_Kind `protobuf:"varint,5,opt,name=kind,proto3,enum=admiral.api.source.v1.Source_Kind" json:"kind,omitempty"`
 	// The narrowest thing the protocol addresses: one repository, one Helm
@@ -330,20 +335,8 @@ type Source struct {
 	// private location, Admiral fetches the dependency with the grant of the
 	// source whose location covers it, within that source's `allows`, and
 	// with no grant when no source covers it.
-	Location string `protobuf:"bytes,6,opt,name=location,proto3" json:"location,omitempty"`
-	// The standing grant that reaches the location. At most one is set, and none
-	// on a public upstream. A credential reaches any kind. The GitHub
-	// integration, Admiral's App installed on the organization, reaches a git
-	// repository under that installation and is the grant a push source must
-	// have. Setting or changing it needs permission to grant sources, which
-	// organization admins hold.
-	//
-	// Types that are valid to be assigned to Grant:
-	//
-	//	*Source_CredentialId
-	//	*Source_IntegrationId
-	Grant   isSource_Grant `protobuf_oneof:"grant"`
-	Trigger Source_Trigger `protobuf:"varint,9,opt,name=trigger,proto3,enum=admiral.api.source.v1.Source_Trigger" json:"trigger,omitempty"`
+	Location string         `protobuf:"bytes,6,opt,name=location,proto3" json:"location,omitempty"`
+	Trigger  Source_Trigger `protobuf:"varint,9,opt,name=trigger,proto3,enum=admiral.api.source.v1.Source_Trigger" json:"trigger,omitempty"`
 	// What may enter through the source. Each entry is
 	// `<name pattern>[@<semver range>]`: `argo-rollouts`, `modules/*`, `*`,
 	// `argo-rollouts@>=2.39`, `cert-manager@~1.16`. The name is exact or ends
@@ -368,9 +361,24 @@ type Source struct {
 	// The block for `kind`, where the kind has one. Only git has settings, and
 	// only a push source needs them.
 	Settings *SourceSettings `protobuf:"bytes,11,opt,name=settings,proto3" json:"settings,omitempty"`
-	Status   Source_Status   `protobuf:"varint,12,opt,name=status,proto3,enum=admiral.api.source.v1.Source_Status" json:"status,omitempty"`
+	// The standing grant that reaches the location. At most one is set, and none
+	// on a public upstream. A credential reaches any kind. A GitHub
+	// connection, Admiral's App installed on a GitHub account, reaches a git
+	// repository under that installation and is the grant a push source must
+	// have. Setting or changing it needs permission to grant sources, which
+	// organization admins hold.
+	//
+	// Types that are valid to be assigned to Grant:
+	//
+	//	*Source_CredentialId
+	//	*Source_ConnectionId
+	Grant  isSource_Grant `protobuf_oneof:"grant"`
+	Status Source_Status  `protobuf:"varint,12,opt,name=status,proto3,enum=admiral.api.source.v1.Source_Status" json:"status,omitempty"`
 	// Why the status left READY. Empty while ready.
-	StatusReason  string                 `protobuf:"bytes,13,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
+	StatusReason string `protobuf:"bytes,13,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
+	// Changes whenever the source does. Send it back on update, rename or
+	// delete to refuse the change if someone else changed the source first.
+	Etag          string                 `protobuf:"bytes,15,opt,name=etag,proto3" json:"etag,omitempty"`
 	CreatedBy     *v1.ActorRef           `protobuf:"bytes,20,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
@@ -408,16 +416,23 @@ func (*Source) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Source) GetId() string {
+func (x *Source) GetName() string {
 	if x != nil {
-		return x.Id
+		return x.Name
 	}
 	return ""
 }
 
-func (x *Source) GetName() string {
+func (x *Source) GetUid() string {
 	if x != nil {
-		return x.Name
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *Source) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
@@ -443,31 +458,6 @@ func (x *Source) GetLocation() string {
 	return ""
 }
 
-func (x *Source) GetGrant() isSource_Grant {
-	if x != nil {
-		return x.Grant
-	}
-	return nil
-}
-
-func (x *Source) GetCredentialId() string {
-	if x != nil {
-		if x, ok := x.Grant.(*Source_CredentialId); ok {
-			return x.CredentialId
-		}
-	}
-	return ""
-}
-
-func (x *Source) GetIntegrationId() string {
-	if x != nil {
-		if x, ok := x.Grant.(*Source_IntegrationId); ok {
-			return x.IntegrationId
-		}
-	}
-	return ""
-}
-
 func (x *Source) GetTrigger() Source_Trigger {
 	if x != nil {
 		return x.Trigger
@@ -489,6 +479,31 @@ func (x *Source) GetSettings() *SourceSettings {
 	return nil
 }
 
+func (x *Source) GetGrant() isSource_Grant {
+	if x != nil {
+		return x.Grant
+	}
+	return nil
+}
+
+func (x *Source) GetCredentialId() string {
+	if x != nil {
+		if x, ok := x.Grant.(*Source_CredentialId); ok {
+			return x.CredentialId
+		}
+	}
+	return ""
+}
+
+func (x *Source) GetConnectionId() string {
+	if x != nil {
+		if x, ok := x.Grant.(*Source_ConnectionId); ok {
+			return x.ConnectionId
+		}
+	}
+	return ""
+}
+
 func (x *Source) GetStatus() Source_Status {
 	if x != nil {
 		return x.Status
@@ -499,6 +514,13 @@ func (x *Source) GetStatus() Source_Status {
 func (x *Source) GetStatusReason() string {
 	if x != nil {
 		return x.StatusReason
+	}
+	return ""
+}
+
+func (x *Source) GetEtag() string {
+	if x != nil {
+		return x.Etag
 	}
 	return ""
 }
@@ -532,13 +554,13 @@ type Source_CredentialId struct {
 	CredentialId string `protobuf:"bytes,7,opt,name=credential_id,json=credentialId,proto3,oneof"`
 }
 
-type Source_IntegrationId struct {
-	IntegrationId string `protobuf:"bytes,8,opt,name=integration_id,json=integrationId,proto3,oneof"`
+type Source_ConnectionId struct {
+	ConnectionId string `protobuf:"bytes,8,opt,name=connection_id,json=connectionId,proto3,oneof"`
 }
 
 func (*Source_CredentialId) isSource_Grant() {}
 
-func (*Source_IntegrationId) isSource_Grant() {}
+func (*Source_ConnectionId) isSource_Grant() {}
 
 // SourceSettings is what a kind adds, one block per kind that has one.
 type SourceSettings struct {
@@ -841,22 +863,23 @@ func (x *SourceVersion) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// ListSourcesRequest pages through the caller's organization's sources.
 type ListSourcesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL.
+	// Maximum number of sources to return per page. Defaults to 50 when
+	// omitted or 0; must not exceed 100.
+	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Opaque pagination token from a previous response.
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields are `name`,
+	// `display_name`, `kind`, `trigger`, `status`, `connection_id` and
+	// `credential_id`.
 	//
-	// Filterable fields:
-	//   - `name`: filter by source name.
-	//   - `kind`: filter by kind.
-	//   - `trigger`: filter by trigger.
-	//   - `status`: filter by status.
-	//   - `integration_id`: sources reached through one integration.
-	//   - `credential_id`: sources reached through one credential.
+	// Example: `trigger = PUSH AND status = READY`
 	//
-	// Example: `field['trigger'] = 'TRIGGER_PUSH' AND field['status'] = 'STATUS_READY'`
+	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
+	// them by uid in one call.
 	Filter        string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
-	PageSize      int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -891,13 +914,6 @@ func (*ListSourcesRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *ListSourcesRequest) GetFilter() string {
-	if x != nil {
-		return x.Filter
-	}
-	return ""
-}
-
 func (x *ListSourcesRequest) GetPageSize() int32 {
 	if x != nil {
 		return x.PageSize
@@ -912,6 +928,14 @@ func (x *ListSourcesRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListSourcesRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+// ListSourcesResponse contains a page of sources.
 type ListSourcesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Sources       []*Source              `protobuf:"bytes,1,rep,name=sources,proto3" json:"sources,omitempty"`
@@ -964,9 +988,11 @@ func (x *ListSourcesResponse) GetNextPageToken() string {
 	return ""
 }
 
+// GetSourceRequest identifies a source to retrieve.
 type GetSourceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SourceId      string                 `protobuf:"bytes,2,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The source's name, `sources/{source}`, by its id or its uid.
+	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1001,13 +1027,14 @@ func (*GetSourceRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *GetSourceRequest) GetSourceId() string {
+func (x *GetSourceRequest) GetName() string {
 	if x != nil {
-		return x.SourceId
+		return x.Name
 	}
 	return ""
 }
 
+// GetSourceResponse contains the requested source.
 type GetSourceResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Source        *Source                `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
@@ -1052,12 +1079,23 @@ func (x *GetSourceResponse) GetSource() *Source {
 	return nil
 }
 
+// CreateSourceRequest records a source in the caller's organization.
 type CreateSourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source to create: `name`, `kind`, `location`, at most one grant,
-	// `trigger`, `allows`, and `settings` where the kind and trigger need
-	// them.
-	Source        *Source `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	// The new source's id, the last segment of its name. Lowercase letters,
+	// digits and hyphens, starting with a letter and ending with a letter or
+	// digit, 1 to 63 characters. It may not have the shape of a uid (`src-`
+	// and twelve characters).
+	SourceId string `protobuf:"bytes,3,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	// The source to create: `kind`, `location`, at most one grant, `trigger`,
+	// `allows`, and `settings` where the kind and trigger need them.
+	// Output-only fields and `name` are ignored.
+	Source *Source `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	// A UUID the client generates once per create and sends again on every
+	// retry. A repeat within 24 hours returns the first result and creates
+	// nothing. The same id with a different request is refused with
+	// INVALID_ARGUMENT. Without one, every call creates.
+	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1092,6 +1130,13 @@ func (*CreateSourceRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{9}
 }
 
+func (x *CreateSourceRequest) GetSourceId() string {
+	if x != nil {
+		return x.SourceId
+	}
+	return ""
+}
+
 func (x *CreateSourceRequest) GetSource() *Source {
 	if x != nil {
 		return x.Source
@@ -1099,6 +1144,14 @@ func (x *CreateSourceRequest) GetSource() *Source {
 	return nil
 }
 
+func (x *CreateSourceRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// CreateSourceResponse contains the created source.
 type CreateSourceResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Source        *Source                `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
@@ -1143,13 +1196,16 @@ func (x *CreateSourceResponse) GetSource() *Source {
 	return nil
 }
 
+// UpdateSourceRequest contains the source fields to update.
 type UpdateSourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Carries the id and the new values.
+	// The source with updated fields. Its `name` identifies the source, and
+	// only the fields named in `update_mask` are applied. Its `etag`, when
+	// set, must match the source's current one.
 	Source *Source `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
-	// Paths from `description`, `credential_id`, `integration_id`, `trigger`,
-	// `allows`, `settings`. Empty means every updatable field the message
-	// carries.
+	// The fields to update: `display_name`, `description`, `credential_id`,
+	// `connection_id`, `trigger`, `allows` and `settings`. Empty updates every
+	// field the request populates, and `*` replaces them all.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1199,6 +1255,7 @@ func (x *UpdateSourceRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
+// UpdateSourceResponse contains the updated source.
 type UpdateSourceResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Source        *Source                `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
@@ -1243,16 +1300,132 @@ func (x *UpdateSourceResponse) GetSource() *Source {
 	return nil
 }
 
+// RenameSourceRequest gives a source a new id.
+type RenameSourceRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The source's current name, by its id or its uid.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The new id, under the same rules as CreateSource's `source_id`.
+	SourceId string `protobuf:"bytes,2,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	// When set, the rename is refused unless it matches the source's current
+	// etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameSourceRequest) Reset() {
+	*x = RenameSourceRequest{}
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameSourceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameSourceRequest) ProtoMessage() {}
+
+func (x *RenameSourceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameSourceRequest.ProtoReflect.Descriptor instead.
+func (*RenameSourceRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *RenameSourceRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RenameSourceRequest) GetSourceId() string {
+	if x != nil {
+		return x.SourceId
+	}
+	return ""
+}
+
+func (x *RenameSourceRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+// RenameSourceResponse contains the renamed source.
+type RenameSourceResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The source under its new name.
+	Source        *Source `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameSourceResponse) Reset() {
+	*x = RenameSourceResponse{}
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameSourceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameSourceResponse) ProtoMessage() {}
+
+func (x *RenameSourceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameSourceResponse.ProtoReflect.Descriptor instead.
+func (*RenameSourceResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *RenameSourceResponse) GetSource() *Source {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+// DeleteSourceRequest identifies a source to delete.
 type DeleteSourceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SourceId      string                 `protobuf:"bytes,2,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The source's name, by its id or its uid.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// When set, the delete is refused unless it matches the source's current
+	// etag.
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeleteSourceRequest) Reset() {
 	*x = DeleteSourceRequest{}
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[13]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1264,7 +1437,7 @@ func (x *DeleteSourceRequest) String() string {
 func (*DeleteSourceRequest) ProtoMessage() {}
 
 func (x *DeleteSourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[13]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1277,16 +1450,24 @@ func (x *DeleteSourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSourceRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSourceRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{13}
+	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *DeleteSourceRequest) GetSourceId() string {
+func (x *DeleteSourceRequest) GetName() string {
 	if x != nil {
-		return x.SourceId
+		return x.Name
 	}
 	return ""
 }
 
+func (x *DeleteSourceRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+// DeleteSourceResponse is empty on success.
 type DeleteSourceResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -1295,7 +1476,7 @@ type DeleteSourceResponse struct {
 
 func (x *DeleteSourceResponse) Reset() {
 	*x = DeleteSourceResponse{}
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[14]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1307,7 +1488,7 @@ func (x *DeleteSourceResponse) String() string {
 func (*DeleteSourceResponse) ProtoMessage() {}
 
 func (x *DeleteSourceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[14]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1320,21 +1501,23 @@ func (x *DeleteSourceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSourceResponse.ProtoReflect.Descriptor instead.
 func (*DeleteSourceResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{14}
+	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{16}
 }
 
+// ListSourceArtifactsRequest browses what a source offers.
 type ListSourceArtifactsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SourceId      string                 `protobuf:"bytes,2,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
-	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The source to browse, by its id or its uid.
+	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	PageSize      int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListSourceArtifactsRequest) Reset() {
 	*x = ListSourceArtifactsRequest{}
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[15]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1346,7 +1529,7 @@ func (x *ListSourceArtifactsRequest) String() string {
 func (*ListSourceArtifactsRequest) ProtoMessage() {}
 
 func (x *ListSourceArtifactsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[15]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1359,12 +1542,12 @@ func (x *ListSourceArtifactsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSourceArtifactsRequest.ProtoReflect.Descriptor instead.
 func (*ListSourceArtifactsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{15}
+	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{17}
 }
 
-func (x *ListSourceArtifactsRequest) GetSourceId() string {
+func (x *ListSourceArtifactsRequest) GetName() string {
 	if x != nil {
-		return x.SourceId
+		return x.Name
 	}
 	return ""
 }
@@ -1398,7 +1581,7 @@ type ListSourceArtifactsResponse struct {
 
 func (x *ListSourceArtifactsResponse) Reset() {
 	*x = ListSourceArtifactsResponse{}
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[16]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1410,7 +1593,7 @@ func (x *ListSourceArtifactsResponse) String() string {
 func (*ListSourceArtifactsResponse) ProtoMessage() {}
 
 func (x *ListSourceArtifactsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[16]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1423,7 +1606,7 @@ func (x *ListSourceArtifactsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSourceArtifactsResponse.ProtoReflect.Descriptor instead.
 func (*ListSourceArtifactsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{16}
+	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListSourceArtifactsResponse) GetArtifacts() []*SourceArtifact {
@@ -1454,9 +1637,12 @@ func (x *ListSourceArtifactsResponse) GetStaleReason() string {
 	return ""
 }
 
+// ListSourceVersionsRequest discovers the versions of one artifact in a
+// source.
 type ListSourceVersionsRequest struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	SourceId string                 `protobuf:"bytes,2,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The source to read, by its id or its uid.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// The artifact whose versions to list, as `allows` names it: a chart
 	// name, `name/provider`, a name under the namespace, a path in a git
 	// repository. For a git source with no `tag_template`, every artifact's
@@ -1470,7 +1656,7 @@ type ListSourceVersionsRequest struct {
 
 func (x *ListSourceVersionsRequest) Reset() {
 	*x = ListSourceVersionsRequest{}
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[17]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1482,7 +1668,7 @@ func (x *ListSourceVersionsRequest) String() string {
 func (*ListSourceVersionsRequest) ProtoMessage() {}
 
 func (x *ListSourceVersionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[17]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1495,12 +1681,12 @@ func (x *ListSourceVersionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSourceVersionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSourceVersionsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{17}
+	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *ListSourceVersionsRequest) GetSourceId() string {
+func (x *ListSourceVersionsRequest) GetName() string {
 	if x != nil {
-		return x.SourceId
+		return x.Name
 	}
 	return ""
 }
@@ -1542,7 +1728,7 @@ type ListSourceVersionsResponse struct {
 
 func (x *ListSourceVersionsResponse) Reset() {
 	*x = ListSourceVersionsResponse{}
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[18]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1554,7 +1740,7 @@ func (x *ListSourceVersionsResponse) String() string {
 func (*ListSourceVersionsResponse) ProtoMessage() {}
 
 func (x *ListSourceVersionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_source_v1_source_proto_msgTypes[18]
+	mi := &file_admiral_api_source_v1_source_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1567,7 +1753,7 @@ func (x *ListSourceVersionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSourceVersionsResponse.ProtoReflect.Descriptor instead.
 func (*ListSourceVersionsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{18}
+	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListSourceVersionsResponse) GetVersions() []*SourceVersion {
@@ -1602,89 +1788,100 @@ var File_admiral_api_source_v1_source_proto protoreflect.FileDescriptor
 
 const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\n" +
-	"\"admiral/api/source/v1/source.proto\x12\x15admiral.api.source.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8e\x10\n" +
-	"\x06Source\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\x02id\x12@\n" +
-	"\x04name\x18\x03 \x01(\tB,\xbaH)r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12*\n" +
+	"\"admiral/api/source/v1/source.proto\x12\x15admiral.api.source.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xef\x10\n" +
+	"\x06Source\x12J\n" +
+	"\x04name\x18\x03 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\x03uid\x120\n" +
+	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x01R\vdisplayName\x88\x01\x01\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12E\n" +
 	"\x04kind\x18\x05 \x01(\x0e2\".admiral.api.source.v1.Source.KindB\r\xe0A\x05\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x12)\n" +
-	"\blocation\x18\x06 \x01(\tB\r\xe0A\x05\xbaH\ar\x05\x10\x01\x18\x80\x04R\blocation\x12>\n" +
-	"\rcredential_id\x18\a \x01(\tB\x17\xbaH\x14r\x122\x10^cred-[0-9a-z]+$H\x00R\fcredentialId\x12?\n" +
-	"\x0eintegration_id\x18\b \x01(\tB\x16\xbaH\x13r\x112\x0f^int-[0-9a-z]+$H\x00R\rintegrationId\x12K\n" +
+	"\blocation\x18\x06 \x01(\tB\r\xe0A\x05\xbaH\ar\x05\x10\x01\x18\x80\x04R\blocation\x12K\n" +
 	"\atrigger\x18\t \x01(\x0e2%.admiral.api.source.v1.Source.TriggerB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\atrigger\x12x\n" +
 	"\x06allows\x18\n" +
 	" \x03(\tB`\xbaH]\x92\x01Z\b\x01\x10@\x18\x01\"RrP\x18\x80\x022K^(\\*|[A-Za-z0-9._-][A-Za-z0-9._/-]*\\*?)(@[A-Za-z0-9._+^~<>=*,| -]{1,128})?$R\x06allows\x12A\n" +
-	"\bsettings\x18\v \x01(\v2%.admiral.api.source.v1.SourceSettingsR\bsettings\x12A\n" +
+	"\bsettings\x18\v \x01(\v2%.admiral.api.source.v1.SourceSettingsR\bsettings\x12>\n" +
+	"\rcredential_id\x18\a \x01(\tB\x17\xbaH\x14r\x122\x10^cred-[0-9a-z]+$H\x00R\fcredentialId\x12=\n" +
+	"\rconnection_id\x18\b \x01(\tB\x16\xbaH\x13r\x112\x0f^int-[0-9a-z]+$H\x00R\fconnectionId\x12A\n" +
 	"\x06status\x18\f \x01(\x0e2$.admiral.api.source.v1.Source.StatusB\x03\xe0A\x03R\x06status\x12(\n" +
-	"\rstatus_reason\x18\r \x01(\tB\x03\xe0A\x03R\fstatusReason\x12?\n" +
+	"\rstatus_reason\x18\r \x01(\tB\x03\xe0A\x03R\fstatusReason\x12\x17\n" +
+	"\x04etag\x18\x0f \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +
 	"\n" +
 	"created_by\x18\x14 \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
 	"\n" +
 	"created_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
 	"\n" +
-	"updated_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\"r\n" +
+	"updated_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\"^\n" +
 	"\x04Kind\x12\x14\n" +
-	"\x10KIND_UNSPECIFIED\x10\x00\x12\f\n" +
-	"\bKIND_GIT\x10\x01\x12\x12\n" +
-	"\x0eKIND_HELM_REPO\x10\x02\x12\x15\n" +
-	"\x11KIND_OCI_REGISTRY\x10\x03\x12\x1b\n" +
-	"\x17KIND_TERRAFORM_REGISTRY\x10\x04\"I\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\a\n" +
+	"\x03GIT\x10\x01\x12\r\n" +
+	"\tHELM_REPO\x10\x02\x12\x10\n" +
+	"\fOCI_REGISTRY\x10\x03\x12\x16\n" +
+	"\x12TERRAFORM_REGISTRY\x10\x04\"9\n" +
 	"\aTrigger\x12\x17\n" +
-	"\x13TRIGGER_UNSPECIFIED\x10\x00\x12\x13\n" +
-	"\x0fTRIGGER_REQUEST\x10\x01\x12\x10\n" +
-	"\fTRIGGER_PUSH\x10\x02\"N\n" +
+	"\x13TRIGGER_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aREQUEST\x10\x01\x12\b\n" +
+	"\x04PUSH\x10\x02\"@\n" +
 	"\x06Status\x12\x16\n" +
-	"\x12STATUS_UNSPECIFIED\x10\x00\x12\x10\n" +
-	"\fSTATUS_READY\x10\x01\x12\x1a\n" +
-	"\x16STATUS_NEEDS_ATTENTION\x10\x02:\x93\x06\xbaH\x8f\x06\x1a\x94\x01\n" +
-	"\x14source.grant_present\x12Ba source carries at most one grant, a credential or an integration\x1a8!(this.credential_id != '' && this.integration_id != '')\x1a\x88\x01\n" +
-	"\x1dsource.push_needs_integration\x127a push source is reached through the GitHub integration\x1a.this.trigger != 2 || this.integration_id != ''\x1aq\n" +
-	"\x19source.integration_is_git\x12'an integration reaches a git repository\x1a+this.integration_id == '' || this.kind == 1\x1a\x83\x01\n" +
+	"\x12STATUS_UNSPECIFIED\x10\x00\x12\t\n" +
+	"\x05READY\x10\x01\x12\x13\n" +
+	"\x0fNEEDS_ATTENTION\x10\x02:\xc0\x06\xeaA6\n" +
+	"\x11admiral.io/Source\x12\x10sources/{source}*\asources2\x06source\xbaH\x83\x06\x1a\x91\x01\n" +
+	"\x14source.grant_present\x12@a source carries at most one grant, a credential or a connection\x1a7!(this.credential_id != '' && this.connection_id != '')\x1a\x83\x01\n" +
+	"\x1csource.push_needs_connection\x124a push source is reached through a GitHub connection\x1a-this.trigger != 2 || this.connection_id != ''\x1am\n" +
+	"\x18source.connection_is_git\x12%a connection reaches a git repository\x1a*this.connection_id == '' || this.kind == 1\x1a\x83\x01\n" +
 	"\x1asource.settings_match_kind\x12#git settings belong to a git source\x1a@!has(this.settings) || !has(this.settings.git) || this.kind == 1\x1a\xf1\x01\n" +
 	"\x1asource.push_names_branches\x12=a push source names the branches or tags whose pushes publish\x1a\x93\x01this.trigger != 2 || (has(this.settings) && has(this.settings.git) && (this.settings.git.branches.size() > 0 || this.settings.git.tags.size() > 0))B\a\n" +
-	"\x05grantJ\x04\b\x02\x10\x03R\ttenant_id\"V\n" +
+	"\x05grantB\x0f\n" +
+	"\r_display_nameJ\x04\b\x02\x10\x03R\ttenant_id\"V\n" +
 	"\x0eSourceSettings\x12<\n" +
 	"\x03git\x18\x01 \x01(\v2(.admiral.api.source.v1.GitSourceSettingsH\x00R\x03gitB\x06\n" +
-	"\x04kind\"\x8d\x04\n" +
+	"\x04kind\"\xcd\x03\n" +
 	"\x11GitSourceSettings\x12W\n" +
 	"\bbranches\x18\x01 \x03(\tB;\xbaH8\x92\x015\x10 \x18\x01\"/r-\x18\x80\x022(^(\\*|[A-Za-z0-9._-][A-Za-z0-9._/-]*\\*?)$R\bbranches\x12O\n" +
 	"\x04tags\x18\x03 \x03(\tB;\xbaH8\x92\x015\x10 \x18\x01\"/r-\x18\x80\x022(^(\\*|[A-Za-z0-9._-][A-Za-z0-9._/-]*\\*?)$R\x04tags\x129\n" +
 	"\ftag_template\x18\x04 \x01(\tB\x16\xbaH\x13\xd8\x01\x01r\x0e\x18\x80\x02J\t{version}R\vtagTemplate\x12w\n" +
-	"\x14pull_request_comment\x18\x02 \x01(\x0e2;.admiral.api.source.v1.GitSourceSettings.PullRequestCommentB\b\xbaH\x05\x82\x01\x02\x10\x01R\x12pullRequestComment\"\x99\x01\n" +
+	"\x14pull_request_comment\x18\x02 \x01(\x0e2;.admiral.api.source.v1.GitSourceSettings.PullRequestCommentB\b\xbaH\x05\x82\x01\x02\x10\x01R\x12pullRequestComment\"Z\n" +
 	"\x12PullRequestComment\x12$\n" +
-	" PULL_REQUEST_COMMENT_UNSPECIFIED\x10\x00\x12 \n" +
-	"\x1cPULL_REQUEST_COMMENT_SUMMARY\x10\x01\x12\x1d\n" +
-	"\x19PULL_REQUEST_COMMENT_FULL\x10\x02\x12\x1c\n" +
-	"\x18PULL_REQUEST_COMMENT_OFF\x10\x03\"m\n" +
+	" PULL_REQUEST_COMMENT_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aSUMMARY\x10\x01\x12\b\n" +
+	"\x04FULL\x10\x02\x12\a\n" +
+	"\x03OFF\x10\x03\"m\n" +
 	"\x0eSourceArtifact\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12%\n" +
-	"\x0elatest_version\x18\x03 \x01(\tR\rlatestVersion\"\xf6\x01\n" +
+	"\x0elatest_version\x18\x03 \x01(\tR\rlatestVersion\"\xec\x01\n" +
 	"\rSourceVersion\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12=\n" +
 	"\x04kind\x18\x02 \x01(\x0e2).admiral.api.source.v1.SourceVersion.KindR\x04kind\x12\x16\n" +
 	"\x06commit\x18\x03 \x01(\tR\x06commit\x129\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"?\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"5\n" +
 	"\x04Kind\x12\x14\n" +
-	"\x10KIND_UNSPECIFIED\x10\x00\x12\x10\n" +
-	"\fKIND_VERSION\x10\x01\x12\x0f\n" +
-	"\vKIND_BRANCH\x10\x02\"\x8e\x01\n" +
-	"\x12ListSourcesRequest\x12 \n" +
-	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aVERSION\x10\x01\x12\n" +
+	"\n" +
+	"\x06BRANCH\x10\x02\"\x8e\x01\n" +
+	"\x12ListSourcesRequest\x12&\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageTokenJ\x04\b\x01\x10\x02R\ttenant_id\"v\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filterJ\x04\b\x01\x10\x02R\ttenant_id\"v\n" +
 	"\x13ListSourcesResponse\x127\n" +
 	"\asources\x18\x01 \x03(\v2\x1d.admiral.api.source.v1.SourceR\asources\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"[\n" +
-	"\x10GetSourceRequest\x126\n" +
-	"\tsource_id\x18\x02 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^src-[0-9a-z]+$R\bsourceIdJ\x04\b\x01\x10\x02R\ttenant_id\"J\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x82\x01\n" +
+	"\x10GetSourceRequest\x12]\n" +
+	"\x04name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04nameJ\x04\b\x01\x10\x02R\ttenant_id\"J\n" +
 	"\x11GetSourceResponse\x125\n" +
-	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"h\n" +
-	"\x13CreateSourceRequest\x12@\n" +
-	"\x06source\x18\x02 \x01(\v2\x1d.admiral.api.source.v1.SourceB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x06sourceJ\x04\b\x01\x10\x02R\ttenant_id\"M\n" +
+	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xbe\x03\n" +
+	"\x13CreateSourceRequest\x12\xb6\x01\n" +
+	"\tsource_id\x18\x03 \x01(\tB\x98\x01\xe0A\x02\xbaH\x91\x01\xba\x01e\n" +
+	"\x11source_id.not_uid\x12+a source id may not have the shape of a uid\x1a#!this.matches('^src-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\bsourceId\x12@\n" +
+	"\x06source\x18\x02 \x01(\v2\x1d.admiral.api.source.v1.SourceB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x06source\x12\x9a\x01\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestIdJ\x04\b\x01\x10\x02R\ttenant_id\"M\n" +
 	"\x14CreateSourceResponse\x125\n" +
 	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xa5\x01\n" +
 	"\x13UpdateSourceRequest\x12@\n" +
@@ -1692,12 +1889,23 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02R\ttenant_id\"M\n" +
 	"\x14UpdateSourceResponse\x125\n" +
-	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"^\n" +
-	"\x13DeleteSourceRequest\x126\n" +
-	"\tsource_id\x18\x02 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^src-[0-9a-z]+$R\bsourceIdJ\x04\b\x01\x10\x02R\ttenant_id\"\x16\n" +
-	"\x14DeleteSourceResponse\"\xad\x01\n" +
-	"\x1aListSourceArtifactsRequest\x126\n" +
-	"\tsource_id\x18\x02 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^src-[0-9a-z]+$R\bsourceId\x12'\n" +
+	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xc1\x02\n" +
+	"\x13RenameSourceRequest\x12]\n" +
+	"\x04name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xb6\x01\n" +
+	"\tsource_id\x18\x02 \x01(\tB\x98\x01\xe0A\x02\xbaH\x91\x01\xba\x01e\n" +
+	"\x11source_id.not_uid\x12+a source id may not have the shape of a uid\x1a#!this.matches('^src-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\bsourceId\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\"M\n" +
+	"\x14RenameSourceResponse\x125\n" +
+	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\x99\x01\n" +
+	"\x13DeleteSourceRequest\x12]\n" +
+	"\x04name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etagJ\x04\b\x01\x10\x02R\ttenant_id\"\x16\n" +
+	"\x14DeleteSourceResponse\"\xd4\x01\n" +
+	"\x1aListSourceArtifactsRequest\x12]\n" +
+	"\x04name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12'\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xc8\x01(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -1706,9 +1914,10 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\tartifacts\x18\x01 \x03(\v2%.admiral.api.source.v1.SourceArtifactR\tartifacts\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12=\n" +
 	"\frefreshed_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\vrefreshedAt\x12!\n" +
-	"\fstale_reason\x18\x04 \x01(\tR\vstaleReason\"\xd2\x01\n" +
-	"\x19ListSourceVersionsRequest\x126\n" +
-	"\tsource_id\x18\x02 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^src-[0-9a-z]+$R\bsourceId\x12$\n" +
+	"\fstale_reason\x18\x04 \x01(\tR\vstaleReason\"\xf9\x01\n" +
+	"\x19ListSourceVersionsRequest\x12]\n" +
+	"\x04name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12$\n" +
 	"\bartifact\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\bartifact\x12'\n" +
 	"\tpage_size\x18\x04 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xc8\x01(\x00R\bpageSize\x12\x1d\n" +
@@ -1718,30 +1927,32 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\bversions\x18\x01 \x03(\v2$.admiral.api.source.v1.SourceVersionR\bversions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12=\n" +
 	"\frefreshed_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\vrefreshedAt\x12!\n" +
-	"\fstale_reason\x18\x04 \x01(\tR\vstaleReason2\xdc\n" +
-	"\n" +
+	"\fstale_reason\x18\x04 \x01(\tR\vstaleReason2\x9f\f\n" +
 	"\tSourceAPI\x12\xa4\x01\n" +
 	"\vListSources\x12).admiral.api.source.v1.ListSourcesRequest\x1a*.admiral.api.source.v1.ListSourcesResponse\">\xbaG\x17\n" +
 	"\aSources\x12\fList sources\xa2\x97$\r\n" +
-	"\vsource:read\x82\xd3\xe4\x93\x02\r\x12\v/v1/sources\x12\xaa\x01\n" +
-	"\tGetSource\x12'.admiral.api.source.v1.GetSourceRequest\x1a(.admiral.api.source.v1.GetSourceResponse\"J\xbaG\x17\n" +
+	"\vsource:read\x82\xd3\xe4\x93\x02\r\x12\v/v1/sources\x12\xa7\x01\n" +
+	"\tGetSource\x12'.admiral.api.source.v1.GetSourceRequest\x1a(.admiral.api.source.v1.GetSourceResponse\"G\xbaG\x17\n" +
 	"\aSources\x12\fGet a source\xa2\x97$\r\n" +
-	"\vsource:read\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/sources/{source_id}\x12\xae\x01\n" +
-	"\fCreateSource\x12*.admiral.api.source.v1.CreateSourceRequest\x1a+.admiral.api.source.v1.CreateSourceResponse\"E\xbaG\x1a\n" +
+	"\vsource:read\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/{name=sources/*}\x12\xb3\x01\n" +
+	"\fCreateSource\x12*.admiral.api.source.v1.CreateSourceRequest\x1a+.admiral.api.source.v1.CreateSourceResponse\"J\xbaG\x1a\n" +
 	"\aSources\x12\x0fCreate a source\xa2\x97$\x0e\n" +
-	"\fsource:write\x82\xd3\xe4\x93\x02\x10:\x01*\"\v/v1/sources\x12\xba\x01\n" +
-	"\fUpdateSource\x12*.admiral.api.source.v1.UpdateSourceRequest\x1a+.admiral.api.source.v1.UpdateSourceResponse\"Q\xbaG\x1a\n" +
+	"\fsource:write\x82\xd3\xe4\x93\x02\x15:\x06source\"\v/v1/sources\x12\xc3\x01\n" +
+	"\fUpdateSource\x12*.admiral.api.source.v1.UpdateSourceRequest\x1a+.admiral.api.source.v1.UpdateSourceResponse\"Z\xbaG\x1a\n" +
 	"\aSources\x12\x0fUpdate a source\xa2\x97$\x0e\n" +
-	"\fsource:write\x82\xd3\xe4\x93\x02\x1c:\x01*2\x17/v1/sources/{source.id}\x12\xb7\x01\n" +
-	"\fDeleteSource\x12*.admiral.api.source.v1.DeleteSourceRequest\x1a+.admiral.api.source.v1.DeleteSourceResponse\"N\xbaG\x1a\n" +
+	"\fsource:write\x82\xd3\xe4\x93\x02%:\x06source2\x1b/v1/{source.name=sources/*}\x12\xbe\x01\n" +
+	"\fRenameSource\x12*.admiral.api.source.v1.RenameSourceRequest\x1a+.admiral.api.source.v1.RenameSourceResponse\"U\xbaG\x1a\n" +
+	"\aSources\x12\x0fRename a source\xa2\x97$\x0e\n" +
+	"\fsource:write\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/{name=sources/*}/rename\x12\xb4\x01\n" +
+	"\fDeleteSource\x12*.admiral.api.source.v1.DeleteSourceRequest\x1a+.admiral.api.source.v1.DeleteSourceResponse\"K\xbaG\x1a\n" +
 	"\aSources\x12\x0fDelete a source\xa2\x97$\x0e\n" +
-	"\fsource:write\x82\xd3\xe4\x93\x02\x19*\x17/v1/sources/{source_id}\x12\xe1\x01\n" +
-	"\x13ListSourceArtifacts\x121.admiral.api.source.v1.ListSourceArtifactsRequest\x1a2.admiral.api.source.v1.ListSourceArtifactsResponse\"c\xbaG&\n" +
+	"\fsource:write\x82\xd3\xe4\x93\x02\x16*\x14/v1/{name=sources/*}\x12\xde\x01\n" +
+	"\x13ListSourceArtifacts\x121.admiral.api.source.v1.ListSourceArtifactsRequest\x1a2.admiral.api.source.v1.ListSourceArtifactsResponse\"`\xbaG&\n" +
 	"\aSources\x12\x1bBrowse what a source offers\xa2\x97$\r\n" +
-	"\vsource:read\x82\xd3\xe4\x93\x02#\x12!/v1/sources/{source_id}/artifacts\x12\xee\x01\n" +
-	"\x12ListSourceVersions\x120.admiral.api.source.v1.ListSourceVersionsRequest\x1a1.admiral.api.source.v1.ListSourceVersionsResponse\"s\xbaG7\n" +
+	"\vsource:read\x82\xd3\xe4\x93\x02 \x12\x1e/v1/{name=sources/*}/artifacts\x12\xeb\x01\n" +
+	"\x12ListSourceVersions\x120.admiral.api.source.v1.ListSourceVersionsRequest\x1a1.admiral.api.source.v1.ListSourceVersionsResponse\"p\xbaG7\n" +
 	"\aSources\x12,Discover versions of an artifact in a source\xa2\x97$\r\n" +
-	"\vsource:read\x82\xd3\xe4\x93\x02\"\x12 /v1/sources/{source_id}/versionsB\xd7\x01\n" +
+	"\vsource:read\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/{name=sources/*}/versionsB\xd7\x01\n" +
 	"\x19com.admiral.api.source.v1B\vSourceProtoP\x01Z6go.admiral.io/sdk/proto/admiral/api/source/v1;sourcev1\xa2\x02\x03AAS\xaa\x02\x15Admiral.Api.Source.V1\xca\x02\x15Admiral\\Api\\Source\\V1\xe2\x02!Admiral\\Api\\Source\\V1\\GPBMetadata\xea\x02\x18Admiral::Api::Source::V1b\x06proto3"
 
 var (
@@ -1757,7 +1968,7 @@ func file_admiral_api_source_v1_source_proto_rawDescGZIP() []byte {
 }
 
 var file_admiral_api_source_v1_source_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_admiral_api_source_v1_source_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_admiral_api_source_v1_source_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_admiral_api_source_v1_source_proto_goTypes = []any{
 	(Source_Kind)(0),                          // 0: admiral.api.source.v1.Source.Kind
 	(Source_Trigger)(0),                       // 1: admiral.api.source.v1.Source.Trigger
@@ -1777,58 +1988,63 @@ var file_admiral_api_source_v1_source_proto_goTypes = []any{
 	(*CreateSourceResponse)(nil),              // 15: admiral.api.source.v1.CreateSourceResponse
 	(*UpdateSourceRequest)(nil),               // 16: admiral.api.source.v1.UpdateSourceRequest
 	(*UpdateSourceResponse)(nil),              // 17: admiral.api.source.v1.UpdateSourceResponse
-	(*DeleteSourceRequest)(nil),               // 18: admiral.api.source.v1.DeleteSourceRequest
-	(*DeleteSourceResponse)(nil),              // 19: admiral.api.source.v1.DeleteSourceResponse
-	(*ListSourceArtifactsRequest)(nil),        // 20: admiral.api.source.v1.ListSourceArtifactsRequest
-	(*ListSourceArtifactsResponse)(nil),       // 21: admiral.api.source.v1.ListSourceArtifactsResponse
-	(*ListSourceVersionsRequest)(nil),         // 22: admiral.api.source.v1.ListSourceVersionsRequest
-	(*ListSourceVersionsResponse)(nil),        // 23: admiral.api.source.v1.ListSourceVersionsResponse
-	(*v1.ActorRef)(nil),                       // 24: admiral.common.v1.ActorRef
-	(*timestamppb.Timestamp)(nil),             // 25: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),             // 26: google.protobuf.FieldMask
+	(*RenameSourceRequest)(nil),               // 18: admiral.api.source.v1.RenameSourceRequest
+	(*RenameSourceResponse)(nil),              // 19: admiral.api.source.v1.RenameSourceResponse
+	(*DeleteSourceRequest)(nil),               // 20: admiral.api.source.v1.DeleteSourceRequest
+	(*DeleteSourceResponse)(nil),              // 21: admiral.api.source.v1.DeleteSourceResponse
+	(*ListSourceArtifactsRequest)(nil),        // 22: admiral.api.source.v1.ListSourceArtifactsRequest
+	(*ListSourceArtifactsResponse)(nil),       // 23: admiral.api.source.v1.ListSourceArtifactsResponse
+	(*ListSourceVersionsRequest)(nil),         // 24: admiral.api.source.v1.ListSourceVersionsRequest
+	(*ListSourceVersionsResponse)(nil),        // 25: admiral.api.source.v1.ListSourceVersionsResponse
+	(*v1.ActorRef)(nil),                       // 26: admiral.common.v1.ActorRef
+	(*timestamppb.Timestamp)(nil),             // 27: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),             // 28: google.protobuf.FieldMask
 }
 var file_admiral_api_source_v1_source_proto_depIdxs = []int32{
 	0,  // 0: admiral.api.source.v1.Source.kind:type_name -> admiral.api.source.v1.Source.Kind
 	1,  // 1: admiral.api.source.v1.Source.trigger:type_name -> admiral.api.source.v1.Source.Trigger
 	6,  // 2: admiral.api.source.v1.Source.settings:type_name -> admiral.api.source.v1.SourceSettings
 	2,  // 3: admiral.api.source.v1.Source.status:type_name -> admiral.api.source.v1.Source.Status
-	24, // 4: admiral.api.source.v1.Source.created_by:type_name -> admiral.common.v1.ActorRef
-	25, // 5: admiral.api.source.v1.Source.created_at:type_name -> google.protobuf.Timestamp
-	25, // 6: admiral.api.source.v1.Source.updated_at:type_name -> google.protobuf.Timestamp
+	26, // 4: admiral.api.source.v1.Source.created_by:type_name -> admiral.common.v1.ActorRef
+	27, // 5: admiral.api.source.v1.Source.created_at:type_name -> google.protobuf.Timestamp
+	27, // 6: admiral.api.source.v1.Source.updated_at:type_name -> google.protobuf.Timestamp
 	7,  // 7: admiral.api.source.v1.SourceSettings.git:type_name -> admiral.api.source.v1.GitSourceSettings
 	3,  // 8: admiral.api.source.v1.GitSourceSettings.pull_request_comment:type_name -> admiral.api.source.v1.GitSourceSettings.PullRequestComment
 	4,  // 9: admiral.api.source.v1.SourceVersion.kind:type_name -> admiral.api.source.v1.SourceVersion.Kind
-	25, // 10: admiral.api.source.v1.SourceVersion.created_at:type_name -> google.protobuf.Timestamp
+	27, // 10: admiral.api.source.v1.SourceVersion.created_at:type_name -> google.protobuf.Timestamp
 	5,  // 11: admiral.api.source.v1.ListSourcesResponse.sources:type_name -> admiral.api.source.v1.Source
 	5,  // 12: admiral.api.source.v1.GetSourceResponse.source:type_name -> admiral.api.source.v1.Source
 	5,  // 13: admiral.api.source.v1.CreateSourceRequest.source:type_name -> admiral.api.source.v1.Source
 	5,  // 14: admiral.api.source.v1.CreateSourceResponse.source:type_name -> admiral.api.source.v1.Source
 	5,  // 15: admiral.api.source.v1.UpdateSourceRequest.source:type_name -> admiral.api.source.v1.Source
-	26, // 16: admiral.api.source.v1.UpdateSourceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	28, // 16: admiral.api.source.v1.UpdateSourceRequest.update_mask:type_name -> google.protobuf.FieldMask
 	5,  // 17: admiral.api.source.v1.UpdateSourceResponse.source:type_name -> admiral.api.source.v1.Source
-	8,  // 18: admiral.api.source.v1.ListSourceArtifactsResponse.artifacts:type_name -> admiral.api.source.v1.SourceArtifact
-	25, // 19: admiral.api.source.v1.ListSourceArtifactsResponse.refreshed_at:type_name -> google.protobuf.Timestamp
-	9,  // 20: admiral.api.source.v1.ListSourceVersionsResponse.versions:type_name -> admiral.api.source.v1.SourceVersion
-	25, // 21: admiral.api.source.v1.ListSourceVersionsResponse.refreshed_at:type_name -> google.protobuf.Timestamp
-	10, // 22: admiral.api.source.v1.SourceAPI.ListSources:input_type -> admiral.api.source.v1.ListSourcesRequest
-	12, // 23: admiral.api.source.v1.SourceAPI.GetSource:input_type -> admiral.api.source.v1.GetSourceRequest
-	14, // 24: admiral.api.source.v1.SourceAPI.CreateSource:input_type -> admiral.api.source.v1.CreateSourceRequest
-	16, // 25: admiral.api.source.v1.SourceAPI.UpdateSource:input_type -> admiral.api.source.v1.UpdateSourceRequest
-	18, // 26: admiral.api.source.v1.SourceAPI.DeleteSource:input_type -> admiral.api.source.v1.DeleteSourceRequest
-	20, // 27: admiral.api.source.v1.SourceAPI.ListSourceArtifacts:input_type -> admiral.api.source.v1.ListSourceArtifactsRequest
-	22, // 28: admiral.api.source.v1.SourceAPI.ListSourceVersions:input_type -> admiral.api.source.v1.ListSourceVersionsRequest
-	11, // 29: admiral.api.source.v1.SourceAPI.ListSources:output_type -> admiral.api.source.v1.ListSourcesResponse
-	13, // 30: admiral.api.source.v1.SourceAPI.GetSource:output_type -> admiral.api.source.v1.GetSourceResponse
-	15, // 31: admiral.api.source.v1.SourceAPI.CreateSource:output_type -> admiral.api.source.v1.CreateSourceResponse
-	17, // 32: admiral.api.source.v1.SourceAPI.UpdateSource:output_type -> admiral.api.source.v1.UpdateSourceResponse
-	19, // 33: admiral.api.source.v1.SourceAPI.DeleteSource:output_type -> admiral.api.source.v1.DeleteSourceResponse
-	21, // 34: admiral.api.source.v1.SourceAPI.ListSourceArtifacts:output_type -> admiral.api.source.v1.ListSourceArtifactsResponse
-	23, // 35: admiral.api.source.v1.SourceAPI.ListSourceVersions:output_type -> admiral.api.source.v1.ListSourceVersionsResponse
-	29, // [29:36] is the sub-list for method output_type
-	22, // [22:29] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	5,  // 18: admiral.api.source.v1.RenameSourceResponse.source:type_name -> admiral.api.source.v1.Source
+	8,  // 19: admiral.api.source.v1.ListSourceArtifactsResponse.artifacts:type_name -> admiral.api.source.v1.SourceArtifact
+	27, // 20: admiral.api.source.v1.ListSourceArtifactsResponse.refreshed_at:type_name -> google.protobuf.Timestamp
+	9,  // 21: admiral.api.source.v1.ListSourceVersionsResponse.versions:type_name -> admiral.api.source.v1.SourceVersion
+	27, // 22: admiral.api.source.v1.ListSourceVersionsResponse.refreshed_at:type_name -> google.protobuf.Timestamp
+	10, // 23: admiral.api.source.v1.SourceAPI.ListSources:input_type -> admiral.api.source.v1.ListSourcesRequest
+	12, // 24: admiral.api.source.v1.SourceAPI.GetSource:input_type -> admiral.api.source.v1.GetSourceRequest
+	14, // 25: admiral.api.source.v1.SourceAPI.CreateSource:input_type -> admiral.api.source.v1.CreateSourceRequest
+	16, // 26: admiral.api.source.v1.SourceAPI.UpdateSource:input_type -> admiral.api.source.v1.UpdateSourceRequest
+	18, // 27: admiral.api.source.v1.SourceAPI.RenameSource:input_type -> admiral.api.source.v1.RenameSourceRequest
+	20, // 28: admiral.api.source.v1.SourceAPI.DeleteSource:input_type -> admiral.api.source.v1.DeleteSourceRequest
+	22, // 29: admiral.api.source.v1.SourceAPI.ListSourceArtifacts:input_type -> admiral.api.source.v1.ListSourceArtifactsRequest
+	24, // 30: admiral.api.source.v1.SourceAPI.ListSourceVersions:input_type -> admiral.api.source.v1.ListSourceVersionsRequest
+	11, // 31: admiral.api.source.v1.SourceAPI.ListSources:output_type -> admiral.api.source.v1.ListSourcesResponse
+	13, // 32: admiral.api.source.v1.SourceAPI.GetSource:output_type -> admiral.api.source.v1.GetSourceResponse
+	15, // 33: admiral.api.source.v1.SourceAPI.CreateSource:output_type -> admiral.api.source.v1.CreateSourceResponse
+	17, // 34: admiral.api.source.v1.SourceAPI.UpdateSource:output_type -> admiral.api.source.v1.UpdateSourceResponse
+	19, // 35: admiral.api.source.v1.SourceAPI.RenameSource:output_type -> admiral.api.source.v1.RenameSourceResponse
+	21, // 36: admiral.api.source.v1.SourceAPI.DeleteSource:output_type -> admiral.api.source.v1.DeleteSourceResponse
+	23, // 37: admiral.api.source.v1.SourceAPI.ListSourceArtifacts:output_type -> admiral.api.source.v1.ListSourceArtifactsResponse
+	25, // 38: admiral.api.source.v1.SourceAPI.ListSourceVersions:output_type -> admiral.api.source.v1.ListSourceVersionsResponse
+	31, // [31:39] is the sub-list for method output_type
+	23, // [23:31] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_source_v1_source_proto_init() }
@@ -1838,7 +2054,7 @@ func file_admiral_api_source_v1_source_proto_init() {
 	}
 	file_admiral_api_source_v1_source_proto_msgTypes[0].OneofWrappers = []any{
 		(*Source_CredentialId)(nil),
-		(*Source_IntegrationId)(nil),
+		(*Source_ConnectionId)(nil),
 	}
 	file_admiral_api_source_v1_source_proto_msgTypes[1].OneofWrappers = []any{
 		(*SourceSettings_Git)(nil),
@@ -1849,7 +2065,7 @@ func file_admiral_api_source_v1_source_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_source_v1_source_proto_rawDesc), len(file_admiral_api_source_v1_source_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   19,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -44,65 +44,84 @@ const (
 // remove values, remove it; each request cuts one immutable revision.
 // Nothing here plans or applies.
 //
-// A change set is addressed by its id, `cs-` and twelve base36 characters.
+// A change set's name is
+// `projects/{project}/environments/{environment}/changesets/{changeset}`.
+// Admiral picks the last segment, the change set's `uid`: `cs-` and twelve
+// base36 characters. A client that has only the uid reads the change set as
+// `projects/-/environments/-/changesets/cs-01jg7m3k2x9q`.
 //
 // Values are JSON text in `*_json` fields, so an integer above 2^53 keeps
 // every digit. A map whose only key is `$ref` is a reference to another
 // component's output (`{"$ref": "users-db.connection_name"}`); a real value
 // of that shape is written with `$$ref`.
 type ChangeSetAPIClient interface {
-	// CreateChangeSet opens a change set against an environment. Edits given here
-	// cut revision 1 in the same request; with none, it has no revision
-	// until its first edit.
+	// CreateChangeSet opens a change set against an environment. Admiral picks
+	// its id. Edits given here cut revision 1 in the same request; with none,
+	// it has no revision until its first edit. The whole request is the REST
+	// body, because `edits` describe the act, not the change set.
+	//
+	//   - NOT_FOUND when no environment has the name in `parent`.
+	//   - FAILED_PRECONDITION and ALREADY_EXISTS for an edit, as EditChangeSet
+	//     says.
 	//
 	// Scope: `changeset:write`
 	CreateChangeSet(ctx context.Context, in *CreateChangeSetRequest, opts ...grpc.CallOption) (*CreateChangeSetResponse, error)
 	// UpdateChangeSet changes a change set's title and description. It cuts no
 	// revision and dismisses no approval: it describes the proposal, it is not
-	// part of it. FAILED_PRECONDITION when the change set is not open.
+	// part of it.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - FAILED_PRECONDITION when the change set is not open.
+	//   - ABORTED when `etag` is set and the change set changed since it was
+	//     read.
 	//
 	// Scope: `changeset:write`
 	UpdateChangeSet(ctx context.Context, in *UpdateChangeSetRequest, opts ...grpc.CallOption) (*UpdateChangeSetResponse, error)
 	// EditChangeSet applies the edits in order and cuts exactly one revision.
-	//
-	// FAILED_PRECONDITION when `if_revision` is not the head (the message names
-	// the head), when the change set is not open or its apply is running or
-	// holding the environment, when a version is revoked (the message
-	// carries the recorded reason), and when a component would land on no
-	// agent assignment that may run it and serves its providers (the message
-	// names an agent that would, and its owner). ALREADY_EXISTS when a component name is
-	// live or held by another open change set (the message names which). A
-	// contract violation is accepted: it is stored on the revision and
+	// A contract violation is accepted: it is stored on the revision and
 	// returned.
+	//
+	//   - FAILED_PRECONDITION when `if_revision` is not the head (the message
+	//     names the head), when the change set is not open or its apply is
+	//     running or holding the environment, when a version is revoked (the
+	//     message carries the recorded reason), and when a component would
+	//     land on no agent assignment that may run it and serves its providers
+	//     (the message names an agent that would, and its owner).
+	//   - ALREADY_EXISTS when a component name is live or held by another open
+	//     change set (the message names which).
 	//
 	// Scope: `changeset:write`
 	EditChangeSet(ctx context.Context, in *EditChangeSetRequest, opts ...grpc.CallOption) (*EditChangeSetResponse, error)
 	// RebaseChangeSet re-applies the change set onto its environment as it is
-	// now and cuts one revision with cause CAUSE_REBASE. A change set falls behind
+	// now and cuts one revision with cause REBASE. A change set falls behind
 	// whenever its environment moves, and cannot apply until it is rebased.
 	//
 	// Every conflict needs a resolution, and resolving any dismisses every
 	// approval. Without one, an approval carries to the new revision's run when
 	// its plan does the same thing to every resource, as ApproveRun says.
 	//
-	// FAILED_PRECONDITION when it is not behind, when `if_revision` is not the
-	// head, when the change set is not open or its apply is running, and when a
-	// conflict has no resolution or a resolution matches no conflict (the
-	// message names each).
+	//   - FAILED_PRECONDITION when it is not behind, when `if_revision` is not
+	//     the head, when the change set is not open or its apply is running,
+	//     and when a conflict has no resolution or a resolution matches no
+	//     conflict (the message names each).
 	//
 	// Scope: `changeset:write`
 	RebaseChangeSet(ctx context.Context, in *RebaseChangeSetRequest, opts ...grpc.CallOption) (*RebaseChangeSetResponse, error)
 	// GetChangeSet returns a change set and its head revision with entries.
 	//
+	//   - NOT_FOUND when no change set has that name.
+	//
 	// Scope: `changeset:read`
 	GetChangeSet(ctx context.Context, in *GetChangeSetRequest, opts ...grpc.CallOption) (*GetChangeSetResponse, error)
-	// ListChangeSets pages through one environment's change sets, newest
-	// first.
+	// ListChangeSets pages through an environment's change sets, newest first.
+	// A parent of `projects/-/environments/-` reads across every environment.
 	//
 	// Scope: `changeset:read`
 	ListChangeSets(ctx context.Context, in *ListChangeSetsRequest, opts ...grpc.CallOption) (*ListChangeSetsResponse, error)
 	// DiscardChangeSet closes an open change set and releases the component
-	// names it reserved. FAILED_PRECONDITION when it is not open.
+	// names it reserved.
+	//
+	//   - FAILED_PRECONDITION when it is not open.
 	//
 	// Scope: `changeset:write`
 	DiscardChangeSet(ctx context.Context, in *DiscardChangeSetRequest, opts ...grpc.CallOption) (*DiscardChangeSetResponse, error)
@@ -111,6 +130,8 @@ type ChangeSetAPIClient interface {
 	// `if_revision`. By default only the values set on it, which is what review
 	// and diff show; with `effective`, the whole tree the component will
 	// receive, each value labelled with where it came from.
+	//
+	//   - NOT_FOUND when the change set has no such component.
 	//
 	// Scope: `changeset:read`
 	GetComponentValues(ctx context.Context, in *GetComponentValuesRequest, opts ...grpc.CallOption) (*GetComponentValuesResponse, error)
@@ -122,6 +143,8 @@ type ChangeSetAPIClient interface {
 	DiffChangeSet(ctx context.Context, in *DiffChangeSetRequest, opts ...grpc.CallOption) (*DiffChangeSetResponse, error)
 	// GetRevision returns one revision with its entries and ops.
 	//
+	//   - NOT_FOUND when the change set has no such revision.
+	//
 	// Scope: `changeset:read`
 	GetRevision(ctx context.Context, in *GetRevisionRequest, opts ...grpc.CallOption) (*GetRevisionResponse, error)
 	// ListRevisions pages through a change set's revisions, oldest first,
@@ -130,8 +153,9 @@ type ChangeSetAPIClient interface {
 	// Scope: `changeset:read`
 	ListRevisions(ctx context.Context, in *ListRevisionsRequest, opts ...grpc.CallOption) (*ListRevisionsResponse, error)
 	// GetPrepare returns the prepare of one revision: its status, findings,
-	// error and artifact digest. NOT_FOUND when that revision was never
-	// prepared.
+	// error and artifact digest.
+	//
+	//   - NOT_FOUND when that revision was never prepared.
 	//
 	// Scope: `changeset:read`
 	GetPrepare(ctx context.Context, in *GetPrepareRequest, opts ...grpc.CallOption) (*GetPrepareResponse, error)
@@ -139,8 +163,9 @@ type ChangeSetAPIClient interface {
 	// component marks sensitive replaced by `sha256:` and the first twelve hex
 	// characters of its digest, so a change stays visible and the value does
 	// not: a Kubernetes Secret's `data` and `stringData`, and a Terraform
-	// variable declared `sensitive`. FAILED_PRECONDITION when the revision is
-	// not prepared.
+	// variable declared `sensitive`.
+	//
+	//   - FAILED_PRECONDITION when the revision is not prepared.
 	//
 	// Scope: `changeset:read`
 	GetArtifact(ctx context.Context, in *GetArtifactRequest, opts ...grpc.CallOption) (*GetArtifactResponse, error)
@@ -317,65 +342,84 @@ func (c *changeSetAPIClient) RevertChangeSet(ctx context.Context, in *RevertChan
 // remove values, remove it; each request cuts one immutable revision.
 // Nothing here plans or applies.
 //
-// A change set is addressed by its id, `cs-` and twelve base36 characters.
+// A change set's name is
+// `projects/{project}/environments/{environment}/changesets/{changeset}`.
+// Admiral picks the last segment, the change set's `uid`: `cs-` and twelve
+// base36 characters. A client that has only the uid reads the change set as
+// `projects/-/environments/-/changesets/cs-01jg7m3k2x9q`.
 //
 // Values are JSON text in `*_json` fields, so an integer above 2^53 keeps
 // every digit. A map whose only key is `$ref` is a reference to another
 // component's output (`{"$ref": "users-db.connection_name"}`); a real value
 // of that shape is written with `$$ref`.
 type ChangeSetAPIServer interface {
-	// CreateChangeSet opens a change set against an environment. Edits given here
-	// cut revision 1 in the same request; with none, it has no revision
-	// until its first edit.
+	// CreateChangeSet opens a change set against an environment. Admiral picks
+	// its id. Edits given here cut revision 1 in the same request; with none,
+	// it has no revision until its first edit. The whole request is the REST
+	// body, because `edits` describe the act, not the change set.
+	//
+	//   - NOT_FOUND when no environment has the name in `parent`.
+	//   - FAILED_PRECONDITION and ALREADY_EXISTS for an edit, as EditChangeSet
+	//     says.
 	//
 	// Scope: `changeset:write`
 	CreateChangeSet(context.Context, *CreateChangeSetRequest) (*CreateChangeSetResponse, error)
 	// UpdateChangeSet changes a change set's title and description. It cuts no
 	// revision and dismisses no approval: it describes the proposal, it is not
-	// part of it. FAILED_PRECONDITION when the change set is not open.
+	// part of it.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - FAILED_PRECONDITION when the change set is not open.
+	//   - ABORTED when `etag` is set and the change set changed since it was
+	//     read.
 	//
 	// Scope: `changeset:write`
 	UpdateChangeSet(context.Context, *UpdateChangeSetRequest) (*UpdateChangeSetResponse, error)
 	// EditChangeSet applies the edits in order and cuts exactly one revision.
-	//
-	// FAILED_PRECONDITION when `if_revision` is not the head (the message names
-	// the head), when the change set is not open or its apply is running or
-	// holding the environment, when a version is revoked (the message
-	// carries the recorded reason), and when a component would land on no
-	// agent assignment that may run it and serves its providers (the message
-	// names an agent that would, and its owner). ALREADY_EXISTS when a component name is
-	// live or held by another open change set (the message names which). A
-	// contract violation is accepted: it is stored on the revision and
+	// A contract violation is accepted: it is stored on the revision and
 	// returned.
+	//
+	//   - FAILED_PRECONDITION when `if_revision` is not the head (the message
+	//     names the head), when the change set is not open or its apply is
+	//     running or holding the environment, when a version is revoked (the
+	//     message carries the recorded reason), and when a component would
+	//     land on no agent assignment that may run it and serves its providers
+	//     (the message names an agent that would, and its owner).
+	//   - ALREADY_EXISTS when a component name is live or held by another open
+	//     change set (the message names which).
 	//
 	// Scope: `changeset:write`
 	EditChangeSet(context.Context, *EditChangeSetRequest) (*EditChangeSetResponse, error)
 	// RebaseChangeSet re-applies the change set onto its environment as it is
-	// now and cuts one revision with cause CAUSE_REBASE. A change set falls behind
+	// now and cuts one revision with cause REBASE. A change set falls behind
 	// whenever its environment moves, and cannot apply until it is rebased.
 	//
 	// Every conflict needs a resolution, and resolving any dismisses every
 	// approval. Without one, an approval carries to the new revision's run when
 	// its plan does the same thing to every resource, as ApproveRun says.
 	//
-	// FAILED_PRECONDITION when it is not behind, when `if_revision` is not the
-	// head, when the change set is not open or its apply is running, and when a
-	// conflict has no resolution or a resolution matches no conflict (the
-	// message names each).
+	//   - FAILED_PRECONDITION when it is not behind, when `if_revision` is not
+	//     the head, when the change set is not open or its apply is running,
+	//     and when a conflict has no resolution or a resolution matches no
+	//     conflict (the message names each).
 	//
 	// Scope: `changeset:write`
 	RebaseChangeSet(context.Context, *RebaseChangeSetRequest) (*RebaseChangeSetResponse, error)
 	// GetChangeSet returns a change set and its head revision with entries.
 	//
+	//   - NOT_FOUND when no change set has that name.
+	//
 	// Scope: `changeset:read`
 	GetChangeSet(context.Context, *GetChangeSetRequest) (*GetChangeSetResponse, error)
-	// ListChangeSets pages through one environment's change sets, newest
-	// first.
+	// ListChangeSets pages through an environment's change sets, newest first.
+	// A parent of `projects/-/environments/-` reads across every environment.
 	//
 	// Scope: `changeset:read`
 	ListChangeSets(context.Context, *ListChangeSetsRequest) (*ListChangeSetsResponse, error)
 	// DiscardChangeSet closes an open change set and releases the component
-	// names it reserved. FAILED_PRECONDITION when it is not open.
+	// names it reserved.
+	//
+	//   - FAILED_PRECONDITION when it is not open.
 	//
 	// Scope: `changeset:write`
 	DiscardChangeSet(context.Context, *DiscardChangeSetRequest) (*DiscardChangeSetResponse, error)
@@ -384,6 +428,8 @@ type ChangeSetAPIServer interface {
 	// `if_revision`. By default only the values set on it, which is what review
 	// and diff show; with `effective`, the whole tree the component will
 	// receive, each value labelled with where it came from.
+	//
+	//   - NOT_FOUND when the change set has no such component.
 	//
 	// Scope: `changeset:read`
 	GetComponentValues(context.Context, *GetComponentValuesRequest) (*GetComponentValuesResponse, error)
@@ -395,6 +441,8 @@ type ChangeSetAPIServer interface {
 	DiffChangeSet(context.Context, *DiffChangeSetRequest) (*DiffChangeSetResponse, error)
 	// GetRevision returns one revision with its entries and ops.
 	//
+	//   - NOT_FOUND when the change set has no such revision.
+	//
 	// Scope: `changeset:read`
 	GetRevision(context.Context, *GetRevisionRequest) (*GetRevisionResponse, error)
 	// ListRevisions pages through a change set's revisions, oldest first,
@@ -403,8 +451,9 @@ type ChangeSetAPIServer interface {
 	// Scope: `changeset:read`
 	ListRevisions(context.Context, *ListRevisionsRequest) (*ListRevisionsResponse, error)
 	// GetPrepare returns the prepare of one revision: its status, findings,
-	// error and artifact digest. NOT_FOUND when that revision was never
-	// prepared.
+	// error and artifact digest.
+	//
+	//   - NOT_FOUND when that revision was never prepared.
 	//
 	// Scope: `changeset:read`
 	GetPrepare(context.Context, *GetPrepareRequest) (*GetPrepareResponse, error)
@@ -412,8 +461,9 @@ type ChangeSetAPIServer interface {
 	// component marks sensitive replaced by `sha256:` and the first twelve hex
 	// characters of its digest, so a change stays visible and the value does
 	// not: a Kubernetes Secret's `data` and `stringData`, and a Terraform
-	// variable declared `sensitive`. FAILED_PRECONDITION when the revision is
-	// not prepared.
+	// variable declared `sensitive`.
+	//
+	//   - FAILED_PRECONDITION when the revision is not prepared.
 	//
 	// Scope: `changeset:read`
 	GetArtifact(context.Context, *GetArtifactRequest) (*GetArtifactResponse, error)

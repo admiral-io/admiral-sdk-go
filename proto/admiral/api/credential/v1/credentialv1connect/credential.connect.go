@@ -36,6 +36,9 @@ const (
 	// CredentialAPIUpdateCredentialProcedure is the procedure name of the CredentialAPI's
 	// UpdateCredential RPC.
 	CredentialAPIUpdateCredentialProcedure = "/admiral.api.credential.v1.CredentialAPI/UpdateCredential"
+	// CredentialAPIRenameCredentialProcedure is the procedure name of the CredentialAPI's
+	// RenameCredential RPC.
+	CredentialAPIRenameCredentialProcedure = "/admiral.api.credential.v1.CredentialAPI/RenameCredential"
 	// CredentialAPIDeleteCredentialProcedure is the procedure name of the CredentialAPI's
 	// DeleteCredential RPC.
 	CredentialAPIDeleteCredentialProcedure = "/admiral.api.credential.v1.CredentialAPI/DeleteCredential"
@@ -70,6 +73,13 @@ var (
 			Procedure:  CredentialAPIUpdateCredentialProcedure,
 		}
 	})
+	credentialAPIRenameCredentialSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_credential_v1_credential_proto.Services().ByName("CredentialAPI").Methods().ByName("RenameCredential"),
+			Procedure:  CredentialAPIRenameCredentialProcedure,
+		}
+	})
 	credentialAPIDeleteCredentialSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -81,42 +91,64 @@ var (
 
 // CredentialAPIClient is a client for the admiral.api.credential.v1.CredentialAPI service.
 type CredentialAPIClient interface {
-	// CreateCredential registers a credential within the caller's organization.
+	// CreateCredential registers a credential in the caller's organization,
+	// with the id given in `credential_id`. The `type` and the populated
+	// `auth_config` variant must agree.
 	//
-	// The `type` and the populated `auth_config` variant must agree.
-	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ALREADY_EXISTS when the organization already has a credential with
+	//     that id.
 	//
 	// Scope: `credential:write`
 	CreateCredential(context.Context, *v1.CreateCredentialRequest) (*v1.CreateCredentialResponse, error)
-	// GetCredential retrieves a credential's metadata by id. The secret is
+	// GetCredential returns a credential's metadata by name. The secret is
 	// never included.
+	//
+	//   - NOT_FOUND when no credential has that name.
 	//
 	// Scope: `credential:read`
 	GetCredential(context.Context, *v1.GetCredentialRequest) (*v1.GetCredentialResponse, error)
-	// ListCredentials pages through the caller's organization's credentials.
-	// Secrets are never included.
+	// ListCredentials pages through the caller's organization's credentials,
+	// ordered by id. Secrets are never included.
 	//
 	// Scope: `credential:read`
 	ListCredentials(context.Context, *v1.ListCredentialsRequest) (*v1.ListCredentialsResponse, error)
-	// UpdateCredential changes a credential's description, labels, allowed
-	// hosts, or secret. The name and type are immutable. A new secret
-	// replaces the old one whole; a rotation is an update with `auth_config`
-	// in the mask.
+	// UpdateCredential changes the fields named in `update_mask`: a
+	// credential's display name, description, labels, allowed hosts, or
+	// secret. The type is immutable, and the id changes with
+	// RenameCredential. A new secret replaces the old one whole; a rotation is
+	// an update with `auth_config` in the mask.
 	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
 	//
 	// Scope: `credential:write`
 	UpdateCredential(context.Context, *v1.UpdateCredentialRequest) (*v1.UpdateCredentialResponse, error)
+	// RenameCredential gives a credential a new id. Its `uid`, its secret and
+	// the sources that hold it stay the same. Afterwards the old name is not
+	// found, and a new credential may take the old id.
+	//
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ALREADY_EXISTS when another credential has the new id.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
+	//
+	// Scope: `credential:write`
+	RenameCredential(context.Context, *v1.RenameCredentialRequest) (*v1.RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's id and name as history. A source that held it moves to
+	// credential's uid and id as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
 	//
 	// Scope: `credential:write`
 	DeleteCredential(context.Context, *v1.DeleteCredentialRequest) (*v1.DeleteCredentialResponse, error)
@@ -130,42 +162,64 @@ func NewCredentialAPIClient(client *connect.Client) CredentialAPIClient {
 
 // CredentialAPIHandler is an implementation of the admiral.api.credential.v1.CredentialAPI service.
 type CredentialAPIHandler interface {
-	// CreateCredential registers a credential within the caller's organization.
+	// CreateCredential registers a credential in the caller's organization,
+	// with the id given in `credential_id`. The `type` and the populated
+	// `auth_config` variant must agree.
 	//
-	// The `type` and the populated `auth_config` variant must agree.
-	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ALREADY_EXISTS when the organization already has a credential with
+	//     that id.
 	//
 	// Scope: `credential:write`
 	CreateCredential(context.Context, *v1.CreateCredentialRequest) (*v1.CreateCredentialResponse, error)
-	// GetCredential retrieves a credential's metadata by id. The secret is
+	// GetCredential returns a credential's metadata by name. The secret is
 	// never included.
+	//
+	//   - NOT_FOUND when no credential has that name.
 	//
 	// Scope: `credential:read`
 	GetCredential(context.Context, *v1.GetCredentialRequest) (*v1.GetCredentialResponse, error)
-	// ListCredentials pages through the caller's organization's credentials.
-	// Secrets are never included.
+	// ListCredentials pages through the caller's organization's credentials,
+	// ordered by id. Secrets are never included.
 	//
 	// Scope: `credential:read`
 	ListCredentials(context.Context, *v1.ListCredentialsRequest) (*v1.ListCredentialsResponse, error)
-	// UpdateCredential changes a credential's description, labels, allowed
-	// hosts, or secret. The name and type are immutable. A new secret
-	// replaces the old one whole; a rotation is an update with `auth_config`
-	// in the mask.
+	// UpdateCredential changes the fields named in `update_mask`: a
+	// credential's display name, description, labels, allowed hosts, or
+	// secret. The type is immutable, and the id changes with
+	// RenameCredential. A new secret replaces the old one whole; a rotation is
+	// an update with `auth_config` in the mask.
 	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
 	//
 	// Scope: `credential:write`
 	UpdateCredential(context.Context, *v1.UpdateCredentialRequest) (*v1.UpdateCredentialResponse, error)
+	// RenameCredential gives a credential a new id. Its `uid`, its secret and
+	// the sources that hold it stay the same. Afterwards the old name is not
+	// found, and a new credential may take the old id.
+	//
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ALREADY_EXISTS when another credential has the new id.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
+	//
+	// Scope: `credential:write`
+	RenameCredential(context.Context, *v1.RenameCredentialRequest) (*v1.RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's id and name as history. A source that held it moves to
+	// credential's uid and id as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
-	// Needs permission to manage credentials, which organization admins hold by
-	// default; PERMISSION_DENIED otherwise.
+	//   - PERMISSION_DENIED without permission to manage credentials, which
+	//     organization admins hold by default.
+	//   - ABORTED when `etag` is set and the credential changed since it was
+	//     read.
 	//
 	// Scope: `credential:write`
 	DeleteCredential(context.Context, *v1.DeleteCredentialRequest) (*v1.DeleteCredentialResponse, error)
@@ -180,6 +234,7 @@ func RegisterCredentialAPIHandler(server *connect.Server, svc CredentialAPIHandl
 		connect.Method{Spec: credentialAPIGetCredentialSpec(), Handler: adapter.getCredential},
 		connect.Method{Spec: credentialAPIListCredentialsSpec(), Handler: adapter.listCredentials},
 		connect.Method{Spec: credentialAPIUpdateCredentialSpec(), Handler: adapter.updateCredential},
+		connect.Method{Spec: credentialAPIRenameCredentialSpec(), Handler: adapter.renameCredential},
 		connect.Method{Spec: credentialAPIDeleteCredentialSpec(), Handler: adapter.deleteCredential},
 	)
 }
@@ -201,6 +256,10 @@ func (UnimplementedCredentialAPIHandler) ListCredentials(context.Context, *v1.Li
 
 func (UnimplementedCredentialAPIHandler) UpdateCredential(context.Context, *v1.UpdateCredentialRequest) (*v1.UpdateCredentialResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.credential.v1.CredentialAPI.UpdateCredential is not implemented")
+}
+
+func (UnimplementedCredentialAPIHandler) RenameCredential(context.Context, *v1.RenameCredentialRequest) (*v1.RenameCredentialResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.credential.v1.CredentialAPI.RenameCredential is not implemented")
 }
 
 func (UnimplementedCredentialAPIHandler) DeleteCredential(context.Context, *v1.DeleteCredentialRequest) (*v1.DeleteCredentialResponse, error) {
@@ -238,6 +297,14 @@ func (c *credentialAPIClient) ListCredentials(ctx context.Context, req *v1.ListC
 func (c *credentialAPIClient) UpdateCredential(ctx context.Context, req *v1.UpdateCredentialRequest) (*v1.UpdateCredentialResponse, error) {
 	var res v1.UpdateCredentialResponse
 	if err := c.client.CallUnary(ctx, credentialAPIUpdateCredentialSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *credentialAPIClient) RenameCredential(ctx context.Context, req *v1.RenameCredentialRequest) (*v1.RenameCredentialResponse, error) {
+	var res v1.RenameCredentialResponse
+	if err := c.client.CallUnary(ctx, credentialAPIRenameCredentialSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -295,6 +362,18 @@ func (h credentialAPIHandler) updateCredential(ctx context.Context, _ connect.Sp
 		return err
 	}
 	res, err := h.svc.UpdateCredential(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h credentialAPIHandler) renameCredential(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RenameCredentialRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RenameCredential(ctx, &req)
 	if err != nil {
 		return err
 	}

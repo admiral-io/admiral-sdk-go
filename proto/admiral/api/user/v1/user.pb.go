@@ -34,28 +34,27 @@ type UserRole int32
 const (
 	// Default value. Must not be used.
 	UserRole_USER_ROLE_UNSPECIFIED UserRole = 0
-	// Owns the organization. Exactly one per organization; ownership moves by transfer, never
-	// by invitation.
-	UserRole_USER_ROLE_OWNER UserRole = 1
+	// Owns the organization. An organization has exactly one owner.
+	UserRole_OWNER UserRole = 1
 	// Manages members and organization settings.
-	UserRole_USER_ROLE_ADMIN UserRole = 2
+	UserRole_ADMIN UserRole = 2
 	// Ordinary membership.
-	UserRole_USER_ROLE_MEMBER UserRole = 3
+	UserRole_MEMBER UserRole = 3
 )
 
 // Enum value maps for UserRole.
 var (
 	UserRole_name = map[int32]string{
 		0: "USER_ROLE_UNSPECIFIED",
-		1: "USER_ROLE_OWNER",
-		2: "USER_ROLE_ADMIN",
-		3: "USER_ROLE_MEMBER",
+		1: "OWNER",
+		2: "ADMIN",
+		3: "MEMBER",
 	}
 	UserRole_value = map[string]int32{
 		"USER_ROLE_UNSPECIFIED": 0,
-		"USER_ROLE_OWNER":       1,
-		"USER_ROLE_ADMIN":       2,
-		"USER_ROLE_MEMBER":      3,
+		"OWNER":                 1,
+		"ADMIN":                 2,
+		"MEMBER":                3,
 	}
 )
 
@@ -93,22 +92,22 @@ const (
 	// Default value. Must not be used.
 	UserStatus_USER_STATUS_UNSPECIFIED UserStatus = 0
 	// Can sign in and act.
-	UserStatus_USER_STATUS_ACTIVE UserStatus = 1
-	// Suspended by an administrator; cannot sign in until reactivated.
-	UserStatus_USER_STATUS_SUSPENDED UserStatus = 2
+	UserStatus_ACTIVE UserStatus = 1
+	// Suspended: cannot sign in or call the API.
+	UserStatus_SUSPENDED UserStatus = 2
 )
 
 // Enum value maps for UserStatus.
 var (
 	UserStatus_name = map[int32]string{
 		0: "USER_STATUS_UNSPECIFIED",
-		1: "USER_STATUS_ACTIVE",
-		2: "USER_STATUS_SUSPENDED",
+		1: "ACTIVE",
+		2: "SUSPENDED",
 	}
 	UserStatus_value = map[string]int32{
 		"USER_STATUS_UNSPECIFIED": 0,
-		"USER_STATUS_ACTIVE":      1,
-		"USER_STATUS_SUSPENDED":   2,
+		"ACTIVE":                  1,
+		"SUSPENDED":               2,
 	}
 )
 
@@ -142,28 +141,31 @@ func (UserStatus) EnumDescriptor() ([]byte, []int) {
 // User represents a user's profile information.
 type User struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Unique identifier for the user.
-	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// User's email address.
-	Email string `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
-	// Whether the email has been verified by the IdP.
-	EmailVerified bool `protobuf:"varint,3,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
+	// The user's name, `users/{user}`, such as `users/usr-01j9t5b6c3h1`.
+	Name string `protobuf:"bytes,12,opt,name=name,proto3" json:"name,omitempty"`
+	// `usr-` and twelve base36 characters. Never changes and is never reused.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// User's display name for UI purposes.
 	DisplayName *string `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// User's email address.
+	Email string `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
 	// User's given (first) name.
 	GivenName *string `protobuf:"bytes,5,opt,name=given_name,json=givenName,proto3,oneof" json:"given_name,omitempty"`
 	// User's family (last) name.
 	FamilyName *string `protobuf:"bytes,6,opt,name=family_name,json=familyName,proto3,oneof" json:"family_name,omitempty"`
 	// URL to the user's avatar image.
 	AvatarUrl *string `protobuf:"bytes,7,opt,name=avatar_url,json=avatarUrl,proto3,oneof" json:"avatar_url,omitempty"`
-	// When the user was created.
-	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	// When the user was last updated.
-	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Whether the identity provider the user signs in with has verified the
+	// email address.
+	EmailVerified bool `protobuf:"varint,3,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
 	// The user's standing in the organization.
 	Role UserRole `protobuf:"varint,10,opt,name=role,proto3,enum=admiral.api.user.v1.UserRole" json:"role,omitempty"`
 	// Whether the user can currently sign in.
-	Status        UserStatus `protobuf:"varint,11,opt,name=status,proto3,enum=admiral.api.user.v1.UserStatus" json:"status,omitempty"`
+	Status UserStatus `protobuf:"varint,11,opt,name=status,proto3,enum=admiral.api.user.v1.UserStatus" json:"status,omitempty"`
+	// When the user was created.
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// When the user was last updated.
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -198,9 +200,23 @@ func (*User) Descriptor() ([]byte, []int) {
 	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *User) GetId() string {
+func (x *User) GetName() string {
 	if x != nil {
-		return x.Id
+		return x.Name
+	}
+	return ""
+}
+
+func (x *User) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *User) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
@@ -208,20 +224,6 @@ func (x *User) GetId() string {
 func (x *User) GetEmail() string {
 	if x != nil {
 		return x.Email
-	}
-	return ""
-}
-
-func (x *User) GetEmailVerified() bool {
-	if x != nil {
-		return x.EmailVerified
-	}
-	return false
-}
-
-func (x *User) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
 	}
 	return ""
 }
@@ -247,18 +249,11 @@ func (x *User) GetAvatarUrl() string {
 	return ""
 }
 
-func (x *User) GetCreatedAt() *timestamppb.Timestamp {
+func (x *User) GetEmailVerified() bool {
 	if x != nil {
-		return x.CreatedAt
+		return x.EmailVerified
 	}
-	return nil
-}
-
-func (x *User) GetUpdatedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.UpdatedAt
-	}
-	return nil
+	return false
 }
 
 func (x *User) GetRole() UserRole {
@@ -273,6 +268,20 @@ func (x *User) GetStatus() UserStatus {
 		return x.Status
 	}
 	return UserStatus_USER_STATUS_UNSPECIFIED
+}
+
+func (x *User) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *User) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
 }
 
 // GetMeRequest is the request message for GetMe.
@@ -359,11 +368,11 @@ func (x *GetMeResponse) GetUser() *User {
 	return nil
 }
 
-// GetUserRequest identifies a user to retrieve by ID.
+// GetUserRequest identifies a user to retrieve.
 type GetUserRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The unique identifier of the user.
-	UserId        string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// The user's name, `users/{user}`.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -398,9 +407,9 @@ func (*GetUserRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetUserRequest) GetUserId() string {
+func (x *GetUserRequest) GetName() string {
 	if x != nil {
-		return x.UserId
+		return x.Name
 	}
 	return ""
 }
@@ -455,20 +464,19 @@ func (x *GetUserResponse) GetUser() *User {
 // organization is never a parameter: it is the caller's own.
 type ListUsersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL (see the
-	// API documentation for the full operator and predicate reference).
-	//
-	// Filterable fields:
-	//   - `email`: filter by address.
-	//   - `status`: filter by status.
-	//
-	// Example: `field['status'] = 'USER_STATUS_ACTIVE'`
-	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Maximum number of users to return per page. Defaults to 50 when omitted
 	// or 0; must not exceed 100.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields are `email`,
+	// `display_name`, `given_name`, `family_name` and `status`.
+	//
+	// Example: `status = ACTIVE AND email = "alex@example.com"`
+	//
+	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
+	// them by uid in one call.
+	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -503,13 +511,6 @@ func (*ListUsersRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *ListUsersRequest) GetFilter() string {
-	if x != nil {
-		return x.Filter
-	}
-	return ""
-}
-
 func (x *ListUsersRequest) GetPageSize() int32 {
 	if x != nil {
 		return x.PageSize
@@ -520,6 +521,13 @@ func (x *ListUsersRequest) GetPageSize() int32 {
 func (x *ListUsersRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListUsersRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
 	}
 	return ""
 }
@@ -582,60 +590,65 @@ var File_admiral_api_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_admiral_api_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x1eadmiral/api/user/v1/user.proto\x12\x13admiral.api.user.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc1\x04\n" +
-	"\x04User\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^usr-[0-9a-z]+$R\x02id\x12\x14\n" +
-	"\x05email\x18\x02 \x01(\tR\x05email\x12*\n" +
-	"\x0eemail_verified\x18\x03 \x01(\bB\x03\xe0A\x03R\remailVerified\x12&\n" +
-	"\fdisplay_name\x18\x04 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12\"\n" +
+	"\x1eadmiral/api/user/v1/user.proto\x12\x13admiral.api.user.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xac\x05\n" +
+	"\x04User\x126\n" +
+	"\x04name\x18\f \x01(\tB\"\xe0A\b\xbaH\x1c\xd8\x01\x01r\x172\x15^users/usr-[0-9a-z]+$R\x04name\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^usr-[0-9a-z]+$R\x03uid\x12&\n" +
+	"\fdisplay_name\x18\x04 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12\"\n" +
 	"\n" +
 	"given_name\x18\x05 \x01(\tH\x01R\tgivenName\x88\x01\x01\x12$\n" +
 	"\vfamily_name\x18\x06 \x01(\tH\x02R\n" +
 	"familyName\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"avatar_url\x18\a \x01(\tH\x03R\tavatarUrl\x88\x01\x01\x12>\n" +
+	"avatar_url\x18\a \x01(\tH\x03R\tavatarUrl\x88\x01\x01\x12*\n" +
+	"\x0eemail_verified\x18\x03 \x01(\bB\x03\xe0A\x03R\remailVerified\x126\n" +
+	"\x04role\x18\n" +
+	" \x01(\x0e2\x1d.admiral.api.user.v1.UserRoleB\x03\xe0A\x03R\x04role\x12<\n" +
+	"\x06status\x18\v \x01(\x0e2\x1f.admiral.api.user.v1.UserStatusB\x03\xe0A\x03R\x06status\x12>\n" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\x126\n" +
-	"\x04role\x18\n" +
-	" \x01(\x0e2\x1d.admiral.api.user.v1.UserRoleB\x03\xe0A\x03R\x04role\x12<\n" +
-	"\x06status\x18\v \x01(\x0e2\x1f.admiral.api.user.v1.UserStatusB\x03\xe0A\x03R\x06statusB\x0f\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt:/\xeaA,\n" +
+	"\x0fadmiral.io/User\x12\fusers/{user}*\x05users2\x04userB\x0f\n" +
 	"\r_display_nameB\r\n" +
 	"\v_given_nameB\x0e\n" +
 	"\f_family_nameB\r\n" +
 	"\v_avatar_url\"\x0e\n" +
 	"\fGetMeRequest\">\n" +
 	"\rGetMeResponse\x12-\n" +
-	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"D\n" +
-	"\x0eGetUserRequest\x122\n" +
-	"\auser_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^usr-[0-9a-z]+$R\x06userId\"@\n" +
+	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"Y\n" +
+	"\x0eGetUserRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA\x11\n" +
+	"\x0fadmiral.io/User\xbaH\x19r\x172\x15^users/usr-[0-9a-z]+$R\x04name\"@\n" +
 	"\x0fGetUserResponse\x12-\n" +
 	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"{\n" +
-	"\x10ListUsersRequest\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	"\x10ListUsersRequest\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"l\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"l\n" +
 	"\x11ListUsersResponse\x12/\n" +
 	"\x05users\x18\x01 \x03(\v2\x19.admiral.api.user.v1.UserR\x05users\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken*\x82\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken*Z\n" +
 	"\bUserRole\x12\x19\n" +
-	"\x15USER_ROLE_UNSPECIFIED\x10\x00\x12\x13\n" +
-	"\x0fUSER_ROLE_OWNER\x10\x01\x12\x13\n" +
-	"\x0fUSER_ROLE_ADMIN\x10\x02\x12\x14\n" +
-	"\x10USER_ROLE_MEMBER\x10\x03\"\x04\b\x04\x10\x04*\x15USER_ROLE_APP_CREATOR*\\\n" +
+	"\x15USER_ROLE_UNSPECIFIED\x10\x00\x12\t\n" +
+	"\x05OWNER\x10\x01\x12\t\n" +
+	"\x05ADMIN\x10\x02\x12\n" +
+	"\n" +
+	"\x06MEMBER\x10\x03\"\x04\b\x04\x10\x04*\vAPP_CREATOR*D\n" +
 	"\n" +
 	"UserStatus\x12\x1b\n" +
-	"\x17USER_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
-	"\x12USER_STATUS_ACTIVE\x10\x01\x12\x19\n" +
-	"\x15USER_STATUS_SUSPENDED\x10\x022\xf4\x03\n" +
+	"\x17USER_STATUS_UNSPECIFIED\x10\x00\x12\n" +
+	"\n" +
+	"\x06ACTIVE\x10\x01\x12\r\n" +
+	"\tSUSPENDED\x10\x022\xed\x03\n" +
 	"\aUserAPI\x12\x8f\x01\n" +
 	"\x05GetMe\x12!.admiral.api.user.v1.GetMeRequest\x1a\".admiral.api.user.v1.GetMeResponse\"?\xbaG%\n" +
-	"\x04User\x12\x1dRetrieve current user profile\xa2\x97$\x00\x82\xd3\xe4\x93\x02\r\x12\v/v1/user/me\x12\xa0\x01\n" +
-	"\aGetUser\x12#.admiral.api.user.v1.GetUserRequest\x1a$.admiral.api.user.v1.GetUserResponse\"J\xbaG\x1d\n" +
-	"\x04User\x12\x15Retrieve a user by ID\xa2\x97$\v\n" +
-	"\tuser:read\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/users/{user_id}\x12\xb3\x01\n" +
+	"\x04User\x12\x1dRetrieve current user profile\xa2\x97$\x00\x82\xd3\xe4\x93\x02\r\x12\v/v1/user/me\x12\x99\x01\n" +
+	"\aGetUser\x12#.admiral.api.user.v1.GetUserRequest\x1a$.admiral.api.user.v1.GetUserResponse\"C\xbaG\x17\n" +
+	"\x04User\x12\x0fRetrieve a user\xa2\x97$\v\n" +
+	"\tuser:read\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/{name=users/*}\x12\xb3\x01\n" +
 	"\tListUsers\x12%.admiral.api.user.v1.ListUsersRequest\x1a&.admiral.api.user.v1.ListUsersResponse\"W\xbaG4\n" +
 	"\x04User\x12,List the members of the current organization\xa2\x97$\v\n" +
 	"\tuser:read\x82\xd3\xe4\x93\x02\v\x12\t/v1/usersB\xc7\x01\n" +
@@ -668,10 +681,10 @@ var file_admiral_api_user_v1_user_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
 }
 var file_admiral_api_user_v1_user_proto_depIdxs = []int32{
-	9,  // 0: admiral.api.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 1: admiral.api.user.v1.User.updated_at:type_name -> google.protobuf.Timestamp
-	0,  // 2: admiral.api.user.v1.User.role:type_name -> admiral.api.user.v1.UserRole
-	1,  // 3: admiral.api.user.v1.User.status:type_name -> admiral.api.user.v1.UserStatus
+	0,  // 0: admiral.api.user.v1.User.role:type_name -> admiral.api.user.v1.UserRole
+	1,  // 1: admiral.api.user.v1.User.status:type_name -> admiral.api.user.v1.UserStatus
+	9,  // 2: admiral.api.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	9,  // 3: admiral.api.user.v1.User.updated_at:type_name -> google.protobuf.Timestamp
 	2,  // 4: admiral.api.user.v1.GetMeResponse.user:type_name -> admiral.api.user.v1.User
 	2,  // 5: admiral.api.user.v1.GetUserResponse.user:type_name -> admiral.api.user.v1.User
 	2,  // 6: admiral.api.user.v1.ListUsersResponse.users:type_name -> admiral.api.user.v1.User

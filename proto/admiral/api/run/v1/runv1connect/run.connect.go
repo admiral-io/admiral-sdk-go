@@ -103,22 +103,26 @@ var (
 
 // RunAPIClient is a client for the admiral.api.run.v1.RunAPI service.
 type RunAPIClient interface {
-	// CreateRun starts a run. For a change set revision it prepares the
-	// revision if needed, then plans it. For what is desired it checks for
-	// drift or plans a reapply.
+	// CreateRun starts a run in the environment named by `parent`. For a
+	// change set revision it prepares the revision if needed, then plans it.
+	// For what is desired it checks for drift or plans a reapply.
 	//
-	// FAILED_PRECONDITION when the revision is not its change set's head, or
-	// the change set is not open.
+	//   - NOT_FOUND when the environment or the revision does not exist.
+	//   - INVALID_ARGUMENT when the revision belongs to another environment.
+	//   - FAILED_PRECONDITION when the revision is not its change set's head,
+	//     or the change set is not open.
 	//
 	// Scope: `run:write`
 	CreateRun(context.Context, *v1.CreateRunRequest) (*v1.CreateRunResponse, error)
 	// GetRun returns a run: where it is, its plan and apply phases, and its
 	// approvals.
 	//
+	//   - NOT_FOUND when no run has that name.
+	//
 	// Scope: `run:read`
 	GetRun(context.Context, *v1.GetRunRequest) (*v1.GetRunResponse, error)
-	// ListRuns lists runs, newest first. Without a `kind` in the filter it
-	// lists change set runs.
+	// ListRuns lists the runs of an environment, newest first. Without a
+	// `kind` in the filter it lists change set runs.
 	//
 	// Scope: `run:read`
 	ListRuns(context.Context, *v1.ListRunsRequest) (*v1.ListRunsResponse, error)
@@ -130,8 +134,9 @@ type RunAPIClient interface {
 	// resource the same action and the same new value for each attribute the
 	// apply changes.
 	//
-	// FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the run
-	// is not PLANNED.
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
+	//     run is not PLANNED.
 	//
 	// Scope: `run:write`
 	ApproveRun(context.Context, *v1.ApproveRunRequest) (*v1.ApproveRunResponse, error)
@@ -141,9 +146,10 @@ type RunAPIClient interface {
 	// checked by digest, and the engine refuses a saved plan once the state has
 	// moved.
 	//
-	// FAILED_PRECONDITION when the run is not PLANNED, an approval in
-	// `required_approval` is missing, the change set is behind, the environment is held, or the run is a
-	// drift check.
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
+	//     `required_approval` is missing, the change set is behind, the
+	//     environment is held, or the run is a drift check.
 	//
 	// Scope: `run:apply`
 	ApplyRun(context.Context, *v1.ApplyRunRequest) (*v1.ApplyRunResponse, error)
@@ -151,11 +157,18 @@ type RunAPIClient interface {
 	// releases the hold. It is recorded with its reason, and a change set run's
 	// change set becomes APPLIED.
 	//
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION when the run's change set does not hold its
+	//     environment, or the change set is applying again.
+	//
 	// Scope: `run:apply`
 	AcceptRun(context.Context, *v1.AcceptRunRequest) (*v1.AcceptRunResponse, error)
 	// CancelRun stops a run that is preparing, queued, planning or applying.
 	// An apply already changing the environment stops at the next component
 	// and ends PARTIAL.
+	//
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION when the run has finished applying.
 	//
 	// Scope: `run:write`
 	CancelRun(context.Context, *v1.CancelRunRequest) (*v1.CancelRunResponse, error)
@@ -163,8 +176,10 @@ type RunAPIClient interface {
 	// drift and errors. The agent redacts every value the component marks
 	// sensitive before it uploads: a Kubernetes Secret's `data` and
 	// `stringData`, a Terraform value declared `sensitive`. A failed plan's
-	// diff holds its errors, every one it found. FAILED_PRECONDITION until the
-	// plan has finished.
+	// diff holds its errors, every one it found.
+	//
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION until the plan has finished.
 	//
 	// Scope: `run:read`
 	GetRunPlanDiff(context.Context, *v1.GetRunPlanDiffRequest) (*v1.GetRunPlanDiffResponse, error)
@@ -178,22 +193,26 @@ func NewRunAPIClient(client *connect.Client) RunAPIClient {
 
 // RunAPIHandler is an implementation of the admiral.api.run.v1.RunAPI service.
 type RunAPIHandler interface {
-	// CreateRun starts a run. For a change set revision it prepares the
-	// revision if needed, then plans it. For what is desired it checks for
-	// drift or plans a reapply.
+	// CreateRun starts a run in the environment named by `parent`. For a
+	// change set revision it prepares the revision if needed, then plans it.
+	// For what is desired it checks for drift or plans a reapply.
 	//
-	// FAILED_PRECONDITION when the revision is not its change set's head, or
-	// the change set is not open.
+	//   - NOT_FOUND when the environment or the revision does not exist.
+	//   - INVALID_ARGUMENT when the revision belongs to another environment.
+	//   - FAILED_PRECONDITION when the revision is not its change set's head,
+	//     or the change set is not open.
 	//
 	// Scope: `run:write`
 	CreateRun(context.Context, *v1.CreateRunRequest) (*v1.CreateRunResponse, error)
 	// GetRun returns a run: where it is, its plan and apply phases, and its
 	// approvals.
 	//
+	//   - NOT_FOUND when no run has that name.
+	//
 	// Scope: `run:read`
 	GetRun(context.Context, *v1.GetRunRequest) (*v1.GetRunResponse, error)
-	// ListRuns lists runs, newest first. Without a `kind` in the filter it
-	// lists change set runs.
+	// ListRuns lists the runs of an environment, newest first. Without a
+	// `kind` in the filter it lists change set runs.
 	//
 	// Scope: `run:read`
 	ListRuns(context.Context, *v1.ListRunsRequest) (*v1.ListRunsResponse, error)
@@ -205,8 +224,9 @@ type RunAPIHandler interface {
 	// resource the same action and the same new value for each attribute the
 	// apply changes.
 	//
-	// FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the run
-	// is not PLANNED.
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
+	//     run is not PLANNED.
 	//
 	// Scope: `run:write`
 	ApproveRun(context.Context, *v1.ApproveRunRequest) (*v1.ApproveRunResponse, error)
@@ -216,9 +236,10 @@ type RunAPIHandler interface {
 	// checked by digest, and the engine refuses a saved plan once the state has
 	// moved.
 	//
-	// FAILED_PRECONDITION when the run is not PLANNED, an approval in
-	// `required_approval` is missing, the change set is behind, the environment is held, or the run is a
-	// drift check.
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
+	//     `required_approval` is missing, the change set is behind, the
+	//     environment is held, or the run is a drift check.
 	//
 	// Scope: `run:apply`
 	ApplyRun(context.Context, *v1.ApplyRunRequest) (*v1.ApplyRunResponse, error)
@@ -226,11 +247,18 @@ type RunAPIHandler interface {
 	// releases the hold. It is recorded with its reason, and a change set run's
 	// change set becomes APPLIED.
 	//
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION when the run's change set does not hold its
+	//     environment, or the change set is applying again.
+	//
 	// Scope: `run:apply`
 	AcceptRun(context.Context, *v1.AcceptRunRequest) (*v1.AcceptRunResponse, error)
 	// CancelRun stops a run that is preparing, queued, planning or applying.
 	// An apply already changing the environment stops at the next component
 	// and ends PARTIAL.
+	//
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION when the run has finished applying.
 	//
 	// Scope: `run:write`
 	CancelRun(context.Context, *v1.CancelRunRequest) (*v1.CancelRunResponse, error)
@@ -238,8 +266,10 @@ type RunAPIHandler interface {
 	// drift and errors. The agent redacts every value the component marks
 	// sensitive before it uploads: a Kubernetes Secret's `data` and
 	// `stringData`, a Terraform value declared `sensitive`. A failed plan's
-	// diff holds its errors, every one it found. FAILED_PRECONDITION until the
-	// plan has finished.
+	// diff holds its errors, every one it found.
+	//
+	//   - NOT_FOUND when no run has that name.
+	//   - FAILED_PRECONDITION until the plan has finished.
 	//
 	// Scope: `run:read`
 	GetRunPlanDiff(context.Context, *v1.GetRunPlanDiffRequest) (*v1.GetRunPlanDiffResponse, error)

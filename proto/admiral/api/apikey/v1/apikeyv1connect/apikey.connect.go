@@ -32,6 +32,8 @@ const (
 	ApiKeyAPIGetApiKeyProcedure = "/admiral.api.apikey.v1.ApiKeyAPI/GetApiKey"
 	// ApiKeyAPIUpdateApiKeyProcedure is the procedure name of the ApiKeyAPI's UpdateApiKey RPC.
 	ApiKeyAPIUpdateApiKeyProcedure = "/admiral.api.apikey.v1.ApiKeyAPI/UpdateApiKey"
+	// ApiKeyAPIRenameApiKeyProcedure is the procedure name of the ApiKeyAPI's RenameApiKey RPC.
+	ApiKeyAPIRenameApiKeyProcedure = "/admiral.api.apikey.v1.ApiKeyAPI/RenameApiKey"
 	// ApiKeyAPIRevokeApiKeyProcedure is the procedure name of the ApiKeyAPI's RevokeApiKey RPC.
 	ApiKeyAPIRevokeApiKeyProcedure = "/admiral.api.apikey.v1.ApiKeyAPI/RevokeApiKey"
 )
@@ -65,6 +67,13 @@ var (
 			Procedure:  ApiKeyAPIUpdateApiKeyProcedure,
 		}
 	})
+	apiKeyAPIRenameApiKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_apikey_v1_apikey_proto.Services().ByName("ApiKeyAPI").Methods().ByName("RenameApiKey"),
+			Procedure:  ApiKeyAPIRenameApiKeyProcedure,
+		}
+	})
 	apiKeyAPIRevokeApiKeySpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -76,29 +85,56 @@ var (
 
 // ApiKeyAPIClient is a client for the admiral.api.apikey.v1.ApiKeyAPI service.
 type ApiKeyAPIClient interface {
-	// CreateApiKey creates a new API key for the authenticated user.
-	// The response includes the raw secret, which is shown exactly once
-	// and cannot be retrieved again.
+	// CreateApiKey creates an API key for the caller, with the id given in
+	// `api_key_id`. The response includes the raw secret, which is shown
+	// exactly once and cannot be retrieved again.
+	//
+	//   - ALREADY_EXISTS when the caller already has an active, unexpired key
+	//     with that id.
+	//   - PERMISSION_DENIED when `parent` is not the caller.
 	//
 	// Scope: `apikey:write`
 	CreateApiKey(context.Context, *v1.CreateApiKeyRequest) (*v1.CreateApiKeyResponse, error)
-	// ListApiKeys returns a paginated list of the authenticated user's own API
-	// keys. Secrets are never included.
+	// ListApiKeys pages through the caller's own API keys, oldest first.
+	// Secrets are never included.
+	//
+	//   - PERMISSION_DENIED when `parent` is not the caller.
 	//
 	// Scope: `apikey:read`
 	ListApiKeys(context.Context, *v1.ListApiKeysRequest) (*v1.ListApiKeysResponse, error)
-	// GetApiKey retrieves a single API key by ID.
-	// Returns metadata only. The key secret is never included.
+	// GetApiKey returns an API key by name. Returns metadata only. The key
+	// secret is never included.
+	//
+	//   - NOT_FOUND when the caller has no key with that name.
+	//   - PERMISSION_DENIED when the name's user is not the caller.
 	//
 	// Scope: `apikey:read`
 	GetApiKey(context.Context, *v1.GetApiKeyRequest) (*v1.GetApiKeyResponse, error)
-	// UpdateApiKey updates an API key's name or scopes. Only active keys can
-	// be updated. The secret and expiration are fixed at creation.
+	// UpdateApiKey changes the fields named in `update_mask`. Only active keys
+	// can be updated. The secret and expiration are fixed at creation, and a
+	// key's id is changed with RenameApiKey, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - FAILED_PRECONDITION when the key is revoked.
+	//   - ABORTED when `etag` is set and the key changed since it was read.
 	//
 	// Scope: `apikey:write`
 	UpdateApiKey(context.Context, *v1.UpdateApiKeyRequest) (*v1.UpdateApiKeyResponse, error)
+	// RenameApiKey gives an API key a new id. Its `uid`, secret and scopes stay
+	// the same. Afterwards the old name is not found, and a new key may take
+	// the old id.
+	//
+	//   - ALREADY_EXISTS when another of the caller's active, unexpired keys
+	//     has the new id.
+	//   - ABORTED when `etag` is set and the key changed since it was read.
+	//
+	// Scope: `apikey:write`
+	RenameApiKey(context.Context, *v1.RenameApiKeyRequest) (*v1.RenameApiKeyResponse, error)
 	// RevokeApiKey permanently revokes an API key. The key becomes
-	// immediately unusable and cannot be restored.
+	// immediately unusable and cannot be restored. Revoking a revoked key
+	// succeeds and changes nothing.
+	//
+	//   - NOT_FOUND when the caller has no key with that name.
 	//
 	// Scope: `apikey:write`
 	RevokeApiKey(context.Context, *v1.RevokeApiKeyRequest) (*v1.RevokeApiKeyResponse, error)
@@ -112,29 +148,56 @@ func NewApiKeyAPIClient(client *connect.Client) ApiKeyAPIClient {
 
 // ApiKeyAPIHandler is an implementation of the admiral.api.apikey.v1.ApiKeyAPI service.
 type ApiKeyAPIHandler interface {
-	// CreateApiKey creates a new API key for the authenticated user.
-	// The response includes the raw secret, which is shown exactly once
-	// and cannot be retrieved again.
+	// CreateApiKey creates an API key for the caller, with the id given in
+	// `api_key_id`. The response includes the raw secret, which is shown
+	// exactly once and cannot be retrieved again.
+	//
+	//   - ALREADY_EXISTS when the caller already has an active, unexpired key
+	//     with that id.
+	//   - PERMISSION_DENIED when `parent` is not the caller.
 	//
 	// Scope: `apikey:write`
 	CreateApiKey(context.Context, *v1.CreateApiKeyRequest) (*v1.CreateApiKeyResponse, error)
-	// ListApiKeys returns a paginated list of the authenticated user's own API
-	// keys. Secrets are never included.
+	// ListApiKeys pages through the caller's own API keys, oldest first.
+	// Secrets are never included.
+	//
+	//   - PERMISSION_DENIED when `parent` is not the caller.
 	//
 	// Scope: `apikey:read`
 	ListApiKeys(context.Context, *v1.ListApiKeysRequest) (*v1.ListApiKeysResponse, error)
-	// GetApiKey retrieves a single API key by ID.
-	// Returns metadata only. The key secret is never included.
+	// GetApiKey returns an API key by name. Returns metadata only. The key
+	// secret is never included.
+	//
+	//   - NOT_FOUND when the caller has no key with that name.
+	//   - PERMISSION_DENIED when the name's user is not the caller.
 	//
 	// Scope: `apikey:read`
 	GetApiKey(context.Context, *v1.GetApiKeyRequest) (*v1.GetApiKeyResponse, error)
-	// UpdateApiKey updates an API key's name or scopes. Only active keys can
-	// be updated. The secret and expiration are fixed at creation.
+	// UpdateApiKey changes the fields named in `update_mask`. Only active keys
+	// can be updated. The secret and expiration are fixed at creation, and a
+	// key's id is changed with RenameApiKey, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - FAILED_PRECONDITION when the key is revoked.
+	//   - ABORTED when `etag` is set and the key changed since it was read.
 	//
 	// Scope: `apikey:write`
 	UpdateApiKey(context.Context, *v1.UpdateApiKeyRequest) (*v1.UpdateApiKeyResponse, error)
+	// RenameApiKey gives an API key a new id. Its `uid`, secret and scopes stay
+	// the same. Afterwards the old name is not found, and a new key may take
+	// the old id.
+	//
+	//   - ALREADY_EXISTS when another of the caller's active, unexpired keys
+	//     has the new id.
+	//   - ABORTED when `etag` is set and the key changed since it was read.
+	//
+	// Scope: `apikey:write`
+	RenameApiKey(context.Context, *v1.RenameApiKeyRequest) (*v1.RenameApiKeyResponse, error)
 	// RevokeApiKey permanently revokes an API key. The key becomes
-	// immediately unusable and cannot be restored.
+	// immediately unusable and cannot be restored. Revoking a revoked key
+	// succeeds and changes nothing.
+	//
+	//   - NOT_FOUND when the caller has no key with that name.
 	//
 	// Scope: `apikey:write`
 	RevokeApiKey(context.Context, *v1.RevokeApiKeyRequest) (*v1.RevokeApiKeyResponse, error)
@@ -149,6 +212,7 @@ func RegisterApiKeyAPIHandler(server *connect.Server, svc ApiKeyAPIHandler) {
 		connect.Method{Spec: apiKeyAPIListApiKeysSpec(), Handler: adapter.listApiKeys},
 		connect.Method{Spec: apiKeyAPIGetApiKeySpec(), Handler: adapter.getApiKey},
 		connect.Method{Spec: apiKeyAPIUpdateApiKeySpec(), Handler: adapter.updateApiKey},
+		connect.Method{Spec: apiKeyAPIRenameApiKeySpec(), Handler: adapter.renameApiKey},
 		connect.Method{Spec: apiKeyAPIRevokeApiKeySpec(), Handler: adapter.revokeApiKey},
 	)
 }
@@ -170,6 +234,10 @@ func (UnimplementedApiKeyAPIHandler) GetApiKey(context.Context, *v1.GetApiKeyReq
 
 func (UnimplementedApiKeyAPIHandler) UpdateApiKey(context.Context, *v1.UpdateApiKeyRequest) (*v1.UpdateApiKeyResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.apikey.v1.ApiKeyAPI.UpdateApiKey is not implemented")
+}
+
+func (UnimplementedApiKeyAPIHandler) RenameApiKey(context.Context, *v1.RenameApiKeyRequest) (*v1.RenameApiKeyResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.apikey.v1.ApiKeyAPI.RenameApiKey is not implemented")
 }
 
 func (UnimplementedApiKeyAPIHandler) RevokeApiKey(context.Context, *v1.RevokeApiKeyRequest) (*v1.RevokeApiKeyResponse, error) {
@@ -207,6 +275,14 @@ func (c *apiKeyAPIClient) GetApiKey(ctx context.Context, req *v1.GetApiKeyReques
 func (c *apiKeyAPIClient) UpdateApiKey(ctx context.Context, req *v1.UpdateApiKeyRequest) (*v1.UpdateApiKeyResponse, error) {
 	var res v1.UpdateApiKeyResponse
 	if err := c.client.CallUnary(ctx, apiKeyAPIUpdateApiKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *apiKeyAPIClient) RenameApiKey(ctx context.Context, req *v1.RenameApiKeyRequest) (*v1.RenameApiKeyResponse, error) {
+	var res v1.RenameApiKeyResponse
+	if err := c.client.CallUnary(ctx, apiKeyAPIRenameApiKeySpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -264,6 +340,18 @@ func (h apiKeyAPIHandler) updateApiKey(ctx context.Context, _ connect.Spec, stre
 		return err
 	}
 	res, err := h.svc.UpdateApiKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h apiKeyAPIHandler) renameApiKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RenameApiKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RenameApiKey(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -23,6 +23,7 @@ const (
 	ProjectAPI_GetProject_FullMethodName    = "/admiral.api.project.v1.ProjectAPI/GetProject"
 	ProjectAPI_ListProjects_FullMethodName  = "/admiral.api.project.v1.ProjectAPI/ListProjects"
 	ProjectAPI_UpdateProject_FullMethodName = "/admiral.api.project.v1.ProjectAPI/UpdateProject"
+	ProjectAPI_RenameProject_FullMethodName = "/admiral.api.project.v1.ProjectAPI/RenameProject"
 	ProjectAPI_DeleteProject_FullMethodName = "/admiral.api.project.v1.ProjectAPI/DeleteProject"
 )
 
@@ -34,29 +35,60 @@ const (
 //
 // A project is the fundamental unit in Admiral. It groups the
 // environments one system is deployed to, such as dev, staging and prod.
+//
+// A project's name is `projects/{project}`. The segment is the project's id,
+// such as `projects/payments-api`, and its `uid` addresses it too, as
+// `projects/prj-01jd8x4q2m7a`. An id can be renamed with RenameProject.
+// A client that keeps a reference to a project keeps its `uid`, which never
+// changes.
 type ProjectAPIClient interface {
-	// CreateProject creates a new project within the caller's organization.
+	// CreateProject creates a project in the caller's organization, with the
+	// id given in `project_id`.
+	//
+	//   - ALREADY_EXISTS when the organization already has a project with
+	//     that id.
 	//
 	// Scope: `project:write`
 	CreateProject(ctx context.Context, in *CreateProjectRequest, opts ...grpc.CallOption) (*CreateProjectResponse, error)
-	// GetProject retrieves a project by ID.
+	// GetProject returns a project by name.
+	//
+	//   - NOT_FOUND when no project has that name.
 	//
 	// Scope: `project:read`
 	GetProject(ctx context.Context, in *GetProjectRequest, opts ...grpc.CallOption) (*GetProjectResponse, error)
-	// ListProjects returns a paginated list of projects within the
-	// caller's organization.
+	// ListProjects pages through the projects in the caller's organization,
+	// ordered by id.
 	//
 	// Scope: `project:read`
 	ListProjects(ctx context.Context, in *ListProjectsRequest, opts ...grpc.CallOption) (*ListProjectsResponse, error)
-	// UpdateProject updates a project's mutable fields.
-	// Use the `update_mask` to specify which fields to update.
+	// UpdateProject changes the fields named in `update_mask`. A project's id
+	// is changed with RenameProject, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
 	UpdateProject(ctx context.Context, in *UpdateProjectRequest, opts ...grpc.CallOption) (*UpdateProjectResponse, error)
-	// DeleteProject permanently deletes a project. Fails with
-	// FAILED_PRECONDITION while the project has environments: delete them
-	// first, each of which refuses while it manages anything. This action
-	// cannot be undone.
+	// RenameProject gives a project a new id. Its `uid` and everything in it
+	// stay the same. Afterwards the old name is not found, and a new project
+	// may take the old id.
+	//
+	// A Terraform workspace on Admiral's hosted state is named
+	// `<project>_<environment>_<component>`, so a `cloud` block that names the
+	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
+	//
+	//   - ALREADY_EXISTS when another project has the new id.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
+	//
+	// Scope: `project:write`
+	RenameProject(ctx context.Context, in *RenameProjectRequest, opts ...grpc.CallOption) (*RenameProjectResponse, error)
+	// DeleteProject permanently deletes a project. This action cannot be
+	// undone.
+	//
+	//   - FAILED_PRECONDITION while the project has environments. Delete them
+	//     first, each of which refuses while it manages anything.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
 	DeleteProject(ctx context.Context, in *DeleteProjectRequest, opts ...grpc.CallOption) (*DeleteProjectResponse, error)
@@ -110,6 +142,16 @@ func (c *projectAPIClient) UpdateProject(ctx context.Context, in *UpdateProjectR
 	return out, nil
 }
 
+func (c *projectAPIClient) RenameProject(ctx context.Context, in *RenameProjectRequest, opts ...grpc.CallOption) (*RenameProjectResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RenameProjectResponse)
+	err := c.cc.Invoke(ctx, ProjectAPI_RenameProject_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *projectAPIClient) DeleteProject(ctx context.Context, in *DeleteProjectRequest, opts ...grpc.CallOption) (*DeleteProjectResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteProjectResponse)
@@ -128,29 +170,60 @@ func (c *projectAPIClient) DeleteProject(ctx context.Context, in *DeleteProjectR
 //
 // A project is the fundamental unit in Admiral. It groups the
 // environments one system is deployed to, such as dev, staging and prod.
+//
+// A project's name is `projects/{project}`. The segment is the project's id,
+// such as `projects/payments-api`, and its `uid` addresses it too, as
+// `projects/prj-01jd8x4q2m7a`. An id can be renamed with RenameProject.
+// A client that keeps a reference to a project keeps its `uid`, which never
+// changes.
 type ProjectAPIServer interface {
-	// CreateProject creates a new project within the caller's organization.
+	// CreateProject creates a project in the caller's organization, with the
+	// id given in `project_id`.
+	//
+	//   - ALREADY_EXISTS when the organization already has a project with
+	//     that id.
 	//
 	// Scope: `project:write`
 	CreateProject(context.Context, *CreateProjectRequest) (*CreateProjectResponse, error)
-	// GetProject retrieves a project by ID.
+	// GetProject returns a project by name.
+	//
+	//   - NOT_FOUND when no project has that name.
 	//
 	// Scope: `project:read`
 	GetProject(context.Context, *GetProjectRequest) (*GetProjectResponse, error)
-	// ListProjects returns a paginated list of projects within the
-	// caller's organization.
+	// ListProjects pages through the projects in the caller's organization,
+	// ordered by id.
 	//
 	// Scope: `project:read`
 	ListProjects(context.Context, *ListProjectsRequest) (*ListProjectsResponse, error)
-	// UpdateProject updates a project's mutable fields.
-	// Use the `update_mask` to specify which fields to update.
+	// UpdateProject changes the fields named in `update_mask`. A project's id
+	// is changed with RenameProject, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
 	UpdateProject(context.Context, *UpdateProjectRequest) (*UpdateProjectResponse, error)
-	// DeleteProject permanently deletes a project. Fails with
-	// FAILED_PRECONDITION while the project has environments: delete them
-	// first, each of which refuses while it manages anything. This action
-	// cannot be undone.
+	// RenameProject gives a project a new id. Its `uid` and everything in it
+	// stay the same. Afterwards the old name is not found, and a new project
+	// may take the old id.
+	//
+	// A Terraform workspace on Admiral's hosted state is named
+	// `<project>_<environment>_<component>`, so a `cloud` block that names the
+	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
+	//
+	//   - ALREADY_EXISTS when another project has the new id.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
+	//
+	// Scope: `project:write`
+	RenameProject(context.Context, *RenameProjectRequest) (*RenameProjectResponse, error)
+	// DeleteProject permanently deletes a project. This action cannot be
+	// undone.
+	//
+	//   - FAILED_PRECONDITION while the project has environments. Delete them
+	//     first, each of which refuses while it manages anything.
+	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
 	DeleteProject(context.Context, *DeleteProjectRequest) (*DeleteProjectResponse, error)
@@ -174,6 +247,9 @@ func (UnimplementedProjectAPIServer) ListProjects(context.Context, *ListProjects
 }
 func (UnimplementedProjectAPIServer) UpdateProject(context.Context, *UpdateProjectRequest) (*UpdateProjectResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateProject not implemented")
+}
+func (UnimplementedProjectAPIServer) RenameProject(context.Context, *RenameProjectRequest) (*RenameProjectResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RenameProject not implemented")
 }
 func (UnimplementedProjectAPIServer) DeleteProject(context.Context, *DeleteProjectRequest) (*DeleteProjectResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteProject not implemented")
@@ -270,6 +346,24 @@ func _ProjectAPI_UpdateProject_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProjectAPI_RenameProject_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameProjectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProjectAPIServer).RenameProject(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProjectAPI_RenameProject_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProjectAPIServer).RenameProject(ctx, req.(*RenameProjectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ProjectAPI_DeleteProject_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteProjectRequest)
 	if err := dec(in); err != nil {
@@ -310,6 +404,10 @@ var ProjectAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateProject",
 			Handler:    _ProjectAPI_UpdateProject_Handler,
+		},
+		{
+			MethodName: "RenameProject",
+			Handler:    _ProjectAPI_RenameProject_Handler,
 		},
 		{
 			MethodName: "DeleteProject",

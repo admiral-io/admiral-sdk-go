@@ -59,6 +59,12 @@ const (
 // Publishing the same bytes under the same name twice yields the same
 // version. Versions are never deleted; revoking one refuses new adoption
 // while what already runs it keeps running.
+//
+// A component's name is `components/{component}`, such as
+// `components/cloud-sql`, and its `uid` addresses it too, as
+// `components/cmp-7q2k9m4x8p1c`. A component's name never changes. A version
+// is `components/{component}/versions/{digest}`, and a tag is
+// `components/{component}/tags/{tag}`.
 type RegistryAPIClient interface {
 	// PublishComponent uploads a bundle and records it as a version, creating
 	// the component on first use.
@@ -72,17 +78,20 @@ type RegistryAPIClient interface {
 	// recipe safe.
 	//
 	// Any tags named in the request are set on the resulting version.
-	// Repointing a semver tag is refused with FAILED_PRECONDITION and the whole
-	// publish fails; the bytes are not kept.
 	//
 	// A publish that creates a component gives it the origin published by hand,
 	// and needs permission to create components, which organization admins hold
-	// by default and which may be granted to every member; PERMISSION_DENIED
-	// otherwise. A publish to an existing component needs publish rights on it.
-	// On a component whose origin is a source, the publish is refused with
-	// FAILED_PRECONDITION naming the source: its versions arrive through that
-	// source until its origin is moved with SetComponentOrigin. A hand publish is
-	// checked the same way as an import.
+	// by default and which may be granted to every member. A publish to an
+	// existing component needs publish rights on it. A hand publish is checked
+	// the same way as an import.
+	//
+	//   - PERMISSION_DENIED when the caller may not create the component, or
+	//     may not publish to it.
+	//   - FAILED_PRECONDITION when the component's origin is a source. Its
+	//     versions arrive through that source, which the message names, until
+	//     SetComponentOrigin moves the origin.
+	//   - FAILED_PRECONDITION when a named tag is a semver tag on another
+	//     version. The whole publish fails and the bytes are not kept.
 	//
 	// Scope: `component:publish`
 	PublishComponent(ctx context.Context, in *PublishComponentRequest, opts ...grpc.CallOption) (*PublishComponentResponse, error)
@@ -128,54 +137,71 @@ type RegistryAPIClient interface {
 	//
 	// Scope: `component:publish`
 	ImportComponent(ctx context.Context, in *ImportComponentRequest, opts ...grpc.CallOption) (*ImportComponentResponse, error)
-	// ListComponents pages through the registry.
+	// ListComponents pages through the registry, oldest first.
 	//
 	// Scope: `component:read`
 	ListComponents(ctx context.Context, in *ListComponentsRequest, opts ...grpc.CallOption) (*ListComponentsResponse, error)
-	// GetComponent retrieves a component by name or by `cmp-` id, with its
-	// tags. A name never starts with `cmp-`, so the two cannot collide.
+	// GetComponent returns a component by name, with its tags.
+	//
+	//   - NOT_FOUND when no component has that name.
 	//
 	// Scope: `component:read`
 	GetComponent(ctx context.Context, in *GetComponentRequest, opts ...grpc.CallOption) (*GetComponentResponse, error)
-	// UpdateComponent changes a component's description or labels. The name is
-	// immutable: references carry it, and a rename would strand them.
+	// UpdateComponent changes the fields named in `update_mask`. A component's
+	// name never changes: references carry it, and a rename would strand them.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the component changed since it was
+	//     read.
 	//
 	// Scope: `component:write`
 	UpdateComponent(ctx context.Context, in *UpdateComponentRequest, opts ...grpc.CallOption) (*UpdateComponentResponse, error)
 	// SetComponentStatus moves a component between ACTIVE and DEPRECATED,
 	// recording why. DEPRECATED warns, naming the successor, wherever the
 	// component is added, moved to another version or planned; nothing is
-	// refused. FAILED_PRECONDITION when the successor is itself or is not
-	// ACTIVE.
+	// refused.
+	//
+	//   - FAILED_PRECONDITION when the successor is the component itself or is
+	//     not ACTIVE.
 	//
 	// Scope: `component:write`
 	SetComponentStatus(ctx context.Context, in *SetComponentStatusRequest, opts ...grpc.CallOption) (*SetComponentStatusResponse, error)
 	// SetComponentOrigin moves where a component's new versions come from: to a
 	// source and an artifact in it, or to published by hand. It needs permission
-	// to move a component's origin, which organization admins hold by default;
-	// PERMISSION_DENIED otherwise. Every existing version keeps its own
-	// provenance, and only the origin of new versions changes. A source origin
-	// must name a source of this organization whose `allows` permits the
-	// artifact; FAILED_PRECONDITION otherwise, naming which. Admiral records each
-	// move with the old and the new origin. Setting the origin the component
-	// already has succeeds and changes nothing.
+	// to move a component's origin, which organization admins hold by default.
+	// Every existing version keeps its own provenance, and only the origin of
+	// new versions changes. Admiral records each move with the old and the new
+	// origin. Setting the origin the component already has succeeds and changes
+	// nothing.
+	//
+	//   - PERMISSION_DENIED when the caller may not move the origin.
+	//   - FAILED_PRECONDITION when the source is not this organization's, or
+	//     its `allows` does not permit the artifact. The message names which.
 	//
 	// Scope: `component:write`
 	SetComponentOrigin(ctx context.Context, in *SetComponentOriginRequest, opts ...grpc.CallOption) (*SetComponentOriginResponse, error)
-	// DeleteComponent removes a component. FAILED_PRECONDITION while any
-	// environment runs one of its versions or an open changeset uses it (the
-	// message names them). The changesets and runs that used it still read
-	// its versions. The name is then free: a later publish under it creates a
-	// new component with a new id.
+	// DeleteComponent removes a component. The changesets and runs that used
+	// it still read its versions. The name is then free: a later publish under
+	// it creates a new component with a new uid.
+	//
+	//   - FAILED_PRECONDITION while any environment runs one of its versions
+	//     or an open changeset uses it. The message names them.
+	//   - ABORTED when `etag` is set and the component changed since it was
+	//     read.
 	//
 	// Scope: `component:write`
 	DeleteComponent(ctx context.Context, in *DeleteComponentRequest, opts ...grpc.CallOption) (*DeleteComponentResponse, error)
-	// ListVersions pages through a component's versions, newest first.
+	// ListVersions pages through a component's versions, newest first. The
+	// parent `components/-` reads the versions of every component.
 	//
 	// Scope: `component:read`
 	ListVersions(ctx context.Context, in *ListVersionsRequest, opts ...grpc.CallOption) (*ListVersionsResponse, error)
-	// GetVersion retrieves one version by reference: a tag name, a `sha256:`
-	// digest or a `ver-` id.
+	// GetVersion returns one version. A version's name ends in its digest,
+	// `components/cloud-sql/versions/sha256:<hex>`, and the last segment also
+	// takes a tag (`components/cloud-sql/versions/v1.2.0`) or the version's
+	// uid (`components/-/versions/ver-<uid>`).
+	//
+	//   - NOT_FOUND when no version has that name.
 	//
 	// Scope: `component:read`
 	GetVersion(ctx context.Context, in *GetVersionRequest, opts ...grpc.CallOption) (*GetVersionResponse, error)
@@ -183,22 +209,28 @@ type RegistryAPIClient interface {
 	// REVOKED, recording why. Any move is allowed, including back to PUBLISHED.
 	//
 	// Revoking needs permission to revoke the component's versions, which the
-	// component's owner and organization admins hold by default;
-	// PERMISSION_DENIED otherwise. Plan and apply refuse a changeset that newly
-	// pins a revoked version, and check nothing else again. An environment
-	// already running it keeps running, and a revert to it is still allowed.
+	// component's owner and organization admins hold by default. Plan and apply
+	// refuse a changeset that newly pins a revoked version, and check nothing
+	// else again. An environment already running it keeps running, and a revert
+	// to it is still allowed.
+	//
+	//   - PERMISSION_DENIED when the caller may not revoke the version.
 	//
 	// Scope: `component:write`
 	SetVersionStatus(ctx context.Context, in *SetVersionStatusRequest, opts ...grpc.CallOption) (*SetVersionStatusResponse, error)
-	// SetTag points a tag at a version, creating it or moving it. A semver tag
-	// may be created and never moved: FAILED_PRECONDITION on an attempt to
-	// repoint one, with the rule in the message. Setting a tag to the version
-	// it already names succeeds and changes nothing.
+	// SetTag points a tag at a version, creating it or moving it. Setting a tag
+	// to the version it already names succeeds and changes nothing.
+	//
+	//   - FAILED_PRECONDITION on an attempt to repoint a semver tag, which may
+	//     be created and never moved. The message states the rule.
 	//
 	// Scope: `component:publish`
 	SetTag(ctx context.Context, in *SetTagRequest, opts ...grpc.CallOption) (*SetTagResponse, error)
-	// DeleteTag removes a floating tag. A semver tag is refused with
-	// FAILED_PRECONDITION: it is immutable in both directions.
+	// DeleteTag removes a floating tag.
+	//
+	//   - FAILED_PRECONDITION for a semver tag, which is immutable in both
+	//     directions.
+	//   - ABORTED when `etag` is set and the tag changed since it was read.
 	//
 	// Scope: `component:write`
 	DeleteTag(ctx context.Context, in *DeleteTagRequest, opts ...grpc.CallOption) (*DeleteTagResponse, error)
@@ -367,6 +399,12 @@ func (c *registryAPIClient) DeleteTag(ctx context.Context, in *DeleteTagRequest,
 // Publishing the same bytes under the same name twice yields the same
 // version. Versions are never deleted; revoking one refuses new adoption
 // while what already runs it keeps running.
+//
+// A component's name is `components/{component}`, such as
+// `components/cloud-sql`, and its `uid` addresses it too, as
+// `components/cmp-7q2k9m4x8p1c`. A component's name never changes. A version
+// is `components/{component}/versions/{digest}`, and a tag is
+// `components/{component}/tags/{tag}`.
 type RegistryAPIServer interface {
 	// PublishComponent uploads a bundle and records it as a version, creating
 	// the component on first use.
@@ -380,17 +418,20 @@ type RegistryAPIServer interface {
 	// recipe safe.
 	//
 	// Any tags named in the request are set on the resulting version.
-	// Repointing a semver tag is refused with FAILED_PRECONDITION and the whole
-	// publish fails; the bytes are not kept.
 	//
 	// A publish that creates a component gives it the origin published by hand,
 	// and needs permission to create components, which organization admins hold
-	// by default and which may be granted to every member; PERMISSION_DENIED
-	// otherwise. A publish to an existing component needs publish rights on it.
-	// On a component whose origin is a source, the publish is refused with
-	// FAILED_PRECONDITION naming the source: its versions arrive through that
-	// source until its origin is moved with SetComponentOrigin. A hand publish is
-	// checked the same way as an import.
+	// by default and which may be granted to every member. A publish to an
+	// existing component needs publish rights on it. A hand publish is checked
+	// the same way as an import.
+	//
+	//   - PERMISSION_DENIED when the caller may not create the component, or
+	//     may not publish to it.
+	//   - FAILED_PRECONDITION when the component's origin is a source. Its
+	//     versions arrive through that source, which the message names, until
+	//     SetComponentOrigin moves the origin.
+	//   - FAILED_PRECONDITION when a named tag is a semver tag on another
+	//     version. The whole publish fails and the bytes are not kept.
 	//
 	// Scope: `component:publish`
 	PublishComponent(context.Context, *PublishComponentRequest) (*PublishComponentResponse, error)
@@ -436,54 +477,71 @@ type RegistryAPIServer interface {
 	//
 	// Scope: `component:publish`
 	ImportComponent(context.Context, *ImportComponentRequest) (*ImportComponentResponse, error)
-	// ListComponents pages through the registry.
+	// ListComponents pages through the registry, oldest first.
 	//
 	// Scope: `component:read`
 	ListComponents(context.Context, *ListComponentsRequest) (*ListComponentsResponse, error)
-	// GetComponent retrieves a component by name or by `cmp-` id, with its
-	// tags. A name never starts with `cmp-`, so the two cannot collide.
+	// GetComponent returns a component by name, with its tags.
+	//
+	//   - NOT_FOUND when no component has that name.
 	//
 	// Scope: `component:read`
 	GetComponent(context.Context, *GetComponentRequest) (*GetComponentResponse, error)
-	// UpdateComponent changes a component's description or labels. The name is
-	// immutable: references carry it, and a rename would strand them.
+	// UpdateComponent changes the fields named in `update_mask`. A component's
+	// name never changes: references carry it, and a rename would strand them.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the component changed since it was
+	//     read.
 	//
 	// Scope: `component:write`
 	UpdateComponent(context.Context, *UpdateComponentRequest) (*UpdateComponentResponse, error)
 	// SetComponentStatus moves a component between ACTIVE and DEPRECATED,
 	// recording why. DEPRECATED warns, naming the successor, wherever the
 	// component is added, moved to another version or planned; nothing is
-	// refused. FAILED_PRECONDITION when the successor is itself or is not
-	// ACTIVE.
+	// refused.
+	//
+	//   - FAILED_PRECONDITION when the successor is the component itself or is
+	//     not ACTIVE.
 	//
 	// Scope: `component:write`
 	SetComponentStatus(context.Context, *SetComponentStatusRequest) (*SetComponentStatusResponse, error)
 	// SetComponentOrigin moves where a component's new versions come from: to a
 	// source and an artifact in it, or to published by hand. It needs permission
-	// to move a component's origin, which organization admins hold by default;
-	// PERMISSION_DENIED otherwise. Every existing version keeps its own
-	// provenance, and only the origin of new versions changes. A source origin
-	// must name a source of this organization whose `allows` permits the
-	// artifact; FAILED_PRECONDITION otherwise, naming which. Admiral records each
-	// move with the old and the new origin. Setting the origin the component
-	// already has succeeds and changes nothing.
+	// to move a component's origin, which organization admins hold by default.
+	// Every existing version keeps its own provenance, and only the origin of
+	// new versions changes. Admiral records each move with the old and the new
+	// origin. Setting the origin the component already has succeeds and changes
+	// nothing.
+	//
+	//   - PERMISSION_DENIED when the caller may not move the origin.
+	//   - FAILED_PRECONDITION when the source is not this organization's, or
+	//     its `allows` does not permit the artifact. The message names which.
 	//
 	// Scope: `component:write`
 	SetComponentOrigin(context.Context, *SetComponentOriginRequest) (*SetComponentOriginResponse, error)
-	// DeleteComponent removes a component. FAILED_PRECONDITION while any
-	// environment runs one of its versions or an open changeset uses it (the
-	// message names them). The changesets and runs that used it still read
-	// its versions. The name is then free: a later publish under it creates a
-	// new component with a new id.
+	// DeleteComponent removes a component. The changesets and runs that used
+	// it still read its versions. The name is then free: a later publish under
+	// it creates a new component with a new uid.
+	//
+	//   - FAILED_PRECONDITION while any environment runs one of its versions
+	//     or an open changeset uses it. The message names them.
+	//   - ABORTED when `etag` is set and the component changed since it was
+	//     read.
 	//
 	// Scope: `component:write`
 	DeleteComponent(context.Context, *DeleteComponentRequest) (*DeleteComponentResponse, error)
-	// ListVersions pages through a component's versions, newest first.
+	// ListVersions pages through a component's versions, newest first. The
+	// parent `components/-` reads the versions of every component.
 	//
 	// Scope: `component:read`
 	ListVersions(context.Context, *ListVersionsRequest) (*ListVersionsResponse, error)
-	// GetVersion retrieves one version by reference: a tag name, a `sha256:`
-	// digest or a `ver-` id.
+	// GetVersion returns one version. A version's name ends in its digest,
+	// `components/cloud-sql/versions/sha256:<hex>`, and the last segment also
+	// takes a tag (`components/cloud-sql/versions/v1.2.0`) or the version's
+	// uid (`components/-/versions/ver-<uid>`).
+	//
+	//   - NOT_FOUND when no version has that name.
 	//
 	// Scope: `component:read`
 	GetVersion(context.Context, *GetVersionRequest) (*GetVersionResponse, error)
@@ -491,22 +549,28 @@ type RegistryAPIServer interface {
 	// REVOKED, recording why. Any move is allowed, including back to PUBLISHED.
 	//
 	// Revoking needs permission to revoke the component's versions, which the
-	// component's owner and organization admins hold by default;
-	// PERMISSION_DENIED otherwise. Plan and apply refuse a changeset that newly
-	// pins a revoked version, and check nothing else again. An environment
-	// already running it keeps running, and a revert to it is still allowed.
+	// component's owner and organization admins hold by default. Plan and apply
+	// refuse a changeset that newly pins a revoked version, and check nothing
+	// else again. An environment already running it keeps running, and a revert
+	// to it is still allowed.
+	//
+	//   - PERMISSION_DENIED when the caller may not revoke the version.
 	//
 	// Scope: `component:write`
 	SetVersionStatus(context.Context, *SetVersionStatusRequest) (*SetVersionStatusResponse, error)
-	// SetTag points a tag at a version, creating it or moving it. A semver tag
-	// may be created and never moved: FAILED_PRECONDITION on an attempt to
-	// repoint one, with the rule in the message. Setting a tag to the version
-	// it already names succeeds and changes nothing.
+	// SetTag points a tag at a version, creating it or moving it. Setting a tag
+	// to the version it already names succeeds and changes nothing.
+	//
+	//   - FAILED_PRECONDITION on an attempt to repoint a semver tag, which may
+	//     be created and never moved. The message states the rule.
 	//
 	// Scope: `component:publish`
 	SetTag(context.Context, *SetTagRequest) (*SetTagResponse, error)
-	// DeleteTag removes a floating tag. A semver tag is refused with
-	// FAILED_PRECONDITION: it is immutable in both directions.
+	// DeleteTag removes a floating tag.
+	//
+	//   - FAILED_PRECONDITION for a semver tag, which is immutable in both
+	//     directions.
+	//   - ABORTED when `etag` is set and the tag changed since it was read.
 	//
 	// Scope: `component:write`
 	DeleteTag(context.Context, *DeleteTagRequest) (*DeleteTagResponse, error)

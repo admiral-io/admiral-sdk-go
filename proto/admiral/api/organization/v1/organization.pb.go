@@ -35,22 +35,22 @@ const (
 	// Default value. Must not be used.
 	Organization_STATUS_UNSPECIFIED Organization_Status = 0
 	// Normal operation.
-	Organization_STATUS_ACTIVE Organization_Status = 2
+	Organization_ACTIVE Organization_Status = 2
 	// Access is withheld, typically for billing or abuse. Data is retained.
-	Organization_STATUS_SUSPENDED Organization_Status = 3
+	Organization_SUSPENDED Organization_Status = 3
 )
 
 // Enum value maps for Organization_Status.
 var (
 	Organization_Status_name = map[int32]string{
 		0: "STATUS_UNSPECIFIED",
-		2: "STATUS_ACTIVE",
-		3: "STATUS_SUSPENDED",
+		2: "ACTIVE",
+		3: "SUSPENDED",
 	}
 	Organization_Status_value = map[string]int32{
 		"STATUS_UNSPECIFIED": 0,
-		"STATUS_ACTIVE":      2,
-		"STATUS_SUSPENDED":   3,
+		"ACTIVE":             2,
+		"SUSPENDED":          3,
 	}
 )
 
@@ -86,17 +86,22 @@ func (Organization_Status) EnumDescriptor() ([]byte, []int) {
 // account is run is not part of this view.
 type Organization struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Unique identifier.
-	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// URL-safe identifier, unique across Admiral. Fixed at creation.
-	Slug string `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
+	// The organization's name, `organizations/{organization}`, such as
+	// `organizations/acme`. Unique across Admiral and fixed at creation. Update
+	// ignores it, because it acts on the caller's own organization.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// `org-` and twelve base36 characters. Never changes and is never reused.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// Human-readable name.
 	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// Lifecycle state.
-	Status Organization_Status `protobuf:"varint,4,opt,name=status,proto3,enum=admiral.api.organization.v1.Organization_Status" json:"status,omitempty"`
 	// The organization's logo, shown on its sign-in page and in the console.
 	// Absent when none is set.
-	AvatarUrl     *string                `protobuf:"bytes,8,opt,name=avatar_url,json=avatarUrl,proto3,oneof" json:"avatar_url,omitempty"`
+	AvatarUrl *string `protobuf:"bytes,8,opt,name=avatar_url,json=avatarUrl,proto3,oneof" json:"avatar_url,omitempty"`
+	// Lifecycle state.
+	Status Organization_Status `protobuf:"varint,4,opt,name=status,proto3,enum=admiral.api.organization.v1.Organization_Status" json:"status,omitempty"`
+	// Changes whenever the organization does. Send it back on update to refuse
+	// the change if someone else changed the organization first.
+	Etag          string                 `protobuf:"bytes,11,opt,name=etag,proto3" json:"etag,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -133,16 +138,16 @@ func (*Organization) Descriptor() ([]byte, []int) {
 	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Organization) GetId() string {
+func (x *Organization) GetName() string {
 	if x != nil {
-		return x.Id
+		return x.Name
 	}
 	return ""
 }
 
-func (x *Organization) GetSlug() string {
+func (x *Organization) GetUid() string {
 	if x != nil {
-		return x.Slug
+		return x.Uid
 	}
 	return ""
 }
@@ -154,6 +159,13 @@ func (x *Organization) GetDisplayName() string {
 	return ""
 }
 
+func (x *Organization) GetAvatarUrl() string {
+	if x != nil && x.AvatarUrl != nil {
+		return *x.AvatarUrl
+	}
+	return ""
+}
+
 func (x *Organization) GetStatus() Organization_Status {
 	if x != nil {
 		return x.Status
@@ -161,9 +173,9 @@ func (x *Organization) GetStatus() Organization_Status {
 	return Organization_STATUS_UNSPECIFIED
 }
 
-func (x *Organization) GetAvatarUrl() string {
-	if x != nil && x.AvatarUrl != nil {
-		return *x.AvatarUrl
+func (x *Organization) GetEtag() string {
+	if x != nil {
+		return x.Etag
 	}
 	return ""
 }
@@ -267,10 +279,10 @@ func (x *GetOrganizationResponse) GetOrganization() *Organization {
 type UpdateOrganizationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The organization with updated fields. Only fields named in `update_mask` are
-	// applied.
+	// applied. Its `etag`, when set, must match the organization's current one.
 	Organization *Organization `protobuf:"bytes,4,opt,name=organization,proto3" json:"organization,omitempty"`
-	// The set of fields to update. Optional; if omitted, all populated fields
-	// are updated. Supported fields: `display_name`.
+	// The fields to update: `display_name`. Empty updates every field the
+	// request populates.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -368,22 +380,25 @@ var File_admiral_api_organization_v1_organization_proto protoreflect.FileDescrip
 
 const file_admiral_api_organization_v1_organization_proto_rawDesc = "" +
 	"\n" +
-	".admiral/api/organization/v1/organization.proto\x12\x1badmiral.api.organization.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb7\x04\n" +
-	"\fOrganization\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^org-[0-9a-z]+$R\x02id\x12\x17\n" +
-	"\x04slug\x18\x02 \x01(\tB\x03\xe0A\x03R\x04slug\x12+\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vdisplayName\x12M\n" +
-	"\x06status\x18\x04 \x01(\x0e20.admiral.api.organization.v1.Organization.StatusB\x03\xe0A\x03R\x06status\x12'\n" +
+	".admiral/api/organization/v1/organization.proto\x12\x1badmiral.api.organization.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\x05\n" +
+	"\fOrganization\x12P\n" +
+	"\x04name\x18\x02 \x01(\tB<\xe0A\b\xbaH6\xd8\x01\x01r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^org-[0-9a-z]+$R\x03uid\x12+\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vdisplayName\x12'\n" +
 	"\n" +
-	"avatar_url\x18\b \x01(\tB\x03\xe0A\x03H\x00R\tavatarUrl\x88\x01\x01\x12>\n" +
+	"avatar_url\x18\b \x01(\tB\x03\xe0A\x03H\x00R\tavatarUrl\x88\x01\x01\x12M\n" +
+	"\x06status\x18\x04 \x01(\x0e20.admiral.api.organization.v1.Organization.StatusB\x03\xe0A\x03R\x06status\x12\x17\n" +
+	"\x04etag\x18\v \x01(\tB\x03\xe0A\x03R\x04etag\x12>\n" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\"_\n" +
+	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\"J\n" +
 	"\x06Status\x12\x16\n" +
-	"\x12STATUS_UNSPECIFIED\x10\x00\x12\x11\n" +
-	"\rSTATUS_ACTIVE\x10\x02\x12\x14\n" +
-	"\x10STATUS_SUSPENDED\x10\x03\"\x04\b\x01\x10\x01*\x0eSTATUS_PENDINGB\r\n" +
+	"\x12STATUS_UNSPECIFIED\x10\x00\x12\n" +
+	"\n" +
+	"\x06ACTIVE\x10\x02\x12\r\n" +
+	"\tSUSPENDED\x10\x03\"\x04\b\x01\x10\x01*\aPENDING:W\xeaAT\n" +
+	"\x17admiral.io/Organization\x12\x1corganizations/{organization}*\rorganizations2\forganizationB\r\n" +
 	"\v_avatar_urlJ\x04\b\x05\x10\x06J\x04\b\t\x10\n" +
 	"J\x04\b\n" +
 	"\x10\vR\x06labelsR\x16source_creation_policyR\x19component_creation_policy\"\x18\n" +
@@ -395,14 +410,14 @@ const file_admiral_api_organization_v1_organization_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\fdisplay_nameR\x06labels\"k\n" +
 	"\x1aUpdateOrganizationResponse\x12M\n" +
-	"\forganization\x18\x01 \x01(\v2).admiral.api.organization.v1.OrganizationR\forganization2\xdf\x03\n" +
+	"\forganization\x18\x01 \x01(\v2).admiral.api.organization.v1.OrganizationR\forganization2\xea\x03\n" +
 	"\x0fOrganizationAPI\x12\xdc\x01\n" +
 	"\x0fGetOrganization\x123.admiral.api.organization.v1.GetOrganizationRequest\x1a4.admiral.api.organization.v1.GetOrganizationResponse\"^\xbaG,\n" +
 	"\fOrganization\x12\x1cGet the current organization\xa2\x97$\x13\n" +
-	"\x11organization:read\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/organization\x12\xec\x01\n" +
-	"\x12UpdateOrganization\x126.admiral.api.organization.v1.UpdateOrganizationRequest\x1a7.admiral.api.organization.v1.UpdateOrganizationResponse\"e\xbaG/\n" +
+	"\x11organization:read\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/organization\x12\xf7\x01\n" +
+	"\x12UpdateOrganization\x126.admiral.api.organization.v1.UpdateOrganizationRequest\x1a7.admiral.api.organization.v1.UpdateOrganizationResponse\"p\xbaG/\n" +
 	"\fOrganization\x12\x1fUpdate the current organization\xa2\x97$\x14\n" +
-	"\x12organization:write\x82\xd3\xe4\x93\x02\x15:\x01*2\x10/v1/organizationB\x87\x02\n" +
+	"\x12organization:write\x82\xd3\xe4\x93\x02 :\forganization2\x10/v1/organizationB\x87\x02\n" +
 	"\x1fcom.admiral.api.organization.v1B\x11OrganizationProtoP\x01ZBgo.admiral.io/sdk/proto/admiral/api/organization/v1;organizationv1\xa2\x02\x03AAO\xaa\x02\x1bAdmiral.Api.Organization.V1\xca\x02\x1bAdmiral\\Api\\Organization\\V1\xe2\x02'Admiral\\Api\\Organization\\V1\\GPBMetadata\xea\x02\x1eAdmiral::Api::Organization::V1b\x06proto3"
 
 var (

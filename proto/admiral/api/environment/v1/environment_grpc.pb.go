@@ -23,8 +23,10 @@ const (
 	EnvironmentAPI_GetEnvironment_FullMethodName                = "/admiral.api.environment.v1.EnvironmentAPI/GetEnvironment"
 	EnvironmentAPI_ListEnvironments_FullMethodName              = "/admiral.api.environment.v1.EnvironmentAPI/ListEnvironments"
 	EnvironmentAPI_UpdateEnvironment_FullMethodName             = "/admiral.api.environment.v1.EnvironmentAPI/UpdateEnvironment"
+	EnvironmentAPI_RenameEnvironment_FullMethodName             = "/admiral.api.environment.v1.EnvironmentAPI/RenameEnvironment"
 	EnvironmentAPI_DeleteEnvironment_FullMethodName             = "/admiral.api.environment.v1.EnvironmentAPI/DeleteEnvironment"
 	EnvironmentAPI_ListEnvironmentComponents_FullMethodName     = "/admiral.api.environment.v1.EnvironmentAPI/ListEnvironmentComponents"
+	EnvironmentAPI_GetEnvironmentComponent_FullMethodName       = "/admiral.api.environment.v1.EnvironmentAPI/GetEnvironmentComponent"
 	EnvironmentAPI_GetEnvironmentComponentValues_FullMethodName = "/admiral.api.environment.v1.EnvironmentAPI/GetEnvironmentComponentValues"
 )
 
@@ -36,46 +38,91 @@ const (
 //
 // An environment is a named place a project deploys to (dev, staging,
 // prod). What it runs changes only through change sets.
+//
+// An environment's name is `projects/{project}/environments/{environment}`.
+// The last segment is the environment's id, such as
+// `projects/payments-api/environments/dev`, and its `uid` addresses it too,
+// as `projects/-/environments/env-01je3n6r1k8w`. An id can be renamed with
+// RenameEnvironment. A client that keeps a reference to an environment keeps
+// its `uid`, which never changes.
 type EnvironmentAPIClient interface {
-	// CreateEnvironment creates a new environment for the specified project.
+	// CreateEnvironment creates an environment in a project, with the id given
+	// in `environment_id`.
+	//
+	//   - NOT_FOUND when the project does not exist.
+	//   - ALREADY_EXISTS when the project already has an environment with that
+	//     id.
 	//
 	// Scope: `env:write`
 	CreateEnvironment(ctx context.Context, in *CreateEnvironmentRequest, opts ...grpc.CallOption) (*CreateEnvironmentResponse, error)
-	// GetEnvironment retrieves an environment by ID.
+	// GetEnvironment returns an environment by name.
+	//
+	//   - NOT_FOUND when no environment has that name.
 	//
 	// Scope: `env:read`
 	GetEnvironment(ctx context.Context, in *GetEnvironmentRequest, opts ...grpc.CallOption) (*GetEnvironmentResponse, error)
-	// ListEnvironments returns a paginated list of environments, in one
-	// project or across all of them. Use the filter to narrow by name or
-	// labels.
+	// ListEnvironments pages through the environments in one project, or in
+	// every project with `projects/-`, oldest first.
 	//
 	// Scope: `env:read`
 	ListEnvironments(ctx context.Context, in *ListEnvironmentsRequest, opts ...grpc.CallOption) (*ListEnvironmentsResponse, error)
-	// UpdateEnvironment updates an environment's mutable fields.
-	// Use the `update_mask` to specify which fields to update.
+	// UpdateEnvironment changes the fields named in `update_mask`. An
+	// environment's id is changed with RenameEnvironment, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(ctx context.Context, in *UpdateEnvironmentRequest, opts ...grpc.CallOption) (*UpdateEnvironmentResponse, error)
+	// RenameEnvironment gives an environment a new id. Its `uid`, what it runs
+	// and its change sets stay the same. Afterwards the old name is not found,
+	// and a new environment in the project may take the old id.
+	//
+	// A Terraform workspace on Admiral's hosted state is named
+	// `<project>_<environment>_<component>`, so a `cloud` block that names the
+	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
+	//
+	//   - ALREADY_EXISTS when another environment in the project has the new
+	//     id.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
+	//
+	// Scope: `env:write`
+	RenameEnvironment(ctx context.Context, in *RenameEnvironmentRequest, opts ...grpc.CallOption) (*RenameEnvironmentResponse, error)
 	// DeleteEnvironment permanently deletes an environment and discards its
-	// open change sets. Fails with FAILED_PRECONDITION while the environment
-	// manages anything: a live component, a running apply, or a hold. Apply a
-	// change set that destroys or orphans every component first. This action
-	// cannot be undone.
+	// open change sets. This action cannot be undone.
+	//
+	//   - FAILED_PRECONDITION while the environment manages anything: a live
+	//     component, a running apply, or a hold. Apply a change set that
+	//     destroys or orphans every component first.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
 	//
 	// Scope: `env:write`
 	DeleteEnvironment(ctx context.Context, in *DeleteEnvironmentRequest, opts ...grpc.CallOption) (*DeleteEnvironmentResponse, error)
 	// ListEnvironmentComponents returns live components: the version each runs
-	// and the apply that last changed it. In one environment, or, without one,
-	// across every environment, which is how "who runs this component, at which
+	// and the apply that last changed it, sorted by environment and then name.
+	// In one environment, or with `-` for the environment, the project or both,
+	// across environments, which is how "who runs this component, at which
 	// version" is answered. Only environments the caller can read are listed;
 	// the rest are counted.
 	//
 	// Scope: `env:read`
 	ListEnvironmentComponents(ctx context.Context, in *ListEnvironmentComponentsRequest, opts ...grpc.CallOption) (*ListEnvironmentComponentsResponse, error)
+	// GetEnvironmentComponent returns one live component by name.
+	//
+	//   - NOT_FOUND when no live component has that name.
+	//
+	// Scope: `env:read`
+	GetEnvironmentComponent(ctx context.Context, in *GetEnvironmentComponentRequest, opts ...grpc.CallOption) (*GetEnvironmentComponentResponse, error)
 	// GetEnvironmentComponentValues returns the values a live component runs
 	// with, without opening a change set: by default only the values set on
 	// it, with `effective` the whole tree it receives, each value labelled with
 	// where it came from.
+	//
+	//   - NOT_FOUND when no live component has that name.
 	//
 	// Scope: `env:read`
 	GetEnvironmentComponentValues(ctx context.Context, in *GetEnvironmentComponentValuesRequest, opts ...grpc.CallOption) (*GetEnvironmentComponentValuesResponse, error)
@@ -129,6 +176,16 @@ func (c *environmentAPIClient) UpdateEnvironment(ctx context.Context, in *Update
 	return out, nil
 }
 
+func (c *environmentAPIClient) RenameEnvironment(ctx context.Context, in *RenameEnvironmentRequest, opts ...grpc.CallOption) (*RenameEnvironmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RenameEnvironmentResponse)
+	err := c.cc.Invoke(ctx, EnvironmentAPI_RenameEnvironment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *environmentAPIClient) DeleteEnvironment(ctx context.Context, in *DeleteEnvironmentRequest, opts ...grpc.CallOption) (*DeleteEnvironmentResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteEnvironmentResponse)
@@ -143,6 +200,16 @@ func (c *environmentAPIClient) ListEnvironmentComponents(ctx context.Context, in
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListEnvironmentComponentsResponse)
 	err := c.cc.Invoke(ctx, EnvironmentAPI_ListEnvironmentComponents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *environmentAPIClient) GetEnvironmentComponent(ctx context.Context, in *GetEnvironmentComponentRequest, opts ...grpc.CallOption) (*GetEnvironmentComponentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEnvironmentComponentResponse)
+	err := c.cc.Invoke(ctx, EnvironmentAPI_GetEnvironmentComponent_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -167,46 +234,91 @@ func (c *environmentAPIClient) GetEnvironmentComponentValues(ctx context.Context
 //
 // An environment is a named place a project deploys to (dev, staging,
 // prod). What it runs changes only through change sets.
+//
+// An environment's name is `projects/{project}/environments/{environment}`.
+// The last segment is the environment's id, such as
+// `projects/payments-api/environments/dev`, and its `uid` addresses it too,
+// as `projects/-/environments/env-01je3n6r1k8w`. An id can be renamed with
+// RenameEnvironment. A client that keeps a reference to an environment keeps
+// its `uid`, which never changes.
 type EnvironmentAPIServer interface {
-	// CreateEnvironment creates a new environment for the specified project.
+	// CreateEnvironment creates an environment in a project, with the id given
+	// in `environment_id`.
+	//
+	//   - NOT_FOUND when the project does not exist.
+	//   - ALREADY_EXISTS when the project already has an environment with that
+	//     id.
 	//
 	// Scope: `env:write`
 	CreateEnvironment(context.Context, *CreateEnvironmentRequest) (*CreateEnvironmentResponse, error)
-	// GetEnvironment retrieves an environment by ID.
+	// GetEnvironment returns an environment by name.
+	//
+	//   - NOT_FOUND when no environment has that name.
 	//
 	// Scope: `env:read`
 	GetEnvironment(context.Context, *GetEnvironmentRequest) (*GetEnvironmentResponse, error)
-	// ListEnvironments returns a paginated list of environments, in one
-	// project or across all of them. Use the filter to narrow by name or
-	// labels.
+	// ListEnvironments pages through the environments in one project, or in
+	// every project with `projects/-`, oldest first.
 	//
 	// Scope: `env:read`
 	ListEnvironments(context.Context, *ListEnvironmentsRequest) (*ListEnvironmentsResponse, error)
-	// UpdateEnvironment updates an environment's mutable fields.
-	// Use the `update_mask` to specify which fields to update.
+	// UpdateEnvironment changes the fields named in `update_mask`. An
+	// environment's id is changed with RenameEnvironment, not here.
+	//
+	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(context.Context, *UpdateEnvironmentRequest) (*UpdateEnvironmentResponse, error)
+	// RenameEnvironment gives an environment a new id. Its `uid`, what it runs
+	// and its change sets stay the same. Afterwards the old name is not found,
+	// and a new environment in the project may take the old id.
+	//
+	// A Terraform workspace on Admiral's hosted state is named
+	// `<project>_<environment>_<component>`, so a `cloud` block that names the
+	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
+	//
+	//   - ALREADY_EXISTS when another environment in the project has the new
+	//     id.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
+	//
+	// Scope: `env:write`
+	RenameEnvironment(context.Context, *RenameEnvironmentRequest) (*RenameEnvironmentResponse, error)
 	// DeleteEnvironment permanently deletes an environment and discards its
-	// open change sets. Fails with FAILED_PRECONDITION while the environment
-	// manages anything: a live component, a running apply, or a hold. Apply a
-	// change set that destroys or orphans every component first. This action
-	// cannot be undone.
+	// open change sets. This action cannot be undone.
+	//
+	//   - FAILED_PRECONDITION while the environment manages anything: a live
+	//     component, a running apply, or a hold. Apply a change set that
+	//     destroys or orphans every component first.
+	//   - ABORTED when `etag` is set and the environment changed since it was
+	//     read.
 	//
 	// Scope: `env:write`
 	DeleteEnvironment(context.Context, *DeleteEnvironmentRequest) (*DeleteEnvironmentResponse, error)
 	// ListEnvironmentComponents returns live components: the version each runs
-	// and the apply that last changed it. In one environment, or, without one,
-	// across every environment, which is how "who runs this component, at which
+	// and the apply that last changed it, sorted by environment and then name.
+	// In one environment, or with `-` for the environment, the project or both,
+	// across environments, which is how "who runs this component, at which
 	// version" is answered. Only environments the caller can read are listed;
 	// the rest are counted.
 	//
 	// Scope: `env:read`
 	ListEnvironmentComponents(context.Context, *ListEnvironmentComponentsRequest) (*ListEnvironmentComponentsResponse, error)
+	// GetEnvironmentComponent returns one live component by name.
+	//
+	//   - NOT_FOUND when no live component has that name.
+	//
+	// Scope: `env:read`
+	GetEnvironmentComponent(context.Context, *GetEnvironmentComponentRequest) (*GetEnvironmentComponentResponse, error)
 	// GetEnvironmentComponentValues returns the values a live component runs
 	// with, without opening a change set: by default only the values set on
 	// it, with `effective` the whole tree it receives, each value labelled with
 	// where it came from.
+	//
+	//   - NOT_FOUND when no live component has that name.
 	//
 	// Scope: `env:read`
 	GetEnvironmentComponentValues(context.Context, *GetEnvironmentComponentValuesRequest) (*GetEnvironmentComponentValuesResponse, error)
@@ -231,11 +343,17 @@ func (UnimplementedEnvironmentAPIServer) ListEnvironments(context.Context, *List
 func (UnimplementedEnvironmentAPIServer) UpdateEnvironment(context.Context, *UpdateEnvironmentRequest) (*UpdateEnvironmentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateEnvironment not implemented")
 }
+func (UnimplementedEnvironmentAPIServer) RenameEnvironment(context.Context, *RenameEnvironmentRequest) (*RenameEnvironmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RenameEnvironment not implemented")
+}
 func (UnimplementedEnvironmentAPIServer) DeleteEnvironment(context.Context, *DeleteEnvironmentRequest) (*DeleteEnvironmentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteEnvironment not implemented")
 }
 func (UnimplementedEnvironmentAPIServer) ListEnvironmentComponents(context.Context, *ListEnvironmentComponentsRequest) (*ListEnvironmentComponentsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListEnvironmentComponents not implemented")
+}
+func (UnimplementedEnvironmentAPIServer) GetEnvironmentComponent(context.Context, *GetEnvironmentComponentRequest) (*GetEnvironmentComponentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEnvironmentComponent not implemented")
 }
 func (UnimplementedEnvironmentAPIServer) GetEnvironmentComponentValues(context.Context, *GetEnvironmentComponentValuesRequest) (*GetEnvironmentComponentValuesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetEnvironmentComponentValues not implemented")
@@ -332,6 +450,24 @@ func _EnvironmentAPI_UpdateEnvironment_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EnvironmentAPI_RenameEnvironment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameEnvironmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EnvironmentAPIServer).RenameEnvironment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EnvironmentAPI_RenameEnvironment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EnvironmentAPIServer).RenameEnvironment(ctx, req.(*RenameEnvironmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _EnvironmentAPI_DeleteEnvironment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteEnvironmentRequest)
 	if err := dec(in); err != nil {
@@ -364,6 +500,24 @@ func _EnvironmentAPI_ListEnvironmentComponents_Handler(srv interface{}, ctx cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(EnvironmentAPIServer).ListEnvironmentComponents(ctx, req.(*ListEnvironmentComponentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EnvironmentAPI_GetEnvironmentComponent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEnvironmentComponentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EnvironmentAPIServer).GetEnvironmentComponent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EnvironmentAPI_GetEnvironmentComponent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EnvironmentAPIServer).GetEnvironmentComponent(ctx, req.(*GetEnvironmentComponentRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -410,12 +564,20 @@ var EnvironmentAPI_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _EnvironmentAPI_UpdateEnvironment_Handler,
 		},
 		{
+			MethodName: "RenameEnvironment",
+			Handler:    _EnvironmentAPI_RenameEnvironment_Handler,
+		},
+		{
 			MethodName: "DeleteEnvironment",
 			Handler:    _EnvironmentAPI_DeleteEnvironment_Handler,
 		},
 		{
 			MethodName: "ListEnvironmentComponents",
 			Handler:    _EnvironmentAPI_ListEnvironmentComponents_Handler,
+		},
+		{
+			MethodName: "GetEnvironmentComponent",
+			Handler:    _EnvironmentAPI_GetEnvironmentComponent_Handler,
 		},
 		{
 			MethodName: "GetEnvironmentComponentValues",

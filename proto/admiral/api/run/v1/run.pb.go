@@ -7,11 +7,11 @@
 package runv1
 
 import (
-	v11 "buf.build/gen/go/admiral/common/protocolbuffers/go/admiral/common/v1"
+	v12 "buf.build/gen/go/admiral/common/protocolbuffers/go/admiral/common/v1"
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/google/gnostic/openapiv3"
 	v1 "go.admiral.io/sdk/proto/admiral/api/agent/v1"
-	v12 "go.admiral.io/sdk/proto/admiral/api/environment/v1"
+	v11 "go.admiral.io/sdk/proto/admiral/api/environment/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -36,75 +36,75 @@ type Run_Status int32
 const (
 	Run_STATUS_UNSPECIFIED Run_Status = 0
 	// The revision is being rendered into its artifact.
-	Run_STATUS_PREPARING Run_Status = 1
+	Run_PREPARING Run_Status = 1
 	// Waiting for an agent; `wait_reason` says why.
-	Run_STATUS_QUEUED   Run_Status = 2
-	Run_STATUS_PLANNING Run_Status = 3
+	Run_QUEUED   Run_Status = 2
+	Run_PLANNING Run_Status = 3
 	// The plan has changes and can be approved and applied.
-	Run_STATUS_PLANNED Run_Status = 4
+	Run_PLANNED Run_Status = 4
 	// The plan found nothing to change.
-	Run_STATUS_NO_CHANGES Run_Status = 5
-	Run_STATUS_APPLYING   Run_Status = 6
-	Run_STATUS_APPLIED    Run_Status = 7
+	Run_NO_CHANGES Run_Status = 5
+	Run_APPLYING   Run_Status = 6
+	Run_APPLIED    Run_Status = 7
 	// The apply stopped partway; the environment is held until this run is
 	// accepted, or, for a change set run, its change set is reverted.
-	Run_STATUS_PARTIAL Run_Status = 8
+	Run_PARTIAL Run_Status = 8
 	// A newer plan replaced this one before it was applied.
-	Run_STATUS_SUPERSEDED Run_Status = 9
+	Run_SUPERSEDED Run_Status = 9
 	// The plan or the apply failed; the phase says which.
-	Run_STATUS_FAILED    Run_Status = 10
-	Run_STATUS_CANCELLED Run_Status = 11
+	Run_FAILED    Run_Status = 10
+	Run_CANCELLED Run_Status = 11
 	// A drift check found the environment as desired.
-	Run_STATUS_CLEAN Run_Status = 12
+	Run_CLEAN Run_Status = 12
 	// A drift check found changes made outside Admiral.
-	Run_STATUS_DRIFTED Run_Status = 13
+	Run_DRIFTED Run_Status = 13
 	// The apply started and its agent never reported, so what it changed is
 	// not known. The environment is held as for PARTIAL: plan to see what
 	// landed, then revert or accept.
-	Run_STATUS_UNKNOWN Run_Status = 14
+	Run_UNKNOWN Run_Status = 14
 	// The apply wrote every object, and a component did not become healthy.
 	// Nothing was left unwritten, so the environment is not held: fix forward
 	// in a new change set, or revert.
-	Run_STATUS_UNHEALTHY Run_Status = 15
+	Run_UNHEALTHY Run_Status = 15
 )
 
 // Enum value maps for Run_Status.
 var (
 	Run_Status_name = map[int32]string{
 		0:  "STATUS_UNSPECIFIED",
-		1:  "STATUS_PREPARING",
-		2:  "STATUS_QUEUED",
-		3:  "STATUS_PLANNING",
-		4:  "STATUS_PLANNED",
-		5:  "STATUS_NO_CHANGES",
-		6:  "STATUS_APPLYING",
-		7:  "STATUS_APPLIED",
-		8:  "STATUS_PARTIAL",
-		9:  "STATUS_SUPERSEDED",
-		10: "STATUS_FAILED",
-		11: "STATUS_CANCELLED",
-		12: "STATUS_CLEAN",
-		13: "STATUS_DRIFTED",
-		14: "STATUS_UNKNOWN",
-		15: "STATUS_UNHEALTHY",
+		1:  "PREPARING",
+		2:  "QUEUED",
+		3:  "PLANNING",
+		4:  "PLANNED",
+		5:  "NO_CHANGES",
+		6:  "APPLYING",
+		7:  "APPLIED",
+		8:  "PARTIAL",
+		9:  "SUPERSEDED",
+		10: "FAILED",
+		11: "CANCELLED",
+		12: "CLEAN",
+		13: "DRIFTED",
+		14: "UNKNOWN",
+		15: "UNHEALTHY",
 	}
 	Run_Status_value = map[string]int32{
 		"STATUS_UNSPECIFIED": 0,
-		"STATUS_PREPARING":   1,
-		"STATUS_QUEUED":      2,
-		"STATUS_PLANNING":    3,
-		"STATUS_PLANNED":     4,
-		"STATUS_NO_CHANGES":  5,
-		"STATUS_APPLYING":    6,
-		"STATUS_APPLIED":     7,
-		"STATUS_PARTIAL":     8,
-		"STATUS_SUPERSEDED":  9,
-		"STATUS_FAILED":      10,
-		"STATUS_CANCELLED":   11,
-		"STATUS_CLEAN":       12,
-		"STATUS_DRIFTED":     13,
-		"STATUS_UNKNOWN":     14,
-		"STATUS_UNHEALTHY":   15,
+		"PREPARING":          1,
+		"QUEUED":             2,
+		"PLANNING":           3,
+		"PLANNED":            4,
+		"NO_CHANGES":         5,
+		"APPLYING":           6,
+		"APPLIED":            7,
+		"PARTIAL":            8,
+		"SUPERSEDED":         9,
+		"FAILED":             10,
+		"CANCELLED":          11,
+		"CLEAN":              12,
+		"DRIFTED":            13,
+		"UNKNOWN":            14,
+		"UNHEALTHY":          15,
 	}
 )
 
@@ -141,26 +141,26 @@ type Run_Trigger int32
 const (
 	Run_TRIGGER_UNSPECIFIED Run_Trigger = 0
 	// A person or an API call.
-	Run_TRIGGER_USER Run_Trigger = 1
+	Run_USER Run_Trigger = 1
 	// A drift check on the environment's schedule.
-	Run_TRIGGER_SCHEDULE Run_Trigger = 3
+	Run_SCHEDULE Run_Trigger = 3
 	// A drift check the environment requires right before an apply.
-	Run_TRIGGER_GATE Run_Trigger = 4
+	Run_GATE Run_Trigger = 4
 )
 
 // Enum value maps for Run_Trigger.
 var (
 	Run_Trigger_name = map[int32]string{
 		0: "TRIGGER_UNSPECIFIED",
-		1: "TRIGGER_USER",
-		3: "TRIGGER_SCHEDULE",
-		4: "TRIGGER_GATE",
+		1: "USER",
+		3: "SCHEDULE",
+		4: "GATE",
 	}
 	Run_Trigger_value = map[string]int32{
 		"TRIGGER_UNSPECIFIED": 0,
-		"TRIGGER_USER":        1,
-		"TRIGGER_SCHEDULE":    3,
-		"TRIGGER_GATE":        4,
+		"USER":                1,
+		"SCHEDULE":            3,
+		"GATE":                4,
 	}
 )
 
@@ -197,24 +197,24 @@ type Desired_Mode int32
 const (
 	Desired_MODE_UNSPECIFIED Desired_Mode = 0
 	// Check for drift: a refresh-only plan of every component, never applied.
-	Desired_MODE_DRIFT_CHECK Desired_Mode = 1
+	Desired_DRIFT_CHECK Desired_Mode = 1
 	// Reapply: a full plan of the chosen components, then apply. Its content
 	// was approved before, so the environment's rule does not apply; the rule
 	// of each agent it touches still does, since it uses their credentials.
-	Desired_MODE_REAPPLY Desired_Mode = 2
+	Desired_REAPPLY Desired_Mode = 2
 )
 
 // Enum value maps for Desired_Mode.
 var (
 	Desired_Mode_name = map[int32]string{
 		0: "MODE_UNSPECIFIED",
-		1: "MODE_DRIFT_CHECK",
-		2: "MODE_REAPPLY",
+		1: "DRIFT_CHECK",
+		2: "REAPPLY",
 	}
 	Desired_Mode_value = map[string]int32{
 		"MODE_UNSPECIFIED": 0,
-		"MODE_DRIFT_CHECK": 1,
-		"MODE_REAPPLY":     2,
+		"DRIFT_CHECK":      1,
+		"REAPPLY":          2,
 	}
 )
 
@@ -251,40 +251,40 @@ type ComponentApply_Status int32
 const (
 	ComponentApply_STATUS_UNSPECIFIED ComponentApply_Status = 0
 	// Not reached yet.
-	ComponentApply_STATUS_QUEUED    ComponentApply_Status = 1
-	ComponentApply_STATUS_APPLYING  ComponentApply_Status = 2
-	ComponentApply_STATUS_SUCCEEDED ComponentApply_Status = 3
-	ComponentApply_STATUS_FAILED    ComponentApply_Status = 4
+	ComponentApply_QUEUED    ComponentApply_Status = 1
+	ComponentApply_APPLYING  ComponentApply_Status = 2
+	ComponentApply_SUCCEEDED ComponentApply_Status = 3
+	ComponentApply_FAILED    ComponentApply_Status = 4
 	// Not attempted: the apply stopped before reaching it.
-	ComponentApply_STATUS_SKIPPED ComponentApply_Status = 5
+	ComponentApply_SKIPPED ComponentApply_Status = 5
 	// The apply ended without a report, so whether this component changed is
 	// not known.
-	ComponentApply_STATUS_UNKNOWN ComponentApply_Status = 6
+	ComponentApply_UNKNOWN ComponentApply_Status = 6
 	// Every object was written, and it did not become healthy. It landed.
-	ComponentApply_STATUS_UNHEALTHY ComponentApply_Status = 7
+	ComponentApply_UNHEALTHY ComponentApply_Status = 7
 )
 
 // Enum value maps for ComponentApply_Status.
 var (
 	ComponentApply_Status_name = map[int32]string{
 		0: "STATUS_UNSPECIFIED",
-		1: "STATUS_QUEUED",
-		2: "STATUS_APPLYING",
-		3: "STATUS_SUCCEEDED",
-		4: "STATUS_FAILED",
-		5: "STATUS_SKIPPED",
-		6: "STATUS_UNKNOWN",
-		7: "STATUS_UNHEALTHY",
+		1: "QUEUED",
+		2: "APPLYING",
+		3: "SUCCEEDED",
+		4: "FAILED",
+		5: "SKIPPED",
+		6: "UNKNOWN",
+		7: "UNHEALTHY",
 	}
 	ComponentApply_Status_value = map[string]int32{
 		"STATUS_UNSPECIFIED": 0,
-		"STATUS_QUEUED":      1,
-		"STATUS_APPLYING":    2,
-		"STATUS_SUCCEEDED":   3,
-		"STATUS_FAILED":      4,
-		"STATUS_SKIPPED":     5,
-		"STATUS_UNKNOWN":     6,
-		"STATUS_UNHEALTHY":   7,
+		"QUEUED":             1,
+		"APPLYING":           2,
+		"SUCCEEDED":          3,
+		"FAILED":             4,
+		"SKIPPED":            5,
+		"UNKNOWN":            6,
+		"UNHEALTHY":          7,
 	}
 )
 
@@ -318,9 +318,19 @@ func (ComponentApply_Status) EnumDescriptor() ([]byte, []int) {
 // Run is one plan of an environment, and the apply of that plan when it is
 // approved and applied.
 type Run struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	EnvironmentId string                 `protobuf:"bytes,2,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The run's name,
+	// `projects/{project}/environments/{environment}/runs/{run}`, such as
+	// `projects/payments-api/environments/dev/runs/run-01jh2c8v5n4r`. The last
+	// segment is the run's uid, and the others carry the project's and the
+	// environment's current ids.
+	Name string `protobuf:"bytes,16,opt,name=name,proto3" json:"name,omitempty"`
+	// `run-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the run holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// The uid of the environment the run belongs to, which survives a rename
+	// of the environment.
+	EnvironmentId string `protobuf:"bytes,2,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
 	// What the run plans.
 	//
 	// Types that are valid to be assigned to Source:
@@ -338,19 +348,19 @@ type Run struct {
 	Plan       *PlanPhase    `protobuf:"bytes,9,opt,name=plan,proto3" json:"plan,omitempty"`
 	// Absent until the run is applied.
 	Apply *ApplyPhase `protobuf:"bytes,10,opt,name=apply,proto3" json:"apply,omitempty"`
-	// Approvals of this run's plan, including ones carried from an earlier run
-	// of the same revision.
-	Approvals  []*Approval            `protobuf:"bytes,11,rep,name=approvals,proto3" json:"approvals,omitempty"`
-	CreatedBy  *v11.ActorRef          `protobuf:"bytes,12,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	CreatedAt  *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	FinishedAt *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
 	// What an apply needs from people: the environment's rule combined with the
 	// rule of every agent the run touches, fixed when the plan finishes so an
 	// edited rule never changes a run under its reviewers. Absent before then,
 	// and when nothing is required.
-	RequiredApproval *v12.ApprovalRule `protobuf:"bytes,15,opt,name=required_approval,json=requiredApproval,proto3" json:"required_approval,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	RequiredApproval *v11.ApprovalRule `protobuf:"bytes,15,opt,name=required_approval,json=requiredApproval,proto3" json:"required_approval,omitempty"`
+	// Approvals of this run's plan, including ones carried from an earlier run
+	// of the same revision.
+	Approvals     []*Approval            `protobuf:"bytes,11,rep,name=approvals,proto3" json:"approvals,omitempty"`
+	FinishedAt    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
+	CreatedBy     *v12.ActorRef          `protobuf:"bytes,12,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Run) Reset() {
@@ -383,9 +393,16 @@ func (*Run) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Run) GetId() string {
+func (x *Run) GetName() string {
 	if x != nil {
-		return x.Id
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Run) GetUid() string {
+	if x != nil {
+		return x.Uid
 	}
 	return ""
 }
@@ -464,23 +481,16 @@ func (x *Run) GetApply() *ApplyPhase {
 	return nil
 }
 
+func (x *Run) GetRequiredApproval() *v11.ApprovalRule {
+	if x != nil {
+		return x.RequiredApproval
+	}
+	return nil
+}
+
 func (x *Run) GetApprovals() []*Approval {
 	if x != nil {
 		return x.Approvals
-	}
-	return nil
-}
-
-func (x *Run) GetCreatedBy() *v11.ActorRef {
-	if x != nil {
-		return x.CreatedBy
-	}
-	return nil
-}
-
-func (x *Run) GetCreatedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.CreatedAt
 	}
 	return nil
 }
@@ -492,9 +502,16 @@ func (x *Run) GetFinishedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Run) GetRequiredApproval() *v12.ApprovalRule {
+func (x *Run) GetCreatedBy() *v12.ActorRef {
 	if x != nil {
-		return x.RequiredApproval
+		return x.CreatedBy
+	}
+	return nil
+}
+
+func (x *Run) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
 	}
 	return nil
 }
@@ -656,7 +673,7 @@ type PlanPhase struct {
 	PlanDigest string              `protobuf:"bytes,3,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`
 	Components []*v1.ComponentPlan `protobuf:"bytes,4,rep,name=components,proto3" json:"components,omitempty"`
 	// Why the plan failed, when it did.
-	Message       string                 `protobuf:"bytes,5,opt,name=message,proto3" json:"message,omitempty"`
+	StatusReason  string                 `protobuf:"bytes,5,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
 	StartedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	FinishedAt    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -714,9 +731,9 @@ func (x *PlanPhase) GetComponents() []*v1.ComponentPlan {
 	return nil
 }
 
-func (x *PlanPhase) GetMessage() string {
+func (x *PlanPhase) GetStatusReason() string {
 	if x != nil {
-		return x.Message
+		return x.StatusReason
 	}
 	return ""
 }
@@ -740,24 +757,24 @@ type ApplyPhase struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Jobs       []*RunJob              `protobuf:"bytes,11,rep,name=jobs,proto3" json:"jobs,omitempty"`
 	Components []*ComponentApply      `protobuf:"bytes,2,rep,name=components,proto3" json:"components,omitempty"`
-	// Why the apply failed or stopped, when it did.
-	Message   string        `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	AppliedBy *v11.ActorRef `protobuf:"bytes,4,opt,name=applied_by,json=appliedBy,proto3" json:"applied_by,omitempty"`
-	// The environment's generation this apply left; absent when it changed
-	// nothing.
-	Generation *int64                 `protobuf:"varint,5,opt,name=generation,proto3,oneof" json:"generation,omitempty"`
-	StartedAt  *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
-	FinishedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
-	// Set when a partial apply was accepted as the environment's new state.
-	AcceptedBy     *v11.ActorRef          `protobuf:"bytes,8,opt,name=accepted_by,json=acceptedBy,proto3" json:"accepted_by,omitempty"`
-	AcceptedReason string                 `protobuf:"bytes,9,opt,name=accepted_reason,json=acceptedReason,proto3" json:"accepted_reason,omitempty"`
-	AcceptedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=accepted_at,json=acceptedAt,proto3" json:"accepted_at,omitempty"`
 	// The components the reviewed plan deferred, planned by the apply once what
 	// each waited on had applied. Each names its changes and plan file as a
 	// plan does; `GetRunPlanDiff` carries their diffs beside the reviewed ones.
-	Planned       []*v1.ComponentPlan `protobuf:"bytes,12,rep,name=planned,proto3" json:"planned,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PlannedComponents []*v1.ComponentPlan `protobuf:"bytes,12,rep,name=planned_components,json=plannedComponents,proto3" json:"planned_components,omitempty"`
+	// The environment's generation this apply left; absent when it changed
+	// nothing.
+	Generation *int64 `protobuf:"varint,5,opt,name=generation,proto3,oneof" json:"generation,omitempty"`
+	// Why the apply failed or stopped, when it did.
+	StatusReason string                 `protobuf:"bytes,3,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
+	StartedAt    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	FinishedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
+	AppliedBy    *v12.ActorRef          `protobuf:"bytes,4,opt,name=applied_by,json=appliedBy,proto3" json:"applied_by,omitempty"`
+	// Set when a partial apply was accepted as the environment's new state.
+	AcceptedBy     *v12.ActorRef          `protobuf:"bytes,8,opt,name=accepted_by,json=acceptedBy,proto3" json:"accepted_by,omitempty"`
+	AcceptedReason string                 `protobuf:"bytes,9,opt,name=accepted_reason,json=acceptedReason,proto3" json:"accepted_reason,omitempty"`
+	AcceptedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=accepted_at,json=acceptedAt,proto3" json:"accepted_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ApplyPhase) Reset() {
@@ -804,16 +821,9 @@ func (x *ApplyPhase) GetComponents() []*ComponentApply {
 	return nil
 }
 
-func (x *ApplyPhase) GetMessage() string {
+func (x *ApplyPhase) GetPlannedComponents() []*v1.ComponentPlan {
 	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *ApplyPhase) GetAppliedBy() *v11.ActorRef {
-	if x != nil {
-		return x.AppliedBy
+		return x.PlannedComponents
 	}
 	return nil
 }
@@ -823,6 +833,13 @@ func (x *ApplyPhase) GetGeneration() int64 {
 		return *x.Generation
 	}
 	return 0
+}
+
+func (x *ApplyPhase) GetStatusReason() string {
+	if x != nil {
+		return x.StatusReason
+	}
+	return ""
 }
 
 func (x *ApplyPhase) GetStartedAt() *timestamppb.Timestamp {
@@ -839,7 +856,14 @@ func (x *ApplyPhase) GetFinishedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *ApplyPhase) GetAcceptedBy() *v11.ActorRef {
+func (x *ApplyPhase) GetAppliedBy() *v12.ActorRef {
+	if x != nil {
+		return x.AppliedBy
+	}
+	return nil
+}
+
+func (x *ApplyPhase) GetAcceptedBy() *v12.ActorRef {
 	if x != nil {
 		return x.AcceptedBy
 	}
@@ -860,21 +884,14 @@ func (x *ApplyPhase) GetAcceptedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *ApplyPhase) GetPlanned() []*v1.ComponentPlan {
-	if x != nil {
-		return x.Planned
-	}
-	return nil
-}
-
 // RunJob is one agent job within a phase: the components it covers and the
 // assignment it ran on.
 type RunJob struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	JobId        string                 `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
 	Components   []string               `protobuf:"bytes,2,rep,name=components,proto3" json:"components,omitempty"`
-	AssignmentId string                 `protobuf:"bytes,3,opt,name=assignment_id,json=assignmentId,proto3" json:"assignment_id,omitempty"`
 	AgentId      string                 `protobuf:"bytes,4,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	AssignmentId string                 `protobuf:"bytes,3,opt,name=assignment_id,json=assignmentId,proto3" json:"assignment_id,omitempty"`
 	// Where the job stands, and why it waits while QUEUED.
 	Status        v1.JobStatus  `protobuf:"varint,5,opt,name=status,proto3,enum=admiral.api.agent.v1.JobStatus" json:"status,omitempty"`
 	WaitReason    v1.WaitReason `protobuf:"varint,6,opt,name=wait_reason,json=waitReason,proto3,enum=admiral.api.agent.v1.WaitReason" json:"wait_reason,omitempty"`
@@ -926,16 +943,16 @@ func (x *RunJob) GetComponents() []string {
 	return nil
 }
 
-func (x *RunJob) GetAssignmentId() string {
+func (x *RunJob) GetAgentId() string {
 	if x != nil {
-		return x.AssignmentId
+		return x.AgentId
 	}
 	return ""
 }
 
-func (x *RunJob) GetAgentId() string {
+func (x *RunJob) GetAssignmentId() string {
 	if x != nil {
-		return x.AgentId
+		return x.AssignmentId
 	}
 	return ""
 }
@@ -956,10 +973,11 @@ func (x *RunJob) GetWaitReason() v1.WaitReason {
 
 // ComponentApply is one component in an apply, in apply order.
 type ComponentApply struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Component     string                 `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
-	Status        ComponentApply_Status  `protobuf:"varint,2,opt,name=status,proto3,enum=admiral.api.run.v1.ComponentApply_Status" json:"status,omitempty"`
-	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Component string                 `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
+	Status    ComponentApply_Status  `protobuf:"varint,2,opt,name=status,proto3,enum=admiral.api.run.v1.ComponentApply_Status" json:"status,omitempty"`
+	// Why the component's apply failed, when it did.
+	StatusReason  string `protobuf:"bytes,3,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1008,9 +1026,9 @@ func (x *ComponentApply) GetStatus() ComponentApply_Status {
 	return ComponentApply_STATUS_UNSPECIFIED
 }
 
-func (x *ComponentApply) GetMessage() string {
+func (x *ComponentApply) GetStatusReason() string {
 	if x != nil {
-		return x.Message
+		return x.StatusReason
 	}
 	return ""
 }
@@ -1019,11 +1037,12 @@ func (x *ComponentApply) GetMessage() string {
 type Approval struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	PlanDigest string                 `protobuf:"bytes,1,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`
-	ApprovedBy *v11.ActorRef          `protobuf:"bytes,2,opt,name=approved_by,json=approvedBy,proto3" json:"approved_by,omitempty"`
 	Reason     string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
-	ApprovedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=approved_at,json=approvedAt,proto3" json:"approved_at,omitempty"`
-	// The run it was given on, when it was carried from an earlier run.
-	CarriedFromRunId string `protobuf:"bytes,6,opt,name=carried_from_run_id,json=carriedFromRunId,proto3" json:"carried_from_run_id,omitempty"`
+	// The uid of the run it was given on, when it was carried from an earlier
+	// run.
+	CarriedFromRunId string                 `protobuf:"bytes,6,opt,name=carried_from_run_id,json=carriedFromRunId,proto3" json:"carried_from_run_id,omitempty"`
+	ApprovedBy       *v12.ActorRef          `protobuf:"bytes,2,opt,name=approved_by,json=approvedBy,proto3" json:"approved_by,omitempty"`
+	ApprovedAt       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=approved_at,json=approvedAt,proto3" json:"approved_at,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1065,25 +1084,11 @@ func (x *Approval) GetPlanDigest() string {
 	return ""
 }
 
-func (x *Approval) GetApprovedBy() *v11.ActorRef {
-	if x != nil {
-		return x.ApprovedBy
-	}
-	return nil
-}
-
 func (x *Approval) GetReason() string {
 	if x != nil {
 		return x.Reason
 	}
 	return ""
-}
-
-func (x *Approval) GetApprovedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.ApprovedAt
-	}
-	return nil
 }
 
 func (x *Approval) GetCarriedFromRunId() string {
@@ -1093,14 +1098,35 @@ func (x *Approval) GetCarriedFromRunId() string {
 	return ""
 }
 
+func (x *Approval) GetApprovedBy() *v12.ActorRef {
+	if x != nil {
+		return x.ApprovedBy
+	}
+	return nil
+}
+
+func (x *Approval) GetApprovedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ApprovedAt
+	}
+	return nil
+}
+
 // CreateRunRequest starts a run.
 type CreateRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The environment, for a desired run. A revision's run takes its
-	// environment from the change set.
-	EnvironmentId string `protobuf:"bytes,1,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
+	// The environment to run in,
+	// `projects/{project}/environments/{environment}`, by its id or its uid.
+	// `-` may stand for the project. A revision's run names the environment of
+	// the revision's change set.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The run to start: its `revision_id`, or `desired` with a mode.
-	Run           *Run `protobuf:"bytes,2,opt,name=run,proto3" json:"run,omitempty"`
+	Run *Run `protobuf:"bytes,2,opt,name=run,proto3" json:"run,omitempty"`
+	// A UUID the client generates once per create and sends again on every
+	// retry. A repeat within 24 hours returns the first result and creates
+	// nothing. The same id with a different request is refused with
+	// INVALID_ARGUMENT. Without one, every call creates.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1135,9 +1161,9 @@ func (*CreateRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *CreateRunRequest) GetEnvironmentId() string {
+func (x *CreateRunRequest) GetParent() string {
 	if x != nil {
-		return x.EnvironmentId
+		return x.Parent
 	}
 	return ""
 }
@@ -1147,6 +1173,13 @@ func (x *CreateRunRequest) GetRun() *Run {
 		return x.Run
 	}
 	return nil
+}
+
+func (x *CreateRunRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
 }
 
 type CreateRunResponse struct {
@@ -1194,8 +1227,9 @@ func (x *CreateRunResponse) GetRun() *Run {
 }
 
 type GetRunRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RunId         string                 `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The run's name. `-` may stand for the project and the environment.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1230,9 +1264,9 @@ func (*GetRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *GetRunRequest) GetRunId() string {
+func (x *GetRunRequest) GetName() string {
 	if x != nil {
-		return x.RunId
+		return x.Name
 	}
 	return ""
 }
@@ -1283,20 +1317,26 @@ func (x *GetRunResponse) GetRun() *Run {
 
 type ListRunsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Filter expression to narrow results. Uses the Admiral filter DSL.
+	// The environment whose runs to list,
+	// `projects/{project}/environments/{environment}`. `-` reads across
+	// parents: `projects/payments-api/environments/-` lists the runs of every
+	// environment in the project, and `projects/-/environments/-` the runs of
+	// every environment the caller can read.
+	Parent string `protobuf:"bytes,4,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Maximum number of runs to return per page. Defaults to 50 when omitted
+	// or 0; must not exceed 100.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Opaque pagination token from a previous response.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields:
+	//   - `uid`: runs by uid, for fetching several at once.
+	//   - `change_set_id`: the runs of one change set.
+	//   - `status`: the run's status, such as `PLANNED`.
+	//   - `kind`: `"change_set"`, `"drift_check"` or `"reapply"`, which is
+	//     what started the run (a revision, or `desired` with its mode).
 	//
-	// Filterable fields:
-	//   - `id`: runs by id, for fetching several at once (`field['id'] IN [...]`).
-	//   - `environment_id`: runs of one environment.
-	//   - `change_set_id`: runs of one change set.
-	//   - `status`: filter by run status.
-	//   - `kind`: `change_set`, `drift_check` or `reapply`, which is what
-	//     started the run (a revision, or `desired` with its mode).
-	//
-	// Example: `field['environment_id'] = 'env-7q2k9m4x8p1c' AND field['kind'] = 'change_set'`
+	// Example: `status = PLANNED AND kind = "change_set"`
 	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
-	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1331,9 +1371,9 @@ func (*ListRunsRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{12}
 }
 
-func (x *ListRunsRequest) GetFilter() string {
+func (x *ListRunsRequest) GetParent() string {
 	if x != nil {
-		return x.Filter
+		return x.Parent
 	}
 	return ""
 }
@@ -1348,6 +1388,13 @@ func (x *ListRunsRequest) GetPageSize() int32 {
 func (x *ListRunsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListRunsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
 	}
 	return ""
 }
@@ -1406,7 +1453,8 @@ func (x *ListRunsResponse) GetNextPageToken() string {
 
 type ApproveRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	RunId string                 `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// The run's name. `-` may stand for the project and the environment.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The plan being approved; refused unless it is the run's plan.
 	PlanDigest string `protobuf:"bytes,2,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`
 	// An optional note shown with the approval.
@@ -1445,9 +1493,9 @@ func (*ApproveRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *ApproveRunRequest) GetRunId() string {
+func (x *ApproveRunRequest) GetName() string {
 	if x != nil {
-		return x.RunId
+		return x.Name
 	}
 	return ""
 }
@@ -1512,7 +1560,8 @@ func (x *ApproveRunResponse) GetApproval() *Approval {
 
 type ApplyRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	RunId string                 `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// The run's name. `-` may stand for the project and the environment.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The plan being applied; refused unless it is the run's plan.
 	PlanDigest    string `protobuf:"bytes,2,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1549,9 +1598,9 @@ func (*ApplyRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *ApplyRunRequest) GetRunId() string {
+func (x *ApplyRunRequest) GetName() string {
 	if x != nil {
-		return x.RunId
+		return x.Name
 	}
 	return ""
 }
@@ -1608,9 +1657,11 @@ func (x *ApplyRunResponse) GetRun() *Run {
 }
 
 type AcceptRunRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RunId         string                 `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
-	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The run's name. `-` may stand for the project and the environment.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Why the partial apply is taken as the environment's new state.
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1645,9 +1696,9 @@ func (*AcceptRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{18}
 }
 
-func (x *AcceptRunRequest) GetRunId() string {
+func (x *AcceptRunRequest) GetName() string {
 	if x != nil {
-		return x.RunId
+		return x.Name
 	}
 	return ""
 }
@@ -1704,8 +1755,9 @@ func (x *AcceptRunResponse) GetRun() *Run {
 }
 
 type CancelRunRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RunId         string                 `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The run's name. `-` may stand for the project and the environment.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1740,9 +1792,9 @@ func (*CancelRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *CancelRunRequest) GetRunId() string {
+func (x *CancelRunRequest) GetName() string {
 	if x != nil {
-		return x.RunId
+		return x.Name
 	}
 	return ""
 }
@@ -1792,8 +1844,11 @@ func (x *CancelRunResponse) GetRun() *Run {
 }
 
 type GetRunPlanDiffRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RunId         string                 `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The plan diff's name,
+	// `projects/{project}/environments/{environment}/runs/{run}/planDiff`.
+	// `-` may stand for the project and the environment.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1828,9 +1883,9 @@ func (*GetRunPlanDiffRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{22}
 }
 
-func (x *GetRunPlanDiffRequest) GetRunId() string {
+func (x *GetRunPlanDiffRequest) GetName() string {
 	if x != nil {
-		return x.RunId
+		return x.Name
 	}
 	return ""
 }
@@ -1883,9 +1938,10 @@ var File_admiral_api_run_v1_run_proto protoreflect.FileDescriptor
 
 const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\n" +
-	"\x1cadmiral/api/run/v1/run.proto\x12\x12admiral.api.run.v1\x1a admiral/api/agent/v1/agent.proto\x1a,admiral/api/environment/v1/environment.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x84\v\n" +
-	"\x03Run\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x02id\x12C\n" +
+	"\x1cadmiral/api/run/v1/run.proto\x12\x12admiral.api.run.v1\x1a admiral/api/agent/v1/agent.proto\x1a,admiral/api/environment/v1/environment.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe5\v\n" +
+	"\x03Run\x12\x8b\x01\n" +
+	"\x04name\x18\x10 \x01(\tBw\xe0A\b\xbaHq\xd8\x01\x01rl2j^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+$R\x04name\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x03uid\x12C\n" +
 	"\x0eenvironment_id\x18\x02 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x129\n" +
 	"\vrevision_id\x18\x03 \x01(\tB\x16\xbaH\x13r\x112\x0f^rev-[0-9a-z]+$H\x00R\n" +
 	"revisionId\x127\n" +
@@ -1897,39 +1953,44 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"waitReason\x126\n" +
 	"\x04plan\x18\t \x01(\v2\x1d.admiral.api.run.v1.PlanPhaseB\x03\xe0A\x03R\x04plan\x129\n" +
 	"\x05apply\x18\n" +
-	" \x01(\v2\x1e.admiral.api.run.v1.ApplyPhaseB\x03\xe0A\x03R\x05apply\x12?\n" +
-	"\tapprovals\x18\v \x03(\v2\x1c.admiral.api.run.v1.ApprovalB\x03\xe0A\x03R\tapprovals\x12?\n" +
+	" \x01(\v2\x1e.admiral.api.run.v1.ApplyPhaseB\x03\xe0A\x03R\x05apply\x12Z\n" +
+	"\x11required_approval\x18\x0f \x01(\v2(.admiral.api.environment.v1.ApprovalRuleB\x03\xe0A\x03R\x10requiredApproval\x12?\n" +
+	"\tapprovals\x18\v \x03(\v2\x1c.admiral.api.run.v1.ApprovalB\x03\xe0A\x03R\tapprovals\x12@\n" +
+	"\vfinished_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"finishedAt\x12?\n" +
 	"\n" +
 	"created_by\x18\f \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
 	"\n" +
-	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12@\n" +
-	"\vfinished_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"finishedAt\x12Z\n" +
-	"\x11required_approval\x18\x0f \x01(\v2(.admiral.api.environment.v1.ApprovalRuleB\x03\xe0A\x03R\x10requiredApproval\"\xd6\x02\n" +
+	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\"\xed\x01\n" +
 	"\x06Status\x12\x16\n" +
-	"\x12STATUS_UNSPECIFIED\x10\x00\x12\x14\n" +
-	"\x10STATUS_PREPARING\x10\x01\x12\x11\n" +
-	"\rSTATUS_QUEUED\x10\x02\x12\x13\n" +
-	"\x0fSTATUS_PLANNING\x10\x03\x12\x12\n" +
-	"\x0eSTATUS_PLANNED\x10\x04\x12\x15\n" +
-	"\x11STATUS_NO_CHANGES\x10\x05\x12\x13\n" +
-	"\x0fSTATUS_APPLYING\x10\x06\x12\x12\n" +
-	"\x0eSTATUS_APPLIED\x10\a\x12\x12\n" +
-	"\x0eSTATUS_PARTIAL\x10\b\x12\x15\n" +
-	"\x11STATUS_SUPERSEDED\x10\t\x12\x11\n" +
-	"\rSTATUS_FAILED\x10\n" +
-	"\x12\x14\n" +
-	"\x10STATUS_CANCELLED\x10\v\x12\x10\n" +
-	"\fSTATUS_CLEAN\x10\f\x12\x12\n" +
-	"\x0eSTATUS_DRIFTED\x10\r\x12\x12\n" +
-	"\x0eSTATUS_UNKNOWN\x10\x0e\x12\x14\n" +
-	"\x10STATUS_UNHEALTHY\x10\x0f\"r\n" +
+	"\x12STATUS_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tPREPARING\x10\x01\x12\n" +
+	"\n" +
+	"\x06QUEUED\x10\x02\x12\f\n" +
+	"\bPLANNING\x10\x03\x12\v\n" +
+	"\aPLANNED\x10\x04\x12\x0e\n" +
+	"\n" +
+	"NO_CHANGES\x10\x05\x12\f\n" +
+	"\bAPPLYING\x10\x06\x12\v\n" +
+	"\aAPPLIED\x10\a\x12\v\n" +
+	"\aPARTIAL\x10\b\x12\x0e\n" +
+	"\n" +
+	"SUPERSEDED\x10\t\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\n" +
+	"\x12\r\n" +
+	"\tCANCELLED\x10\v\x12\t\n" +
+	"\x05CLEAN\x10\f\x12\v\n" +
+	"\aDRIFTED\x10\r\x12\v\n" +
+	"\aUNKNOWN\x10\x0e\x12\r\n" +
+	"\tUNHEALTHY\x10\x0f\"R\n" +
 	"\aTrigger\x12\x17\n" +
-	"\x13TRIGGER_UNSPECIFIED\x10\x00\x12\x10\n" +
-	"\fTRIGGER_USER\x10\x01\x12\x14\n" +
-	"\x10TRIGGER_SCHEDULE\x10\x03\x12\x10\n" +
-	"\fTRIGGER_GATE\x10\x04\"\x04\b\x02\x10\x02*\x0eTRIGGER_REBASEB\b\n" +
-	"\x06source\"\xe2\x02\n" +
+	"\x13TRIGGER_UNSPECIFIED\x10\x00\x12\b\n" +
+	"\x04USER\x10\x01\x12\f\n" +
+	"\bSCHEDULE\x10\x03\x12\b\n" +
+	"\x04GATE\x10\x04\"\x04\b\x02\x10\x02*\x06REBASE:X\xeaAU\n" +
+	"\x0eadmiral.io/Run\x128projects/{project}/environments/{environment}/runs/{run}*\x04runs2\x03runB\b\n" +
+	"\x06source\"\xd8\x02\n" +
 	"\aDesired\x12@\n" +
 	"\x04mode\x18\x01 \x01(\x0e2 .admiral.api.run.v1.Desired.ModeB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04mode\x12P\n" +
@@ -1939,158 +2000,168 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\n" +
 	"generation\x18\x03 \x01(\x03B\x03\xe0A\x03R\n" +
 	"generation\x12X\n" +
-	"\x12desired_components\x18\x04 \x03(\v2$.admiral.api.run.v1.DesiredComponentB\x03\xe0A\x03R\x11desiredComponents\"D\n" +
+	"\x12desired_components\x18\x04 \x03(\v2$.admiral.api.run.v1.DesiredComponentB\x03\xe0A\x03R\x11desiredComponents\":\n" +
 	"\x04Mode\x12\x14\n" +
-	"\x10MODE_UNSPECIFIED\x10\x00\x12\x14\n" +
-	"\x10MODE_DRIFT_CHECK\x10\x01\x12\x10\n" +
-	"\fMODE_REAPPLY\x10\x02\"Q\n" +
+	"\x10MODE_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vDRIFT_CHECK\x10\x01\x12\v\n" +
+	"\aREAPPLY\x10\x02\"Q\n" +
 	"\x10DesiredComponent\x12\x1c\n" +
 	"\tcomponent\x18\x01 \x01(\tR\tcomponent\x12\x1f\n" +
 	"\vrevision_id\x18\x02 \x01(\tR\n" +
-	"revisionId\"\xd1\x02\n" +
+	"revisionId\"\xdc\x02\n" +
 	"\tPlanPhase\x12.\n" +
 	"\x04jobs\x18\b \x03(\v2\x1a.admiral.api.run.v1.RunJobR\x04jobs\x12\x1f\n" +
 	"\vplan_digest\x18\x03 \x01(\tR\n" +
 	"planDigest\x12C\n" +
 	"\n" +
 	"components\x18\x04 \x03(\v2#.admiral.api.agent.v1.ComponentPlanR\n" +
-	"components\x12\x18\n" +
-	"\amessage\x18\x05 \x01(\tR\amessage\x129\n" +
+	"components\x12#\n" +
+	"\rstatus_reason\x18\x05 \x01(\tR\fstatusReason\x129\n" +
 	"\n" +
 	"started_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12;\n" +
 	"\vfinished_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"finishedAtJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\x06job_idR\bagent_id\"\xf3\x04\n" +
+	"finishedAtJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\x06job_idR\bagent_id\"\x93\x05\n" +
 	"\n" +
 	"ApplyPhase\x12.\n" +
 	"\x04jobs\x18\v \x03(\v2\x1a.admiral.api.run.v1.RunJobR\x04jobs\x12B\n" +
 	"\n" +
 	"components\x18\x02 \x03(\v2\".admiral.api.run.v1.ComponentApplyR\n" +
-	"components\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x12:\n" +
-	"\n" +
-	"applied_by\x18\x04 \x01(\v2\x1b.admiral.common.v1.ActorRefR\tappliedBy\x12#\n" +
+	"components\x12R\n" +
+	"\x12planned_components\x18\f \x03(\v2#.admiral.api.agent.v1.ComponentPlanR\x11plannedComponents\x12#\n" +
 	"\n" +
 	"generation\x18\x05 \x01(\x03H\x00R\n" +
-	"generation\x88\x01\x01\x129\n" +
+	"generation\x88\x01\x01\x12#\n" +
+	"\rstatus_reason\x18\x03 \x01(\tR\fstatusReason\x129\n" +
 	"\n" +
 	"started_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12;\n" +
 	"\vfinished_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"finishedAt\x12<\n" +
+	"finishedAt\x12:\n" +
+	"\n" +
+	"applied_by\x18\x04 \x01(\v2\x1b.admiral.common.v1.ActorRefR\tappliedBy\x12<\n" +
 	"\vaccepted_by\x18\b \x01(\v2\x1b.admiral.common.v1.ActorRefR\n" +
 	"acceptedBy\x12'\n" +
 	"\x0faccepted_reason\x18\t \x01(\tR\x0eacceptedReason\x12;\n" +
 	"\vaccepted_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"acceptedAt\x12=\n" +
-	"\aplanned\x18\f \x03(\v2#.admiral.api.agent.v1.ComponentPlanR\aplannedB\r\n" +
+	"acceptedAtB\r\n" +
 	"\v_generationJ\x04\b\x01\x10\x02R\x06job_id\"\xdf\x02\n" +
 	"\x06RunJob\x123\n" +
 	"\x06job_id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^job-[0-9a-z]+$R\x05jobId\x12\x1e\n" +
 	"\n" +
 	"components\x18\x02 \x03(\tR\n" +
-	"components\x12A\n" +
-	"\rassignment_id\x18\x03 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^asg-[0-9a-z]+$R\fassignmentId\x127\n" +
-	"\bagent_id\x18\x04 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\aagentId\x12<\n" +
+	"components\x127\n" +
+	"\bagent_id\x18\x04 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\aagentId\x12A\n" +
+	"\rassignment_id\x18\x03 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^asg-[0-9a-z]+$R\fassignmentId\x12<\n" +
 	"\x06status\x18\x05 \x01(\x0e2\x1f.admiral.api.agent.v1.JobStatusB\x03\xe0A\x03R\x06status\x12F\n" +
 	"\vwait_reason\x18\x06 \x01(\x0e2 .admiral.api.agent.v1.WaitReasonB\x03\xe0A\x03R\n" +
-	"waitReason\"\xbd\x02\n" +
+	"waitReason\"\x96\x02\n" +
 	"\x0eComponentApply\x12\x1c\n" +
 	"\tcomponent\x18\x01 \x01(\tR\tcomponent\x12A\n" +
-	"\x06status\x18\x02 \x01(\x0e2).admiral.api.run.v1.ComponentApply.StatusR\x06status\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\"\xaf\x01\n" +
+	"\x06status\x18\x02 \x01(\x0e2).admiral.api.run.v1.ComponentApply.StatusR\x06status\x12#\n" +
+	"\rstatus_reason\x18\x03 \x01(\tR\fstatusReason\"~\n" +
 	"\x06Status\x12\x16\n" +
-	"\x12STATUS_UNSPECIFIED\x10\x00\x12\x11\n" +
-	"\rSTATUS_QUEUED\x10\x01\x12\x13\n" +
-	"\x0fSTATUS_APPLYING\x10\x02\x12\x14\n" +
-	"\x10STATUS_SUCCEEDED\x10\x03\x12\x11\n" +
-	"\rSTATUS_FAILED\x10\x04\x12\x12\n" +
-	"\x0eSTATUS_SKIPPED\x10\x05\x12\x12\n" +
-	"\x0eSTATUS_UNKNOWN\x10\x06\x12\x14\n" +
-	"\x10STATUS_UNHEALTHY\x10\a\"\x82\x02\n" +
+	"\x12STATUS_UNSPECIFIED\x10\x00\x12\n" +
+	"\n" +
+	"\x06QUEUED\x10\x01\x12\f\n" +
+	"\bAPPLYING\x10\x02\x12\r\n" +
+	"\tSUCCEEDED\x10\x03\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\x04\x12\v\n" +
+	"\aSKIPPED\x10\x05\x12\v\n" +
+	"\aUNKNOWN\x10\x06\x12\r\n" +
+	"\tUNHEALTHY\x10\a\"\x82\x02\n" +
 	"\bApproval\x12\x1f\n" +
 	"\vplan_digest\x18\x01 \x01(\tR\n" +
-	"planDigest\x12<\n" +
+	"planDigest\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12-\n" +
+	"\x13carried_from_run_id\x18\x06 \x01(\tR\x10carriedFromRunId\x12<\n" +
 	"\vapproved_by\x18\x02 \x01(\v2\x1b.admiral.common.v1.ActorRefR\n" +
-	"approvedBy\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason\x12;\n" +
+	"approvedBy\x12;\n" +
 	"\vapproved_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"approvedAt\x12-\n" +
-	"\x13carried_from_run_id\x18\x06 \x01(\tR\x10carriedFromRunIdJ\x04\b\x03\x10\x04R\rself_approval\"\x88\x02\n" +
-	"\x10CreateRunRequest\x12@\n" +
-	"\x0eenvironment_id\x18\x01 \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x124\n" +
-	"\x03run\x18\x02 \x01(\v2\x17.admiral.api.run.v1.RunB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x03run:|\xbaHy\x1aw\n" +
-	"\x16create_run.environment\x12#a desired run names its environment\x1a8has(this.run.desired) ? this.environment_id != '' : true\">\n" +
+	"approvedAtJ\x04\b\x03\x10\x04R\rself_approval\"\xf8\x02\n" +
+	"\x10CreateRunRequest\x12\x90\x01\n" +
+	"\x06parent\x18\x01 \x01(\tBx\xe0A\x02\xfaA\x10\x12\x0eadmiral.io/Run\xbaH_r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x06parent\x124\n" +
+	"\x03run\x18\x02 \x01(\v2\x17.admiral.api.run.v1.RunB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x03run\x12\x9a\x01\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestId\">\n" +
 	"\x11CreateRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"A\n" +
-	"\rGetRunRequest\x120\n" +
-	"\x06run_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^run-[0-9a-z]+$R\x05runId\";\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xb6\x01\n" +
+	"\rGetRunRequest\x12\xa4\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\";\n" +
 	"\x0eGetRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"z\n" +
-	"\x0fListRunsRequest\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06filter\x12&\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\x91\x02\n" +
+	"\x0fListRunsRequest\x12\x94\x01\n" +
+	"\x06parent\x18\x04 \x01(\tB|\xe0A\x02\xfaA\x10\x12\x0eadmiral.io/Run\xbaHcra2_^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)$R\x06parent\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"g\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"g\n" +
 	"\x10ListRunsResponse\x12+\n" +
 	"\x04runs\x18\x01 \x03(\v2\x17.admiral.api.run.v1.RunR\x04runs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa9\x01\n" +
-	"\x11ApproveRunRequest\x120\n" +
-	"\x06run_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^run-[0-9a-z]+$R\x05runId\x12@\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9e\x02\n" +
+	"\x11ApproveRunRequest\x12\xa4\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\x12@\n" +
 	"\vplan_digest\x18\x02 \x01(\tB\x1f\xe0A\x02\xbaH\x19r\x172\x15^sha256:[0-9a-f]{64}$R\n" +
 	"planDigest\x12 \n" +
 	"\x06reason\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06reason\"N\n" +
 	"\x12ApproveRunResponse\x128\n" +
-	"\bapproval\x18\x01 \x01(\v2\x1c.admiral.api.run.v1.ApprovalR\bapproval\"\x85\x01\n" +
-	"\x0fApplyRunRequest\x120\n" +
-	"\x06run_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^run-[0-9a-z]+$R\x05runId\x12@\n" +
+	"\bapproval\x18\x01 \x01(\v2\x1c.admiral.api.run.v1.ApprovalR\bapproval\"\xfa\x01\n" +
+	"\x0fApplyRunRequest\x12\xa4\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\x12@\n" +
 	"\vplan_digest\x18\x02 \x01(\tB\x1f\xe0A\x02\xbaH\x19r\x172\x15^sha256:[0-9a-f]{64}$R\n" +
 	"planDigest\"=\n" +
 	"\x10ApplyRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"k\n" +
-	"\x10AcceptRunRequest\x120\n" +
-	"\x06run_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^run-[0-9a-z]+$R\x05runId\x12%\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xe0\x01\n" +
+	"\x10AcceptRunRequest\x12\xa4\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\x12%\n" +
 	"\x06reason\x18\x02 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\bR\x06reason\">\n" +
 	"\x11AcceptRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"D\n" +
-	"\x10CancelRunRequest\x120\n" +
-	"\x06run_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^run-[0-9a-z]+$R\x05runId\">\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xb9\x01\n" +
+	"\x10CancelRunRequest\x12\xa4\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\">\n" +
 	"\x11CancelRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"I\n" +
-	"\x15GetRunPlanDiffRequest\x120\n" +
-	"\x06run_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^run-[0-9a-z]+$R\x05runId\"L\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xcc\x01\n" +
+	"\x15GetRunPlanDiffRequest\x12\xb2\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x9d\x01\xe0A\x02\xfaA\x15\n" +
+	"\x13admiral.io/PlanDiff\xbaH\x7fr}2{^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+/planDiff$R\x04name\"L\n" +
 	"\x16GetRunPlanDiffResponse\x122\n" +
-	"\x04diff\x18\x01 \x01(\v2\x1e.admiral.api.agent.v1.PlanDiffR\x04diff2\xa9\n" +
-	"\n" +
-	"\x06RunAPI\x12\x92\x01\n" +
-	"\tCreateRun\x12$.admiral.api.run.v1.CreateRunRequest\x1a%.admiral.api.run.v1.CreateRunResponse\"8\xbaG\x13\n" +
+	"\x04diff\x18\x01 \x01(\v2\x1e.admiral.api.agent.v1.PlanDiffR\x04diff2\x8c\f\n" +
+	"\x06RunAPI\x12\xb7\x01\n" +
+	"\tCreateRun\x12$.admiral.api.run.v1.CreateRunRequest\x1a%.admiral.api.run.v1.CreateRunResponse\"]\xbaG\x13\n" +
 	"\x04Runs\x12\vStart a run\xa2\x97$\v\n" +
-	"\trun:write\x82\xd3\xe4\x93\x02\r:\x01*\"\b/v1/runs\x12\x91\x01\n" +
-	"\x06GetRun\x12!.admiral.api.run.v1.GetRunRequest\x1a\".admiral.api.run.v1.GetRunResponse\"@\xbaG\x16\n" +
+	"\trun:write\x82\xd3\xe4\x93\x022:\x03run\"+/v1/{parent=projects/*/environments/*}/runs\x12\xab\x01\n" +
+	"\x06GetRun\x12!.admiral.api.run.v1.GetRunRequest\x1a\".admiral.api.run.v1.GetRunResponse\"Z\xbaG\x16\n" +
 	"\x04Runs\x12\x0eRetrieve a run\xa2\x97$\n" +
 	"\n" +
-	"\brun:read\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/runs/{run_id}\x12\x89\x01\n" +
-	"\bListRuns\x12#.admiral.api.run.v1.ListRunsRequest\x1a$.admiral.api.run.v1.ListRunsResponse\"2\xbaG\x11\n" +
+	"\brun:read\x82\xd3\xe4\x93\x02-\x12+/v1/{name=projects/*/environments/*/runs/*}\x12\xac\x01\n" +
+	"\bListRuns\x12#.admiral.api.run.v1.ListRunsRequest\x1a$.admiral.api.run.v1.ListRunsResponse\"U\xbaG\x11\n" +
 	"\x04Runs\x12\tList runs\xa2\x97$\n" +
 	"\n" +
-	"\brun:read\x82\xd3\xe4\x93\x02\n" +
-	"\x12\b/v1/runs\x12\xaf\x01\n" +
+	"\brun:read\x82\xd3\xe4\x93\x02-\x12+/v1/{parent=projects/*/environments/*}/runs\x12\xc9\x01\n" +
 	"\n" +
-	"ApproveRun\x12%.admiral.api.run.v1.ApproveRunRequest\x1a&.admiral.api.run.v1.ApproveRunResponse\"R\xbaG\x1c\n" +
+	"ApproveRun\x12%.admiral.api.run.v1.ApproveRunRequest\x1a&.admiral.api.run.v1.ApproveRunResponse\"l\xbaG\x1c\n" +
 	"\x04Runs\x12\x14Approve a run's plan\xa2\x97$\v\n" +
-	"\trun:write\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/runs/{run_id}/approve\x12\x9e\x01\n" +
-	"\bApplyRun\x12#.admiral.api.run.v1.ApplyRunRequest\x1a$.admiral.api.run.v1.ApplyRunResponse\"G\xbaG\x13\n" +
+	"\trun:write\x82\xd3\xe4\x93\x028:\x01*\"3/v1/{name=projects/*/environments/*/runs/*}/approve\x12\xb8\x01\n" +
+	"\bApplyRun\x12#.admiral.api.run.v1.ApplyRunRequest\x1a$.admiral.api.run.v1.ApplyRunResponse\"a\xbaG\x13\n" +
 	"\x04Runs\x12\vApply a run\xa2\x97$\v\n" +
-	"\trun:apply\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/runs/{run_id}/apply\x12\xad\x01\n" +
-	"\tAcceptRun\x12$.admiral.api.run.v1.AcceptRunRequest\x1a%.admiral.api.run.v1.AcceptRunResponse\"S\xbaG\x1e\n" +
+	"\trun:apply\x82\xd3\xe4\x93\x026:\x01*\"1/v1/{name=projects/*/environments/*/runs/*}/apply\x12\xc7\x01\n" +
+	"\tAcceptRun\x12$.admiral.api.run.v1.AcceptRunRequest\x1a%.admiral.api.run.v1.AcceptRunResponse\"m\xbaG\x1e\n" +
 	"\x04Runs\x12\x16Accept a partial apply\xa2\x97$\v\n" +
-	"\trun:apply\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/runs/{run_id}/accept\x12\xa3\x01\n" +
-	"\tCancelRun\x12$.admiral.api.run.v1.CancelRunRequest\x1a%.admiral.api.run.v1.CancelRunResponse\"I\xbaG\x14\n" +
+	"\trun:apply\x82\xd3\xe4\x93\x027:\x01*\"2/v1/{name=projects/*/environments/*/runs/*}/accept\x12\xbd\x01\n" +
+	"\tCancelRun\x12$.admiral.api.run.v1.CancelRunRequest\x1a%.admiral.api.run.v1.CancelRunResponse\"c\xbaG\x14\n" +
 	"\x04Runs\x12\fCancel a run\xa2\x97$\v\n" +
-	"\trun:write\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/runs/{run_id}/cancel\x12\xc0\x01\n" +
-	"\x0eGetRunPlanDiff\x12).admiral.api.run.v1.GetRunPlanDiffRequest\x1a*.admiral.api.run.v1.GetRunPlanDiffResponse\"W\xbaG#\n" +
+	"\trun:write\x82\xd3\xe4\x93\x027:\x01*\"2/v1/{name=projects/*/environments/*/runs/*}/cancel\x12\xd9\x01\n" +
+	"\x0eGetRunPlanDiff\x12).admiral.api.run.v1.GetRunPlanDiffRequest\x1a*.admiral.api.run.v1.GetRunPlanDiffResponse\"p\xbaG#\n" +
 	"\x04Runs\x12\x1bRetrieve a run's plan diffs\xa2\x97$\n" +
 	"\n" +
-	"\brun:read\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/runs/{run_id}/plan/diffB\xbf\x01\n" +
+	"\brun:read\x82\xd3\xe4\x93\x026\x124/v1/{name=projects/*/environments/*/runs/*/planDiff}B\xaf\x02\xeaAm\n" +
+	"\x13admiral.io/PlanDiff\x12Aprojects/{project}/environments/{environment}/runs/{run}/planDiff*\tplanDiffs2\bplanDiff\n" +
 	"\x16com.admiral.api.run.v1B\bRunProtoP\x01Z0go.admiral.io/sdk/proto/admiral/api/run/v1;runv1\xa2\x02\x03AAR\xaa\x02\x12Admiral.Api.Run.V1\xca\x02\x12Admiral\\Api\\Run\\V1\xe2\x02\x1eAdmiral\\Api\\Run\\V1\\GPBMetadata\xea\x02\x15Admiral::Api::Run::V1b\x06proto3"
 
 var (
@@ -2137,9 +2208,9 @@ var file_admiral_api_run_v1_run_proto_goTypes = []any{
 	(*GetRunPlanDiffRequest)(nil),  // 26: admiral.api.run.v1.GetRunPlanDiffRequest
 	(*GetRunPlanDiffResponse)(nil), // 27: admiral.api.run.v1.GetRunPlanDiffResponse
 	(v1.WaitReason)(0),             // 28: admiral.api.agent.v1.WaitReason
-	(*v11.ActorRef)(nil),           // 29: admiral.common.v1.ActorRef
+	(*v11.ApprovalRule)(nil),       // 29: admiral.api.environment.v1.ApprovalRule
 	(*timestamppb.Timestamp)(nil),  // 30: google.protobuf.Timestamp
-	(*v12.ApprovalRule)(nil),       // 31: admiral.api.environment.v1.ApprovalRule
+	(*v12.ActorRef)(nil),           // 31: admiral.common.v1.ActorRef
 	(*v1.ComponentPlan)(nil),       // 32: admiral.api.agent.v1.ComponentPlan
 	(v1.JobStatus)(0),              // 33: admiral.api.agent.v1.JobStatus
 	(*v1.PlanDiff)(nil),            // 34: admiral.api.agent.v1.PlanDiff
@@ -2151,11 +2222,11 @@ var file_admiral_api_run_v1_run_proto_depIdxs = []int32{
 	28, // 3: admiral.api.run.v1.Run.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
 	7,  // 4: admiral.api.run.v1.Run.plan:type_name -> admiral.api.run.v1.PlanPhase
 	8,  // 5: admiral.api.run.v1.Run.apply:type_name -> admiral.api.run.v1.ApplyPhase
-	11, // 6: admiral.api.run.v1.Run.approvals:type_name -> admiral.api.run.v1.Approval
-	29, // 7: admiral.api.run.v1.Run.created_by:type_name -> admiral.common.v1.ActorRef
-	30, // 8: admiral.api.run.v1.Run.created_at:type_name -> google.protobuf.Timestamp
-	30, // 9: admiral.api.run.v1.Run.finished_at:type_name -> google.protobuf.Timestamp
-	31, // 10: admiral.api.run.v1.Run.required_approval:type_name -> admiral.api.environment.v1.ApprovalRule
+	29, // 6: admiral.api.run.v1.Run.required_approval:type_name -> admiral.api.environment.v1.ApprovalRule
+	11, // 7: admiral.api.run.v1.Run.approvals:type_name -> admiral.api.run.v1.Approval
+	30, // 8: admiral.api.run.v1.Run.finished_at:type_name -> google.protobuf.Timestamp
+	31, // 9: admiral.api.run.v1.Run.created_by:type_name -> admiral.common.v1.ActorRef
+	30, // 10: admiral.api.run.v1.Run.created_at:type_name -> google.protobuf.Timestamp
 	2,  // 11: admiral.api.run.v1.Desired.mode:type_name -> admiral.api.run.v1.Desired.Mode
 	6,  // 12: admiral.api.run.v1.Desired.desired_components:type_name -> admiral.api.run.v1.DesiredComponent
 	9,  // 13: admiral.api.run.v1.PlanPhase.jobs:type_name -> admiral.api.run.v1.RunJob
@@ -2164,16 +2235,16 @@ var file_admiral_api_run_v1_run_proto_depIdxs = []int32{
 	30, // 16: admiral.api.run.v1.PlanPhase.finished_at:type_name -> google.protobuf.Timestamp
 	9,  // 17: admiral.api.run.v1.ApplyPhase.jobs:type_name -> admiral.api.run.v1.RunJob
 	10, // 18: admiral.api.run.v1.ApplyPhase.components:type_name -> admiral.api.run.v1.ComponentApply
-	29, // 19: admiral.api.run.v1.ApplyPhase.applied_by:type_name -> admiral.common.v1.ActorRef
+	32, // 19: admiral.api.run.v1.ApplyPhase.planned_components:type_name -> admiral.api.agent.v1.ComponentPlan
 	30, // 20: admiral.api.run.v1.ApplyPhase.started_at:type_name -> google.protobuf.Timestamp
 	30, // 21: admiral.api.run.v1.ApplyPhase.finished_at:type_name -> google.protobuf.Timestamp
-	29, // 22: admiral.api.run.v1.ApplyPhase.accepted_by:type_name -> admiral.common.v1.ActorRef
-	30, // 23: admiral.api.run.v1.ApplyPhase.accepted_at:type_name -> google.protobuf.Timestamp
-	32, // 24: admiral.api.run.v1.ApplyPhase.planned:type_name -> admiral.api.agent.v1.ComponentPlan
+	31, // 22: admiral.api.run.v1.ApplyPhase.applied_by:type_name -> admiral.common.v1.ActorRef
+	31, // 23: admiral.api.run.v1.ApplyPhase.accepted_by:type_name -> admiral.common.v1.ActorRef
+	30, // 24: admiral.api.run.v1.ApplyPhase.accepted_at:type_name -> google.protobuf.Timestamp
 	33, // 25: admiral.api.run.v1.RunJob.status:type_name -> admiral.api.agent.v1.JobStatus
 	28, // 26: admiral.api.run.v1.RunJob.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
 	3,  // 27: admiral.api.run.v1.ComponentApply.status:type_name -> admiral.api.run.v1.ComponentApply.Status
-	29, // 28: admiral.api.run.v1.Approval.approved_by:type_name -> admiral.common.v1.ActorRef
+	31, // 28: admiral.api.run.v1.Approval.approved_by:type_name -> admiral.common.v1.ActorRef
 	30, // 29: admiral.api.run.v1.Approval.approved_at:type_name -> google.protobuf.Timestamp
 	4,  // 30: admiral.api.run.v1.CreateRunRequest.run:type_name -> admiral.api.run.v1.Run
 	4,  // 31: admiral.api.run.v1.CreateRunResponse.run:type_name -> admiral.api.run.v1.Run
