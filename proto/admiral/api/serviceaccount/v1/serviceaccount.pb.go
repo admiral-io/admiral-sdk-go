@@ -32,11 +32,10 @@ const (
 // get a token from.
 type ServiceAccount struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `serviceAccounts/{service_account}`, such as
-	// `serviceAccounts/ci-deployer`. Built from the service account's name, so
-	// it changes when the service account is renamed; refer to it by `uid` to
-	// keep a reference stable.
-	ResourceName string `protobuf:"bytes,8,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `sa-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the service account holds, and the `sub` of
+	// every token it signs in with.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The name, such as `ci-deployer`. Unique among the organization's service
 	// accounts, set on create and changed only by RenameServiceAccount. An
 	// agent's takes the agent's name when it is made. Lowercase letters, digits
@@ -44,13 +43,14 @@ type ServiceAccount struct {
 	// 63 characters. It may not have the shape of a uid (`sa-` and twelve
 	// characters).
 	Name string `protobuf:"bytes,11,opt,name=name,proto3" json:"name,omitempty"`
-	// `sa-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the service account holds, and the `sub` of
-	// every token it signs in with.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "CI deployer". Optional; clients show the
 	// name when it is unset.
 	DisplayName *string `protobuf:"bytes,9,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The resource name, `serviceAccounts/{service_account}`, such as
+	// `serviceAccounts/ci-deployer`. Built from the service account's name, so
+	// it changes when the service account is renamed; refer to it by `uid` to
+	// keep a reference stable.
+	ResourceName string `protobuf:"bytes,8,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The `sub` a token must carry. For a Kubernetes service account,
 	// `system:serviceaccount:<namespace>:<name>`; for GitHub Actions,
 	// `repo:<owner>/<repo>:ref:refs/heads/<branch>` or
@@ -103,9 +103,9 @@ func (*ServiceAccount) Descriptor() ([]byte, []int) {
 	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ServiceAccount) GetResourceName() string {
+func (x *ServiceAccount) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -117,16 +117,16 @@ func (x *ServiceAccount) GetName() string {
 	return ""
 }
 
-func (x *ServiceAccount) GetUid() string {
-	if x != nil {
-		return x.Uid
+func (x *ServiceAccount) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
 
-func (x *ServiceAccount) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
+func (x *ServiceAccount) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -185,10 +185,9 @@ func (x *ServiceAccount) GetCreatedAt() *timestamppb.Timestamp {
 // issuer's keys.
 type Issuer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `issuers/{issuer}`, such as `issuers/github-actions`.
-	// Built from the issuer's name, so it changes when the issuer is renamed;
-	// refer to it by `uid` to keep a reference stable.
-	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `iss-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the issuer holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The name, such as `github-actions`. Unique among the organization's
 	// issuers, set on create and changed only by RenameIssuer. One made at
 	// enrollment takes the name of the agent that enrolled it. Lowercase letters,
@@ -196,12 +195,13 @@ type Issuer struct {
 	// digit, 1 to 63 characters. It may not have the shape of a uid (`iss-` and
 	// twelve characters).
 	Name string `protobuf:"bytes,13,opt,name=name,proto3" json:"name,omitempty"`
-	// `iss-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the issuer holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "GitHub Actions". Optional; clients show the
 	// name when it is unset.
 	DisplayName *string `protobuf:"bytes,11,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The resource name, `issuers/{issuer}`, such as `issuers/github-actions`.
+	// Built from the issuer's name, so it changes when the issuer is renamed;
+	// refer to it by `uid` to keep a reference stable.
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The `iss` every token must carry, exactly, e.g.
 	// `https://token.actions.githubusercontent.com`. One made at enrollment
 	// takes it from the enrolling token. Fixed once set.
@@ -253,9 +253,9 @@ func (*Issuer) Descriptor() ([]byte, []int) {
 	return file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *Issuer) GetResourceName() string {
+func (x *Issuer) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -267,16 +267,16 @@ func (x *Issuer) GetName() string {
 	return ""
 }
 
-func (x *Issuer) GetUid() string {
-	if x != nil {
-		return x.Uid
+func (x *Issuer) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
 
-func (x *Issuer) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
+func (x *Issuer) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1694,12 +1694,12 @@ var File_admiral_api_serviceaccount_v1_serviceaccount_proto protoreflect.FileDes
 const file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc = "" +
 	"\n" +
 	"2admiral/api/serviceaccount/v1/serviceaccount.proto\x12\x1dadmiral.api.serviceaccount.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf3\x06\n" +
-	"\x0eServiceAccount\x12c\n" +
-	"\rresource_name\x18\b \x01(\tB>\xe0A\b\xbaH8\xd8\x01\x01r321^serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb8\x01\n" +
+	"\x0eServiceAccount\x12-\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1b\xe0A\x03\xbaH\x15\xd8\x01\x01r\x102\x0e^sa-[0-9a-z]+$R\x03uid\x12\xb8\x01\n" +
 	"\x04name\x18\v \x01(\tB\xa3\x01\xe0A\x02\xe0A\x05\xbaH\x99\x01\xba\x01j\n" +
-	"\fname.not_uid\x126a service account name may not have the shape of a uid\x1a\"!this.matches('^sa-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12-\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1b\xe0A\x03\xbaH\x15\xd8\x01\x01r\x102\x0e^sa-[0-9a-z]+$R\x03uid\x120\n" +
-	"\fdisplay_name\x18\t \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12%\n" +
+	"\fname.not_uid\x126a service account name may not have the shape of a uid\x1a\"!this.matches('^sa-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\t \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12c\n" +
+	"\rresource_name\x18\b \x01(\tB>\xe0A\b\xbaH8\xd8\x01\x01r321^serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12%\n" +
 	"\asubject\x18\x04 \x01(\tB\v\xe0A\x05\xbaH\x05r\x03\x18\x80\x04R\asubject\x129\n" +
 	"\tissuer_id\x18\x03 \x01(\tB\x1c\xe0A\x05\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\bissuerId\x12\x1e\n" +
 	"\bagent_id\x18\x02 \x01(\tB\x03\xe0A\x03R\aagentId\x12@\n" +
@@ -1713,12 +1713,12 @@ const file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc = "" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt:q\xeaAn\n" +
 	"\x19admiral.io/ServiceAccount\x12!serviceAccounts/{service_account}\x1a\rresource_name*\x0fserviceAccounts2\x0eserviceAccountB\x0f\n" +
 	"\r_display_name\"\xb5\a\n" +
-	"\x06Issuer\x12[\n" +
-	"\rresource_name\x18\x02 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb1\x01\n" +
+	"\x06Issuer\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\x03uid\x12\xb1\x01\n" +
 	"\x04name\x18\r \x01(\tB\x9c\x01\xe0A\x02\xe0A\x05\xbaH\x92\x01\xba\x01c\n" +
-	"\fname.not_uid\x12.an issuer name may not have the shape of a uid\x1a#!this.matches('^iss-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\x03uid\x120\n" +
-	"\fdisplay_name\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12\x1f\n" +
+	"\fname.not_uid\x12.an issuer name may not have the shape of a uid\x1a#!this.matches('^iss-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12[\n" +
+	"\rresource_name\x18\x02 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\x1f\n" +
 	"\x03iss\x18\x03 \x01(\tB\r\xe0A\x05\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03iss\x12E\n" +
 	"\x04keys\x18\x04 \x01(\v2).admiral.api.serviceaccount.v1.IssuerKeysB\x06\xbaH\x03\xc8\x01\x01R\x04keys\x12\x1c\n" +
 	"\akey_ids\x18\x05 \x03(\tB\x03\xe0A\x03R\x06keyIds\x12G\n" +

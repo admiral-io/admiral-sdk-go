@@ -363,21 +363,21 @@ func (Provenance_Kind) EnumDescriptor() ([]byte, []int) {
 // it.
 type Component struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// `cmp-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the component holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// The name, such as `cloud-sql`: the last segment of `resource_name`.
+	// Unique among the organization's components, taken from the publish or
+	// import that creates the component, and never changed.
+	Name string `protobuf:"bytes,17,opt,name=name,proto3" json:"name,omitempty"`
+	// A label for people, such as "Cloud SQL". Optional; clients show the
+	// name when it is unset.
+	DisplayName *string `protobuf:"bytes,14,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// The resource name, `components/{component}`, such as
 	// `components/cloud-sql`. Set by the publish or import that creates the
 	// component, and never changed. Renaming a component means publishing
 	// under the new name and deprecating the old one with it as the successor.
 	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	// The name, such as `cloud-sql`: the last segment of `resource_name`.
-	// Unique among the organization's components, taken from the publish or
-	// import that creates the component, and never changed.
-	Name string `protobuf:"bytes,17,opt,name=name,proto3" json:"name,omitempty"`
-	// `cmp-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the component holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
-	// A label for people, such as "Cloud SQL". Optional; clients show the
-	// name when it is unset.
-	DisplayName *string `protobuf:"bytes,14,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// Optional longer-form description of what the component provides.
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	// Key-value metadata for filtering (e.g. `{"team": "payments",
@@ -440,9 +440,9 @@ func (*Component) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Component) GetResourceName() string {
+func (x *Component) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -454,16 +454,16 @@ func (x *Component) GetName() string {
 	return ""
 }
 
-func (x *Component) GetUid() string {
-	if x != nil {
-		return x.Uid
+func (x *Component) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
 
-func (x *Component) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
+func (x *Component) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -746,12 +746,12 @@ func (*PublishedOrigin) Descriptor() ([]byte, []int) {
 // Version is one published artifact. Immutable except for its status.
 type Version struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `components/{component}/versions/{digest}`, such as
-	// `components/cloud-sql/versions/sha256:9f2c…`.
-	ResourceName string `protobuf:"bytes,18,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `ver-` and twelve base36 characters. A changeset holds it beside the
 	// digest, which is the identity of the bytes.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// The resource name, `components/{component}/versions/{digest}`, such as
+	// `components/cloud-sql/versions/sha256:9f2c…`.
+	ResourceName string `protobuf:"bytes,18,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The uid of the component this version belongs to, `cmp-`.
 	ComponentId string `protobuf:"bytes,2,opt,name=component_id,json=componentId,proto3" json:"component_id,omitempty"`
 	// The identity: SHA-256 of the normalized bundle, as `sha256:<hex>`.
@@ -824,16 +824,16 @@ func (*Version) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *Version) GetResourceName() string {
+func (x *Version) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
 
-func (x *Version) GetUid() string {
+func (x *Version) GetResourceName() string {
 	if x != nil {
-		return x.Uid
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1007,13 +1007,13 @@ func (x *InfraEngineVersion) GetVersion() string {
 // Tag is a name pointing at a version.
 type Tag struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `components/{component}/tags/{tag}`, such as
-	// `components/cloud-sql/tags/v1.2.0`.
-	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The name, such as `v1.2.0` or `latest`: what is written after the colon
 	// in `cloud-sql:v1.2.0`. Set by SetTag and never changed; a tag moves, it
 	// is not renamed.
 	Name string `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
+	// The resource name, `components/{component}/tags/{tag}`, such as
+	// `components/cloud-sql/tags/v1.2.0`.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The version it names, as `sha256:<hex>`.
 	Digest string `protobuf:"bytes,2,opt,name=digest,proto3" json:"digest,omitempty"`
 	// True for a semver tag: it never moves once assigned. Decided from the
@@ -1058,16 +1058,16 @@ func (*Tag) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *Tag) GetResourceName() string {
+func (x *Tag) GetName() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Name
 	}
 	return ""
 }
 
-func (x *Tag) GetName() string {
+func (x *Tag) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3335,11 +3335,11 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\n" +
 	"&admiral/api/registry/v1/registry.proto\x12\x17admiral.api.registry.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xea\n" +
 	"\n" +
-	"\tComponent\x12^\n" +
-	"\rresource_name\x18\x02 \x01(\tB9\xe0A\b\xbaH3\xd8\x01\x01r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12B\n" +
-	"\x04name\x18\x11 \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^cmp-[0-9a-z]+$R\x03uid\x120\n" +
-	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12*\n" +
+	"\tComponent\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^cmp-[0-9a-z]+$R\x03uid\x12B\n" +
+	"\x04name\x18\x11 \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12^\n" +
+	"\rresource_name\x18\x02 \x01(\tB9\xe0A\b\xbaH3\xd8\x01\x01r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12_\n" +
 	"\x06labels\x18\x04 \x03(\v2..admiral.api.registry.v1.Component.LabelsEntryB\x17\xbaH\x14\x9a\x01\x11\x10@\"\x06r\x04\x10\x01\x18?*\x05r\x03\x18\x80\x02R\x06labels\x12@\n" +
 	"\x04kind\x18\x10 \x01(\x0e2'.admiral.api.registry.v1.Component.KindB\x03\xe0A\x03R\x04kind\x12E\n" +
@@ -3383,9 +3383,9 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\bartifact\x18\x02 \x01(\tB\r\xbaH\n" +
 	"r\b\x18\x80\x02\xba\x01\x02..R\bartifact\"\x11\n" +
 	"\x0fPublishedOrigin\"\xc7\t\n" +
-	"\aVersion\x12{\n" +
-	"\rresource_name\x18\x12 \x01(\tBV\xe0A\b\xbaHP\xd8\x01\x01rK2I^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/sha256:[0-9a-f]{64}$R\fresourceName\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^ver-[0-9a-z]+$R\x03uid\x12&\n" +
+	"\aVersion\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^ver-[0-9a-z]+$R\x03uid\x12{\n" +
+	"\rresource_name\x18\x12 \x01(\tBV\xe0A\b\xbaHP\xd8\x01\x01rK2I^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/sha256:[0-9a-f]{64}$R\fresourceName\x12&\n" +
 	"\fcomponent_id\x18\x02 \x01(\tB\x03\xe0A\x03R\vcomponentId\x12\x1b\n" +
 	"\x06digest\x18\x03 \x01(\tB\x03\xe0A\x03R\x06digest\x12@\n" +
 	"\x04kind\x18\x04 \x01(\x0e2'.admiral.api.registry.v1.Component.KindB\x03\xe0A\x03R\x04kind\x12\"\n" +
@@ -3423,9 +3423,9 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x12ENGINE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tTERRAFORM\x10\x01\x12\f\n" +
 	"\bOPENTOFU\x10\x02\"\xfe\x03\n" +
-	"\x03Tag\x12\x85\x01\n" +
-	"\rresource_name\x18\x01 \x01(\tB`\xe0A\b\xbaHZ\xd8\x01\x01rU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\fresourceName\x12D\n" +
-	"\x04name\x18\a \x01(\tB0\xe0A\x03\xbaH*\xd8\x01\x01r%2#^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04name\x12\x1b\n" +
+	"\x03Tag\x12D\n" +
+	"\x04name\x18\a \x01(\tB0\xe0A\x03\xbaH*\xd8\x01\x01r%2#^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04name\x12\x85\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB`\xe0A\b\xbaHZ\xd8\x01\x01rU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\fresourceName\x12\x1b\n" +
 	"\x06digest\x18\x02 \x01(\tB\x03\xe0A\x03R\x06digest\x12!\n" +
 	"\timmutable\x18\x03 \x01(\bB\x03\xe0A\x03R\timmutable\x12\x17\n" +
 	"\x04etag\x18\x06 \x01(\tB\x03\xe0A\x03R\x04etag\x12>\n" +

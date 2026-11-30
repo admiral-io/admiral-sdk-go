@@ -447,25 +447,25 @@ func (*AuthConfig_GithubApp) isAuthConfig_Variant() {}
 // through `auth_config` and never read back; responses carry it empty.
 type Credential struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `credentials/{credential}`, such as
-	// `credentials/ghcr-read`. Built from the credential's name, so it changes
-	// when the credential is renamed; refer to a credential by `uid` to keep a
-	// reference stable. Identifies the credential on update.
-	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `cred-` and twelve base36 characters. Never changes and is never
+	// reused, so it is what a reference to the credential holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The name, such as `ghcr-read`. Unique among the organization's
 	// credentials, set on create and changed only by RenameCredential.
 	// Lowercase letters, digits and hyphens, starting with a letter and ending
 	// with a letter or digit, 1 to 63 characters. It may not have the shape of a
 	// uid (`cred-` and twelve characters).
 	Name string `protobuf:"bytes,14,opt,name=name,proto3" json:"name,omitempty"`
-	// `cred-` and twelve base36 characters. Never changes and is never
-	// reused, so it is what a reference to the credential holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "GHCR read". Optional; clients show the
 	// name when it is unset.
-	DisplayName *string           `protobuf:"bytes,12,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
-	Description string            `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	Labels      map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	DisplayName *string `protobuf:"bytes,12,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The resource name, `credentials/{credential}`, such as
+	// `credentials/ghcr-read`. Built from the credential's name, so it changes
+	// when the credential is renamed; refer to a credential by `uid` to keep a
+	// reference stable. Identifies the credential on update.
+	ResourceName string            `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	Description  string            `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Labels       map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Immutable after creation.
 	Type Credential_Type `protobuf:"varint,4,opt,name=type,proto3,enum=admiral.api.credential.v1.Credential_Type" json:"type,omitempty"`
 	// Write-only. Empty in every response.
@@ -522,9 +522,9 @@ func (*Credential) Descriptor() ([]byte, []int) {
 	return file_admiral_api_credential_v1_credential_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *Credential) GetResourceName() string {
+func (x *Credential) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -536,16 +536,16 @@ func (x *Credential) GetName() string {
 	return ""
 }
 
-func (x *Credential) GetUid() string {
-	if x != nil {
-		return x.Uid
+func (x *Credential) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
 
-func (x *Credential) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
+func (x *Credential) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1288,12 +1288,12 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"\avariant\"\xe2\n" +
 	"\n" +
 	"\n" +
-	"Credential\x12_\n" +
-	"\rresource_name\x18\x02 \x01(\tB:\xe0A\b\xbaH4\xd8\x01\x01r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb5\x01\n" +
+	"Credential\x12/\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1d\xe0A\x03\xbaH\x17\xd8\x01\x01r\x122\x10^cred-[0-9a-z]+$R\x03uid\x12\xb5\x01\n" +
 	"\x04name\x18\x0e \x01(\tB\xa0\x01\xe0A\x02\xe0A\x05\xbaH\x96\x01\xba\x01g\n" +
-	"\fname.not_uid\x121a credential name may not have the shape of a uid\x1a$!this.matches('^cred-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12/\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1d\xe0A\x03\xbaH\x17\xd8\x01\x01r\x122\x10^cred-[0-9a-z]+$R\x03uid\x120\n" +
-	"\fdisplay_name\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12*\n" +
+	"\fname.not_uid\x121a credential name may not have the shape of a uid\x1a$!this.matches('^cred-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12_\n" +
+	"\rresource_name\x18\x02 \x01(\tB:\xe0A\b\xbaH4\xd8\x01\x01r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12b\n" +
 	"\x06labels\x18\x06 \x03(\v21.admiral.api.credential.v1.Credential.LabelsEntryB\x17\xbaH\x14\x9a\x01\x11\x10@\"\x06r\x04\x10\x01\x18?*\x05r\x03\x18\x80\x02R\x06labels\x12C\n" +
 	"\x04type\x18\x04 \x01(\x0e2*.admiral.api.credential.v1.Credential.TypeB\x03\xe0A\x05R\x04type\x12K\n" +

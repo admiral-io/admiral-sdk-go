@@ -60,11 +60,11 @@ func (m *ApiKey) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ResourceName
+	// no validation rules for Uid
 
 	// no validation rules for Name
 
-	// no validation rules for Uid
+	// no validation rules for ResourceName
 
 	if all {
 		switch v := interface{}(m.GetExpiresAt()).(type) {

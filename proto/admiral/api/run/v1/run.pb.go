@@ -319,6 +319,9 @@ func (ComponentApply_Status) EnumDescriptor() ([]byte, []int) {
 // approved and applied.
 type Run struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// `run-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the run holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The resource name,
 	// `projects/{project}/environments/{environment}/runs/{run}`, such as
 	// `projects/payments-api/environments/dev/runs/run-01jh2c8v5n4r`. The last
@@ -326,9 +329,6 @@ type Run struct {
 	// environment's current names, so it changes when either is renamed; refer
 	// to a run by `uid` to keep a reference stable.
 	ResourceName string `protobuf:"bytes,16,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	// `run-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the run holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The uid of the environment the run belongs to, which survives a rename
 	// of the environment.
 	EnvironmentId string `protobuf:"bytes,2,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
@@ -394,16 +394,16 @@ func (*Run) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Run) GetResourceName() string {
+func (x *Run) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
 
-func (x *Run) GetUid() string {
+func (x *Run) GetResourceName() string {
 	if x != nil {
-		return x.Uid
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1945,9 +1945,9 @@ var File_admiral_api_run_v1_run_proto protoreflect.FileDescriptor
 const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\n" +
 	"\x1cadmiral/api/run/v1/run.proto\x12\x12admiral.api.run.v1\x1a admiral/api/agent/v1/agent.proto\x1a,admiral/api/environment/v1/environment.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x85\f\n" +
-	"\x03Run\x12\x9c\x01\n" +
-	"\rresource_name\x18\x10 \x01(\tBw\xe0A\b\xbaHq\xd8\x01\x01rl2j^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+$R\fresourceName\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x03uid\x12C\n" +
+	"\x03Run\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x03uid\x12\x9c\x01\n" +
+	"\rresource_name\x18\x10 \x01(\tBw\xe0A\b\xbaHq\xd8\x01\x01rl2j^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+$R\fresourceName\x12C\n" +
 	"\x0eenvironment_id\x18\x02 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x129\n" +
 	"\vrevision_id\x18\x03 \x01(\tB\x16\xbaH\x13r\x112\x0f^rev-[0-9a-z]+$H\x00R\n" +
 	"revisionId\x127\n" +

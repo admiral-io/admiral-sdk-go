@@ -150,30 +150,30 @@ func (Tracking_AfterMerge) EnumDescriptor() ([]byte, []int) {
 // prod).
 type Environment struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `projects/{project}/environments/{environment}`, such
-	// as `projects/payments-api/environments/dev`. Built from the names of the
-	// environment and its project, so it changes when either is renamed; refer
-	// to an environment by `uid` to keep a reference stable. Identifies the
-	// environment on update.
-	ResourceName string `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `env-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the environment holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The name, such as `dev`. Unique among the project's environments, so two
 	// projects may each have a `prod`. Set on create and changed only by
 	// RenameEnvironment. Lowercase letters, digits and hyphens, starting with
 	// a letter and ending with a letter or digit, 1 to 63 characters. It may
 	// not have the shape of a uid (`env-` and twelve characters).
 	Name string `protobuf:"bytes,27,opt,name=name,proto3" json:"name,omitempty"`
-	// `env-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the environment holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
-	// The project's uid, which survives a rename of the project.
-	ProjectId string `protobuf:"bytes,2,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// A label for people, such as "Production". Optional; clients show the
 	// name when it is unset.
 	DisplayName *string `protobuf:"bytes,25,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The resource name, `projects/{project}/environments/{environment}`, such
+	// as `projects/payments-api/environments/dev`. Built from the names of the
+	// environment and its project, so it changes when either is renamed; refer
+	// to an environment by `uid` to keep a reference stable. Identifies the
+	// environment on update.
+	ResourceName string `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// Optional longer-form description of the environment's purpose
 	// (e.g., "US East production serving live traffic" or
 	// "Shared staging for QA validation before prod promotion").
 	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	// The project's uid, which survives a rename of the project.
+	ProjectId string `protobuf:"bytes,2,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// Arbitrary key-value labels for organizing and filtering environments
 	// (e.g., `{"region": "us-east-1", "tier": "production"}`).
 	Labels map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -255,9 +255,9 @@ func (*Environment) Descriptor() ([]byte, []int) {
 	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Environment) GetResourceName() string {
+func (x *Environment) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -269,20 +269,6 @@ func (x *Environment) GetName() string {
 	return ""
 }
 
-func (x *Environment) GetUid() string {
-	if x != nil {
-		return x.Uid
-	}
-	return ""
-}
-
-func (x *Environment) GetProjectId() string {
-	if x != nil {
-		return x.ProjectId
-	}
-	return ""
-}
-
 func (x *Environment) GetDisplayName() string {
 	if x != nil && x.DisplayName != nil {
 		return *x.DisplayName
@@ -290,9 +276,23 @@ func (x *Environment) GetDisplayName() string {
 	return ""
 }
 
+func (x *Environment) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
+}
+
 func (x *Environment) GetDescription() string {
 	if x != nil {
 		return x.Description
+	}
+	return ""
+}
+
+func (x *Environment) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
 	}
 	return ""
 }
@@ -1540,6 +1540,10 @@ func (x *EnvironmentComponentOutput) GetSensitive() bool {
 // it runs and the apply that last changed it.
 type EnvironmentComponent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// The name, such as `web`. Unique among the environment's components, and
+	// the one a change set edit names. Set by the change set that added the
+	// component.
+	Name string `protobuf:"bytes,18,opt,name=name,proto3" json:"name,omitempty"`
 	// The resource name,
 	// `projects/{project}/environments/{environment}/components/{component}`,
 	// such as `projects/payments-api/environments/dev/components/web`. Built
@@ -1547,10 +1551,6 @@ type EnvironmentComponent struct {
 	// changes when the environment or the project is renamed; refer to the
 	// environment by `environment_id` to keep a reference stable.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	// The name, such as `web`. Unique among the environment's components, and
-	// the one a change set edit names. Set by the change set that added the
-	// component.
-	Name string `protobuf:"bytes,18,opt,name=name,proto3" json:"name,omitempty"`
 	// The uid of the environment it is live in.
 	EnvironmentId string `protobuf:"bytes,12,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
 	// What its version is: Terraform, Helm or manifests.
@@ -1612,16 +1612,16 @@ func (*EnvironmentComponent) Descriptor() ([]byte, []int) {
 	return file_admiral_api_environment_v1_environment_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *EnvironmentComponent) GetResourceName() string {
+func (x *EnvironmentComponent) GetName() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Name
 	}
 	return ""
 }
 
-func (x *EnvironmentComponent) GetName() string {
+func (x *EnvironmentComponent) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2161,15 +2161,15 @@ var File_admiral_api_environment_v1_environment_proto protoreflect.FileDescripto
 const file_admiral_api_environment_v1_environment_proto_rawDesc = "" +
 	"\n" +
 	",admiral/api/environment/v1/environment.proto\x12\x1aadmiral.api.environment.v1\x1a(admiral/api/changeset/v1/changeset.proto\x1a&admiral/api/registry/v1/registry.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc0\r\n" +
-	"\vEnvironment\x12\x8d\x01\n" +
-	"\rresource_name\x18\x03 \x01(\tBh\xe0A\b\xbaHb\xd8\x01\x01r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb6\x01\n" +
+	"\vEnvironment\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\x03uid\x12\xb6\x01\n" +
 	"\x04name\x18\x1b \x01(\tB\xa1\x01\xe0A\x02\xe0A\x05\xbaH\x97\x01\xba\x01h\n" +
-	"\fname.not_uid\x123an environment name may not have the shape of a uid\x1a#!this.matches('^env-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\x03uid\x12;\n" +
+	"\fname.not_uid\x123an environment name may not have the shape of a uid\x1a#!this.matches('^env-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\x19 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12\x8d\x01\n" +
+	"\rresource_name\x18\x03 \x01(\tBh\xe0A\b\xbaHb\xd8\x01\x01r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
+	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12;\n" +
 	"\n" +
-	"project_id\x18\x02 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\tprojectId\x120\n" +
-	"\fdisplay_name\x18\x19 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12*\n" +
-	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12d\n" +
+	"project_id\x18\x02 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\tprojectId\x12d\n" +
 	"\x06labels\x18\a \x03(\v23.admiral.api.environment.v1.Environment.LabelsEntryB\x17\xbaH\x14\x9a\x01\x11\x10@\"\x06r\x04\x10\x01\x18?*\x05r\x03\x18\x80\x02R\x06labels\x12C\n" +
 	"\x06agents\x18\x12 \x03(\v2+.admiral.api.environment.v1.AgentAssignmentR\x06agents\x12D\n" +
 	"\bapproval\x18\x13 \x01(\v2(.admiral.api.environment.v1.ApprovalRuleR\bapproval\x12K\n" +
@@ -2291,9 +2291,9 @@ const file_admiral_api_environment_v1_environment_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value\x12\x1c\n" +
 	"\tsensitive\x18\x03 \x01(\bR\tsensitive\"\x90\t\n" +
-	"\x14EnvironmentComponent\x12\xb8\x01\n" +
-	"\rresource_name\x18\x01 \x01(\tB\x92\x01\xe0A\b\xbaH\x8b\x01\xd8\x01\x01r\x85\x012\x82\x01^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/components/[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\fresourceName\x12B\n" +
-	"\x04name\x18\x12 \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\x12C\n" +
+	"\x14EnvironmentComponent\x12B\n" +
+	"\x04name\x18\x12 \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\x12\xb8\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x92\x01\xe0A\b\xbaH\x8b\x01\xd8\x01\x01r\x85\x012\x82\x01^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/components/[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\fresourceName\x12C\n" +
 	"\x0eenvironment_id\x18\f \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x12;\n" +
 	"\x04kind\x18\x05 \x01(\x0e2'.admiral.api.registry.v1.Component.KindR\x04kind\x12>\n" +
 	"\aversion\x18\n" +

@@ -31,23 +31,23 @@ const (
 // groups environments.
 type Project struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `projects/{project}`, such as `projects/payments-api`.
-	// Built from the project's name, so it changes when the project is
-	// renamed; refer to a project by `uid` to keep a reference stable.
-	// Identifies the project on update.
-	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `prj-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the project holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The name, such as `payments-api`. Unique among the organization's
 	// projects, set on create and changed only by RenameProject. Lowercase
 	// letters, digits and hyphens, starting with a letter and ending with a
 	// letter or digit, 1 to 63 characters. It may not have the shape of a uid
 	// (`prj-` and twelve characters).
 	Name string `protobuf:"bytes,10,opt,name=name,proto3" json:"name,omitempty"`
-	// `prj-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the project holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "Payments API". Optional; clients show the
 	// name when it is unset.
 	DisplayName *string `protobuf:"bytes,8,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The resource name, `projects/{project}`, such as `projects/payments-api`.
+	// Built from the project's name, so it changes when the project is
+	// renamed; refer to a project by `uid` to keep a reference stable.
+	// Identifies the project on update.
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// Optional longer-form description of the project's purpose
 	// (e.g., "Core inventory service tracking warehouse stock and fulfillment").
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
@@ -97,9 +97,9 @@ func (*Project) Descriptor() ([]byte, []int) {
 	return file_admiral_api_project_v1_project_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Project) GetResourceName() string {
+func (x *Project) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -111,16 +111,16 @@ func (x *Project) GetName() string {
 	return ""
 }
 
-func (x *Project) GetUid() string {
-	if x != nil {
-		return x.Uid
+func (x *Project) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
 
-func (x *Project) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
+func (x *Project) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -807,13 +807,13 @@ var File_admiral_api_project_v1_project_proto protoreflect.FileDescriptor
 const file_admiral_api_project_v1_project_proto_rawDesc = "" +
 	"\n" +
 	"$admiral/api/project/v1/project.proto\x12\x16admiral.api.project.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfc\x06\n" +
-	"\aProject\x12\\\n" +
-	"\rresource_name\x18\x02 \x01(\tB7\xe0A\b\xbaH1\xd8\x01\x01r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb1\x01\n" +
+	"\aProject\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\x03uid\x12\xb1\x01\n" +
 	"\x04name\x18\n" +
 	" \x01(\tB\x9c\x01\xe0A\x02\xe0A\x05\xbaH\x92\x01\xba\x01c\n" +
-	"\fname.not_uid\x12.a project name may not have the shape of a uid\x1a#!this.matches('^prj-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\x03uid\x120\n" +
-	"\fdisplay_name\x18\b \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12*\n" +
+	"\fname.not_uid\x12.a project name may not have the shape of a uid\x1a#!this.matches('^prj-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\b \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12\\\n" +
+	"\rresource_name\x18\x02 \x01(\tB7\xe0A\b\xbaH1\xd8\x01\x01r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12\\\n" +
 	"\x06labels\x18\x04 \x03(\v2+.admiral.api.project.v1.Project.LabelsEntryB\x17\xbaH\x14\x9a\x01\x11\x10@\"\x06r\x04\x10\x01\x18?*\x05r\x03\x18\x80\x02R\x06labels\x12\x17\n" +
 	"\x04etag\x18\t \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +

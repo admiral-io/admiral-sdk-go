@@ -685,25 +685,25 @@ func (FinishJobResponse_Outcome) EnumDescriptor() ([]byte, []int) {
 
 type Agent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `agents/{agent}`, such as `agents/k8s-prod`. Built
-	// from the agent's name, so it changes when the agent is renamed; refer to
-	// an agent by `uid` to keep a reference stable. Identifies the agent on
-	// update.
-	ResourceName string `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `agt-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the agent holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The name, such as `k8s-prod`. Unique among the organization's agents,
 	// set on create and changed only by RenameAgent. Its service account takes
 	// the same name. Lowercase letters, digits and hyphens, starting with a
 	// letter and ending with a letter or digit, 1 to 63 characters. It may not
 	// have the shape of a uid (`agt-` and twelve characters).
 	Name string `protobuf:"bytes,19,opt,name=name,proto3" json:"name,omitempty"`
-	// `agt-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the agent holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "Production cluster". Optional; clients show
 	// the name when it is unset.
-	DisplayName *string        `protobuf:"bytes,17,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
-	Kind        Agent_Kind     `protobuf:"varint,11,opt,name=kind,proto3,enum=admiral.api.agent.v1.Agent_Kind" json:"kind,omitempty"`
-	Settings    *AgentSettings `protobuf:"bytes,13,opt,name=settings,proto3" json:"settings,omitempty"`
+	DisplayName *string `protobuf:"bytes,17,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The resource name, `agents/{agent}`, such as `agents/k8s-prod`. Built
+	// from the agent's name, so it changes when the agent is renamed; refer to
+	// an agent by `uid` to keep a reference stable. Identifies the agent on
+	// update.
+	ResourceName string         `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	Kind         Agent_Kind     `protobuf:"varint,11,opt,name=kind,proto3,enum=admiral.api.agent.v1.Agent_Kind" json:"kind,omitempty"`
+	Settings     *AgentSettings `protobuf:"bytes,13,opt,name=settings,proto3" json:"settings,omitempty"`
 	// What every apply on this agent needs from people, in every environment
 	// that uses it, on top of the environment's own rule. Only the agent's
 	// owner sets it, so a team using the agent cannot loosen it.
@@ -756,9 +756,9 @@ func (*Agent) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Agent) GetResourceName() string {
+func (x *Agent) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -770,16 +770,16 @@ func (x *Agent) GetName() string {
 	return ""
 }
 
-func (x *Agent) GetUid() string {
-	if x != nil {
-		return x.Uid
+func (x *Agent) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
 
-func (x *Agent) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
+func (x *Agent) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1772,13 +1772,13 @@ func (*AgentGrant_EnvironmentId) isAgentGrant_Target() {}
 
 type Job struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// `job-` and twelve base36 characters. Never changes and is never reused.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The job's resource name: under its run for a plan or apply,
 	// `projects/{project}/environments/{environment}/runs/{run}/jobs/{job}`,
 	// and under its agent for a probe, `agents/{agent}/jobs/{job}`. The job
 	// segment is its `uid`.
 	ResourceName string `protobuf:"bytes,22,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	// `job-` and twelve base36 characters. Never changes and is never reused.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The environment the job deploys to.
 	EnvironmentId string `protobuf:"bytes,5,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
 	// The run this job plans or applies; empty for a PROBE.
@@ -1838,16 +1838,16 @@ func (*Job) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *Job) GetResourceName() string {
+func (x *Job) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
 
-func (x *Job) GetUid() string {
+func (x *Job) GetResourceName() string {
 	if x != nil {
-		return x.Uid
+		return x.ResourceName
 	}
 	return ""
 }
@@ -7120,12 +7120,12 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	" admiral/api/agent/v1/agent.proto\x12\x14admiral.api.agent.v1\x1a,admiral/api/environment/v1/environment.proto\x1a&admiral/api/registry/v1/registry.proto\x1a2admiral/api/serviceaccount/v1/serviceaccount.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x94\n" +
 	"\n" +
-	"\x05Agent\x12Z\n" +
-	"\rresource_name\x18\x03 \x01(\tB5\xe0A\b\xbaH/\xd8\x01\x01r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb0\x01\n" +
+	"\x05Agent\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\x03uid\x12\xb0\x01\n" +
 	"\x04name\x18\x13 \x01(\tB\x9b\x01\xe0A\x02\xe0A\x05\xbaH\x91\x01\xba\x01b\n" +
-	"\fname.not_uid\x12-an agent name may not have the shape of a uid\x1a#!this.matches('^agt-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\x03uid\x120\n" +
-	"\fdisplay_name\x18\x11 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12C\n" +
+	"\fname.not_uid\x12-an agent name may not have the shape of a uid\x1a#!this.matches('^agt-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\x11 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12Z\n" +
+	"\rresource_name\x18\x03 \x01(\tB5\xe0A\b\xbaH/\xd8\x01\x01r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12C\n" +
 	"\x04kind\x18\v \x01(\x0e2 .admiral.api.agent.v1.Agent.KindB\r\xe0A\x05\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x12?\n" +
 	"\bsettings\x18\r \x01(\v2#.admiral.api.agent.v1.AgentSettingsR\bsettings\x12D\n" +
 	"\bapproval\x18\x0e \x01(\v2(.admiral.api.environment.v1.ApprovalRuleR\bapproval\x12T\n" +
@@ -7228,9 +7228,9 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\fOrganizationB\x0f\n" +
 	"\x06target\x12\x05\xbaH\x02\b\x01J\x04\b\x01\x10\x02J\x04\b\x06\x10\aR\bprofiles\"\xb1\n" +
 	"\n" +
-	"\x03Job\x12\xdc\x01\n" +
-	"\rresource_name\x18\x16 \x01(\tB\xb6\x01\xe0A\b\xbaH\xaf\x01\xd8\x01\x01r\xa9\x012\xa6\x01^(projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+|agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?)/jobs/job-[0-9a-z]+$R\fresourceName\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^job-[0-9a-z]+$R\x03uid\x12C\n" +
+	"\x03Job\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^job-[0-9a-z]+$R\x03uid\x12\xdc\x01\n" +
+	"\rresource_name\x18\x16 \x01(\tB\xb6\x01\xe0A\b\xbaH\xaf\x01\xd8\x01\x01r\xa9\x012\xa6\x01^(projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+|agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?)/jobs/job-[0-9a-z]+$R\fresourceName\x12C\n" +
 	"\x0eenvironment_id\x18\x05 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x123\n" +
 	"\x06run_id\x18\x0f \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x05runId\x127\n" +
 	"\bagent_id\x18\x04 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\aagentId\x121\n" +

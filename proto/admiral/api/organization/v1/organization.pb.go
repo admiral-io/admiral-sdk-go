@@ -86,17 +86,17 @@ func (Organization_Status) EnumDescriptor() ([]byte, []int) {
 // account is run is not part of this view.
 type Organization struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// `org-` and twelve base36 characters. Never changes and is never reused.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// The name, such as `acme`. Unique across Admiral and fixed when the
+	// organization is registered.
+	Name string `protobuf:"bytes,12,opt,name=name,proto3" json:"name,omitempty"`
+	// Human-readable name.
+	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// The resource name, `organizations/{organization}`, such as
 	// `organizations/acme`. Built from the organization's name. Update ignores
 	// it, because it acts on the caller's own organization.
 	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	// The name, such as `acme`. Unique across Admiral and fixed when the
-	// organization is registered.
-	Name string `protobuf:"bytes,12,opt,name=name,proto3" json:"name,omitempty"`
-	// `org-` and twelve base36 characters. Never changes and is never reused.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
-	// Human-readable name.
-	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// The organization's logo, shown on its sign-in page and in the console.
 	// Absent when none is set.
 	AvatarUrl *string `protobuf:"bytes,8,opt,name=avatar_url,json=avatarUrl,proto3,oneof" json:"avatar_url,omitempty"`
@@ -141,9 +141,9 @@ func (*Organization) Descriptor() ([]byte, []int) {
 	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Organization) GetResourceName() string {
+func (x *Organization) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -155,16 +155,16 @@ func (x *Organization) GetName() string {
 	return ""
 }
 
-func (x *Organization) GetUid() string {
+func (x *Organization) GetDisplayName() string {
 	if x != nil {
-		return x.Uid
+		return x.DisplayName
 	}
 	return ""
 }
 
-func (x *Organization) GetDisplayName() string {
+func (x *Organization) GetResourceName() string {
 	if x != nil {
-		return x.DisplayName
+		return x.ResourceName
 	}
 	return ""
 }
@@ -392,11 +392,11 @@ var File_admiral_api_organization_v1_organization_proto protoreflect.FileDescrip
 const file_admiral_api_organization_v1_organization_proto_rawDesc = "" +
 	"\n" +
 	".admiral/api/organization/v1/organization.proto\x12\x1badmiral.api.organization.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\x06\n" +
-	"\fOrganization\x12a\n" +
-	"\rresource_name\x18\x02 \x01(\tB<\xe0A\b\xbaH6\xd8\x01\x01r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12B\n" +
-	"\x04name\x18\f \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^org-[0-9a-z]+$R\x03uid\x12+\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vdisplayName\x12'\n" +
+	"\fOrganization\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^org-[0-9a-z]+$R\x03uid\x12B\n" +
+	"\x04name\x18\f \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12+\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vdisplayName\x12a\n" +
+	"\rresource_name\x18\x02 \x01(\tB<\xe0A\b\xbaH6\xd8\x01\x01r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12'\n" +
 	"\n" +
 	"avatar_url\x18\b \x01(\tB\x03\xe0A\x03H\x00R\tavatarUrl\x88\x01\x01\x12M\n" +
 	"\x06status\x18\x04 \x01(\x0e20.admiral.api.organization.v1.Organization.StatusB\x03\xe0A\x03R\x06status\x12\x17\n" +

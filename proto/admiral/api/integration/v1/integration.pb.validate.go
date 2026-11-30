@@ -57,11 +57,11 @@ func (m *Integration) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ResourceName
-
 	// no validation rules for Name
 
 	// no validation rules for DisplayName
+
+	// no validation rules for ResourceName
 
 	// no validation rules for Description
 
@@ -164,11 +164,11 @@ func (m *Connection) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ResourceName
+	// no validation rules for Uid
 
 	// no validation rules for Name
 
-	// no validation rules for Uid
+	// no validation rules for ResourceName
 
 	if all {
 		switch v := interface{}(m.GetSettings()).(type) {

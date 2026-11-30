@@ -141,12 +141,12 @@ func (UserStatus) EnumDescriptor() ([]byte, []int) {
 // User represents a user's profile information.
 type User struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user's resource name, `users/{user}`, such as `users/usr-01j9t5b6c3h1`.
-	ResourceName string `protobuf:"bytes,12,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `usr-` and twelve base36 characters. Never changes and is never reused.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// User's display name for UI purposes.
 	DisplayName *string `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The user's resource name, `users/{user}`, such as `users/usr-01j9t5b6c3h1`.
+	ResourceName string `protobuf:"bytes,12,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// User's email address.
 	Email string `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
 	// User's given (first) name.
@@ -200,13 +200,6 @@ func (*User) Descriptor() ([]byte, []int) {
 	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *User) GetResourceName() string {
-	if x != nil {
-		return x.ResourceName
-	}
-	return ""
-}
-
 func (x *User) GetUid() string {
 	if x != nil {
 		return x.Uid
@@ -217,6 +210,13 @@ func (x *User) GetUid() string {
 func (x *User) GetDisplayName() string {
 	if x != nil && x.DisplayName != nil {
 		return *x.DisplayName
+	}
+	return ""
+}
+
+func (x *User) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -591,10 +591,10 @@ var File_admiral_api_user_v1_user_proto protoreflect.FileDescriptor
 const file_admiral_api_user_v1_user_proto_rawDesc = "" +
 	"\n" +
 	"\x1eadmiral/api/user/v1/user.proto\x12\x13admiral.api.user.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcc\x05\n" +
-	"\x04User\x12G\n" +
-	"\rresource_name\x18\f \x01(\tB\"\xe0A\b\xbaH\x1c\xd8\x01\x01r\x172\x15^users/usr-[0-9a-z]+$R\fresourceName\x12.\n" +
+	"\x04User\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^usr-[0-9a-z]+$R\x03uid\x12&\n" +
-	"\fdisplay_name\x18\x04 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12\x14\n" +
+	"\fdisplay_name\x18\x04 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12G\n" +
+	"\rresource_name\x18\f \x01(\tB\"\xe0A\b\xbaH\x1c\xd8\x01\x01r\x172\x15^users/usr-[0-9a-z]+$R\fresourceName\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\"\n" +
 	"\n" +
 	"given_name\x18\x05 \x01(\tH\x01R\tgivenName\x88\x01\x01\x12$\n" +

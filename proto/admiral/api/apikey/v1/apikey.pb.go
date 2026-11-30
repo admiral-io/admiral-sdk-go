@@ -31,23 +31,23 @@ const (
 // once, by CreateApiKey, and never again.
 type ApiKey struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, such as `users/usr-01j9t5b6c3h1/apiKeys/ci-deploy`.
-	// Its parent says whose key it is. Built from the names of the key and its
-	// parent, so it changes when either is renamed; refer to a key by `uid` to
-	// keep a reference stable. Identifies the key on update.
-	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `key-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the key holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The name, such as `ci-deploy`. Unique among the binding's keys that can
 	// still authenticate, set on create and changed only by RenameApiKey.
 	// Lowercase letters, digits and hyphens, starting with a letter and ending
 	// with a letter or digit, 1 to 63 characters. It may not have the shape of a
 	// uid (`key-` and twelve characters).
 	Name string `protobuf:"bytes,13,opt,name=name,proto3" json:"name,omitempty"`
-	// `key-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the key holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "CI deploy". Optional; clients show the
 	// name when it is unset.
 	DisplayName *string `protobuf:"bytes,11,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The resource name, such as `users/usr-01j9t5b6c3h1/apiKeys/ci-deploy`.
+	// Its parent says whose key it is. Built from the names of the key and its
+	// parent, so it changes when either is renamed; refer to a key by `uid` to
+	// keep a reference stable. Identifies the key on update.
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The scopes granted to this key, and the ceiling on any access token minted
 	// from it. Must be a subset of the caller's own scopes.
 	Scopes []string `protobuf:"bytes,4,rep,name=scopes,proto3" json:"scopes,omitempty"`
@@ -100,9 +100,9 @@ func (*ApiKey) Descriptor() ([]byte, []int) {
 	return file_admiral_api_apikey_v1_apikey_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ApiKey) GetResourceName() string {
+func (x *ApiKey) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -114,16 +114,16 @@ func (x *ApiKey) GetName() string {
 	return ""
 }
 
-func (x *ApiKey) GetUid() string {
-	if x != nil {
-		return x.Uid
+func (x *ApiKey) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
 
-func (x *ApiKey) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
+func (x *ApiKey) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -839,12 +839,12 @@ var File_admiral_api_apikey_v1_apikey_proto protoreflect.FileDescriptor
 const file_admiral_api_apikey_v1_apikey_proto_rawDesc = "" +
 	"\n" +
 	"\"admiral/api/apikey/v1/apikey.proto\x12\x15admiral.api.apikey.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1eadmiral/common/v1/apikey.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc4\b\n" +
-	"\x06ApiKey\x12\xaa\x01\n" +
-	"\rresource_name\x18\x02 \x01(\tB\x84\x01\xe0A\b\xbaH~\xd8\x01\x01ry2w^(users/(usr-[0-9a-z]+|-)|serviceAccounts/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb2\x01\n" +
+	"\x06ApiKey\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^key-[0-9a-z]+$R\x03uid\x12\xb2\x01\n" +
 	"\x04name\x18\r \x01(\tB\x9d\x01\xe0A\x02\xe0A\x05\xbaH\x93\x01\xba\x01d\n" +
-	"\fname.not_uid\x12/an API key name may not have the shape of a uid\x1a#!this.matches('^key-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^key-[0-9a-z]+$R\x03uid\x120\n" +
-	"\fdisplay_name\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12)\n" +
+	"\fname.not_uid\x12/an API key name may not have the shape of a uid\x1a#!this.matches('^key-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12\xaa\x01\n" +
+	"\rresource_name\x18\x02 \x01(\tB\x84\x01\xe0A\b\xbaH~\xd8\x01\x01ry2w^(users/(usr-[0-9a-z]+|-)|serviceAccounts/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12)\n" +
 	"\x06scopes\x18\x04 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10\xff\x01\"\x06r\x04\x10\x01\x18@R\x06scopes\x12>\n" +
 	"\n" +
 	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x05R\texpiresAt\x12<\n" +

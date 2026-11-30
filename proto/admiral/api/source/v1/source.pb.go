@@ -316,25 +316,25 @@ func (SourceVersion_Kind) EnumDescriptor() ([]byte, []int) {
 
 type Source struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource name, `sources/{source}`, such as `sources/bitnami`. Built
-	// from the source's name, so it changes when the source is renamed; refer
-	// to a source by `uid` to keep a reference stable. Identifies the source on
-	// update.
-	ResourceName string `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `src-` and twelve base36 characters. Never changes and is never reused,
+	// so it is what a reference to the source holds.
+	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The name, such as `bitnami`. Unique among the organization's sources,
 	// set on create and changed only by RenameSource. Lowercase letters, digits
 	// and hyphens, starting with a letter and ending with a letter or digit, 1 to
 	// 63 characters. It may not have the shape of a uid (`src-` and twelve
 	// characters).
 	Name string `protobuf:"bytes,23,opt,name=name,proto3" json:"name,omitempty"`
-	// `src-` and twelve base36 characters. Never changes and is never reused,
-	// so it is what a reference to the source holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "Bitnami charts". Optional; clients show the
 	// name when it is unset.
-	DisplayName *string     `protobuf:"bytes,14,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
-	Description string      `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	Kind        Source_Kind `protobuf:"varint,5,opt,name=kind,proto3,enum=admiral.api.source.v1.Source_Kind" json:"kind,omitempty"`
+	DisplayName *string `protobuf:"bytes,14,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
+	// The resource name, `sources/{source}`, such as `sources/bitnami`. Built
+	// from the source's name, so it changes when the source is renamed; refer
+	// to a source by `uid` to keep a reference stable. Identifies the source on
+	// update.
+	ResourceName string      `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	Description  string      `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	Kind         Source_Kind `protobuf:"varint,5,opt,name=kind,proto3,enum=admiral.api.source.v1.Source_Kind" json:"kind,omitempty"`
 	// The narrowest thing the protocol addresses: one repository, one Helm
 	// repository URL, one registry namespace. Never a bare host, and never a
 	// whole GitHub organization. Picking the source is picking the grant, so
@@ -424,9 +424,9 @@ func (*Source) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Source) GetResourceName() string {
+func (x *Source) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
@@ -438,16 +438,16 @@ func (x *Source) GetName() string {
 	return ""
 }
 
-func (x *Source) GetUid() string {
-	if x != nil {
-		return x.Uid
+func (x *Source) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
 	}
 	return ""
 }
 
-func (x *Source) GetDisplayName() string {
-	if x != nil && x.DisplayName != nil {
-		return *x.DisplayName
+func (x *Source) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1794,12 +1794,12 @@ var File_admiral_api_source_v1_source_proto protoreflect.FileDescriptor
 const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\n" +
 	"\"admiral/api/source/v1/source.proto\x12\x15admiral.api.source.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\x12\n" +
-	"\x06Source\x12[\n" +
-	"\rresource_name\x18\x03 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb0\x01\n" +
+	"\x06Source\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\x03uid\x12\xb0\x01\n" +
 	"\x04name\x18\x17 \x01(\tB\x9b\x01\xe0A\x02\xe0A\x05\xbaH\x91\x01\xba\x01b\n" +
-	"\fname.not_uid\x12-a source name may not have the shape of a uid\x1a#!this.matches('^src-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\x03uid\x120\n" +
-	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x01R\vdisplayName\x88\x01\x01\x12*\n" +
+	"\fname.not_uid\x12-a source name may not have the shape of a uid\x1a#!this.matches('^src-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x01R\vdisplayName\x88\x01\x01\x12[\n" +
+	"\rresource_name\x18\x03 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12E\n" +
 	"\x04kind\x18\x05 \x01(\x0e2\".admiral.api.source.v1.Source.KindB\r\xe0A\x05\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x12)\n" +
 	"\blocation\x18\x06 \x01(\tB\r\xe0A\x05\xbaH\ar\x05\x10\x01\x18\x80\x04R\blocation\x12K\n" +

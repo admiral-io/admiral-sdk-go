@@ -56,11 +56,11 @@ func (m *Project) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ResourceName
+	// no validation rules for Uid
 
 	// no validation rules for Name
 
-	// no validation rules for Uid
+	// no validation rules for ResourceName
 
 	// no validation rules for Description
 

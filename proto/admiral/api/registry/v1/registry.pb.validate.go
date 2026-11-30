@@ -57,11 +57,11 @@ func (m *Component) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ResourceName
+	// no validation rules for Uid
 
 	// no validation rules for Name
 
-	// no validation rules for Uid
+	// no validation rules for ResourceName
 
 	// no validation rules for Description
 
@@ -748,9 +748,9 @@ func (m *Version) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ResourceName
-
 	// no validation rules for Uid
+
+	// no validation rules for ResourceName
 
 	// no validation rules for ComponentId
 
@@ -1151,9 +1151,9 @@ func (m *Tag) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ResourceName
-
 	// no validation rules for Name
+
+	// no validation rules for ResourceName
 
 	// no validation rules for Digest
 

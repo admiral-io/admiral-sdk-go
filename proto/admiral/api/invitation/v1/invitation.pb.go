@@ -93,10 +93,10 @@ func (Invitation_Status) EnumDescriptor() ([]byte, []int) {
 // the link or its token.
 type Invitation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The invitation's resource name, `invitations/{invitation}`. Set by the server.
-	ResourceName string `protobuf:"bytes,13,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `inv-` and twelve base36 characters. Never changes and is never reused.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	// The invitation's resource name, `invitations/{invitation}`. Set by the server.
+	ResourceName string `protobuf:"bytes,13,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// Where the mail goes, and the address the user will be created with.
 	Email string `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
 	// The role the person holds once they join. ADMIN or MEMBER.
@@ -148,16 +148,16 @@ func (*Invitation) Descriptor() ([]byte, []int) {
 	return file_admiral_api_invitation_v1_invitation_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Invitation) GetResourceName() string {
+func (x *Invitation) GetUid() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Uid
 	}
 	return ""
 }
 
-func (x *Invitation) GetUid() string {
+func (x *Invitation) GetResourceName() string {
 	if x != nil {
-		return x.Uid
+		return x.ResourceName
 	}
 	return ""
 }
@@ -551,9 +551,9 @@ const file_admiral_api_invitation_v1_invitation_proto_rawDesc = "" +
 	"\n" +
 	"*admiral/api/invitation/v1/invitation.proto\x12\x19admiral.api.invitation.v1\x1a\x1eadmiral/api/user/v1/user.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc7\a\n" +
 	"\n" +
-	"Invitation\x12M\n" +
-	"\rresource_name\x18\r \x01(\tB(\xe0A\b\xbaH\"\xd8\x01\x01r\x1d2\x1b^invitations/inv-[0-9a-z]+$R\fresourceName\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^inv-[0-9a-z]+$R\x03uid\x12&\n" +
+	"Invitation\x12.\n" +
+	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^inv-[0-9a-z]+$R\x03uid\x12M\n" +
+	"\rresource_name\x18\r \x01(\tB(\xe0A\b\xbaH\"\xd8\x01\x01r\x1d2\x1b^invitations/inv-[0-9a-z]+$R\fresourceName\x12&\n" +
 	"\x05email\x18\x02 \x01(\tB\x10\xe0A\x05\xbaH\n" +
 	"\xd8\x01\x01r\x05\x18\xfe\x01`\x01R\x05email\x12E\n" +
 	"\x04role\x18\x03 \x01(\x0e2\x1d.admiral.api.user.v1.UserRoleB\x12\xe0A\x05\xbaH\f\xd8\x01\x01\x82\x01\x06\x10\x01\x18\x02\x18\x03R\x04role\x12I\n" +
