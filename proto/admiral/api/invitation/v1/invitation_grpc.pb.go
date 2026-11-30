@@ -42,7 +42,7 @@ const (
 //
 // Every request acts on the caller's own organization; none names one.
 //
-// An invitation's name is `invitations/{invitation}`, where the segment is
+// An invitation's resource name is `invitations/{invitation}`, where the segment is
 // the invitation's `uid`, such as `invitations/inv-01jm4c7v2x9q`.
 type InvitationAPIClient interface {
 	// CreateInvitation invites an address into the caller's organization for a role and
@@ -67,7 +67,7 @@ type InvitationAPIClient interface {
 	// changes nothing.
 	//
 	//   - NOT_FOUND when the caller's organization has no invitation with that
-	//     name.
+	//     resource name.
 	//   - FAILED_PRECONDITION when it was already accepted. There is a member
 	//     now, and that is a different act.
 	//
@@ -131,7 +131,7 @@ func (c *invitationAPIClient) RevokeInvitation(ctx context.Context, in *RevokeIn
 //
 // Every request acts on the caller's own organization; none names one.
 //
-// An invitation's name is `invitations/{invitation}`, where the segment is
+// An invitation's resource name is `invitations/{invitation}`, where the segment is
 // the invitation's `uid`, such as `invitations/inv-01jm4c7v2x9q`.
 type InvitationAPIServer interface {
 	// CreateInvitation invites an address into the caller's organization for a role and
@@ -156,7 +156,7 @@ type InvitationAPIServer interface {
 	// changes nothing.
 	//
 	//   - NOT_FOUND when the caller's organization has no invitation with that
-	//     name.
+	//     resource name.
 	//   - FAILED_PRECONDITION when it was already accepted. There is a member
 	//     now, and that is a different act.
 	//

@@ -44,7 +44,7 @@ const (
 // remove values, remove it; each request cuts one immutable revision.
 // Nothing here plans or applies.
 //
-// A change set's name is
+// A change set's resource name is
 // `projects/{project}/environments/{environment}/changesets/{changeset}`.
 // Admiral picks the last segment, the change set's `uid`: `cs-` and twelve
 // base36 characters. A client that has only the uid reads the change set as
@@ -56,11 +56,11 @@ const (
 // of that shape is written with `$$ref`.
 type ChangeSetAPIClient interface {
 	// CreateChangeSet opens a change set against an environment. Admiral picks
-	// its id. Edits given here cut revision 1 in the same request; with none,
+	// its uid. Edits given here cut revision 1 in the same request; with none,
 	// it has no revision until its first edit. The whole request is the REST
 	// body, because `edits` describe the act, not the change set.
 	//
-	//   - NOT_FOUND when no environment has the name in `parent`.
+	//   - NOT_FOUND when no environment has the resource name in `parent`.
 	//   - FAILED_PRECONDITION and ALREADY_EXISTS for an edit, as EditChangeSet
 	//     says.
 	//
@@ -109,7 +109,7 @@ type ChangeSetAPIClient interface {
 	RebaseChangeSet(ctx context.Context, in *RebaseChangeSetRequest, opts ...grpc.CallOption) (*RebaseChangeSetResponse, error)
 	// GetChangeSet returns a change set and its head revision with entries.
 	//
-	//   - NOT_FOUND when no change set has that name.
+	//   - NOT_FOUND when no change set has that resource name.
 	//
 	// Scope: `changeset:read`
 	GetChangeSet(ctx context.Context, in *GetChangeSetRequest, opts ...grpc.CallOption) (*GetChangeSetResponse, error)
@@ -342,7 +342,7 @@ func (c *changeSetAPIClient) RevertChangeSet(ctx context.Context, in *RevertChan
 // remove values, remove it; each request cuts one immutable revision.
 // Nothing here plans or applies.
 //
-// A change set's name is
+// A change set's resource name is
 // `projects/{project}/environments/{environment}/changesets/{changeset}`.
 // Admiral picks the last segment, the change set's `uid`: `cs-` and twelve
 // base36 characters. A client that has only the uid reads the change set as
@@ -354,11 +354,11 @@ func (c *changeSetAPIClient) RevertChangeSet(ctx context.Context, in *RevertChan
 // of that shape is written with `$$ref`.
 type ChangeSetAPIServer interface {
 	// CreateChangeSet opens a change set against an environment. Admiral picks
-	// its id. Edits given here cut revision 1 in the same request; with none,
+	// its uid. Edits given here cut revision 1 in the same request; with none,
 	// it has no revision until its first edit. The whole request is the REST
 	// body, because `edits` describe the act, not the change set.
 	//
-	//   - NOT_FOUND when no environment has the name in `parent`.
+	//   - NOT_FOUND when no environment has the resource name in `parent`.
 	//   - FAILED_PRECONDITION and ALREADY_EXISTS for an edit, as EditChangeSet
 	//     says.
 	//
@@ -407,7 +407,7 @@ type ChangeSetAPIServer interface {
 	RebaseChangeSet(context.Context, *RebaseChangeSetRequest) (*RebaseChangeSetResponse, error)
 	// GetChangeSet returns a change set and its head revision with entries.
 	//
-	//   - NOT_FOUND when no change set has that name.
+	//   - NOT_FOUND when no change set has that resource name.
 	//
 	// Scope: `changeset:read`
 	GetChangeSet(context.Context, *GetChangeSetRequest) (*GetChangeSetResponse, error)

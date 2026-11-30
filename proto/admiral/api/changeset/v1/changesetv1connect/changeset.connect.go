@@ -165,11 +165,11 @@ var (
 // ChangeSetAPIClient is a client for the admiral.api.changeset.v1.ChangeSetAPI service.
 type ChangeSetAPIClient interface {
 	// CreateChangeSet opens a change set against an environment. Admiral picks
-	// its id. Edits given here cut revision 1 in the same request; with none,
+	// its uid. Edits given here cut revision 1 in the same request; with none,
 	// it has no revision until its first edit. The whole request is the REST
 	// body, because `edits` describe the act, not the change set.
 	//
-	//   - NOT_FOUND when no environment has the name in `parent`.
+	//   - NOT_FOUND when no environment has the resource name in `parent`.
 	//   - FAILED_PRECONDITION and ALREADY_EXISTS for an edit, as EditChangeSet
 	//     says.
 	//
@@ -218,7 +218,7 @@ type ChangeSetAPIClient interface {
 	RebaseChangeSet(context.Context, *v1.RebaseChangeSetRequest) (*v1.RebaseChangeSetResponse, error)
 	// GetChangeSet returns a change set and its head revision with entries.
 	//
-	//   - NOT_FOUND when no change set has that name.
+	//   - NOT_FOUND when no change set has that resource name.
 	//
 	// Scope: `changeset:read`
 	GetChangeSet(context.Context, *v1.GetChangeSetRequest) (*v1.GetChangeSetResponse, error)
@@ -303,11 +303,11 @@ func NewChangeSetAPIClient(client *connect.Client) ChangeSetAPIClient {
 // ChangeSetAPIHandler is an implementation of the admiral.api.changeset.v1.ChangeSetAPI service.
 type ChangeSetAPIHandler interface {
 	// CreateChangeSet opens a change set against an environment. Admiral picks
-	// its id. Edits given here cut revision 1 in the same request; with none,
+	// its uid. Edits given here cut revision 1 in the same request; with none,
 	// it has no revision until its first edit. The whole request is the REST
 	// body, because `edits` describe the act, not the change set.
 	//
-	//   - NOT_FOUND when no environment has the name in `parent`.
+	//   - NOT_FOUND when no environment has the resource name in `parent`.
 	//   - FAILED_PRECONDITION and ALREADY_EXISTS for an edit, as EditChangeSet
 	//     says.
 	//
@@ -356,7 +356,7 @@ type ChangeSetAPIHandler interface {
 	RebaseChangeSet(context.Context, *v1.RebaseChangeSetRequest) (*v1.RebaseChangeSetResponse, error)
 	// GetChangeSet returns a change set and its head revision with entries.
 	//
-	//   - NOT_FOUND when no change set has that name.
+	//   - NOT_FOUND when no change set has that resource name.
 	//
 	// Scope: `changeset:read`
 	GetChangeSet(context.Context, *v1.GetChangeSetRequest) (*v1.GetChangeSetResponse, error)

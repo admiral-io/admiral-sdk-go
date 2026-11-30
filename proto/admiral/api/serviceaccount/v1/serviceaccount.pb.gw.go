@@ -96,13 +96,13 @@ func request_ServiceAccountAPI_GetServiceAccount_0(ctx context.Context, marshale
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -117,13 +117,13 @@ func local_request_ServiceAccountAPI_GetServiceAccount_0(ctx context.Context, ma
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.GetServiceAccount(ctx, &protoReq)
 	return msg, metadata, err
@@ -179,13 +179,13 @@ func request_ServiceAccountAPI_RenameServiceAccount_0(ctx context.Context, marsh
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -209,19 +209,19 @@ func local_request_ServiceAccountAPI_RenameServiceAccount_0(ctx context.Context,
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.RenameServiceAccount(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_ServiceAccountAPI_DeleteServiceAccount_0 = &utilities.DoubleArray{Encoding: map[string]int{"name": 0}, Base: []int{1, 1, 0}, Check: []int{0, 1, 2}}
+var filter_ServiceAccountAPI_DeleteServiceAccount_0 = &utilities.DoubleArray{Encoding: map[string]int{"resource_name": 0}, Base: []int{1, 1, 0}, Check: []int{0, 1, 2}}
 
 func request_ServiceAccountAPI_DeleteServiceAccount_0(ctx context.Context, marshaler runtime.Marshaler, client ServiceAccountAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
@@ -229,13 +229,13 @@ func request_ServiceAccountAPI_DeleteServiceAccount_0(ctx context.Context, marsh
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -256,13 +256,13 @@ func local_request_ServiceAccountAPI_DeleteServiceAccount_0(ctx context.Context,
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -333,13 +333,13 @@ func request_IssuerAPI_GetIssuer_0(ctx context.Context, marshaler runtime.Marsha
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -354,13 +354,13 @@ func local_request_IssuerAPI_GetIssuer_0(ctx context.Context, marshaler runtime.
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.GetIssuer(ctx, &protoReq)
 	return msg, metadata, err
@@ -416,13 +416,13 @@ func request_IssuerAPI_SetIssuerKeys_0(ctx context.Context, marshaler runtime.Ma
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -446,13 +446,13 @@ func local_request_IssuerAPI_SetIssuerKeys_0(ctx context.Context, marshaler runt
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.SetIssuerKeys(ctx, &protoReq)
 	return msg, metadata, err
@@ -473,13 +473,13 @@ func request_IssuerAPI_RenameIssuer_0(ctx context.Context, marshaler runtime.Mar
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -503,19 +503,19 @@ func local_request_IssuerAPI_RenameIssuer_0(ctx context.Context, marshaler runti
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.RenameIssuer(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_IssuerAPI_DeleteIssuer_0 = &utilities.DoubleArray{Encoding: map[string]int{"name": 0}, Base: []int{1, 1, 0}, Check: []int{0, 1, 2}}
+var filter_IssuerAPI_DeleteIssuer_0 = &utilities.DoubleArray{Encoding: map[string]int{"resource_name": 0}, Base: []int{1, 1, 0}, Check: []int{0, 1, 2}}
 
 func request_IssuerAPI_DeleteIssuer_0(ctx context.Context, marshaler runtime.Marshaler, client IssuerAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
@@ -523,13 +523,13 @@ func request_IssuerAPI_DeleteIssuer_0(ctx context.Context, marshaler runtime.Mar
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -550,13 +550,13 @@ func local_request_IssuerAPI_DeleteIssuer_0(ctx context.Context, marshaler runti
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -600,7 +600,7 @@ func RegisterServiceAccountAPIHandlerServer(ctx context.Context, mux *runtime.Se
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/GetServiceAccount", runtime.WithHTTPPathPattern("/v1/{name=serviceAccounts/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/GetServiceAccount", runtime.WithHTTPPathPattern("/v1/{resource_name=serviceAccounts/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -640,7 +640,7 @@ func RegisterServiceAccountAPIHandlerServer(ctx context.Context, mux *runtime.Se
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/RenameServiceAccount", runtime.WithHTTPPathPattern("/v1/{name=serviceAccounts/*}/rename"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/RenameServiceAccount", runtime.WithHTTPPathPattern("/v1/{resource_name=serviceAccounts/*}/rename"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -660,7 +660,7 @@ func RegisterServiceAccountAPIHandlerServer(ctx context.Context, mux *runtime.Se
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/DeleteServiceAccount", runtime.WithHTTPPathPattern("/v1/{name=serviceAccounts/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/DeleteServiceAccount", runtime.WithHTTPPathPattern("/v1/{resource_name=serviceAccounts/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -710,7 +710,7 @@ func RegisterIssuerAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, 
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/GetIssuer", runtime.WithHTTPPathPattern("/v1/{name=issuers/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/GetIssuer", runtime.WithHTTPPathPattern("/v1/{resource_name=issuers/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -750,7 +750,7 @@ func RegisterIssuerAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, 
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/SetIssuerKeys", runtime.WithHTTPPathPattern("/v1/{name=issuers/*}/set-keys"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/SetIssuerKeys", runtime.WithHTTPPathPattern("/v1/{resource_name=issuers/*}/set-keys"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -770,7 +770,7 @@ func RegisterIssuerAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, 
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/RenameIssuer", runtime.WithHTTPPathPattern("/v1/{name=issuers/*}/rename"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/RenameIssuer", runtime.WithHTTPPathPattern("/v1/{resource_name=issuers/*}/rename"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -790,7 +790,7 @@ func RegisterIssuerAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, 
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/DeleteIssuer", runtime.WithHTTPPathPattern("/v1/{name=issuers/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/DeleteIssuer", runtime.WithHTTPPathPattern("/v1/{resource_name=issuers/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -865,7 +865,7 @@ func RegisterServiceAccountAPIHandlerClient(ctx context.Context, mux *runtime.Se
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/GetServiceAccount", runtime.WithHTTPPathPattern("/v1/{name=serviceAccounts/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/GetServiceAccount", runtime.WithHTTPPathPattern("/v1/{resource_name=serviceAccounts/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -899,7 +899,7 @@ func RegisterServiceAccountAPIHandlerClient(ctx context.Context, mux *runtime.Se
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/RenameServiceAccount", runtime.WithHTTPPathPattern("/v1/{name=serviceAccounts/*}/rename"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/RenameServiceAccount", runtime.WithHTTPPathPattern("/v1/{resource_name=serviceAccounts/*}/rename"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -916,7 +916,7 @@ func RegisterServiceAccountAPIHandlerClient(ctx context.Context, mux *runtime.Se
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/DeleteServiceAccount", runtime.WithHTTPPathPattern("/v1/{name=serviceAccounts/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.ServiceAccountAPI/DeleteServiceAccount", runtime.WithHTTPPathPattern("/v1/{resource_name=serviceAccounts/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -934,10 +934,10 @@ func RegisterServiceAccountAPIHandlerClient(ctx context.Context, mux *runtime.Se
 
 var (
 	pattern_ServiceAccountAPI_CreateServiceAccount_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1}, []string{"v1", "serviceAccounts"}, ""))
-	pattern_ServiceAccountAPI_GetServiceAccount_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2}, []string{"v1", "serviceAccounts", "name"}, ""))
+	pattern_ServiceAccountAPI_GetServiceAccount_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2}, []string{"v1", "serviceAccounts", "resource_name"}, ""))
 	pattern_ServiceAccountAPI_ListServiceAccounts_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1}, []string{"v1", "serviceAccounts"}, ""))
-	pattern_ServiceAccountAPI_RenameServiceAccount_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2, 2, 3}, []string{"v1", "serviceAccounts", "name", "rename"}, ""))
-	pattern_ServiceAccountAPI_DeleteServiceAccount_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2}, []string{"v1", "serviceAccounts", "name"}, ""))
+	pattern_ServiceAccountAPI_RenameServiceAccount_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2, 2, 3}, []string{"v1", "serviceAccounts", "resource_name", "rename"}, ""))
+	pattern_ServiceAccountAPI_DeleteServiceAccount_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2}, []string{"v1", "serviceAccounts", "resource_name"}, ""))
 )
 
 var (
@@ -1005,7 +1005,7 @@ func RegisterIssuerAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/GetIssuer", runtime.WithHTTPPathPattern("/v1/{name=issuers/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/GetIssuer", runtime.WithHTTPPathPattern("/v1/{resource_name=issuers/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1039,7 +1039,7 @@ func RegisterIssuerAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/SetIssuerKeys", runtime.WithHTTPPathPattern("/v1/{name=issuers/*}/set-keys"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/SetIssuerKeys", runtime.WithHTTPPathPattern("/v1/{resource_name=issuers/*}/set-keys"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1056,7 +1056,7 @@ func RegisterIssuerAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/RenameIssuer", runtime.WithHTTPPathPattern("/v1/{name=issuers/*}/rename"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/RenameIssuer", runtime.WithHTTPPathPattern("/v1/{resource_name=issuers/*}/rename"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1073,7 +1073,7 @@ func RegisterIssuerAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/DeleteIssuer", runtime.WithHTTPPathPattern("/v1/{name=issuers/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.serviceaccount.v1.IssuerAPI/DeleteIssuer", runtime.WithHTTPPathPattern("/v1/{resource_name=issuers/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1091,11 +1091,11 @@ func RegisterIssuerAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 
 var (
 	pattern_IssuerAPI_CreateIssuer_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1}, []string{"v1", "issuers"}, ""))
-	pattern_IssuerAPI_GetIssuer_0     = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2}, []string{"v1", "issuers", "name"}, ""))
+	pattern_IssuerAPI_GetIssuer_0     = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2}, []string{"v1", "issuers", "resource_name"}, ""))
 	pattern_IssuerAPI_ListIssuers_0   = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1}, []string{"v1", "issuers"}, ""))
-	pattern_IssuerAPI_SetIssuerKeys_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2, 2, 3}, []string{"v1", "issuers", "name", "set-keys"}, ""))
-	pattern_IssuerAPI_RenameIssuer_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2, 2, 3}, []string{"v1", "issuers", "name", "rename"}, ""))
-	pattern_IssuerAPI_DeleteIssuer_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2}, []string{"v1", "issuers", "name"}, ""))
+	pattern_IssuerAPI_SetIssuerKeys_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2, 2, 3}, []string{"v1", "issuers", "resource_name", "set-keys"}, ""))
+	pattern_IssuerAPI_RenameIssuer_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2, 2, 3}, []string{"v1", "issuers", "resource_name", "rename"}, ""))
+	pattern_IssuerAPI_DeleteIssuer_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2}, []string{"v1", "issuers", "resource_name"}, ""))
 )
 
 var (

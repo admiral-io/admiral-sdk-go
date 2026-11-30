@@ -141,8 +141,8 @@ func (UserStatus) EnumDescriptor() ([]byte, []int) {
 // User represents a user's profile information.
 type User struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user's name, `users/{user}`, such as `users/usr-01j9t5b6c3h1`.
-	Name string `protobuf:"bytes,12,opt,name=name,proto3" json:"name,omitempty"`
+	// The user's resource name, `users/{user}`, such as `users/usr-01j9t5b6c3h1`.
+	ResourceName string `protobuf:"bytes,12,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `usr-` and twelve base36 characters. Never changes and is never reused.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// User's display name for UI purposes.
@@ -200,9 +200,9 @@ func (*User) Descriptor() ([]byte, []int) {
 	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *User) GetName() string {
+func (x *User) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -371,8 +371,8 @@ func (x *GetMeResponse) GetUser() *User {
 // GetUserRequest identifies a user to retrieve.
 type GetUserRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user's name, `users/{user}`.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The user's resource name, `users/{user}`.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -407,9 +407,9 @@ func (*GetUserRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetUserRequest) GetName() string {
+func (x *GetUserRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -590,9 +590,9 @@ var File_admiral_api_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_admiral_api_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x1eadmiral/api/user/v1/user.proto\x12\x13admiral.api.user.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xac\x05\n" +
-	"\x04User\x126\n" +
-	"\x04name\x18\f \x01(\tB\"\xe0A\b\xbaH\x1c\xd8\x01\x01r\x172\x15^users/usr-[0-9a-z]+$R\x04name\x12.\n" +
+	"\x1eadmiral/api/user/v1/user.proto\x12\x13admiral.api.user.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcc\x05\n" +
+	"\x04User\x12G\n" +
+	"\rresource_name\x18\f \x01(\tB\"\xe0A\b\xbaH\x1c\xd8\x01\x01r\x172\x15^users/usr-[0-9a-z]+$R\fresourceName\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^usr-[0-9a-z]+$R\x03uid\x12&\n" +
 	"\fdisplay_name\x18\x04 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\"\n" +
@@ -609,18 +609,18 @@ const file_admiral_api_user_v1_user_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt:/\xeaA,\n" +
-	"\x0fadmiral.io/User\x12\fusers/{user}*\x05users2\x04userB\x0f\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt:>\xeaA;\n" +
+	"\x0fadmiral.io/User\x12\fusers/{user}\x1a\rresource_name*\x05users2\x04userB\x0f\n" +
 	"\r_display_nameB\r\n" +
 	"\v_given_nameB\x0e\n" +
 	"\f_family_nameB\r\n" +
 	"\v_avatar_url\"\x0e\n" +
 	"\fGetMeRequest\">\n" +
 	"\rGetMeResponse\x12-\n" +
-	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"Y\n" +
-	"\x0eGetUserRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA\x11\n" +
-	"\x0fadmiral.io/User\xbaH\x19r\x172\x15^users/usr-[0-9a-z]+$R\x04name\"@\n" +
+	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"j\n" +
+	"\x0eGetUserRequest\x12X\n" +
+	"\rresource_name\x18\x01 \x01(\tB3\xe0A\x02\xfaA\x11\n" +
+	"\x0fadmiral.io/User\xbaH\x19r\x172\x15^users/usr-[0-9a-z]+$R\fresourceName\"@\n" +
 	"\x0fGetUserResponse\x12-\n" +
 	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"{\n" +
 	"\x10ListUsersRequest\x12&\n" +
@@ -642,13 +642,13 @@ const file_admiral_api_user_v1_user_proto_rawDesc = "" +
 	"\x17USER_STATUS_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\r\n" +
-	"\tSUSPENDED\x10\x022\xed\x03\n" +
+	"\tSUSPENDED\x10\x022\xf6\x03\n" +
 	"\aUserAPI\x12\x8f\x01\n" +
 	"\x05GetMe\x12!.admiral.api.user.v1.GetMeRequest\x1a\".admiral.api.user.v1.GetMeResponse\"?\xbaG%\n" +
-	"\x04User\x12\x1dRetrieve current user profile\xa2\x97$\x00\x82\xd3\xe4\x93\x02\r\x12\v/v1/user/me\x12\x99\x01\n" +
-	"\aGetUser\x12#.admiral.api.user.v1.GetUserRequest\x1a$.admiral.api.user.v1.GetUserResponse\"C\xbaG\x17\n" +
+	"\x04User\x12\x1dRetrieve current user profile\xa2\x97$\x00\x82\xd3\xe4\x93\x02\r\x12\v/v1/user/me\x12\xa2\x01\n" +
+	"\aGetUser\x12#.admiral.api.user.v1.GetUserRequest\x1a$.admiral.api.user.v1.GetUserResponse\"L\xbaG\x17\n" +
 	"\x04User\x12\x0fRetrieve a user\xa2\x97$\v\n" +
-	"\tuser:read\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/{name=users/*}\x12\xb3\x01\n" +
+	"\tuser:read\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{resource_name=users/*}\x12\xb3\x01\n" +
 	"\tListUsers\x12%.admiral.api.user.v1.ListUsersRequest\x1a&.admiral.api.user.v1.ListUsersResponse\"W\xbaG4\n" +
 	"\x04User\x12,List the members of the current organization\xa2\x97$\v\n" +
 	"\tuser:read\x82\xd3\xe4\x93\x02\v\x12\t/v1/usersB\xc7\x01\n" +

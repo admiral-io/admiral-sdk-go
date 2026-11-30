@@ -35,11 +35,11 @@ const (
 // this API.
 //
 // No request names an organization. The caller's organization comes from
-// their token, so there is no id to pass, none to get wrong, and no way to
-// name another organization.
+// their token, so there is nothing to pass, nothing to get wrong, and no way
+// to name another organization.
 //
-// An organization's name is `organizations/{organization}`, such as
-// `organizations/acme`. The segment is the id the organization signs in
+// An organization's resource name is `organizations/{organization}`, such as
+// `organizations/acme`. The segment is the name the organization signs in
 // under, and its `uid` never changes.
 type OrganizationAPIClient interface {
 	// GetOrganization returns the caller's own organization.
@@ -48,7 +48,7 @@ type OrganizationAPIClient interface {
 	GetOrganization(ctx context.Context, in *GetOrganizationRequest, opts ...grpc.CallOption) (*GetOrganizationResponse, error)
 	// UpdateOrganization updates the caller's own organization's mutable settings.
 	//
-	// Only `display_name` is mutable. The id in `name` is part of the account's
+	// Only `display_name` is mutable. The `name` is part of the account's
 	// identity and `status` is set by lifecycle operations, neither of which an
 	// organization performs on itself. The logo is set in the console.
 	//
@@ -100,11 +100,11 @@ func (c *organizationAPIClient) UpdateOrganization(ctx context.Context, in *Upda
 // this API.
 //
 // No request names an organization. The caller's organization comes from
-// their token, so there is no id to pass, none to get wrong, and no way to
-// name another organization.
+// their token, so there is nothing to pass, nothing to get wrong, and no way
+// to name another organization.
 //
-// An organization's name is `organizations/{organization}`, such as
-// `organizations/acme`. The segment is the id the organization signs in
+// An organization's resource name is `organizations/{organization}`, such as
+// `organizations/acme`. The segment is the name the organization signs in
 // under, and its `uid` never changes.
 type OrganizationAPIServer interface {
 	// GetOrganization returns the caller's own organization.
@@ -113,7 +113,7 @@ type OrganizationAPIServer interface {
 	GetOrganization(context.Context, *GetOrganizationRequest) (*GetOrganizationResponse, error)
 	// UpdateOrganization updates the caller's own organization's mutable settings.
 	//
-	// Only `display_name` is mutable. The id in `name` is part of the account's
+	// Only `display_name` is mutable. The `name` is part of the account's
 	// identity and `status` is set by lifecycle operations, neither of which an
 	// organization performs on itself. The logo is set in the console.
 	//

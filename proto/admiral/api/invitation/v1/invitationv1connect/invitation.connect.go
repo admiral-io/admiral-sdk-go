@@ -83,7 +83,7 @@ type InvitationAPIClient interface {
 	// changes nothing.
 	//
 	//   - NOT_FOUND when the caller's organization has no invitation with that
-	//     name.
+	//     resource name.
 	//   - FAILED_PRECONDITION when it was already accepted. There is a member
 	//     now, and that is a different act.
 	//
@@ -121,7 +121,7 @@ type InvitationAPIHandler interface {
 	// changes nothing.
 	//
 	//   - NOT_FOUND when the caller's organization has no invitation with that
-	//     name.
+	//     resource name.
 	//   - FAILED_PRECONDITION when it was already accepted. There is a member
 	//     now, and that is a different act.
 	//

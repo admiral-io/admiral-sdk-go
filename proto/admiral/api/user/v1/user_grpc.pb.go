@@ -31,7 +31,7 @@ const (
 // UserAPI provides user profile retrieval and the list of an organization's members.
 // The caller's own API keys are managed through ApiKeyAPI.
 //
-// A user's name is `users/{user}`, where the segment is the user's `uid`,
+// A user's resource name is `users/{user}`, where the segment is the user's `uid`,
 // such as `users/usr-01j9t5b6c3h1`. The segment is never the email address,
 // which can change.
 type UserAPIClient interface {
@@ -40,9 +40,9 @@ type UserAPIClient interface {
 	//
 	// Scope: any authenticated key (no specific scope required).
 	GetMe(ctx context.Context, in *GetMeRequest, opts ...grpc.CallOption) (*GetMeResponse, error)
-	// GetUser returns a user's profile by name.
+	// GetUser returns a user's profile by resource name.
 	//
-	//   - NOT_FOUND when no member of the caller's organization has that name.
+	//   - NOT_FOUND when no member of the caller's organization has that resource name.
 	//
 	// Scope: `user:read`
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*GetUserResponse, error)
@@ -100,7 +100,7 @@ func (c *userAPIClient) ListUsers(ctx context.Context, in *ListUsersRequest, opt
 // UserAPI provides user profile retrieval and the list of an organization's members.
 // The caller's own API keys are managed through ApiKeyAPI.
 //
-// A user's name is `users/{user}`, where the segment is the user's `uid`,
+// A user's resource name is `users/{user}`, where the segment is the user's `uid`,
 // such as `users/usr-01j9t5b6c3h1`. The segment is never the email address,
 // which can change.
 type UserAPIServer interface {
@@ -109,9 +109,9 @@ type UserAPIServer interface {
 	//
 	// Scope: any authenticated key (no specific scope required).
 	GetMe(context.Context, *GetMeRequest) (*GetMeResponse, error)
-	// GetUser returns a user's profile by name.
+	// GetUser returns a user's profile by resource name.
 	//
-	//   - NOT_FOUND when no member of the caller's organization has that name.
+	//   - NOT_FOUND when no member of the caller's organization has that resource name.
 	//
 	// Scope: `user:read`
 	GetUser(context.Context, *GetUserRequest) (*GetUserResponse, error)

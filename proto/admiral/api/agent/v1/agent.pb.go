@@ -685,14 +685,22 @@ func (FinishJobResponse_Outcome) EnumDescriptor() ([]byte, []int) {
 
 type Agent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's name, `agents/{agent}`, such as `agents/k8s-prod`.
-	// Identifies the agent on update.
-	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// The resource name, `agents/{agent}`, such as `agents/k8s-prod`. Built
+	// from the agent's name, so it changes when the agent is renamed; refer to
+	// an agent by `uid` to keep a reference stable. Identifies the agent on
+	// update.
+	ResourceName string `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The name, such as `k8s-prod`. Unique among the organization's agents,
+	// set on create and changed only by RenameAgent. Its service account takes
+	// the same name. Lowercase letters, digits and hyphens, starting with a
+	// letter and ending with a letter or digit, 1 to 63 characters. It may not
+	// have the shape of a uid (`agt-` and twelve characters).
+	Name string `protobuf:"bytes,19,opt,name=name,proto3" json:"name,omitempty"`
 	// `agt-` and twelve base36 characters. Never changes and is never reused,
 	// so it is what a reference to the agent holds.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "Production cluster". Optional; clients show
-	// the id when it is unset.
+	// the name when it is unset.
 	DisplayName *string        `protobuf:"bytes,17,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	Kind        Agent_Kind     `protobuf:"varint,11,opt,name=kind,proto3,enum=admiral.api.agent.v1.Agent_Kind" json:"kind,omitempty"`
 	Settings    *AgentSettings `protobuf:"bytes,13,opt,name=settings,proto3" json:"settings,omitempty"`
@@ -746,6 +754,13 @@ func (x *Agent) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Agent.ProtoReflect.Descriptor instead.
 func (*Agent) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Agent) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
 }
 
 func (x *Agent) GetName() string {
@@ -1757,11 +1772,11 @@ func (*AgentGrant_EnvironmentId) isAgentGrant_Target() {}
 
 type Job struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The job's name: under its run for a plan or apply,
+	// The job's resource name: under its run for a plan or apply,
 	// `projects/{project}/environments/{environment}/runs/{run}/jobs/{job}`,
 	// and under its agent for a probe, `agents/{agent}/jobs/{job}`. The job
 	// segment is its `uid`.
-	Name string `protobuf:"bytes,22,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,22,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `job-` and twelve base36 characters. Never changes and is never reused.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The environment the job deploys to.
@@ -1823,9 +1838,9 @@ func (*Job) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *Job) GetName() string {
+func (x *Job) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3861,14 +3876,9 @@ func (x *Offer) GetOfferTtlSeconds() int32 {
 
 type CreateAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The new agent's id, the last segment of its name. Lowercase letters,
-	// digits and hyphens, starting with a letter and ending with a letter or
-	// digit, 1 to 63 characters. It may not have the shape of a uid
-	// (`agt-` and twelve characters).
-	AgentId string `protobuf:"bytes,9,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
-	// The agent to create: `kind`, and optionally `display_name`, `settings`,
-	// `approval` and `allowed_component_ids`. Output-only fields and `name`
-	// are ignored.
+	// The agent to create: `name` and `kind`, and optionally `display_name`,
+	// `settings`, `approval` and `allowed_component_ids`. Output-only fields
+	// and `resource_name` are ignored.
 	Agent *Agent `protobuf:"bytes,8,opt,name=agent,proto3" json:"agent,omitempty"`
 	// Who may use it. Absent grants the organization when this is its first
 	// agent, and nobody otherwise.
@@ -3905,13 +3915,6 @@ func (x *CreateAgentRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use CreateAgentRequest.ProtoReflect.Descriptor instead.
 func (*CreateAgentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{42}
-}
-
-func (x *CreateAgentRequest) GetAgentId() string {
-	if x != nil {
-		return x.AgentId
-	}
-	return ""
 }
 
 func (x *CreateAgentRequest) GetAgent() *Agent {
@@ -4044,8 +4047,8 @@ func (x *EnrollmentKey) GetExpiresAt() *timestamppb.Timestamp {
 
 type GetAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's name, by its id or its uid.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The agent's resource name, by its name or its uid.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4080,9 +4083,9 @@ func (*GetAgentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{45}
 }
 
-func (x *GetAgentRequest) GetName() string {
+func (x *GetAgentRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4135,11 +4138,14 @@ type ListAgentsRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	PageSize  int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	PageToken string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// An AIP-160 filter expression. Filterable fields are `name`,
-	// `display_name`, `kind`, and `assignable_to`, the agents a project's
+	// An AIP-160 filter expression. Filterable fields are `resource_name`,
+	// `name`, `display_name`, `kind`, and `assignable_to`, the agents a project's
 	// environments may be assigned (a project uid).
 	//
 	// Example: `kind = KUBERNETES AND assignable_to = "prj-4m8q2x7k1p9c"`
+	//
+	// `resource_name` takes the full resource name and `name` the short name,
+	// as in `name = "k8s-prod"`.
 	//
 	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
 	// them by uid in one call.
@@ -4253,7 +4259,8 @@ func (x *ListAgentsResponse) GetNextPageToken() string {
 
 type UpdateAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent with updated fields. Its `name` identifies the agent, and only
+	// The agent with updated fields. Its `resource_name` identifies the agent,
+	// and only
 	// the fields named in `update_mask` are applied. Its `etag`, when set,
 	// must match the agent's current one.
 	Agent *Agent `protobuf:"bytes,4,opt,name=agent,proto3" json:"agent,omitempty"`
@@ -4352,13 +4359,13 @@ func (x *UpdateAgentResponse) GetAgent() *Agent {
 	return nil
 }
 
-// RenameAgentRequest gives an agent a new id.
+// RenameAgentRequest gives an agent a new name.
 type RenameAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's current name, by its id or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The new id, under the same rules as CreateAgent's `agent_id`.
-	AgentId string `protobuf:"bytes,2,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	// The agent's current resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The new name, under the same rules as the agent's `name`.
+	NewName string `protobuf:"bytes,2,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
 	// When set, the rename is refused unless it matches the agent's current
 	// etag.
 	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -4396,16 +4403,16 @@ func (*RenameAgentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{51}
 }
 
-func (x *RenameAgentRequest) GetName() string {
+func (x *RenameAgentRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
 
-func (x *RenameAgentRequest) GetAgentId() string {
+func (x *RenameAgentRequest) GetNewName() string {
 	if x != nil {
-		return x.AgentId
+		return x.NewName
 	}
 	return ""
 }
@@ -4465,8 +4472,8 @@ func (x *RenameAgentResponse) GetAgent() *Agent {
 
 type DeleteAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's name, by its id or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The agent's resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the agent's current
 	// etag.
 	Etag          string `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -4504,9 +4511,9 @@ func (*DeleteAgentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{53}
 }
 
-func (x *DeleteAgentRequest) GetName() string {
+func (x *DeleteAgentRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4556,8 +4563,8 @@ func (*DeleteAgentResponse) Descriptor() ([]byte, []int) {
 
 type CreateEnrollmentKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's name, by its id or its uid.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The agent's resource name, by its name or its uid.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4592,9 +4599,9 @@ func (*CreateEnrollmentKeyRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{55}
 }
 
-func (x *CreateEnrollmentKeyRequest) GetName() string {
+func (x *CreateEnrollmentKeyRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4645,8 +4652,8 @@ func (x *CreateEnrollmentKeyResponse) GetEnrollmentKey() *EnrollmentKey {
 
 type GrantAgentUseRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's name, by its id or its uid.
-	Name          string      `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The agent's resource name, by its name or its uid.
+	ResourceName  string      `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	Grant         *AgentGrant `protobuf:"bytes,2,opt,name=grant,proto3" json:"grant,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4682,9 +4689,9 @@ func (*GrantAgentUseRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{57}
 }
 
-func (x *GrantAgentUseRequest) GetName() string {
+func (x *GrantAgentUseRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4734,8 +4741,8 @@ func (*GrantAgentUseResponse) Descriptor() ([]byte, []int) {
 
 type RevokeAgentUseRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's name, by its id or its uid.
-	Name          string      `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The agent's resource name, by its name or its uid.
+	ResourceName  string      `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	Grant         *AgentGrant `protobuf:"bytes,2,opt,name=grant,proto3" json:"grant,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4771,9 +4778,9 @@ func (*RevokeAgentUseRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{59}
 }
 
-func (x *RevokeAgentUseRequest) GetName() string {
+func (x *RevokeAgentUseRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4823,8 +4830,8 @@ func (*RevokeAgentUseResponse) Descriptor() ([]byte, []int) {
 
 type ListAgentGrantsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's name, by its id or its uid.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The agent's resource name, by its name or its uid.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -4861,9 +4868,9 @@ func (*ListAgentGrantsRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{61}
 }
 
-func (x *ListAgentGrantsRequest) GetName() string {
+func (x *ListAgentGrantsRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4937,9 +4944,10 @@ func (x *ListAgentGrantsResponse) GetNextPageToken() string {
 
 type GetJobRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The job's name, by its run or its agent. `-` stands in for any parent
+	// The job's resource name, by its run or its agent. `-` stands in for any
+	// parent
 	// segment.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4974,9 +4982,9 @@ func (*GetJobRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{63}
 }
 
-func (x *GetJobRequest) GetName() string {
+func (x *GetJobRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -5157,9 +5165,10 @@ func (x *ListJobsResponse) GetNextPageToken() string {
 
 type CancelJobRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The job's name, by its run or its agent. `-` stands in for any parent
+	// The job's resource name, by its run or its agent. `-` stands in for any
+	// parent
 	// segment.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5194,9 +5203,9 @@ func (*CancelJobRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{67}
 }
 
-func (x *CancelJobRequest) GetName() string {
+func (x *CancelJobRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -6934,9 +6943,10 @@ func (x *AppendJobLogResponse) GetNextOffset() int64 {
 
 type GetJobLogRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The job's name, by its run or its agent. `-` stands in for any parent
+	// The job's resource name, by its run or its agent. `-` stands in for any
+	// parent
 	// segment.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// Read from here, in bytes. 0 reads from the start.
 	Offset int64 `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
 	// Return at most this many bytes. Defaults to 1 MiB when 0.
@@ -6975,9 +6985,9 @@ func (*GetJobLogRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{97}
 }
 
-func (x *GetJobLogRequest) GetName() string {
+func (x *GetJobLogRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -7108,9 +7118,12 @@ var File_admiral_api_agent_v1_agent_proto protoreflect.FileDescriptor
 
 const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	" admiral/api/agent/v1/agent.proto\x12\x14admiral.api.agent.v1\x1a,admiral/api/environment/v1/environment.proto\x1a&admiral/api/registry/v1/registry.proto\x1a2admiral/api/serviceaccount/v1/serviceaccount.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc1\b\n" +
-	"\x05Agent\x12I\n" +
-	"\x04name\x18\x03 \x01(\tB5\xe0A\b\xbaH/\xd8\x01\x01r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	" admiral/api/agent/v1/agent.proto\x12\x14admiral.api.agent.v1\x1a,admiral/api/environment/v1/environment.proto\x1a&admiral/api/registry/v1/registry.proto\x1a2admiral/api/serviceaccount/v1/serviceaccount.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x94\n" +
+	"\n" +
+	"\x05Agent\x12Z\n" +
+	"\rresource_name\x18\x03 \x01(\tB5\xe0A\b\xbaH/\xd8\x01\x01r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb0\x01\n" +
+	"\x04name\x18\x13 \x01(\tB\x9b\x01\xe0A\x02\xe0A\x05\xbaH\x91\x01\xba\x01b\n" +
+	"\fname.not_uid\x12-an agent name may not have the shape of a uid\x1a#!this.matches('^agt-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\x03uid\x120\n" +
 	"\fdisplay_name\x18\x11 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12C\n" +
 	"\x04kind\x18\v \x01(\x0e2 .admiral.api.agent.v1.Agent.KindB\r\xe0A\x05\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x12?\n" +
@@ -7136,8 +7149,8 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"KUBERNETES\x10\x01\x12\t\n" +
-	"\x05INFRA\x10\x02:4\xeaA1\n" +
-	"\x10admiral.io/Agent\x12\x0eagents/{agent}*\x06agents2\x05agentB\x0f\n" +
+	"\x05INFRA\x10\x02:C\xeaA@\n" +
+	"\x10admiral.io/Agent\x12\x0eagents/{agent}\x1a\rresource_name*\x06agents2\x05agentB\x0f\n" +
 	"\r_display_nameJ\x04\b\x02\x10\x03J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\f\x10\rR\n" +
 	"cluster_idR\tnamespaceR\x0fservice_accountR\aceilingR\bidentity\"\xaa\x01\n" +
 	"\rAgentSettings\x12O\n" +
@@ -7213,10 +7226,10 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"project_id\x18\x03 \x01(\tB\x16\xbaH\x13r\x112\x0f^prj-[0-9a-z]+$H\x00R\tprojectId\x12?\n" +
 	"\x0eenvironment_id\x18\x04 \x01(\tB\x16\xbaH\x13r\x112\x0f^env-[0-9a-z]+$H\x00R\renvironmentId\x1a\x0e\n" +
 	"\fOrganizationB\x0f\n" +
-	"\x06target\x12\x05\xbaH\x02\b\x01J\x04\b\x01\x10\x02J\x04\b\x06\x10\aR\bprofiles\"\x8f\n" +
+	"\x06target\x12\x05\xbaH\x02\b\x01J\x04\b\x01\x10\x02J\x04\b\x06\x10\aR\bprofiles\"\xb1\n" +
 	"\n" +
-	"\x03Job\x12\xcb\x01\n" +
-	"\x04name\x18\x16 \x01(\tB\xb6\x01\xe0A\b\xbaH\xaf\x01\xd8\x01\x01r\xa9\x012\xa6\x01^(projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+|agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?)/jobs/job-[0-9a-z]+$R\x04name\x12.\n" +
+	"\x03Job\x12\xdc\x01\n" +
+	"\rresource_name\x18\x16 \x01(\tB\xb6\x01\xe0A\b\xbaH\xaf\x01\xd8\x01\x01r\xa9\x012\xa6\x01^(projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+|agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?)/jobs/job-[0-9a-z]+$R\fresourceName\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^job-[0-9a-z]+$R\x03uid\x12C\n" +
 	"\x0eenvironment_id\x18\x05 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x123\n" +
 	"\x06run_id\x18\x0f \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x05runId\x127\n" +
@@ -7239,8 +7252,8 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\vfinished_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"finishedAt\x129\n" +
 	"\n" +
-	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt:~\xeaA{\n" +
-	"\x0eadmiral.io/Job\x12Cprojects/{project}/environments/{environment}/runs/{run}/jobs/{job}\x12\x19agents/{agent}/jobs/{job}*\x04jobs2\x03jobJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\x12\x10\x13J\x04\b\x13\x10\x14J\x04\b\x14\x10\x15R\rchange_set_idR\brevisionR\bidentityR\x10cloud_identitiesR\aprofile\"\xcb\x03\n" +
+	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt:\x8e\x01\xeaA\x8a\x01\n" +
+	"\x0eadmiral.io/Job\x12Cprojects/{project}/environments/{environment}/runs/{run}/jobs/{job}\x12\x19agents/{agent}/jobs/{job}\x1a\rresource_name*\x04jobs2\x03jobJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\x12\x10\x13J\x04\b\x13\x10\x14J\x04\b\x14\x10\x15R\rchange_set_idR\brevisionR\bidentityR\x10cloud_identitiesR\aprofile\"\xcb\x03\n" +
 	"\tJobResult\x12E\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1f.admiral.api.agent.v1.JobStatusB\f\xbaH\t\x82\x01\x06\x18\x04\x18\x05\x18\x06R\x06status\x12#\n" +
 	"\rstatus_reason\x18\x02 \x01(\tR\fstatusReason\x120\n" +
@@ -7406,15 +7419,15 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\aattempt\x18\x02 \x01(\x05R\aattempt\x12$\n" +
 	"\vlease_token\x18\x03 \x01(\tB\x03\x80\x01\x01R\n" +
 	"leaseToken\x12*\n" +
-	"\x11offer_ttl_seconds\x18\x04 \x01(\x05R\x0fofferTtlSeconds\"\xc9\x03\n" +
-	"\x12CreateAgentRequest\x12\xb3\x01\n" +
-	"\bagent_id\x18\t \x01(\tB\x97\x01\xe0A\x02\xbaH\x90\x01\xba\x01d\n" +
-	"\x10agent_id.not_uid\x12+an agent id may not have the shape of a uid\x1a#!this.matches('^agt-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\aagentId\x12<\n" +
-	"\x05agent\x18\b \x01(\v2\x1b.admiral.api.agent.v1.AgentB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x05agent\x12B\n" +
-	"\x06grants\x18\x06 \x03(\v2 .admiral.api.agent.v1.AgentGrantB\b\xbaH\x05\x92\x01\x02\x10@R\x06grantsJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\a\x10\bJ\x04\b\n" +
+	"\x11offer_ttl_seconds\x18\x04 \x01(\x05R\x0fofferTtlSeconds\"\xe3\x02\n" +
+	"\x12CreateAgentRequest\x12|\n" +
+	"\x05agent\x18\b \x01(\v2\x1b.admiral.api.agent.v1.AgentBI\xe0A\x02\xbaHC\xba\x01=\n" +
+	"\x13agent.name.required\x12\x15an agent needs a name\x1a\x0fthis.name != ''\xc8\x01\x01R\x05agent\x12B\n" +
+	"\x06grants\x18\x06 \x03(\v2 .admiral.api.agent.v1.AgentGrantB\b\xbaH\x05\x92\x01\x02\x10@R\x06grantsJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\a\x10\bJ\x04\b\t\x10\n" +
+	"J\x04\b\n" +
 	"\x10\vR\n" +
 	"cluster_idR\x04nameR\tnamespaceR\x0fservice_accountR\aceilingR\x0eenrollment_keyR\n" +
-	"request_id\"\xce\x01\n" +
+	"request_idR\bagent_id\"\xce\x01\n" +
 	"\x13CreateAgentResponse\x121\n" +
 	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\x128\n" +
 	"\x06grants\x18\x02 \x03(\v2 .admiral.api.agent.v1.AgentGrantR\x06grants\x12J\n" +
@@ -7422,10 +7435,10 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\rEnrollmentKey\x12\x1b\n" +
 	"\x06secret\x18\x01 \x01(\tB\x03\x80\x01\x01R\x06secret\x129\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"n\n" +
-	"\x0fGetAgentRequest\x12[\n" +
-	"\x04name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"E\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x7f\n" +
+	"\x0fGetAgentRequest\x12l\n" +
+	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
+	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\"E\n" +
 	"\x10GetAgentResponse\x121\n" +
 	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\"\xa4\x01\n" +
 	"\x11ListAgentsRequest\x12&\n" +
@@ -7442,48 +7455,48 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\bagent_idR\x04nameR\aceiling\"H\n" +
 	"\x13UpdateAgentResponse\x121\n" +
-	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\"\xbb\x02\n" +
-	"\x12RenameAgentRequest\x12[\n" +
-	"\x04name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xb3\x01\n" +
-	"\bagent_id\x18\x02 \x01(\tB\x97\x01\xe0A\x02\xbaH\x90\x01\xba\x01d\n" +
-	"\x10agent_id.not_uid\x12+an agent id may not have the shape of a uid\x1a#!this.matches('^agt-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\aagentId\x12\x12\n" +
+	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\"\xce\x02\n" +
+	"\x12RenameAgentRequest\x12l\n" +
+	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
+	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb5\x01\n" +
+	"\bnew_name\x18\x02 \x01(\tB\x99\x01\xe0A\x02\xbaH\x92\x01\xba\x01f\n" +
+	"\x10new_name.not_uid\x12-an agent name may not have the shape of a uid\x1a#!this.matches('^agt-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"H\n" +
 	"\x13RenameAgentResponse\x121\n" +
-	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\"\x85\x01\n" +
-	"\x12DeleteAgentRequest\x12[\n" +
-	"\x04name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\"\x96\x01\n" +
+	"\x12DeleteAgentRequest\x12l\n" +
+	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
+	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x15\n" +
-	"\x13DeleteAgentResponse\"\x8b\x01\n" +
-	"\x1aCreateEnrollmentKeyRequest\x12[\n" +
-	"\x04name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04nameJ\x04\b\x02\x10\x03R\n" +
+	"\x13DeleteAgentResponse\"\x9c\x01\n" +
+	"\x1aCreateEnrollmentKeyRequest\x12l\n" +
+	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
+	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceNameJ\x04\b\x02\x10\x03R\n" +
 	"request_id\"i\n" +
 	"\x1bCreateEnrollmentKeyResponse\x12J\n" +
-	"\x0eenrollment_key\x18\x01 \x01(\v2#.admiral.api.agent.v1.EnrollmentKeyR\renrollmentKey\"\xb6\x01\n" +
-	"\x14GrantAgentUseRequest\x12[\n" +
-	"\x04name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12A\n" +
+	"\x0eenrollment_key\x18\x01 \x01(\v2#.admiral.api.agent.v1.EnrollmentKeyR\renrollmentKey\"\xc7\x01\n" +
+	"\x14GrantAgentUseRequest\x12l\n" +
+	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
+	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12A\n" +
 	"\x05grant\x18\x02 \x01(\v2 .admiral.api.agent.v1.AgentGrantB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x05grant\"\x17\n" +
-	"\x15GrantAgentUseResponse\"\xb7\x01\n" +
-	"\x15RevokeAgentUseRequest\x12[\n" +
-	"\x04name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12A\n" +
+	"\x15GrantAgentUseResponse\"\xc8\x01\n" +
+	"\x15RevokeAgentUseRequest\x12l\n" +
+	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
+	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12A\n" +
 	"\x05grant\x18\x02 \x01(\v2 .admiral.api.agent.v1.AgentGrantB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x05grant\"\x18\n" +
-	"\x16RevokeAgentUseResponse\"\xbc\x01\n" +
-	"\x16ListAgentGrantsRequest\x12[\n" +
-	"\x04name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12&\n" +
+	"\x16RevokeAgentUseResponse\"\xcd\x01\n" +
+	"\x16ListAgentGrantsRequest\x12l\n" +
+	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
+	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"{\n" +
 	"\x17ListAgentGrantsResponse\x128\n" +
 	"\x06grants\x18\x01 \x03(\v2 .admiral.api.agent.v1.AgentGrantR\x06grants\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xfd\x01\n" +
-	"\rGetJobRequest\x12\xeb\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Job\xbaH\xbc\x01r\xb9\x012\xb6\x01^(projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/(run-[0-9a-z]+|-)|agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/jobs/job-[0-9a-z]+$R\x04name\"=\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8e\x02\n" +
+	"\rGetJobRequest\x12\xfc\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Job\xbaH\xbc\x01r\xb9\x012\xb6\x01^(projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/(run-[0-9a-z]+|-)|agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/jobs/job-[0-9a-z]+$R\fresourceName\"=\n" +
 	"\x0eGetJobResponse\x12+\n" +
 	"\x03job\x18\x01 \x01(\v2\x19.admiral.api.agent.v1.JobR\x03job\"\x8d\x03\n" +
 	"\x0fListJobsRequest\x12\xdc\x01\n" +
@@ -7494,10 +7507,10 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\x06filter\x18\x06 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filterJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\bagent_idR\x0eenvironment_idR\x06status\"i\n" +
 	"\x10ListJobsResponse\x12-\n" +
 	"\x04jobs\x18\x01 \x03(\v2\x19.admiral.api.agent.v1.JobR\x04jobs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x80\x02\n" +
-	"\x10CancelJobRequest\x12\xeb\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Job\xbaH\xbc\x01r\xb9\x012\xb6\x01^(projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/(run-[0-9a-z]+|-)|agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/jobs/job-[0-9a-z]+$R\x04name\"@\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x91\x02\n" +
+	"\x10CancelJobRequest\x12\xfc\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Job\xbaH\xbc\x01r\xb9\x012\xb6\x01^(projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/(run-[0-9a-z]+|-)|agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/jobs/job-[0-9a-z]+$R\fresourceName\"@\n" +
 	"\x11CancelJobResponse\x12+\n" +
 	"\x03job\x18\x01 \x01(\v2\x19.admiral.api.agent.v1.JobR\x03job\"\x8e\x01\n" +
 	"\aAttempt\x120\n" +
@@ -7627,10 +7640,10 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\x05chunk\x18\x03 \x01(\fB\v\xbaH\bz\x06\x10\x01\x18\x80\x80\x10R\x05chunk\"7\n" +
 	"\x14AppendJobLogResponse\x12\x1f\n" +
 	"\vnext_offset\x18\x01 \x01(\x03R\n" +
-	"nextOffset\"\xcc\x02\n" +
-	"\x10GetJobLogRequest\x12\xeb\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Job\xbaH\xbc\x01r\xb9\x012\xb6\x01^(projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/(run-[0-9a-z]+|-)|agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/jobs/job-[0-9a-z]+$R\x04name\x12\x1f\n" +
+	"nextOffset\"\xdd\x02\n" +
+	"\x10GetJobLogRequest\x12\xfc\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Job\xbaH\xbc\x01r\xb9\x012\xb6\x01^(projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/(run-[0-9a-z]+|-)|agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-))/jobs/job-[0-9a-z]+$R\fresourceName\x12\x1f\n" +
 	"\x06offset\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x06offset\x12)\n" +
 	"\tmax_bytes\x18\x03 \x01(\x05B\f\xbaH\t\x1a\a\x18\x80\x80\x80\x02(\x00R\bmaxBytes\"\x84\x01\n" +
 	"\x11GetJobLogResponse\x12\x14\n" +
@@ -7667,60 +7680,60 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\x12AGENT_NOT_ENROLLED\x10\b\x12\x19\n" +
 	"\x15COMPONENT_NOT_ALLOWED\x10\n" +
 	"\x12\x12\n" +
-	"\x0eENGINE_MISSING\x10\v\"\x04\b\t\x10\t*\x0fPROFILE_MISSING2\xe4\x0e\n" +
+	"\x0eENGINE_MISSING\x10\v\"\x04\b\t\x10\t*\x0fPROFILE_MISSING2\xac\x0f\n" +
 	"\bAgentAPI\x12\xa6\x01\n" +
 	"\vCreateAgent\x12(.admiral.api.agent.v1.CreateAgentRequest\x1a).admiral.api.agent.v1.CreateAgentResponse\"B\xbaG\x19\n" +
 	"\x06Agents\x12\x0fCreate an agent\xa2\x97$\r\n" +
 	"\vagent:write\x82\xd3\xe4\x93\x02\x0f:\x01*\"\n" +
-	"/v1/agents\x12\xa4\x01\n" +
-	"\bGetAgent\x12%.admiral.api.agent.v1.GetAgentRequest\x1a&.admiral.api.agent.v1.GetAgentResponse\"I\xbaG\x1b\n" +
+	"/v1/agents\x12\xad\x01\n" +
+	"\bGetAgent\x12%.admiral.api.agent.v1.GetAgentRequest\x1a&.admiral.api.agent.v1.GetAgentResponse\"R\xbaG\x1b\n" +
 	"\x06Agents\x12\x11Retrieve an agent\xa2\x97$\f\n" +
 	"\n" +
-	"agent:read\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/{name=agents/*}\x12\x9b\x01\n" +
+	"agent:read\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/{resource_name=agents/*}\x12\x9b\x01\n" +
 	"\n" +
 	"ListAgents\x12'.admiral.api.agent.v1.ListAgentsRequest\x1a(.admiral.api.agent.v1.ListAgentsResponse\":\xbaG\x15\n" +
 	"\x06Agents\x12\vList agents\xa2\x97$\f\n" +
 	"\n" +
 	"agent:read\x82\xd3\xe4\x93\x02\f\x12\n" +
-	"/v1/agents\x12\xb9\x01\n" +
-	"\vUpdateAgent\x12(.admiral.api.agent.v1.UpdateAgentRequest\x1a).admiral.api.agent.v1.UpdateAgentResponse\"U\xbaG\x19\n" +
+	"/v1/agents\x12\xc2\x01\n" +
+	"\vUpdateAgent\x12(.admiral.api.agent.v1.UpdateAgentRequest\x1a).admiral.api.agent.v1.UpdateAgentResponse\"^\xbaG\x19\n" +
 	"\x06Agents\x12\x0fUpdate an agent\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02\":\x05agent2\x19/v1/{agent.name=agents/*}\x12\xb6\x01\n" +
-	"\vRenameAgent\x12(.admiral.api.agent.v1.RenameAgentRequest\x1a).admiral.api.agent.v1.RenameAgentResponse\"R\xbaG\x19\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x02+:\x05agent2\"/v1/{agent.resource_name=agents/*}\x12\xbf\x01\n" +
+	"\vRenameAgent\x12(.admiral.api.agent.v1.RenameAgentRequest\x1a).admiral.api.agent.v1.RenameAgentResponse\"[\xbaG\x19\n" +
 	"\x06Agents\x12\x0fRename an agent\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/{name=agents/*}/rename\x12\xac\x01\n" +
-	"\vDeleteAgent\x12(.admiral.api.agent.v1.DeleteAgentRequest\x1a).admiral.api.agent.v1.DeleteAgentResponse\"H\xbaG\x19\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/{resource_name=agents/*}/rename\x12\xb5\x01\n" +
+	"\vDeleteAgent\x12(.admiral.api.agent.v1.DeleteAgentRequest\x1a).admiral.api.agent.v1.DeleteAgentResponse\"Q\xbaG\x19\n" +
 	"\x06Agents\x12\x0fDelete an agent\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02\x15*\x13/v1/{name=agents/*}\x12\xe5\x01\n" +
-	"\x13CreateEnrollmentKey\x120.admiral.api.agent.v1.CreateEnrollmentKeyRequest\x1a1.admiral.api.agent.v1.CreateEnrollmentKeyResponse\"i\xbaG!\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x02\x1e*\x1c/v1/{resource_name=agents/*}\x12\xee\x01\n" +
+	"\x13CreateEnrollmentKey\x120.admiral.api.agent.v1.CreateEnrollmentKeyRequest\x1a1.admiral.api.agent.v1.CreateEnrollmentKeyResponse\"r\xbaG!\n" +
 	"\x06Agents\x12\x17Issue an enrollment key\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02.:\x01*\")/v1/{name=agents/*}/create-enrollment-key\x12\xc5\x01\n" +
-	"\rGrantAgentUse\x12*.admiral.api.agent.v1.GrantAgentUseRequest\x1a+.admiral.api.agent.v1.GrantAgentUseResponse\"[\xbaG\x1f\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x027:\x01*\"2/v1/{resource_name=agents/*}/create-enrollment-key\x12\xce\x01\n" +
+	"\rGrantAgentUse\x12*.admiral.api.agent.v1.GrantAgentUseRequest\x1a+.admiral.api.agent.v1.GrantAgentUseResponse\"d\xbaG\x1f\n" +
 	"\x06Agents\x12\x15Grant use of an agent\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/{name=agents/*}/grant-use\x12\xca\x01\n" +
-	"\x0eRevokeAgentUse\x12+.admiral.api.agent.v1.RevokeAgentUseRequest\x1a,.admiral.api.agent.v1.RevokeAgentUseResponse\"]\xbaG \n" +
+	"\vagent:write\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/{resource_name=agents/*}/grant-use\x12\xd3\x01\n" +
+	"\x0eRevokeAgentUse\x12+.admiral.api.agent.v1.RevokeAgentUseRequest\x1a,.admiral.api.agent.v1.RevokeAgentUseResponse\"f\xbaG \n" +
 	"\x06Agents\x12\x16Revoke use of an agent\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/{name=agents/*}/revoke-use\x12\xc8\x01\n" +
-	"\x0fListAgentGrants\x12,.admiral.api.agent.v1.ListAgentGrantsRequest\x1a-.admiral.api.agent.v1.ListAgentGrantsResponse\"X\xbaG#\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/{resource_name=agents/*}/revoke-use\x12\xd1\x01\n" +
+	"\x0fListAgentGrants\x12,.admiral.api.agent.v1.ListAgentGrantsRequest\x1a-.admiral.api.agent.v1.ListAgentGrantsResponse\"a\xbaG#\n" +
 	"\x06Agents\x12\x19List who may use an agent\xa2\x97$\f\n" +
 	"\n" +
-	"agent:read\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/{name=agents/*}/grants2\x9f\a\n" +
-	"\x06JobAPI\x12\xd7\x01\n" +
-	"\x06GetJob\x12#.admiral.api.agent.v1.GetJobRequest\x1a$.admiral.api.agent.v1.GetJobResponse\"\x81\x01\xbaG\x16\n" +
+	"agent:read\x82\xd3\xe4\x93\x02%\x12#/v1/{resource_name=agents/*}/grants2\xd5\a\n" +
+	"\x06JobAPI\x12\xe9\x01\n" +
+	"\x06GetJob\x12#.admiral.api.agent.v1.GetJobRequest\x1a$.admiral.api.agent.v1.GetJobResponse\"\x93\x01\xbaG\x16\n" +
 	"\x04Jobs\x12\x0eRetrieve a job\xa2\x97$\f\n" +
 	"\n" +
-	"agent:read\x82\xd3\xe4\x93\x02RZ\x1c\x12\x1a/v1/{name=agents/*/jobs/*}\x122/v1/{name=projects/*/environments/*/runs/*/jobs/*}\x12\xea\x01\n" +
-	"\tGetJobLog\x12&.admiral.api.agent.v1.GetJobLogRequest\x1a'.admiral.api.agent.v1.GetJobLogResponse\"\x8b\x01\xbaG\x18\n" +
+	"agent:read\x82\xd3\xe4\x93\x02dZ%\x12#/v1/{resource_name=agents/*/jobs/*}\x12;/v1/{resource_name=projects/*/environments/*/runs/*/jobs/*}\x12\xfc\x01\n" +
+	"\tGetJobLog\x12&.admiral.api.agent.v1.GetJobLogRequest\x1a'.admiral.api.agent.v1.GetJobLogResponse\"\x9d\x01\xbaG\x18\n" +
 	"\x04Jobs\x12\x10Read a job's log\xa2\x97$\f\n" +
 	"\n" +
-	"agent:read\x82\xd3\xe4\x93\x02ZZ \x12\x1e/v1/{name=agents/*/jobs/*}/log\x126/v1/{name=projects/*/environments/*/runs/*/jobs/*}/log\x12\xd7\x01\n" +
+	"agent:read\x82\xd3\xe4\x93\x02lZ)\x12'/v1/{resource_name=agents/*/jobs/*}/log\x12?/v1/{resource_name=projects/*/environments/*/runs/*/jobs/*}/log\x12\xd7\x01\n" +
 	"\bListJobs\x12%.admiral.api.agent.v1.ListJobsRequest\x1a&.admiral.api.agent.v1.ListJobsResponse\"|\xbaG\x11\n" +
 	"\x04Jobs\x12\tList jobs\xa2\x97$\f\n" +
 	"\n" +
-	"agent:read\x82\xd3\xe4\x93\x02RZ\x1c\x12\x1a/v1/{parent=agents/*}/jobs\x122/v1/{parent=projects/*/environments/*/runs/*}/jobs\x12\xf3\x01\n" +
-	"\tCancelJob\x12&.admiral.api.agent.v1.CancelJobRequest\x1a'.admiral.api.agent.v1.CancelJobResponse\"\x94\x01\xbaG\x14\n" +
+	"agent:read\x82\xd3\xe4\x93\x02RZ\x1c\x12\x1a/v1/{parent=agents/*}/jobs\x122/v1/{parent=projects/*/environments/*/runs/*}/jobs\x12\x85\x02\n" +
+	"\tCancelJob\x12&.admiral.api.agent.v1.CancelJobRequest\x1a'.admiral.api.agent.v1.CancelJobResponse\"\xa6\x01\xbaG\x14\n" +
 	"\x04Jobs\x12\fCancel a job\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02f:\x01*Z&:\x01*\"!/v1/{name=agents/*/jobs/*}/cancel\"9/v1/{name=projects/*/environments/*/runs/*/jobs/*}/cancel2\x88\x13\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x02x:\x01*Z/:\x01*\"*/v1/{resource_name=agents/*/jobs/*}/cancel\"B/v1/{resource_name=projects/*/environments/*/runs/*/jobs/*}/cancel2\x88\x13\n" +
 	"\x0fAgentRuntimeAPI\x12\xa5\x01\n" +
 	"\x06Enroll\x12#.admiral.api.agent.v1.EnrollRequest\x1a$.admiral.api.agent.v1.EnrollResponse\"P\xbaG \n" +
 	"\rAgent Runtime\x12\x0fEnroll an agent\xa2\x97$\x0e\n" +

@@ -316,14 +316,22 @@ func (SourceVersion_Kind) EnumDescriptor() ([]byte, []int) {
 
 type Source struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source's name, `sources/{source}`, such as `sources/bitnami`.
-	// Identifies the source on update.
-	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// The resource name, `sources/{source}`, such as `sources/bitnami`. Built
+	// from the source's name, so it changes when the source is renamed; refer
+	// to a source by `uid` to keep a reference stable. Identifies the source on
+	// update.
+	ResourceName string `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The name, such as `bitnami`. Unique among the organization's sources,
+	// set on create and changed only by RenameSource. Lowercase letters, digits
+	// and hyphens, starting with a letter and ending with a letter or digit, 1 to
+	// 63 characters. It may not have the shape of a uid (`src-` and twelve
+	// characters).
+	Name string `protobuf:"bytes,23,opt,name=name,proto3" json:"name,omitempty"`
 	// `src-` and twelve base36 characters. Never changes and is never reused,
 	// so it is what a reference to the source holds.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "Bitnami charts". Optional; clients show the
-	// id when it is unset.
+	// name when it is unset.
 	DisplayName *string     `protobuf:"bytes,14,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	Description string      `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	Kind        Source_Kind `protobuf:"varint,5,opt,name=kind,proto3,enum=admiral.api.source.v1.Source_Kind" json:"kind,omitempty"`
@@ -414,6 +422,13 @@ func (x *Source) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Source.ProtoReflect.Descriptor instead.
 func (*Source) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Source) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
 }
 
 func (x *Source) GetName() string {
@@ -871,9 +886,10 @@ type ListSourcesRequest struct {
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
 	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// An AIP-160 filter expression. Filterable fields are `name`,
-	// `display_name`, `kind`, `trigger`, `status`, `connection_id` and
-	// `credential_id`.
+	// An AIP-160 filter expression. Filterable fields are `resource_name`,
+	// `name`, `display_name`, `kind`, `trigger`, `status`, `connection_id` and
+	// `credential_id`. `resource_name` takes the full resource name and `name`
+	// the short name, as in `name = "bitnami"`.
 	//
 	// Example: `trigger = PUSH AND status = READY`
 	//
@@ -991,8 +1007,8 @@ func (x *ListSourcesResponse) GetNextPageToken() string {
 // GetSourceRequest identifies a source to retrieve.
 type GetSourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source's name, `sources/{source}`, by its id or its uid.
-	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The source's resource name, `sources/{source}`, by its name or its uid.
+	ResourceName  string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1027,9 +1043,9 @@ func (*GetSourceRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *GetSourceRequest) GetName() string {
+func (x *GetSourceRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1082,14 +1098,9 @@ func (x *GetSourceResponse) GetSource() *Source {
 // CreateSourceRequest records a source in the caller's organization.
 type CreateSourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The new source's id, the last segment of its name. Lowercase letters,
-	// digits and hyphens, starting with a letter and ending with a letter or
-	// digit, 1 to 63 characters. It may not have the shape of a uid (`src-`
-	// and twelve characters).
-	SourceId string `protobuf:"bytes,3,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
 	// The source to create: `kind`, `location`, at most one grant, `trigger`,
 	// `allows`, and `settings` where the kind and trigger need them.
-	// Output-only fields and `name` are ignored.
+	// `name` is required. Output-only fields and `resource_name` are ignored.
 	Source *Source `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
 	// A UUID the client generates once per create and sends again on every
 	// retry. A repeat within 24 hours returns the first result and creates
@@ -1128,13 +1139,6 @@ func (x *CreateSourceRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use CreateSourceRequest.ProtoReflect.Descriptor instead.
 func (*CreateSourceRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *CreateSourceRequest) GetSourceId() string {
-	if x != nil {
-		return x.SourceId
-	}
-	return ""
 }
 
 func (x *CreateSourceRequest) GetSource() *Source {
@@ -1199,7 +1203,8 @@ func (x *CreateSourceResponse) GetSource() *Source {
 // UpdateSourceRequest contains the source fields to update.
 type UpdateSourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source with updated fields. Its `name` identifies the source, and
+	// The source with updated fields. Its `resource_name` identifies the
+	// source, and
 	// only the fields named in `update_mask` are applied. Its `etag`, when
 	// set, must match the source's current one.
 	Source *Source `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
@@ -1300,13 +1305,13 @@ func (x *UpdateSourceResponse) GetSource() *Source {
 	return nil
 }
 
-// RenameSourceRequest gives a source a new id.
+// RenameSourceRequest gives a source a new name.
 type RenameSourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source's current name, by its id or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The new id, under the same rules as CreateSource's `source_id`.
-	SourceId string `protobuf:"bytes,2,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	// The source's current resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The new name, under the same rules as the source's `name`.
+	NewName string `protobuf:"bytes,2,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
 	// When set, the rename is refused unless it matches the source's current
 	// etag.
 	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -1344,16 +1349,16 @@ func (*RenameSourceRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{13}
 }
 
-func (x *RenameSourceRequest) GetName() string {
+func (x *RenameSourceRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
 
-func (x *RenameSourceRequest) GetSourceId() string {
+func (x *RenameSourceRequest) GetNewName() string {
 	if x != nil {
-		return x.SourceId
+		return x.NewName
 	}
 	return ""
 }
@@ -1414,8 +1419,8 @@ func (x *RenameSourceResponse) GetSource() *Source {
 // DeleteSourceRequest identifies a source to delete.
 type DeleteSourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source's name, by its id or its uid.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The source's resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the source's current
 	// etag.
 	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -1453,9 +1458,9 @@ func (*DeleteSourceRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *DeleteSourceRequest) GetName() string {
+func (x *DeleteSourceRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1507,8 +1512,8 @@ func (*DeleteSourceResponse) Descriptor() ([]byte, []int) {
 // ListSourceArtifactsRequest browses what a source offers.
 type ListSourceArtifactsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source to browse, by its id or its uid.
-	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The source to browse, by its name or its uid.
+	ResourceName  string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	PageSize      int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1545,9 +1550,9 @@ func (*ListSourceArtifactsRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{17}
 }
 
-func (x *ListSourceArtifactsRequest) GetName() string {
+func (x *ListSourceArtifactsRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1641,8 +1646,8 @@ func (x *ListSourceArtifactsResponse) GetStaleReason() string {
 // source.
 type ListSourceVersionsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The source to read, by its id or its uid.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The source to read, by its name or its uid.
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The artifact whose versions to list, as `allows` names it: a chart
 	// name, `name/provider`, a name under the namespace, a path in a git
 	// repository. For a git source with no `tag_template`, every artifact's
@@ -1684,9 +1689,9 @@ func (*ListSourceVersionsRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_source_v1_source_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *ListSourceVersionsRequest) GetName() string {
+func (x *ListSourceVersionsRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1788,9 +1793,11 @@ var File_admiral_api_source_v1_source_proto protoreflect.FileDescriptor
 
 const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\n" +
-	"\"admiral/api/source/v1/source.proto\x12\x15admiral.api.source.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xef\x10\n" +
-	"\x06Source\x12J\n" +
-	"\x04name\x18\x03 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"\"admiral/api/source/v1/source.proto\x12\x15admiral.api.source.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\x12\n" +
+	"\x06Source\x12[\n" +
+	"\rresource_name\x18\x03 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb0\x01\n" +
+	"\x04name\x18\x17 \x01(\tB\x9b\x01\xe0A\x02\xe0A\x05\xbaH\x91\x01\xba\x01b\n" +
+	"\fname.not_uid\x12-a source name may not have the shape of a uid\x1a#!this.matches('^src-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\x03uid\x120\n" +
 	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x01R\vdisplayName\x88\x01\x01\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12E\n" +
@@ -1825,8 +1832,8 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05READY\x10\x01\x12\x13\n" +
-	"\x0fNEEDS_ATTENTION\x10\x02:\xc0\x06\xeaA6\n" +
-	"\x11admiral.io/Source\x12\x10sources/{source}*\asources2\x06source\xbaH\x83\x06\x1a\x91\x01\n" +
+	"\x0fNEEDS_ATTENTION\x10\x02:\xcf\x06\xeaAE\n" +
+	"\x11admiral.io/Source\x12\x10sources/{source}\x1a\rresource_name*\asources2\x06source\xbaH\x83\x06\x1a\x91\x01\n" +
 	"\x14source.grant_present\x12@a source carries at most one grant, a credential or a connection\x1a7!(this.credential_id != '' && this.connection_id != '')\x1a\x83\x01\n" +
 	"\x1csource.push_needs_connection\x124a push source is reached through a GitHub connection\x1a-this.trigger != 2 || this.connection_id != ''\x1am\n" +
 	"\x18source.connection_is_git\x12%a connection reaches a git repository\x1a*this.connection_id == '' || this.kind == 1\x1a\x83\x01\n" +
@@ -1869,19 +1876,18 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filterJ\x04\b\x01\x10\x02R\ttenant_id\"v\n" +
 	"\x13ListSourcesResponse\x127\n" +
 	"\asources\x18\x01 \x03(\v2\x1d.admiral.api.source.v1.SourceR\asources\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x82\x01\n" +
-	"\x10GetSourceRequest\x12]\n" +
-	"\x04name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
-	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04nameJ\x04\b\x01\x10\x02R\ttenant_id\"J\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x93\x01\n" +
+	"\x10GetSourceRequest\x12n\n" +
+	"\rresource_name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceNameJ\x04\b\x01\x10\x02R\ttenant_id\"J\n" +
 	"\x11GetSourceResponse\x125\n" +
-	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xbe\x03\n" +
-	"\x13CreateSourceRequest\x12\xb6\x01\n" +
-	"\tsource_id\x18\x03 \x01(\tB\x98\x01\xe0A\x02\xbaH\x91\x01\xba\x01e\n" +
-	"\x11source_id.not_uid\x12+a source id may not have the shape of a uid\x1a#!this.matches('^src-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\bsourceId\x12@\n" +
-	"\x06source\x18\x02 \x01(\v2\x1d.admiral.api.source.v1.SourceB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x06source\x12\x9a\x01\n" +
+	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xd8\x02\n" +
+	"\x13CreateSourceRequest\x12\x81\x01\n" +
+	"\x06source\x18\x02 \x01(\v2\x1d.admiral.api.source.v1.SourceBJ\xe0A\x02\xbaHD\xba\x01>\n" +
+	"\x14source.name.required\x12\x15a source needs a name\x1a\x0fthis.name != ''\xc8\x01\x01R\x06source\x12\x9a\x01\n" +
 	"\n" +
 	"request_id\x18\x04 \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
-	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestIdJ\x04\b\x01\x10\x02R\ttenant_id\"M\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestIdJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04R\ttenant_idR\tsource_id\"M\n" +
 	"\x14CreateSourceResponse\x125\n" +
 	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xa5\x01\n" +
 	"\x13UpdateSourceRequest\x12@\n" +
@@ -1889,23 +1895,23 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02R\ttenant_id\"M\n" +
 	"\x14UpdateSourceResponse\x125\n" +
-	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xc1\x02\n" +
-	"\x13RenameSourceRequest\x12]\n" +
-	"\x04name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
-	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xb6\x01\n" +
-	"\tsource_id\x18\x02 \x01(\tB\x98\x01\xe0A\x02\xbaH\x91\x01\xba\x01e\n" +
-	"\x11source_id.not_uid\x12+a source id may not have the shape of a uid\x1a#!this.matches('^src-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\bsourceId\x12\x12\n" +
+	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xd1\x02\n" +
+	"\x13RenameSourceRequest\x12n\n" +
+	"\rresource_name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb5\x01\n" +
+	"\bnew_name\x18\x02 \x01(\tB\x99\x01\xe0A\x02\xbaH\x92\x01\xba\x01f\n" +
+	"\x10new_name.not_uid\x12-a source name may not have the shape of a uid\x1a#!this.matches('^src-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"M\n" +
 	"\x14RenameSourceResponse\x125\n" +
-	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\x99\x01\n" +
-	"\x13DeleteSourceRequest\x12]\n" +
-	"\x04name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
-	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xaa\x01\n" +
+	"\x13DeleteSourceRequest\x12n\n" +
+	"\rresource_name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etagJ\x04\b\x01\x10\x02R\ttenant_id\"\x16\n" +
-	"\x14DeleteSourceResponse\"\xd4\x01\n" +
-	"\x1aListSourceArtifactsRequest\x12]\n" +
-	"\x04name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
-	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12'\n" +
+	"\x14DeleteSourceResponse\"\xe5\x01\n" +
+	"\x1aListSourceArtifactsRequest\x12n\n" +
+	"\rresource_name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12'\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xc8\x01(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -1914,10 +1920,10 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\tartifacts\x18\x01 \x03(\v2%.admiral.api.source.v1.SourceArtifactR\tartifacts\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12=\n" +
 	"\frefreshed_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\vrefreshedAt\x12!\n" +
-	"\fstale_reason\x18\x04 \x01(\tR\vstaleReason\"\xf9\x01\n" +
-	"\x19ListSourceVersionsRequest\x12]\n" +
-	"\x04name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
-	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12$\n" +
+	"\fstale_reason\x18\x04 \x01(\tR\vstaleReason\"\x8a\x02\n" +
+	"\x19ListSourceVersionsRequest\x12n\n" +
+	"\rresource_name\x18\x02 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12$\n" +
 	"\bartifact\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\bartifact\x12'\n" +
 	"\tpage_size\x18\x04 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xc8\x01(\x00R\bpageSize\x12\x1d\n" +
@@ -1927,32 +1933,32 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\bversions\x18\x01 \x03(\v2$.admiral.api.source.v1.SourceVersionR\bversions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12=\n" +
 	"\frefreshed_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\vrefreshedAt\x12!\n" +
-	"\fstale_reason\x18\x04 \x01(\tR\vstaleReason2\x9f\f\n" +
+	"\fstale_reason\x18\x04 \x01(\tR\vstaleReason2\xd5\f\n" +
 	"\tSourceAPI\x12\xa4\x01\n" +
 	"\vListSources\x12).admiral.api.source.v1.ListSourcesRequest\x1a*.admiral.api.source.v1.ListSourcesResponse\">\xbaG\x17\n" +
 	"\aSources\x12\fList sources\xa2\x97$\r\n" +
-	"\vsource:read\x82\xd3\xe4\x93\x02\r\x12\v/v1/sources\x12\xa7\x01\n" +
-	"\tGetSource\x12'.admiral.api.source.v1.GetSourceRequest\x1a(.admiral.api.source.v1.GetSourceResponse\"G\xbaG\x17\n" +
+	"\vsource:read\x82\xd3\xe4\x93\x02\r\x12\v/v1/sources\x12\xb0\x01\n" +
+	"\tGetSource\x12'.admiral.api.source.v1.GetSourceRequest\x1a(.admiral.api.source.v1.GetSourceResponse\"P\xbaG\x17\n" +
 	"\aSources\x12\fGet a source\xa2\x97$\r\n" +
-	"\vsource:read\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/{name=sources/*}\x12\xb3\x01\n" +
+	"\vsource:read\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/{resource_name=sources/*}\x12\xb3\x01\n" +
 	"\fCreateSource\x12*.admiral.api.source.v1.CreateSourceRequest\x1a+.admiral.api.source.v1.CreateSourceResponse\"J\xbaG\x1a\n" +
 	"\aSources\x12\x0fCreate a source\xa2\x97$\x0e\n" +
-	"\fsource:write\x82\xd3\xe4\x93\x02\x15:\x06source\"\v/v1/sources\x12\xc3\x01\n" +
-	"\fUpdateSource\x12*.admiral.api.source.v1.UpdateSourceRequest\x1a+.admiral.api.source.v1.UpdateSourceResponse\"Z\xbaG\x1a\n" +
+	"\fsource:write\x82\xd3\xe4\x93\x02\x15:\x06source\"\v/v1/sources\x12\xcc\x01\n" +
+	"\fUpdateSource\x12*.admiral.api.source.v1.UpdateSourceRequest\x1a+.admiral.api.source.v1.UpdateSourceResponse\"c\xbaG\x1a\n" +
 	"\aSources\x12\x0fUpdate a source\xa2\x97$\x0e\n" +
-	"\fsource:write\x82\xd3\xe4\x93\x02%:\x06source2\x1b/v1/{source.name=sources/*}\x12\xbe\x01\n" +
-	"\fRenameSource\x12*.admiral.api.source.v1.RenameSourceRequest\x1a+.admiral.api.source.v1.RenameSourceResponse\"U\xbaG\x1a\n" +
+	"\fsource:write\x82\xd3\xe4\x93\x02.:\x06source2$/v1/{source.resource_name=sources/*}\x12\xc7\x01\n" +
+	"\fRenameSource\x12*.admiral.api.source.v1.RenameSourceRequest\x1a+.admiral.api.source.v1.RenameSourceResponse\"^\xbaG\x1a\n" +
 	"\aSources\x12\x0fRename a source\xa2\x97$\x0e\n" +
-	"\fsource:write\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/{name=sources/*}/rename\x12\xb4\x01\n" +
-	"\fDeleteSource\x12*.admiral.api.source.v1.DeleteSourceRequest\x1a+.admiral.api.source.v1.DeleteSourceResponse\"K\xbaG\x1a\n" +
+	"\fsource:write\x82\xd3\xe4\x93\x02):\x01*\"$/v1/{resource_name=sources/*}/rename\x12\xbd\x01\n" +
+	"\fDeleteSource\x12*.admiral.api.source.v1.DeleteSourceRequest\x1a+.admiral.api.source.v1.DeleteSourceResponse\"T\xbaG\x1a\n" +
 	"\aSources\x12\x0fDelete a source\xa2\x97$\x0e\n" +
-	"\fsource:write\x82\xd3\xe4\x93\x02\x16*\x14/v1/{name=sources/*}\x12\xde\x01\n" +
-	"\x13ListSourceArtifacts\x121.admiral.api.source.v1.ListSourceArtifactsRequest\x1a2.admiral.api.source.v1.ListSourceArtifactsResponse\"`\xbaG&\n" +
+	"\fsource:write\x82\xd3\xe4\x93\x02\x1f*\x1d/v1/{resource_name=sources/*}\x12\xe7\x01\n" +
+	"\x13ListSourceArtifacts\x121.admiral.api.source.v1.ListSourceArtifactsRequest\x1a2.admiral.api.source.v1.ListSourceArtifactsResponse\"i\xbaG&\n" +
 	"\aSources\x12\x1bBrowse what a source offers\xa2\x97$\r\n" +
-	"\vsource:read\x82\xd3\xe4\x93\x02 \x12\x1e/v1/{name=sources/*}/artifacts\x12\xeb\x01\n" +
-	"\x12ListSourceVersions\x120.admiral.api.source.v1.ListSourceVersionsRequest\x1a1.admiral.api.source.v1.ListSourceVersionsResponse\"p\xbaG7\n" +
+	"\vsource:read\x82\xd3\xe4\x93\x02)\x12'/v1/{resource_name=sources/*}/artifacts\x12\xf4\x01\n" +
+	"\x12ListSourceVersions\x120.admiral.api.source.v1.ListSourceVersionsRequest\x1a1.admiral.api.source.v1.ListSourceVersionsResponse\"y\xbaG7\n" +
 	"\aSources\x12,Discover versions of an artifact in a source\xa2\x97$\r\n" +
-	"\vsource:read\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/{name=sources/*}/versionsB\xd7\x01\n" +
+	"\vsource:read\x82\xd3\xe4\x93\x02(\x12&/v1/{resource_name=sources/*}/versionsB\xd7\x01\n" +
 	"\x19com.admiral.api.source.v1B\vSourceProtoP\x01Z6go.admiral.io/sdk/proto/admiral/api/source/v1;sourcev1\xa2\x02\x03AAS\xaa\x02\x15Admiral.Api.Source.V1\xca\x02\x15Admiral\\Api\\Source\\V1\xe2\x02!Admiral\\Api\\Source\\V1\\GPBMetadata\xea\x02\x18Admiral::Api::Source::V1b\x06proto3"
 
 var (

@@ -112,13 +112,13 @@ var (
 // IntegrationAPIClient is a client for the admiral.api.integration.v1.IntegrationAPI service.
 type IntegrationAPIClient interface {
 	// ListIntegrations pages through the integrations Admiral offers, ordered
-	// by id.
+	// by name.
 	//
 	// Scope: `integration:read`
 	ListIntegrations(context.Context, *v1.ListIntegrationsRequest) (*v1.ListIntegrationsResponse, error)
-	// GetIntegration returns one integration by name.
+	// GetIntegration returns one integration by resource name.
 	//
-	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - NOT_FOUND when Admiral offers no integration with that resource name.
 	//
 	// Scope: `integration:read`
 	GetIntegration(context.Context, *v1.GetIntegrationRequest) (*v1.GetIntegrationResponse, error)
@@ -128,18 +128,18 @@ type IntegrationAPIClient interface {
 	//
 	// Scope: `integration:read`
 	ListConnections(context.Context, *v1.ListConnectionsRequest) (*v1.ListConnectionsResponse, error)
-	// GetConnection returns one connection by name.
+	// GetConnection returns one connection by resource name.
 	//
-	//   - NOT_FOUND when no connection has that name.
+	//   - NOT_FOUND when no connection has that resource name.
 	//
 	// Scope: `integration:read`
 	GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error)
-	// RenameConnection gives a connection a new id. Its `uid` stays the same,
-	// so every source that names it keeps working. Afterwards the old name is
-	// not found, and a new connection may take the old id.
+	// RenameConnection gives a connection a new name. Its `uid` stays the
+	// same, so every source that names it keeps working. Afterwards the old
+	// resource name is not found, and a new connection may take the old name.
 	//
 	//   - ALREADY_EXISTS when another connection to the same integration has
-	//     the new id.
+	//     the new name.
 	//   - ABORTED when `etag` is set and the connection changed since it was
 	//     read.
 	//
@@ -165,7 +165,8 @@ type IntegrationAPIClient interface {
 	// organization, since GitHub lets only an owner install an app that asks
 	// for organization permissions.
 	//
-	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - NOT_FOUND when Admiral offers no integration with that resource
+	//     name.
 	//   - INVALID_ARGUMENT when the integration is not installed through an
 	//     app.
 	//
@@ -177,8 +178,8 @@ type IntegrationAPIClient interface {
 	// `integrations/github` the installation id. Admiral proves the
 	// installation is the user's before it binds it.
 	//
-	// The connection's id is `connection_id` when it is set, and otherwise the
-	// vendor account's login, lowercased.
+	// The connection's name is `connection_name` when it is set, and otherwise
+	// the vendor account's login, lowercased.
 	//
 	//   - INVALID_ARGUMENT when the callback variant does not match `parent`.
 	//   - FAILED_PRECONDITION when the state is invalid or expired, or the
@@ -186,7 +187,7 @@ type IntegrationAPIClient interface {
 	//   - PERMISSION_DENIED when the state belongs to another organization or
 	//     user, or the installation is not the user's.
 	//   - ALREADY_EXISTS when another organization holds this installation, or
-	//     another connection to the integration has the id.
+	//     another connection to the integration has the name.
 	//   - OK with the existing connection when this organization already
 	//     holds the installation, including a reinstall of a disconnected one.
 	//
@@ -204,13 +205,13 @@ func NewIntegrationAPIClient(client *connect.Client) IntegrationAPIClient {
 // service.
 type IntegrationAPIHandler interface {
 	// ListIntegrations pages through the integrations Admiral offers, ordered
-	// by id.
+	// by name.
 	//
 	// Scope: `integration:read`
 	ListIntegrations(context.Context, *v1.ListIntegrationsRequest) (*v1.ListIntegrationsResponse, error)
-	// GetIntegration returns one integration by name.
+	// GetIntegration returns one integration by resource name.
 	//
-	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - NOT_FOUND when Admiral offers no integration with that resource name.
 	//
 	// Scope: `integration:read`
 	GetIntegration(context.Context, *v1.GetIntegrationRequest) (*v1.GetIntegrationResponse, error)
@@ -220,18 +221,18 @@ type IntegrationAPIHandler interface {
 	//
 	// Scope: `integration:read`
 	ListConnections(context.Context, *v1.ListConnectionsRequest) (*v1.ListConnectionsResponse, error)
-	// GetConnection returns one connection by name.
+	// GetConnection returns one connection by resource name.
 	//
-	//   - NOT_FOUND when no connection has that name.
+	//   - NOT_FOUND when no connection has that resource name.
 	//
 	// Scope: `integration:read`
 	GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error)
-	// RenameConnection gives a connection a new id. Its `uid` stays the same,
-	// so every source that names it keeps working. Afterwards the old name is
-	// not found, and a new connection may take the old id.
+	// RenameConnection gives a connection a new name. Its `uid` stays the
+	// same, so every source that names it keeps working. Afterwards the old
+	// resource name is not found, and a new connection may take the old name.
 	//
 	//   - ALREADY_EXISTS when another connection to the same integration has
-	//     the new id.
+	//     the new name.
 	//   - ABORTED when `etag` is set and the connection changed since it was
 	//     read.
 	//
@@ -257,7 +258,8 @@ type IntegrationAPIHandler interface {
 	// organization, since GitHub lets only an owner install an app that asks
 	// for organization permissions.
 	//
-	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - NOT_FOUND when Admiral offers no integration with that resource
+	//     name.
 	//   - INVALID_ARGUMENT when the integration is not installed through an
 	//     app.
 	//
@@ -269,8 +271,8 @@ type IntegrationAPIHandler interface {
 	// `integrations/github` the installation id. Admiral proves the
 	// installation is the user's before it binds it.
 	//
-	// The connection's id is `connection_id` when it is set, and otherwise the
-	// vendor account's login, lowercased.
+	// The connection's name is `connection_name` when it is set, and otherwise
+	// the vendor account's login, lowercased.
 	//
 	//   - INVALID_ARGUMENT when the callback variant does not match `parent`.
 	//   - FAILED_PRECONDITION when the state is invalid or expired, or the
@@ -278,7 +280,7 @@ type IntegrationAPIHandler interface {
 	//   - PERMISSION_DENIED when the state belongs to another organization or
 	//     user, or the installation is not the user's.
 	//   - ALREADY_EXISTS when another organization holds this installation, or
-	//     another connection to the integration has the id.
+	//     another connection to the integration has the name.
 	//   - OK with the existing connection when this organization already
 	//     holds the installation, including a reinstall of a disconnected one.
 	//

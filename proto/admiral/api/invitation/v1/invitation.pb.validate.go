@@ -61,7 +61,7 @@ func (m *Invitation) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Uid
 
@@ -862,7 +862,7 @@ func (m *RevokeInvitationRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return RevokeInvitationRequestMultiError(errors)

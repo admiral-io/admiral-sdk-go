@@ -37,8 +37,6 @@ var (
 	_ = metadata.Join
 )
 
-var filter_ApiKeyAPI_CreateApiKey_0 = &utilities.DoubleArray{Encoding: map[string]int{"api_key": 0, "parent": 1}, Base: []int{1, 1, 2, 0, 0}, Check: []int{0, 1, 1, 2, 3}}
-
 func request_ApiKeyAPI_CreateApiKey_0(ctx context.Context, marshaler runtime.Marshaler, client ApiKeyAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
 		protoReq CreateApiKeyRequest
@@ -61,12 +59,6 @@ func request_ApiKeyAPI_CreateApiKey_0(ctx context.Context, marshaler runtime.Mar
 	protoReq.Parent, err = runtime.String(val)
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "parent", err)
-	}
-	if err := req.ParseForm(); err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_ApiKeyAPI_CreateApiKey_0); err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -97,12 +89,6 @@ func local_request_ApiKeyAPI_CreateApiKey_0(ctx context.Context, marshaler runti
 	protoReq.Parent, err = runtime.String(val)
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "parent", err)
-	}
-	if err := req.ParseForm(); err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_ApiKeyAPI_CreateApiKey_0); err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	msg, err := server.CreateApiKey(ctx, &protoReq)
 	return msg, metadata, err
@@ -167,13 +153,13 @@ func request_ApiKeyAPI_GetApiKey_0(ctx context.Context, marshaler runtime.Marsha
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -188,19 +174,19 @@ func local_request_ApiKeyAPI_GetApiKey_0(ctx context.Context, marshaler runtime.
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.GetApiKey(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_ApiKeyAPI_UpdateApiKey_0 = &utilities.DoubleArray{Encoding: map[string]int{"api_key": 0, "name": 1}, Base: []int{1, 1, 2, 0, 0}, Check: []int{0, 1, 2, 2, 3}}
+var filter_ApiKeyAPI_UpdateApiKey_0 = &utilities.DoubleArray{Encoding: map[string]int{"api_key": 0, "resource_name": 1}, Base: []int{1, 1, 2, 0, 0}, Check: []int{0, 1, 2, 2, 3}}
 
 func request_ApiKeyAPI_UpdateApiKey_0(ctx context.Context, marshaler runtime.Marshaler, client ApiKeyAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
@@ -228,13 +214,13 @@ func request_ApiKeyAPI_UpdateApiKey_0(ctx context.Context, marshaler runtime.Mar
 			protoReq.UpdateMask = fieldMask
 		}
 	}
-	val, ok := pathParams["api_key.name"]
+	val, ok := pathParams["api_key.resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "api_key.name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "api_key.resource_name")
 	}
-	err = runtime.PopulateFieldFromPath(&protoReq, "api_key.name", val)
+	err = runtime.PopulateFieldFromPath(&protoReq, "api_key.resource_name", val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "api_key.name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "api_key.resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -275,13 +261,13 @@ func local_request_ApiKeyAPI_UpdateApiKey_0(ctx context.Context, marshaler runti
 			protoReq.UpdateMask = fieldMask
 		}
 	}
-	val, ok := pathParams["api_key.name"]
+	val, ok := pathParams["api_key.resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "api_key.name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "api_key.resource_name")
 	}
-	err = runtime.PopulateFieldFromPath(&protoReq, "api_key.name", val)
+	err = runtime.PopulateFieldFromPath(&protoReq, "api_key.resource_name", val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "api_key.name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "api_key.resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -308,13 +294,13 @@ func request_ApiKeyAPI_RenameApiKey_0(ctx context.Context, marshaler runtime.Mar
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -338,13 +324,13 @@ func local_request_ApiKeyAPI_RenameApiKey_0(ctx context.Context, marshaler runti
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.RenameApiKey(ctx, &protoReq)
 	return msg, metadata, err
@@ -365,13 +351,13 @@ func request_ApiKeyAPI_RevokeApiKey_0(ctx context.Context, marshaler runtime.Mar
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -395,13 +381,13 @@ func local_request_ApiKeyAPI_RevokeApiKey_0(ctx context.Context, marshaler runti
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.RevokeApiKey(ctx, &protoReq)
 	return msg, metadata, err
@@ -459,7 +445,7 @@ func RegisterApiKeyAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, 
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/GetApiKey", runtime.WithHTTPPathPattern("/v1/{name=users/*/apiKeys/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/GetApiKey", runtime.WithHTTPPathPattern("/v1/{resource_name=users/*/apiKeys/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -479,7 +465,7 @@ func RegisterApiKeyAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, 
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/UpdateApiKey", runtime.WithHTTPPathPattern("/v1/{api_key.name=users/*/apiKeys/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/UpdateApiKey", runtime.WithHTTPPathPattern("/v1/{api_key.resource_name=users/*/apiKeys/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -499,7 +485,7 @@ func RegisterApiKeyAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, 
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/RenameApiKey", runtime.WithHTTPPathPattern("/v1/{name=users/*/apiKeys/*}/rename"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/RenameApiKey", runtime.WithHTTPPathPattern("/v1/{resource_name=users/*/apiKeys/*}/rename"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -519,7 +505,7 @@ func RegisterApiKeyAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, 
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/RevokeApiKey", runtime.WithHTTPPathPattern("/v1/{name=users/*/apiKeys/*}/revoke"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/RevokeApiKey", runtime.WithHTTPPathPattern("/v1/{resource_name=users/*/apiKeys/*}/revoke"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -611,7 +597,7 @@ func RegisterApiKeyAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/GetApiKey", runtime.WithHTTPPathPattern("/v1/{name=users/*/apiKeys/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/GetApiKey", runtime.WithHTTPPathPattern("/v1/{resource_name=users/*/apiKeys/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -628,7 +614,7 @@ func RegisterApiKeyAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/UpdateApiKey", runtime.WithHTTPPathPattern("/v1/{api_key.name=users/*/apiKeys/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/UpdateApiKey", runtime.WithHTTPPathPattern("/v1/{api_key.resource_name=users/*/apiKeys/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -645,7 +631,7 @@ func RegisterApiKeyAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/RenameApiKey", runtime.WithHTTPPathPattern("/v1/{name=users/*/apiKeys/*}/rename"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/RenameApiKey", runtime.WithHTTPPathPattern("/v1/{resource_name=users/*/apiKeys/*}/rename"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -662,7 +648,7 @@ func RegisterApiKeyAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/RevokeApiKey", runtime.WithHTTPPathPattern("/v1/{name=users/*/apiKeys/*}/revoke"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.apikey.v1.ApiKeyAPI/RevokeApiKey", runtime.WithHTTPPathPattern("/v1/{resource_name=users/*/apiKeys/*}/revoke"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -681,10 +667,10 @@ func RegisterApiKeyAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, 
 var (
 	pattern_ApiKeyAPI_CreateApiKey_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2, 2, 3}, []string{"v1", "users", "parent", "apiKeys"}, ""))
 	pattern_ApiKeyAPI_ListApiKeys_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 2, 5, 2, 2, 3}, []string{"v1", "users", "parent", "apiKeys"}, ""))
-	pattern_ApiKeyAPI_GetApiKey_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3}, []string{"v1", "users", "apiKeys", "name"}, ""))
-	pattern_ApiKeyAPI_UpdateApiKey_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3}, []string{"v1", "users", "apiKeys", "api_key.name"}, ""))
-	pattern_ApiKeyAPI_RenameApiKey_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "users", "apiKeys", "name", "rename"}, ""))
-	pattern_ApiKeyAPI_RevokeApiKey_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "users", "apiKeys", "name", "revoke"}, ""))
+	pattern_ApiKeyAPI_GetApiKey_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3}, []string{"v1", "users", "apiKeys", "resource_name"}, ""))
+	pattern_ApiKeyAPI_UpdateApiKey_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3}, []string{"v1", "users", "apiKeys", "api_key.resource_name"}, ""))
+	pattern_ApiKeyAPI_RenameApiKey_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "users", "apiKeys", "resource_name", "rename"}, ""))
+	pattern_ApiKeyAPI_RevokeApiKey_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "users", "apiKeys", "resource_name", "revoke"}, ""))
 )
 
 var (

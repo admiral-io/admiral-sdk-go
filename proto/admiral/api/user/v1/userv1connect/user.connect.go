@@ -63,9 +63,9 @@ type UserAPIClient interface {
 	//
 	// Scope: any authenticated key (no specific scope required).
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
-	// GetUser returns a user's profile by name.
+	// GetUser returns a user's profile by resource name.
 	//
-	//   - NOT_FOUND when no member of the caller's organization has that name.
+	//   - NOT_FOUND when no member of the caller's organization has that resource name.
 	//
 	// Scope: `user:read`
 	GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error)
@@ -91,9 +91,9 @@ type UserAPIHandler interface {
 	//
 	// Scope: any authenticated key (no specific scope required).
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
-	// GetUser returns a user's profile by name.
+	// GetUser returns a user's profile by resource name.
 	//
-	//   - NOT_FOUND when no member of the caller's organization has that name.
+	//   - NOT_FOUND when no member of the caller's organization has that resource name.
 	//
 	// Scope: `user:read`
 	GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error)

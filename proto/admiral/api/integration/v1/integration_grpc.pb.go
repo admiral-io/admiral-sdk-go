@@ -44,8 +44,8 @@ const (
 // a GitHub account once, here, and a source then names the connection by
 // its `uid`.
 //
-// A connection's id defaults to the vendor account's login, and it can be
-// renamed with RenameConnection. Its `uid` addresses it too, as
+// A connection's name defaults to the vendor account's login, and it can be
+// changed with RenameConnection. Its `uid` addresses it too, as
 // `integrations/github/connections/int-01jd8x4q2m7a`, and never changes.
 //
 // The GitHub integration is Admiral's own GitHub App. A connection to it is
@@ -59,13 +59,13 @@ const (
 // that callback into a connection.
 type IntegrationAPIClient interface {
 	// ListIntegrations pages through the integrations Admiral offers, ordered
-	// by id.
+	// by name.
 	//
 	// Scope: `integration:read`
 	ListIntegrations(ctx context.Context, in *ListIntegrationsRequest, opts ...grpc.CallOption) (*ListIntegrationsResponse, error)
-	// GetIntegration returns one integration by name.
+	// GetIntegration returns one integration by resource name.
 	//
-	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - NOT_FOUND when Admiral offers no integration with that resource name.
 	//
 	// Scope: `integration:read`
 	GetIntegration(ctx context.Context, in *GetIntegrationRequest, opts ...grpc.CallOption) (*GetIntegrationResponse, error)
@@ -75,18 +75,18 @@ type IntegrationAPIClient interface {
 	//
 	// Scope: `integration:read`
 	ListConnections(ctx context.Context, in *ListConnectionsRequest, opts ...grpc.CallOption) (*ListConnectionsResponse, error)
-	// GetConnection returns one connection by name.
+	// GetConnection returns one connection by resource name.
 	//
-	//   - NOT_FOUND when no connection has that name.
+	//   - NOT_FOUND when no connection has that resource name.
 	//
 	// Scope: `integration:read`
 	GetConnection(ctx context.Context, in *GetConnectionRequest, opts ...grpc.CallOption) (*GetConnectionResponse, error)
-	// RenameConnection gives a connection a new id. Its `uid` stays the same,
-	// so every source that names it keeps working. Afterwards the old name is
-	// not found, and a new connection may take the old id.
+	// RenameConnection gives a connection a new name. Its `uid` stays the
+	// same, so every source that names it keeps working. Afterwards the old
+	// resource name is not found, and a new connection may take the old name.
 	//
 	//   - ALREADY_EXISTS when another connection to the same integration has
-	//     the new id.
+	//     the new name.
 	//   - ABORTED when `etag` is set and the connection changed since it was
 	//     read.
 	//
@@ -112,7 +112,8 @@ type IntegrationAPIClient interface {
 	// organization, since GitHub lets only an owner install an app that asks
 	// for organization permissions.
 	//
-	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - NOT_FOUND when Admiral offers no integration with that resource
+	//     name.
 	//   - INVALID_ARGUMENT when the integration is not installed through an
 	//     app.
 	//
@@ -124,8 +125,8 @@ type IntegrationAPIClient interface {
 	// `integrations/github` the installation id. Admiral proves the
 	// installation is the user's before it binds it.
 	//
-	// The connection's id is `connection_id` when it is set, and otherwise the
-	// vendor account's login, lowercased.
+	// The connection's name is `connection_name` when it is set, and otherwise
+	// the vendor account's login, lowercased.
 	//
 	//   - INVALID_ARGUMENT when the callback variant does not match `parent`.
 	//   - FAILED_PRECONDITION when the state is invalid or expired, or the
@@ -133,7 +134,7 @@ type IntegrationAPIClient interface {
 	//   - PERMISSION_DENIED when the state belongs to another organization or
 	//     user, or the installation is not the user's.
 	//   - ALREADY_EXISTS when another organization holds this installation, or
-	//     another connection to the integration has the id.
+	//     another connection to the integration has the name.
 	//   - OK with the existing connection when this organization already
 	//     holds the installation, including a reinstall of a disconnected one.
 	//
@@ -244,8 +245,8 @@ func (c *integrationAPIClient) ConnectIntegration(ctx context.Context, in *Conne
 // a GitHub account once, here, and a source then names the connection by
 // its `uid`.
 //
-// A connection's id defaults to the vendor account's login, and it can be
-// renamed with RenameConnection. Its `uid` addresses it too, as
+// A connection's name defaults to the vendor account's login, and it can be
+// changed with RenameConnection. Its `uid` addresses it too, as
 // `integrations/github/connections/int-01jd8x4q2m7a`, and never changes.
 //
 // The GitHub integration is Admiral's own GitHub App. A connection to it is
@@ -259,13 +260,13 @@ func (c *integrationAPIClient) ConnectIntegration(ctx context.Context, in *Conne
 // that callback into a connection.
 type IntegrationAPIServer interface {
 	// ListIntegrations pages through the integrations Admiral offers, ordered
-	// by id.
+	// by name.
 	//
 	// Scope: `integration:read`
 	ListIntegrations(context.Context, *ListIntegrationsRequest) (*ListIntegrationsResponse, error)
-	// GetIntegration returns one integration by name.
+	// GetIntegration returns one integration by resource name.
 	//
-	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - NOT_FOUND when Admiral offers no integration with that resource name.
 	//
 	// Scope: `integration:read`
 	GetIntegration(context.Context, *GetIntegrationRequest) (*GetIntegrationResponse, error)
@@ -275,18 +276,18 @@ type IntegrationAPIServer interface {
 	//
 	// Scope: `integration:read`
 	ListConnections(context.Context, *ListConnectionsRequest) (*ListConnectionsResponse, error)
-	// GetConnection returns one connection by name.
+	// GetConnection returns one connection by resource name.
 	//
-	//   - NOT_FOUND when no connection has that name.
+	//   - NOT_FOUND when no connection has that resource name.
 	//
 	// Scope: `integration:read`
 	GetConnection(context.Context, *GetConnectionRequest) (*GetConnectionResponse, error)
-	// RenameConnection gives a connection a new id. Its `uid` stays the same,
-	// so every source that names it keeps working. Afterwards the old name is
-	// not found, and a new connection may take the old id.
+	// RenameConnection gives a connection a new name. Its `uid` stays the
+	// same, so every source that names it keeps working. Afterwards the old
+	// resource name is not found, and a new connection may take the old name.
 	//
 	//   - ALREADY_EXISTS when another connection to the same integration has
-	//     the new id.
+	//     the new name.
 	//   - ABORTED when `etag` is set and the connection changed since it was
 	//     read.
 	//
@@ -312,7 +313,8 @@ type IntegrationAPIServer interface {
 	// organization, since GitHub lets only an owner install an app that asks
 	// for organization permissions.
 	//
-	//   - NOT_FOUND when Admiral offers no integration with that name.
+	//   - NOT_FOUND when Admiral offers no integration with that resource
+	//     name.
 	//   - INVALID_ARGUMENT when the integration is not installed through an
 	//     app.
 	//
@@ -324,8 +326,8 @@ type IntegrationAPIServer interface {
 	// `integrations/github` the installation id. Admiral proves the
 	// installation is the user's before it binds it.
 	//
-	// The connection's id is `connection_id` when it is set, and otherwise the
-	// vendor account's login, lowercased.
+	// The connection's name is `connection_name` when it is set, and otherwise
+	// the vendor account's login, lowercased.
 	//
 	//   - INVALID_ARGUMENT when the callback variant does not match `parent`.
 	//   - FAILED_PRECONDITION when the state is invalid or expired, or the
@@ -333,7 +335,7 @@ type IntegrationAPIServer interface {
 	//   - PERMISSION_DENIED when the state belongs to another organization or
 	//     user, or the installation is not the user's.
 	//   - ALREADY_EXISTS when another organization holds this installation, or
-	//     another connection to the integration has the id.
+	//     another connection to the integration has the name.
 	//   - OK with the existing connection when this organization already
 	//     holds the installation, including a reinstall of a disconnected one.
 	//

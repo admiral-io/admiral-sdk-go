@@ -741,6 +741,8 @@ func (m *Credential) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for Uid
@@ -1000,8 +1002,6 @@ func (m *CreateCredentialRequest) validate(all bool) error {
 	}
 
 	var errors []error
-
-	// no validation rules for CredentialId
 
 	if all {
 		switch v := interface{}(m.GetCredential()).(type) {
@@ -1267,7 +1267,7 @@ func (m *GetCredentialRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetCredentialRequestMultiError(errors)
@@ -2039,9 +2039,9 @@ func (m *RenameCredentialRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for CredentialId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -2278,7 +2278,7 @@ func (m *DeleteCredentialRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 

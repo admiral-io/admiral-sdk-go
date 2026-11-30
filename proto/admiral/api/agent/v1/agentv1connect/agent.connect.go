@@ -165,33 +165,33 @@ var (
 // AgentAPIClient is a client for the admiral.api.agent.v1.AgentAPI service.
 type AgentAPIClient interface {
 	// CreateAgent records an agent and the service account it runs as, with the
-	// id given in `agent_id`, and returns the single-use key it enrolls with.
+	// name given in `agent.name`, and returns the single-use key it enrolls with.
 	// Nothing about where it runs is named here: its issuer and subject are
 	// learned when it enrolls. The request body carries the agent and its
 	// grants, since who may use it is part of the act.
 	//
 	//   - ALREADY_EXISTS when the organization already has an agent with that
-	//     id.
+	//     name.
 	//   - ALREADY_EXISTS when a service account that runs no agent already has
-	//     that id, since the agent's service account takes the same id.
+	//     that name, since the agent's service account takes the same name.
 	//
 	// Scope: `agent:write`
 	CreateAgent(context.Context, *v1.CreateAgentRequest) (*v1.CreateAgentResponse, error)
-	// GetAgent returns an agent by name, what it last reported, and its
+	// GetAgent returns an agent by resource name, what it last reported, and its
 	// settings.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:read`
 	GetAgent(context.Context, *v1.GetAgentRequest) (*v1.GetAgentResponse, error)
-	// ListAgents pages through the organization's agents, ordered by id.
+	// ListAgents pages through the organization's agents, ordered by name.
 	// Narrow it with `filter`, by kind or by what an agent may be assigned to.
 	//
 	// Scope: `agent:read`
 	ListAgents(context.Context, *v1.ListAgentsRequest) (*v1.ListAgentsResponse, error)
 	// UpdateAgent changes the fields named in `update_mask`: an agent's display
 	// name, settings, approval rule and allowed components. Settings are set
-	// here and only here; an agent never reports them. An agent's id is changed
+	// here and only here; an agent never reports them. An agent's name is changed
 	// with RenameAgent, not here.
 	//
 	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
@@ -199,11 +199,11 @@ type AgentAPIClient interface {
 	//
 	// Scope: `agent:write`
 	UpdateAgent(context.Context, *v1.UpdateAgentRequest) (*v1.UpdateAgentResponse, error)
-	// RenameAgent gives an agent a new id. Its `uid`, its service account, its
-	// grants and its assignments stay the same. Afterwards the old name is not
-	// found, and a new agent may take the old id.
+	// RenameAgent gives an agent a new name. Its `uid`, its service account, its
+	// grants and its assignments stay the same. Afterwards the old resource name
+	// is not found, and a new agent may take the old name.
 	//
-	//   - ALREADY_EXISTS when another agent has the new id.
+	//   - ALREADY_EXISTS when another agent has the new name.
 	//   - ABORTED when `etag` is set and the agent changed since it was read.
 	//
 	// Scope: `agent:write`
@@ -221,7 +221,7 @@ type AgentAPIClient interface {
 	// Kubernetes service account, say). It can do nothing else, expires within
 	// an hour, and is revoked the moment it is used.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:write`
 	CreateEnrollmentKey(context.Context, *v1.CreateEnrollmentKeyRequest) (*v1.CreateEnrollmentKeyResponse, error)
@@ -229,7 +229,7 @@ type AgentAPIClient interface {
 	// environments, or one environment be assigned an agent. Only the agent's owner
 	// or an organization admin may.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
 	//     organization admin.
 	//
@@ -239,16 +239,16 @@ type AgentAPIClient interface {
 	// agent under it keep the assignment until they change it, and their new
 	// jobs wait with the reason AGENT_NOT_GRANTED.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:write`
 	RevokeAgentUse(context.Context, *v1.RevokeAgentUseRequest) (*v1.RevokeAgentUseResponse, error)
 	// ListAgentGrants lists who may use an agent.
 	//
-	// It takes the agent's `name`, not a `parent`, because a grant is not a
+	// It takes the agent's `resource_name`, not a `parent`, because a grant is not a
 	// resource of its own.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:read`
 	ListAgentGrants(context.Context, *v1.ListAgentGrantsRequest) (*v1.ListAgentGrantsResponse, error)
@@ -263,33 +263,33 @@ func NewAgentAPIClient(client *connect.Client) AgentAPIClient {
 // AgentAPIHandler is an implementation of the admiral.api.agent.v1.AgentAPI service.
 type AgentAPIHandler interface {
 	// CreateAgent records an agent and the service account it runs as, with the
-	// id given in `agent_id`, and returns the single-use key it enrolls with.
+	// name given in `agent.name`, and returns the single-use key it enrolls with.
 	// Nothing about where it runs is named here: its issuer and subject are
 	// learned when it enrolls. The request body carries the agent and its
 	// grants, since who may use it is part of the act.
 	//
 	//   - ALREADY_EXISTS when the organization already has an agent with that
-	//     id.
+	//     name.
 	//   - ALREADY_EXISTS when a service account that runs no agent already has
-	//     that id, since the agent's service account takes the same id.
+	//     that name, since the agent's service account takes the same name.
 	//
 	// Scope: `agent:write`
 	CreateAgent(context.Context, *v1.CreateAgentRequest) (*v1.CreateAgentResponse, error)
-	// GetAgent returns an agent by name, what it last reported, and its
+	// GetAgent returns an agent by resource name, what it last reported, and its
 	// settings.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:read`
 	GetAgent(context.Context, *v1.GetAgentRequest) (*v1.GetAgentResponse, error)
-	// ListAgents pages through the organization's agents, ordered by id.
+	// ListAgents pages through the organization's agents, ordered by name.
 	// Narrow it with `filter`, by kind or by what an agent may be assigned to.
 	//
 	// Scope: `agent:read`
 	ListAgents(context.Context, *v1.ListAgentsRequest) (*v1.ListAgentsResponse, error)
 	// UpdateAgent changes the fields named in `update_mask`: an agent's display
 	// name, settings, approval rule and allowed components. Settings are set
-	// here and only here; an agent never reports them. An agent's id is changed
+	// here and only here; an agent never reports them. An agent's name is changed
 	// with RenameAgent, not here.
 	//
 	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
@@ -297,11 +297,11 @@ type AgentAPIHandler interface {
 	//
 	// Scope: `agent:write`
 	UpdateAgent(context.Context, *v1.UpdateAgentRequest) (*v1.UpdateAgentResponse, error)
-	// RenameAgent gives an agent a new id. Its `uid`, its service account, its
-	// grants and its assignments stay the same. Afterwards the old name is not
-	// found, and a new agent may take the old id.
+	// RenameAgent gives an agent a new name. Its `uid`, its service account, its
+	// grants and its assignments stay the same. Afterwards the old resource name
+	// is not found, and a new agent may take the old name.
 	//
-	//   - ALREADY_EXISTS when another agent has the new id.
+	//   - ALREADY_EXISTS when another agent has the new name.
 	//   - ABORTED when `etag` is set and the agent changed since it was read.
 	//
 	// Scope: `agent:write`
@@ -319,7 +319,7 @@ type AgentAPIHandler interface {
 	// Kubernetes service account, say). It can do nothing else, expires within
 	// an hour, and is revoked the moment it is used.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:write`
 	CreateEnrollmentKey(context.Context, *v1.CreateEnrollmentKeyRequest) (*v1.CreateEnrollmentKeyResponse, error)
@@ -327,7 +327,7 @@ type AgentAPIHandler interface {
 	// environments, or one environment be assigned an agent. Only the agent's owner
 	// or an organization admin may.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
 	//     organization admin.
 	//
@@ -337,16 +337,16 @@ type AgentAPIHandler interface {
 	// agent under it keep the assignment until they change it, and their new
 	// jobs wait with the reason AGENT_NOT_GRANTED.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:write`
 	RevokeAgentUse(context.Context, *v1.RevokeAgentUseRequest) (*v1.RevokeAgentUseResponse, error)
 	// ListAgentGrants lists who may use an agent.
 	//
-	// It takes the agent's `name`, not a `parent`, because a grant is not a
+	// It takes the agent's `resource_name`, not a `parent`, because a grant is not a
 	// resource of its own.
 	//
-	//   - NOT_FOUND when no agent has that name.
+	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:read`
 	ListAgentGrants(context.Context, *v1.ListAgentGrantsRequest) (*v1.ListAgentGrantsResponse, error)
@@ -654,7 +654,7 @@ var (
 type JobAPIClient interface {
 	// GetJob returns a job, with why it is waiting when it is.
 	//
-	//   - NOT_FOUND when no job has that name.
+	//   - NOT_FOUND when no job has that resource name.
 	//
 	// Scope: `agent:read`
 	GetJob(context.Context, *v1.GetJobRequest) (*v1.GetJobResponse, error)
@@ -663,7 +663,7 @@ type JobAPIClient interface {
 	// running job. `complete` is set once the job has finished and nothing
 	// more will be written.
 	//
-	//   - NOT_FOUND when no job has that name.
+	//   - NOT_FOUND when no job has that resource name.
 	//
 	// Scope: `agent:read`
 	GetJobLog(context.Context, *v1.GetJobLogRequest) (*v1.GetJobLogResponse, error)
@@ -678,7 +678,7 @@ type JobAPIClient interface {
 	// CancelJob asks for a job to stop. A queued job is cancelled at once; a
 	// running one learns it on its next lease renewal.
 	//
-	//   - NOT_FOUND when no job has that name.
+	//   - NOT_FOUND when no job has that resource name.
 	//
 	// Scope: `agent:write`
 	CancelJob(context.Context, *v1.CancelJobRequest) (*v1.CancelJobResponse, error)
@@ -694,7 +694,7 @@ func NewJobAPIClient(client *connect.Client) JobAPIClient {
 type JobAPIHandler interface {
 	// GetJob returns a job, with why it is waiting when it is.
 	//
-	//   - NOT_FOUND when no job has that name.
+	//   - NOT_FOUND when no job has that resource name.
 	//
 	// Scope: `agent:read`
 	GetJob(context.Context, *v1.GetJobRequest) (*v1.GetJobResponse, error)
@@ -703,7 +703,7 @@ type JobAPIHandler interface {
 	// running job. `complete` is set once the job has finished and nothing
 	// more will be written.
 	//
-	//   - NOT_FOUND when no job has that name.
+	//   - NOT_FOUND when no job has that resource name.
 	//
 	// Scope: `agent:read`
 	GetJobLog(context.Context, *v1.GetJobLogRequest) (*v1.GetJobLogResponse, error)
@@ -718,7 +718,7 @@ type JobAPIHandler interface {
 	// CancelJob asks for a job to stop. A queued job is cancelled at once; a
 	// running one learns it on its next lease renewal.
 	//
-	//   - NOT_FOUND when no job has that name.
+	//   - NOT_FOUND when no job has that resource name.
 	//
 	// Scope: `agent:write`
 	CancelJob(context.Context, *v1.CancelJobRequest) (*v1.CancelJobResponse, error)

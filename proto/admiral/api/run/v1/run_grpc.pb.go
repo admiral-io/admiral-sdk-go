@@ -46,7 +46,8 @@ const (
 // Every plan is a new run, so a change set's runs are the history of how it
 // reached what was approved.
 //
-// A run's name is `projects/{project}/environments/{environment}/runs/{run}`,
+// A run's resource name is
+// `projects/{project}/environments/{environment}/runs/{run}`,
 // such as `projects/payments-api/environments/dev/runs/run-01jh2c8v5n4r`.
 // The last segment is the run's uid. Because a uid is unique, `-` may stand
 // for the project and the environment when a run is addressed, as in
@@ -66,7 +67,7 @@ type RunAPIClient interface {
 	// GetRun returns a run: where it is, its plan and apply phases, and its
 	// approvals.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//
 	// Scope: `run:read`
 	GetRun(ctx context.Context, in *GetRunRequest, opts ...grpc.CallOption) (*GetRunResponse, error)
@@ -83,7 +84,7 @@ type RunAPIClient interface {
 	// resource the same action and the same new value for each attribute the
 	// apply changes.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
 	//     run is not PLANNED.
 	//
@@ -95,7 +96,7 @@ type RunAPIClient interface {
 	// checked by digest, and the engine refuses a saved plan once the state has
 	// moved.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
 	//     `required_approval` is missing, the change set is behind, the
 	//     environment is held, or the run is a drift check.
@@ -106,7 +107,7 @@ type RunAPIClient interface {
 	// releases the hold. It is recorded with its reason, and a change set run's
 	// change set becomes APPLIED.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run's change set does not hold its
 	//     environment, or the change set is applying again.
 	//
@@ -116,7 +117,7 @@ type RunAPIClient interface {
 	// An apply already changing the environment stops at the next component
 	// and ends PARTIAL.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run has finished applying.
 	//
 	// Scope: `run:write`
@@ -127,7 +128,7 @@ type RunAPIClient interface {
 	// `stringData`, a Terraform value declared `sensitive`. A failed plan's
 	// diff holds its errors, every one it found.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION until the plan has finished.
 	//
 	// Scope: `run:read`
@@ -239,7 +240,8 @@ func (c *runAPIClient) GetRunPlanDiff(ctx context.Context, in *GetRunPlanDiffReq
 // Every plan is a new run, so a change set's runs are the history of how it
 // reached what was approved.
 //
-// A run's name is `projects/{project}/environments/{environment}/runs/{run}`,
+// A run's resource name is
+// `projects/{project}/environments/{environment}/runs/{run}`,
 // such as `projects/payments-api/environments/dev/runs/run-01jh2c8v5n4r`.
 // The last segment is the run's uid. Because a uid is unique, `-` may stand
 // for the project and the environment when a run is addressed, as in
@@ -259,7 +261,7 @@ type RunAPIServer interface {
 	// GetRun returns a run: where it is, its plan and apply phases, and its
 	// approvals.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//
 	// Scope: `run:read`
 	GetRun(context.Context, *GetRunRequest) (*GetRunResponse, error)
@@ -276,7 +278,7 @@ type RunAPIServer interface {
 	// resource the same action and the same new value for each attribute the
 	// apply changes.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
 	//     run is not PLANNED.
 	//
@@ -288,7 +290,7 @@ type RunAPIServer interface {
 	// checked by digest, and the engine refuses a saved plan once the state has
 	// moved.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
 	//     `required_approval` is missing, the change set is behind, the
 	//     environment is held, or the run is a drift check.
@@ -299,7 +301,7 @@ type RunAPIServer interface {
 	// releases the hold. It is recorded with its reason, and a change set run's
 	// change set becomes APPLIED.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run's change set does not hold its
 	//     environment, or the change set is applying again.
 	//
@@ -309,7 +311,7 @@ type RunAPIServer interface {
 	// An apply already changing the environment stops at the next component
 	// and ends PARTIAL.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run has finished applying.
 	//
 	// Scope: `run:write`
@@ -320,7 +322,7 @@ type RunAPIServer interface {
 	// `stringData`, a Terraform value declared `sensitive`. A failed plan's
 	// diff holds its errors, every one it found.
 	//
-	//   - NOT_FOUND when no run has that name.
+	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION until the plan has finished.
 	//
 	// Scope: `run:read`

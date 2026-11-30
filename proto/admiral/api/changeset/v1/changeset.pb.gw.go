@@ -94,7 +94,7 @@ func local_request_ChangeSetAPI_CreateChangeSet_0(ctx context.Context, marshaler
 	return msg, metadata, err
 }
 
-var filter_ChangeSetAPI_UpdateChangeSet_0 = &utilities.DoubleArray{Encoding: map[string]int{"change_set": 0, "name": 1}, Base: []int{1, 1, 2, 0, 0}, Check: []int{0, 1, 2, 2, 3}}
+var filter_ChangeSetAPI_UpdateChangeSet_0 = &utilities.DoubleArray{Encoding: map[string]int{"change_set": 0, "resource_name": 1}, Base: []int{1, 1, 2, 0, 0}, Check: []int{0, 1, 2, 2, 3}}
 
 func request_ChangeSetAPI_UpdateChangeSet_0(ctx context.Context, marshaler runtime.Marshaler, client ChangeSetAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
@@ -122,13 +122,13 @@ func request_ChangeSetAPI_UpdateChangeSet_0(ctx context.Context, marshaler runti
 			protoReq.UpdateMask = fieldMask
 		}
 	}
-	val, ok := pathParams["change_set.name"]
+	val, ok := pathParams["change_set.resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "change_set.name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "change_set.resource_name")
 	}
-	err = runtime.PopulateFieldFromPath(&protoReq, "change_set.name", val)
+	err = runtime.PopulateFieldFromPath(&protoReq, "change_set.resource_name", val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "change_set.name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "change_set.resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -169,13 +169,13 @@ func local_request_ChangeSetAPI_UpdateChangeSet_0(ctx context.Context, marshaler
 			protoReq.UpdateMask = fieldMask
 		}
 	}
-	val, ok := pathParams["change_set.name"]
+	val, ok := pathParams["change_set.resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "change_set.name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "change_set.resource_name")
 	}
-	err = runtime.PopulateFieldFromPath(&protoReq, "change_set.name", val)
+	err = runtime.PopulateFieldFromPath(&protoReq, "change_set.resource_name", val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "change_set.name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "change_set.resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -202,13 +202,13 @@ func request_ChangeSetAPI_EditChangeSet_0(ctx context.Context, marshaler runtime
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -232,13 +232,13 @@ func local_request_ChangeSetAPI_EditChangeSet_0(ctx context.Context, marshaler r
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.EditChangeSet(ctx, &protoReq)
 	return msg, metadata, err
@@ -259,13 +259,13 @@ func request_ChangeSetAPI_RebaseChangeSet_0(ctx context.Context, marshaler runti
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -289,13 +289,13 @@ func local_request_ChangeSetAPI_RebaseChangeSet_0(ctx context.Context, marshaler
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.RebaseChangeSet(ctx, &protoReq)
 	return msg, metadata, err
@@ -307,13 +307,13 @@ func request_ChangeSetAPI_GetChangeSet_0(ctx context.Context, marshaler runtime.
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -328,13 +328,13 @@ func local_request_ChangeSetAPI_GetChangeSet_0(ctx context.Context, marshaler ru
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.GetChangeSet(ctx, &protoReq)
 	return msg, metadata, err
@@ -408,13 +408,13 @@ func request_ChangeSetAPI_DiscardChangeSet_0(ctx context.Context, marshaler runt
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -438,19 +438,19 @@ func local_request_ChangeSetAPI_DiscardChangeSet_0(ctx context.Context, marshale
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.DiscardChangeSet(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_ChangeSetAPI_GetComponentValues_0 = &utilities.DoubleArray{Encoding: map[string]int{"name": 0}, Base: []int{1, 1, 0}, Check: []int{0, 1, 2}}
+var filter_ChangeSetAPI_GetComponentValues_0 = &utilities.DoubleArray{Encoding: map[string]int{"resource_name": 0}, Base: []int{1, 1, 0}, Check: []int{0, 1, 2}}
 
 func request_ChangeSetAPI_GetComponentValues_0(ctx context.Context, marshaler runtime.Marshaler, client ChangeSetAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
@@ -458,13 +458,13 @@ func request_ChangeSetAPI_GetComponentValues_0(ctx context.Context, marshaler ru
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -485,13 +485,13 @@ func local_request_ChangeSetAPI_GetComponentValues_0(ctx context.Context, marsha
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
@@ -509,13 +509,13 @@ func request_ChangeSetAPI_DiffChangeSet_0(ctx context.Context, marshaler runtime
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -530,13 +530,13 @@ func local_request_ChangeSetAPI_DiffChangeSet_0(ctx context.Context, marshaler r
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.DiffChangeSet(ctx, &protoReq)
 	return msg, metadata, err
@@ -548,13 +548,13 @@ func request_ChangeSetAPI_GetRevision_0(ctx context.Context, marshaler runtime.M
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -569,13 +569,13 @@ func local_request_ChangeSetAPI_GetRevision_0(ctx context.Context, marshaler run
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.GetRevision(ctx, &protoReq)
 	return msg, metadata, err
@@ -640,13 +640,13 @@ func request_ChangeSetAPI_GetPrepare_0(ctx context.Context, marshaler runtime.Ma
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -661,13 +661,13 @@ func local_request_ChangeSetAPI_GetPrepare_0(ctx context.Context, marshaler runt
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.GetPrepare(ctx, &protoReq)
 	return msg, metadata, err
@@ -679,13 +679,13 @@ func request_ChangeSetAPI_GetArtifact_0(ctx context.Context, marshaler runtime.M
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -700,13 +700,13 @@ func local_request_ChangeSetAPI_GetArtifact_0(ctx context.Context, marshaler run
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.GetArtifact(ctx, &protoReq)
 	return msg, metadata, err
@@ -727,13 +727,13 @@ func request_ChangeSetAPI_RevertChangeSet_0(ctx context.Context, marshaler runti
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -757,13 +757,13 @@ func local_request_ChangeSetAPI_RevertChangeSet_0(ctx context.Context, marshaler
 			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
 		}
 	}
-	val, ok := pathParams["name"]
+	val, ok := pathParams["resource_name"]
 	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "name")
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "resource_name")
 	}
-	protoReq.Name, err = runtime.String(val)
+	protoReq.ResourceName, err = runtime.String(val)
 	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "name", err)
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "resource_name", err)
 	}
 	msg, err := server.RevertChangeSet(ctx, &protoReq)
 	return msg, metadata, err
@@ -801,7 +801,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/UpdateChangeSet", runtime.WithHTTPPathPattern("/v1/{change_set.name=projects/*/environments/*/changesets/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/UpdateChangeSet", runtime.WithHTTPPathPattern("/v1/{change_set.resource_name=projects/*/environments/*/changesets/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -821,7 +821,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/EditChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/edit"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/EditChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/edit"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -841,7 +841,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/RebaseChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/rebase"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/RebaseChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/rebase"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -861,7 +861,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -901,7 +901,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/DiscardChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/discard"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/DiscardChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/discard"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -921,7 +921,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetComponentValues", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*/components/*}/values"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetComponentValues", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*/components/*}/values"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -941,7 +941,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/DiffChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/diff"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/DiffChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/diff"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -961,7 +961,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetRevision", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*/revisions/*}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetRevision", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1001,7 +1001,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetPrepare", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*/revisions/*/prepare}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetPrepare", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*/prepare}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1021,7 +1021,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetArtifact", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*/revisions/*/artifact}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetArtifact", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*/artifact}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1041,7 +1041,7 @@ func RegisterChangeSetAPIHandlerServer(ctx context.Context, mux *runtime.ServeMu
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/RevertChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/revert"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/RevertChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/revert"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1116,7 +1116,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/UpdateChangeSet", runtime.WithHTTPPathPattern("/v1/{change_set.name=projects/*/environments/*/changesets/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/UpdateChangeSet", runtime.WithHTTPPathPattern("/v1/{change_set.resource_name=projects/*/environments/*/changesets/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1133,7 +1133,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/EditChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/edit"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/EditChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/edit"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1150,7 +1150,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/RebaseChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/rebase"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/RebaseChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/rebase"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1167,7 +1167,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1201,7 +1201,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/DiscardChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/discard"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/DiscardChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/discard"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1218,7 +1218,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetComponentValues", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*/components/*}/values"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetComponentValues", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*/components/*}/values"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1235,7 +1235,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/DiffChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/diff"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/DiffChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/diff"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1252,7 +1252,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetRevision", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*/revisions/*}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetRevision", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1286,7 +1286,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetPrepare", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*/revisions/*/prepare}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetPrepare", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*/prepare}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1303,7 +1303,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetArtifact", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*/revisions/*/artifact}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/GetArtifact", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*/artifact}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1320,7 +1320,7 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/RevertChangeSet", runtime.WithHTTPPathPattern("/v1/{name=projects/*/environments/*/changesets/*}/revert"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.changeset.v1.ChangeSetAPI/RevertChangeSet", runtime.WithHTTPPathPattern("/v1/{resource_name=projects/*/environments/*/changesets/*}/revert"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1338,19 +1338,19 @@ func RegisterChangeSetAPIHandlerClient(ctx context.Context, mux *runtime.ServeMu
 
 var (
 	pattern_ChangeSetAPI_CreateChangeSet_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "projects", "environments", "parent", "changesets"}, ""))
-	pattern_ChangeSetAPI_UpdateChangeSet_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "projects", "environments", "changesets", "change_set.name"}, ""))
-	pattern_ChangeSetAPI_EditChangeSet_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "name", "edit"}, ""))
-	pattern_ChangeSetAPI_RebaseChangeSet_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "name", "rebase"}, ""))
-	pattern_ChangeSetAPI_GetChangeSet_0       = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "projects", "environments", "changesets", "name"}, ""))
+	pattern_ChangeSetAPI_UpdateChangeSet_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "projects", "environments", "changesets", "change_set.resource_name"}, ""))
+	pattern_ChangeSetAPI_EditChangeSet_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "resource_name", "edit"}, ""))
+	pattern_ChangeSetAPI_RebaseChangeSet_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "resource_name", "rebase"}, ""))
+	pattern_ChangeSetAPI_GetChangeSet_0       = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "projects", "environments", "changesets", "resource_name"}, ""))
 	pattern_ChangeSetAPI_ListChangeSets_0     = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "projects", "environments", "parent", "changesets"}, ""))
-	pattern_ChangeSetAPI_DiscardChangeSet_0   = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "name", "discard"}, ""))
-	pattern_ChangeSetAPI_GetComponentValues_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 2, 4, 1, 0, 4, 8, 5, 5, 2, 6}, []string{"v1", "projects", "environments", "changesets", "components", "name", "values"}, ""))
-	pattern_ChangeSetAPI_DiffChangeSet_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "name", "diff"}, ""))
-	pattern_ChangeSetAPI_GetRevision_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 2, 4, 1, 0, 4, 8, 5, 5}, []string{"v1", "projects", "environments", "changesets", "revisions", "name"}, ""))
+	pattern_ChangeSetAPI_DiscardChangeSet_0   = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "resource_name", "discard"}, ""))
+	pattern_ChangeSetAPI_GetComponentValues_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 2, 4, 1, 0, 4, 8, 5, 5, 2, 6}, []string{"v1", "projects", "environments", "changesets", "components", "resource_name", "values"}, ""))
+	pattern_ChangeSetAPI_DiffChangeSet_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "resource_name", "diff"}, ""))
+	pattern_ChangeSetAPI_GetRevision_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 2, 4, 1, 0, 4, 8, 5, 5}, []string{"v1", "projects", "environments", "changesets", "revisions", "resource_name"}, ""))
 	pattern_ChangeSetAPI_ListRevisions_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "parent", "revisions"}, ""))
-	pattern_ChangeSetAPI_GetPrepare_0         = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 2, 4, 1, 0, 2, 5, 4, 9, 5, 6}, []string{"v1", "projects", "environments", "changesets", "revisions", "prepare", "name"}, ""))
-	pattern_ChangeSetAPI_GetArtifact_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 2, 4, 1, 0, 2, 5, 4, 9, 5, 6}, []string{"v1", "projects", "environments", "changesets", "revisions", "artifact", "name"}, ""))
-	pattern_ChangeSetAPI_RevertChangeSet_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "name", "revert"}, ""))
+	pattern_ChangeSetAPI_GetPrepare_0         = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 2, 4, 1, 0, 2, 5, 4, 9, 5, 6}, []string{"v1", "projects", "environments", "changesets", "revisions", "prepare", "resource_name"}, ""))
+	pattern_ChangeSetAPI_GetArtifact_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 2, 4, 1, 0, 2, 5, 4, 9, 5, 6}, []string{"v1", "projects", "environments", "changesets", "revisions", "artifact", "resource_name"}, ""))
+	pattern_ChangeSetAPI_RevertChangeSet_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4, 2, 5}, []string{"v1", "projects", "environments", "changesets", "resource_name", "revert"}, ""))
 )
 
 var (

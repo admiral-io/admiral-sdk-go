@@ -447,14 +447,22 @@ func (*AuthConfig_GithubApp) isAuthConfig_Variant() {}
 // through `auth_config` and never read back; responses carry it empty.
 type Credential struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The credential's name, `credentials/{credential}`, such as
-	// `credentials/ghcr-read`. Identifies the credential on update.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The resource name, `credentials/{credential}`, such as
+	// `credentials/ghcr-read`. Built from the credential's name, so it changes
+	// when the credential is renamed; refer to a credential by `uid` to keep a
+	// reference stable. Identifies the credential on update.
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The name, such as `ghcr-read`. Unique among the organization's
+	// credentials, set on create and changed only by RenameCredential.
+	// Lowercase letters, digits and hyphens, starting with a letter and ending
+	// with a letter or digit, 1 to 63 characters. It may not have the shape of a
+	// uid (`cred-` and twelve characters).
+	Name string `protobuf:"bytes,14,opt,name=name,proto3" json:"name,omitempty"`
 	// `cred-` and twelve base36 characters. Never changes and is never
 	// reused, so it is what a reference to the credential holds.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
-	// A label for people, such as "GHCR read". Optional; clients show the id
-	// when it is unset.
+	// A label for people, such as "GHCR read". Optional; clients show the
+	// name when it is unset.
 	DisplayName *string           `protobuf:"bytes,12,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	Description string            `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	Labels      map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -512,6 +520,13 @@ func (x *Credential) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Credential.ProtoReflect.Descriptor instead.
 func (*Credential) Descriptor() ([]byte, []int) {
 	return file_admiral_api_credential_v1_credential_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Credential) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
 }
 
 func (x *Credential) GetName() string {
@@ -608,15 +623,10 @@ func (x *Credential) GetUpdatedAt() *timestamppb.Timestamp {
 // CreateCredentialRequest registers a credential in the caller's organization.
 type CreateCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The new credential's id, the last segment of its name. Lowercase
-	// letters, digits and hyphens, starting with a letter and ending with a
-	// letter or digit, 1 to 63 characters. It may not have the shape of a uid
-	// (`cred-` and twelve characters).
-	CredentialId string `protobuf:"bytes,8,opt,name=credential_id,json=credentialId,proto3" json:"credential_id,omitempty"`
 	// The credential to create: `type`, `auth_config`, and optionally
 	// `display_name`, `description`, `labels` and `allowed_hosts`. `type` and
-	// the populated `auth_config` variant must agree. Output-only fields and
-	// `name` are ignored.
+	// the populated `auth_config` variant must agree, and `name` is required.
+	// Output-only fields and `resource_name` are ignored.
 	Credential *Credential `protobuf:"bytes,7,opt,name=credential,proto3" json:"credential,omitempty"`
 	// A UUID the client generates once per create and sends again on every
 	// retry. A repeat within 24 hours returns the first result and creates
@@ -655,13 +665,6 @@ func (x *CreateCredentialRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use CreateCredentialRequest.ProtoReflect.Descriptor instead.
 func (*CreateCredentialRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_credential_v1_credential_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *CreateCredentialRequest) GetCredentialId() string {
-	if x != nil {
-		return x.CredentialId
-	}
-	return ""
 }
 
 func (x *CreateCredentialRequest) GetCredential() *Credential {
@@ -726,8 +729,9 @@ func (x *CreateCredentialResponse) GetCredential() *Credential {
 // GetCredentialRequest identifies a credential to retrieve.
 type GetCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The credential's name, `credentials/{credential}`, by its id or its uid.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The credential's resource name, `credentials/{credential}`, by its name
+	// or its uid.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -762,9 +766,9 @@ func (*GetCredentialRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_credential_v1_credential_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *GetCredentialRequest) GetName() string {
+func (x *GetCredentialRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -823,8 +827,10 @@ type ListCredentialsRequest struct {
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// An AIP-160 filter expression. Filterable fields are `name`,
-	// `display_name`, `type` and `labels.<key>`.
+	// An AIP-160 filter expression. Filterable fields are `resource_name`,
+	// `name`, `display_name`, `type` and `labels.<key>`. `resource_name` takes
+	// the full resource name and `name` the short name, as in
+	// `name = "ghcr-read"`.
 	//
 	// Example: `type = GITHUB_APP AND labels.team = "platform"`
 	//
@@ -942,7 +948,7 @@ func (x *ListCredentialsResponse) GetNextPageToken() string {
 // UpdateCredentialRequest contains the credential fields to update.
 type UpdateCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The credential with updated fields. Its `name` identifies the
+	// The credential with updated fields. Its `resource_name` identifies the
 	// credential, and only the fields named in `update_mask` are applied. Its
 	// `etag`, when set, must match the credential's current one.
 	Credential *Credential `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
@@ -1043,13 +1049,13 @@ func (x *UpdateCredentialResponse) GetCredential() *Credential {
 	return nil
 }
 
-// RenameCredentialRequest gives a credential a new id.
+// RenameCredentialRequest gives a credential a new name.
 type RenameCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The credential's current name, by its id or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The new id, under the same rules as CreateCredential's `credential_id`.
-	CredentialId string `protobuf:"bytes,2,opt,name=credential_id,json=credentialId,proto3" json:"credential_id,omitempty"`
+	// The credential's current resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The new name, under the same rules as the credential's `name`.
+	NewName string `protobuf:"bytes,2,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
 	// When set, the rename is refused unless it matches the credential's
 	// current etag.
 	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -1087,16 +1093,16 @@ func (*RenameCredentialRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_credential_v1_credential_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *RenameCredentialRequest) GetName() string {
+func (x *RenameCredentialRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
 
-func (x *RenameCredentialRequest) GetCredentialId() string {
+func (x *RenameCredentialRequest) GetNewName() string {
 	if x != nil {
-		return x.CredentialId
+		return x.NewName
 	}
 	return ""
 }
@@ -1157,8 +1163,8 @@ func (x *RenameCredentialResponse) GetCredential() *Credential {
 // DeleteCredentialRequest identifies a credential to delete.
 type DeleteCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The credential's name, by its id or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The credential's resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the credential's
 	// current etag.
 	Etag          string `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -1196,9 +1202,9 @@ func (*DeleteCredentialRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_credential_v1_credential_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *DeleteCredentialRequest) GetName() string {
+func (x *DeleteCredentialRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1279,10 +1285,13 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"\fbearer_token\x18\x03 \x01(\v2*.admiral.api.credential.v1.BearerTokenAuthH\x00R\vbearerToken\x12I\n" +
 	"\n" +
 	"github_app\x18\x04 \x01(\v2(.admiral.api.credential.v1.GitHubAppAuthH\x00R\tgithubAppB\t\n" +
-	"\avariant\"\x8a\t\n" +
+	"\avariant\"\xe2\n" +
 	"\n" +
-	"Credential\x12N\n" +
-	"\x04name\x18\x02 \x01(\tB:\xe0A\b\xbaH4\xd8\x01\x01r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12/\n" +
+	"\n" +
+	"Credential\x12_\n" +
+	"\rresource_name\x18\x02 \x01(\tB:\xe0A\b\xbaH4\xd8\x01\x01r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb5\x01\n" +
+	"\x04name\x18\x0e \x01(\tB\xa0\x01\xe0A\x02\xe0A\x05\xbaH\x96\x01\xba\x01g\n" +
+	"\fname.not_uid\x121a credential name may not have the shape of a uid\x1a$!this.matches('^cred-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12/\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1d\xe0A\x03\xbaH\x17\xd8\x01\x01r\x122\x10^cred-[0-9a-z]+$R\x03uid\x120\n" +
 	"\fdisplay_name\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12b\n" +
@@ -1311,26 +1320,25 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"BASIC_AUTH\x10\x02\x12\x10\n" +
 	"\fBEARER_TOKEN\x10\x03\x12\x0e\n" +
 	"\n" +
-	"GITHUB_APP\x10\x04:M\xeaAJ\n" +
-	"\x15admiral.io/Credential\x12\x18credentials/{credential}*\vcredentials2\n" +
+	"GITHUB_APP\x10\x04:\\\xeaAY\n" +
+	"\x15admiral.io/Credential\x12\x18credentials/{credential}\x1a\rresource_name*\vcredentials2\n" +
 	"credentialB\x0f\n" +
-	"\r_display_name\"\xb3\x04\n" +
-	"\x17CreateCredentialRequest\x12\xc7\x01\n" +
-	"\rcredential_id\x18\b \x01(\tB\xa1\x01\xe0A\x02\xbaH\x9a\x01\xba\x01n\n" +
-	"\x15credential_id.not_uid\x12/a credential id may not have the shape of a uid\x1a$!this.matches('^cred-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fcredentialId\x12P\n" +
+	"\r_display_name\"\xc8\x03\n" +
+	"\x17CreateCredentialRequest\x12\x99\x01\n" +
 	"\n" +
-	"credential\x18\a \x01(\v2%.admiral.api.credential.v1.CredentialB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\n" +
+	"credential\x18\a \x01(\v2%.admiral.api.credential.v1.CredentialBR\xe0A\x02\xbaHL\xba\x01F\n" +
+	"\x18credential.name.required\x12\x19a credential needs a name\x1a\x0fthis.name != ''\xc8\x01\x01R\n" +
 	"credential\x12\x9a\x01\n" +
 	"\n" +
 	"request_id\x18\t \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
-	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestIdJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x04nameR\vdescriptionR\x04typeR\vauth_configR\x06labelsR\rallowed_hosts\"a\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestIdJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\b\x10\tR\x04nameR\vdescriptionR\x04typeR\vauth_configR\x06labelsR\rallowed_hostsR\rcredential_id\"a\n" +
 	"\x18CreateCredentialResponse\x12E\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2%.admiral.api.credential.v1.CredentialR\n" +
-	"credential\"}\n" +
-	"\x14GetCredentialRequest\x12e\n" +
-	"\x04name\x18\x01 \x01(\tBQ\xe0A\x02\xfaA\x17\n" +
-	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"^\n" +
+	"credential\"\x8e\x01\n" +
+	"\x14GetCredentialRequest\x12v\n" +
+	"\rresource_name\x18\x01 \x01(\tBQ\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\"^\n" +
 	"\x15GetCredentialResponse\x12E\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2%.admiral.api.credential.v1.CredentialR\n" +
@@ -1352,44 +1360,44 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"\x18UpdateCredentialResponse\x12E\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2%.admiral.api.credential.v1.CredentialR\n" +
-	"credential\"\xde\x02\n" +
-	"\x17RenameCredentialRequest\x12e\n" +
-	"\x04name\x18\x01 \x01(\tBQ\xe0A\x02\xfaA\x17\n" +
-	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xc7\x01\n" +
-	"\rcredential_id\x18\x02 \x01(\tB\xa1\x01\xe0A\x02\xbaH\x9a\x01\xba\x01n\n" +
-	"\x15credential_id.not_uid\x12/a credential id may not have the shape of a uid\x1a$!this.matches('^cred-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fcredentialId\x12\x12\n" +
+	"credential\"\xe2\x02\n" +
+	"\x17RenameCredentialRequest\x12v\n" +
+	"\rresource_name\x18\x01 \x01(\tBQ\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xba\x01\n" +
+	"\bnew_name\x18\x02 \x01(\tB\x9e\x01\xe0A\x02\xbaH\x97\x01\xba\x01k\n" +
+	"\x10new_name.not_uid\x121a credential name may not have the shape of a uid\x1a$!this.matches('^cred-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"a\n" +
 	"\x18RenameCredentialResponse\x12E\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2%.admiral.api.credential.v1.CredentialR\n" +
-	"credential\"\x94\x01\n" +
-	"\x17DeleteCredentialRequest\x12e\n" +
-	"\x04name\x18\x01 \x01(\tBQ\xe0A\x02\xfaA\x17\n" +
-	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"credential\"\xa5\x01\n" +
+	"\x17DeleteCredentialRequest\x12v\n" +
+	"\rresource_name\x18\x01 \x01(\tBQ\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x1a\n" +
-	"\x18DeleteCredentialResponse2\xb8\n" +
+	"\x18DeleteCredentialResponse2\xdc\n" +
 	"\n" +
 	"\rCredentialAPI\x12\xdb\x01\n" +
 	"\x10CreateCredential\x122.admiral.api.credential.v1.CreateCredentialRequest\x1a3.admiral.api.credential.v1.CreateCredentialResponse\"^\xbaG\"\n" +
 	"\vCredentials\x12\x13Create a credential\xa2\x97$\x12\n" +
 	"\x10credential:write\x82\xd3\xe4\x93\x02\x1d:\n" +
-	"credential\"\x0f/v1/credentials\x12\xcb\x01\n" +
-	"\rGetCredential\x12/.admiral.api.credential.v1.GetCredentialRequest\x1a0.admiral.api.credential.v1.GetCredentialResponse\"W\xbaG\x1f\n" +
+	"credential\"\x0f/v1/credentials\x12\xd4\x01\n" +
+	"\rGetCredential\x12/.admiral.api.credential.v1.GetCredentialRequest\x1a0.admiral.api.credential.v1.GetCredentialResponse\"`\xbaG\x1f\n" +
 	"\vCredentials\x12\x10Get a credential\xa2\x97$\x11\n" +
-	"\x0fcredential:read\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/{name=credentials/*}\x12\xc8\x01\n" +
+	"\x0fcredential:read\x82\xd3\xe4\x93\x02#\x12!/v1/{resource_name=credentials/*}\x12\xc8\x01\n" +
 	"\x0fListCredentials\x121.admiral.api.credential.v1.ListCredentialsRequest\x1a2.admiral.api.credential.v1.ListCredentialsResponse\"N\xbaG\x1f\n" +
 	"\vCredentials\x12\x10List credentials\xa2\x97$\x11\n" +
-	"\x0fcredential:read\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/credentials\x12\xef\x01\n" +
-	"\x10UpdateCredential\x122.admiral.api.credential.v1.UpdateCredentialRequest\x1a3.admiral.api.credential.v1.UpdateCredentialResponse\"r\xbaG\"\n" +
+	"\x0fcredential:read\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/credentials\x12\xf8\x01\n" +
+	"\x10UpdateCredential\x122.admiral.api.credential.v1.UpdateCredentialRequest\x1a3.admiral.api.credential.v1.UpdateCredentialResponse\"{\xbaG\"\n" +
 	"\vCredentials\x12\x13Update a credential\xa2\x97$\x12\n" +
-	"\x10credential:write\x82\xd3\xe4\x93\x021:\n" +
-	"credential2#/v1/{credential.name=credentials/*}\x12\xe2\x01\n" +
-	"\x10RenameCredential\x122.admiral.api.credential.v1.RenameCredentialRequest\x1a3.admiral.api.credential.v1.RenameCredentialResponse\"e\xbaG\"\n" +
+	"\x10credential:write\x82\xd3\xe4\x93\x02::\n" +
+	"credential2,/v1/{credential.resource_name=credentials/*}\x12\xeb\x01\n" +
+	"\x10RenameCredential\x122.admiral.api.credential.v1.RenameCredentialRequest\x1a3.admiral.api.credential.v1.RenameCredentialResponse\"n\xbaG\"\n" +
 	"\vCredentials\x12\x13Rename a credential\xa2\x97$\x12\n" +
-	"\x10credential:write\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=credentials/*}/rename\x12\xd8\x01\n" +
-	"\x10DeleteCredential\x122.admiral.api.credential.v1.DeleteCredentialRequest\x1a3.admiral.api.credential.v1.DeleteCredentialResponse\"[\xbaG\"\n" +
+	"\x10credential:write\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/{resource_name=credentials/*}/rename\x12\xe1\x01\n" +
+	"\x10DeleteCredential\x122.admiral.api.credential.v1.DeleteCredentialRequest\x1a3.admiral.api.credential.v1.DeleteCredentialResponse\"d\xbaG\"\n" +
 	"\vCredentials\x12\x13Delete a credential\xa2\x97$\x12\n" +
-	"\x10credential:write\x82\xd3\xe4\x93\x02\x1a*\x18/v1/{name=credentials/*}B\xf7\x01\n" +
+	"\x10credential:write\x82\xd3\xe4\x93\x02#*!/v1/{resource_name=credentials/*}B\xf7\x01\n" +
 	"\x1dcom.admiral.api.credential.v1B\x0fCredentialProtoP\x01Z>go.admiral.io/sdk/proto/admiral/api/credential/v1;credentialv1\xa2\x02\x03AAC\xaa\x02\x19Admiral.Api.Credential.V1\xca\x02\x19Admiral\\Api\\Credential\\V1\xe2\x02%Admiral\\Api\\Credential\\V1\\GPBMetadata\xea\x02\x1cAdmiral::Api::Credential::V1b\x06proto3"
 
 var (

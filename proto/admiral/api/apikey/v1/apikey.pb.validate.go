@@ -60,6 +60,8 @@ func (m *ApiKey) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for Uid
@@ -317,8 +319,6 @@ func (m *CreateApiKeyRequest) validate(all bool) error {
 	var errors []error
 
 	// no validation rules for Parent
-
-	// no validation rules for ApiKeyId
 
 	if all {
 		switch v := interface{}(m.GetApiKey()).(type) {
@@ -832,7 +832,7 @@ func (m *GetApiKeyRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetApiKeyRequestMultiError(errors)
@@ -1356,9 +1356,9 @@ func (m *RenameApiKeyRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for ApiKeyId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -1595,7 +1595,7 @@ func (m *RevokeApiKeyRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return RevokeApiKeyRequestMultiError(errors)

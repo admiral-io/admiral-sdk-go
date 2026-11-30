@@ -56,6 +56,8 @@ func (m *Source) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for Uid
@@ -1061,7 +1063,7 @@ func (m *GetSourceRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetSourceRequestMultiError(errors)
@@ -1293,8 +1295,6 @@ func (m *CreateSourceRequest) validate(all bool) error {
 	}
 
 	var errors []error
-
-	// no validation rules for SourceId
 
 	if all {
 		switch v := interface{}(m.GetSource()).(type) {
@@ -1851,9 +1851,9 @@ func (m *RenameSourceRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for SourceId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -2090,7 +2090,7 @@ func (m *DeleteSourceRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 
@@ -2298,7 +2298,7 @@ func (m *ListSourceArtifactsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for PageSize
 
@@ -2576,7 +2576,7 @@ func (m *ListSourceVersionsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Artifact
 

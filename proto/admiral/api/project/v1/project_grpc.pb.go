@@ -36,32 +36,32 @@ const (
 // A project is the fundamental unit in Admiral. It groups the
 // environments one system is deployed to, such as dev, staging and prod.
 //
-// A project's name is `projects/{project}`. The segment is the project's id,
-// such as `projects/payments-api`, and its `uid` addresses it too, as
-// `projects/prj-01jd8x4q2m7a`. An id can be renamed with RenameProject.
-// A client that keeps a reference to a project keeps its `uid`, which never
-// changes.
+// A project's resource name is `projects/{project}`. The segment is the
+// project's name, such as `projects/payments-api`, and its `uid` addresses it
+// too, as `projects/prj-01jd8x4q2m7a`. A name can be changed with
+// RenameProject. A client that keeps a reference to a project keeps its
+// `uid`, which never changes.
 type ProjectAPIClient interface {
 	// CreateProject creates a project in the caller's organization, with the
-	// id given in `project_id`.
+	// name given in `project.name`.
 	//
 	//   - ALREADY_EXISTS when the organization already has a project with
-	//     that id.
+	//     that name.
 	//
 	// Scope: `project:write`
 	CreateProject(ctx context.Context, in *CreateProjectRequest, opts ...grpc.CallOption) (*CreateProjectResponse, error)
-	// GetProject returns a project by name.
+	// GetProject returns a project by resource name.
 	//
-	//   - NOT_FOUND when no project has that name.
+	//   - NOT_FOUND when no project has that resource name.
 	//
 	// Scope: `project:read`
 	GetProject(ctx context.Context, in *GetProjectRequest, opts ...grpc.CallOption) (*GetProjectResponse, error)
 	// ListProjects pages through the projects in the caller's organization,
-	// ordered by id.
+	// ordered by name.
 	//
 	// Scope: `project:read`
 	ListProjects(ctx context.Context, in *ListProjectsRequest, opts ...grpc.CallOption) (*ListProjectsResponse, error)
-	// UpdateProject changes the fields named in `update_mask`. A project's id
+	// UpdateProject changes the fields named in `update_mask`. A project's name
 	// is changed with RenameProject, not here.
 	//
 	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
@@ -69,16 +69,16 @@ type ProjectAPIClient interface {
 	//
 	// Scope: `project:write`
 	UpdateProject(ctx context.Context, in *UpdateProjectRequest, opts ...grpc.CallOption) (*UpdateProjectResponse, error)
-	// RenameProject gives a project a new id. Its `uid` and everything in it
-	// stay the same. Afterwards the old name is not found, and a new project
-	// may take the old id.
+	// RenameProject gives a project a new name. Its `uid` and everything in it
+	// stay the same. Afterwards the old resource name is not found, and a new
+	// project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
-	//   - ALREADY_EXISTS when another project has the new id.
+	//   - ALREADY_EXISTS when another project has the new name.
 	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`
@@ -171,32 +171,32 @@ func (c *projectAPIClient) DeleteProject(ctx context.Context, in *DeleteProjectR
 // A project is the fundamental unit in Admiral. It groups the
 // environments one system is deployed to, such as dev, staging and prod.
 //
-// A project's name is `projects/{project}`. The segment is the project's id,
-// such as `projects/payments-api`, and its `uid` addresses it too, as
-// `projects/prj-01jd8x4q2m7a`. An id can be renamed with RenameProject.
-// A client that keeps a reference to a project keeps its `uid`, which never
-// changes.
+// A project's resource name is `projects/{project}`. The segment is the
+// project's name, such as `projects/payments-api`, and its `uid` addresses it
+// too, as `projects/prj-01jd8x4q2m7a`. A name can be changed with
+// RenameProject. A client that keeps a reference to a project keeps its
+// `uid`, which never changes.
 type ProjectAPIServer interface {
 	// CreateProject creates a project in the caller's organization, with the
-	// id given in `project_id`.
+	// name given in `project.name`.
 	//
 	//   - ALREADY_EXISTS when the organization already has a project with
-	//     that id.
+	//     that name.
 	//
 	// Scope: `project:write`
 	CreateProject(context.Context, *CreateProjectRequest) (*CreateProjectResponse, error)
-	// GetProject returns a project by name.
+	// GetProject returns a project by resource name.
 	//
-	//   - NOT_FOUND when no project has that name.
+	//   - NOT_FOUND when no project has that resource name.
 	//
 	// Scope: `project:read`
 	GetProject(context.Context, *GetProjectRequest) (*GetProjectResponse, error)
 	// ListProjects pages through the projects in the caller's organization,
-	// ordered by id.
+	// ordered by name.
 	//
 	// Scope: `project:read`
 	ListProjects(context.Context, *ListProjectsRequest) (*ListProjectsResponse, error)
-	// UpdateProject changes the fields named in `update_mask`. A project's id
+	// UpdateProject changes the fields named in `update_mask`. A project's name
 	// is changed with RenameProject, not here.
 	//
 	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
@@ -204,16 +204,16 @@ type ProjectAPIServer interface {
 	//
 	// Scope: `project:write`
 	UpdateProject(context.Context, *UpdateProjectRequest) (*UpdateProjectResponse, error)
-	// RenameProject gives a project a new id. Its `uid` and everything in it
-	// stay the same. Afterwards the old name is not found, and a new project
-	// may take the old id.
+	// RenameProject gives a project a new name. Its `uid` and everything in it
+	// stay the same. Afterwards the old resource name is not found, and a new
+	// project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
-	//   - ALREADY_EXISTS when another project has the new id.
+	//   - ALREADY_EXISTS when another project has the new name.
 	//   - ABORTED when `etag` is set and the project changed since it was read.
 	//
 	// Scope: `project:write`

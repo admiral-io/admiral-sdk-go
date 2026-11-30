@@ -60,6 +60,8 @@ func (m *Agent) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for Uid
@@ -2184,7 +2186,7 @@ func (m *Job) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Uid
 
@@ -6473,8 +6475,6 @@ func (m *CreateAgentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for AgentId
-
 	if all {
 		switch v := interface{}(m.GetAgent()).(type) {
 		case interface{ ValidateAll() error }:
@@ -6965,7 +6965,7 @@ func (m *GetAgentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetAgentRequestMultiError(errors)
@@ -7733,9 +7733,9 @@ func (m *RenameAgentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for AgentId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -7972,7 +7972,7 @@ func (m *DeleteAgentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 
@@ -8180,7 +8180,7 @@ func (m *CreateEnrollmentKeyRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return CreateEnrollmentKeyRequestMultiError(errors)
@@ -8416,7 +8416,7 @@ func (m *GrantAgentUseRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if all {
 		switch v := interface{}(m.GetGrant()).(type) {
@@ -8651,7 +8651,7 @@ func (m *RevokeAgentUseRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if all {
 		switch v := interface{}(m.GetGrant()).(type) {
@@ -8886,7 +8886,7 @@ func (m *ListAgentGrantsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for PageSize
 
@@ -9132,7 +9132,7 @@ func (m *GetJobRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetJobRequestMultiError(errors)
@@ -9607,7 +9607,7 @@ func (m *CancelJobRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return CancelJobRequestMultiError(errors)
@@ -13545,7 +13545,7 @@ func (m *GetJobLogRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Offset
 

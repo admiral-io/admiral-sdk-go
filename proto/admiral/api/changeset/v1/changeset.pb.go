@@ -599,11 +599,11 @@ func (PrepareError_Class) EnumDescriptor() ([]byte, []int) {
 // ChangeSet is a proposal against the components of one environment.
 type ChangeSet struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The change set's name, such as
+	// The change set's resource name, such as
 	// `projects/payments-api/environments/prod/changesets/cs-01jg7m3k2x9q`.
 	// Identifies the change set on update.
-	Name string `protobuf:"bytes,16,opt,name=name,proto3" json:"name,omitempty"`
-	// `cs-` and twelve base36 characters, the last segment of `name`. Never
+	ResourceName string `protobuf:"bytes,16,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// `cs-` and twelve base36 characters, the last segment of `resource_name`. Never
 	// changes and is never reused.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The uid of the project the change set's environment is in.
@@ -668,9 +668,9 @@ func (*ChangeSet) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ChangeSet) GetName() string {
+func (x *ChangeSet) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -783,10 +783,10 @@ func (x *ChangeSet) GetUpdatedAt() *timestamppb.Timestamp {
 // Revision is one immutable cut of a change set.
 type Revision struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The revision's name, ending in its number, such as
+	// The revision's resource name, ending in its number, such as
 	// `projects/payments-api/environments/prod/changesets/cs-01jg7m3k2x9q/revisions/2`.
 	// The `uid` in place of the number names the same revision.
-	Name string `protobuf:"bytes,11,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,11,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `rev-` and twelve base36 characters.
 	Uid string `protobuf:"bytes,10,opt,name=uid,proto3" json:"uid,omitempty"`
 	// The uid of the change set the revision belongs to.
@@ -835,9 +835,9 @@ func (*Revision) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *Revision) GetName() string {
+func (x *Revision) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1809,8 +1809,8 @@ func (x *KubernetesComponentSettings) GetExtraNamespaces() []string {
 // one.
 type Prepare struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The revision's name followed by `/prepare`.
-	Name string `protobuf:"bytes,12,opt,name=name,proto3" json:"name,omitempty"`
+	// The revision's resource name followed by `/prepare`.
+	ResourceName string `protobuf:"bytes,12,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The revision prepared: its number and its `rev-` uid.
 	Revision   int32          `protobuf:"varint,1,opt,name=revision,proto3" json:"revision,omitempty"`
 	RevisionId string         `protobuf:"bytes,11,opt,name=revision_id,json=revisionId,proto3" json:"revision_id,omitempty"`
@@ -1858,9 +1858,9 @@ func (*Prepare) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *Prepare) GetName() string {
+func (x *Prepare) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2387,9 +2387,9 @@ func (x *AddComponent) GetValuesJson() string {
 // reference as given (VersionRef).
 type RegistryRef struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The registry component's name, `components/{component}`, such as
+	// The registry component's resource name, `components/{component}`, such as
 	// `components/cloud-sql`. The component may be named by its uid.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// A tag or a `sha256:` digest.
 	Reference     string `protobuf:"bytes,3,opt,name=reference,proto3" json:"reference,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2426,9 +2426,9 @@ func (*RegistryRef) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *RegistryRef) GetName() string {
+func (x *RegistryRef) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2816,11 +2816,11 @@ func (x *SetSettings) GetSettings() *ComponentSettings {
 type CreateChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The environment the change set proposes against, such as
-	// `projects/payments-api/environments/prod`, by its id or its uid. It never
-	// changes.
+	// `projects/payments-api/environments/prod`, by its name or its uid. It
+	// never changes.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The change set to open: its title and description. Output-only fields
-	// and `name` are ignored.
+	// and `resource_name` are ignored.
 	ChangeSet *ChangeSet `protobuf:"bytes,6,opt,name=change_set,json=changeSet,proto3" json:"change_set,omitempty"`
 	Edits     []*Edit    `protobuf:"bytes,4,rep,name=edits,proto3" json:"edits,omitempty"`
 	// A UUID the client generates once per create and sends again on every
@@ -2955,7 +2955,7 @@ func (x *CreateChangeSetResponse) GetWarnings() []string {
 
 type UpdateChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The change set with updated fields. Its `name` identifies it, and only
+	// The change set with updated fields. Its `resource_name` identifies it, and only
 	// the fields named in `update_mask` are applied. Its `etag`, when set,
 	// must match the change set's current one.
 	ChangeSet *ChangeSet `protobuf:"bytes,1,opt,name=change_set,json=changeSet,proto3" json:"change_set,omitempty"`
@@ -3057,8 +3057,8 @@ func (x *UpdateChangeSetResponse) GetChangeSet() *ChangeSet {
 
 type EditChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The change set's name.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The change set's resource name.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, refused unless the head is this revision.
 	IfRevision    *int32  `protobuf:"varint,2,opt,name=if_revision,json=ifRevision,proto3,oneof" json:"if_revision,omitempty"`
 	Edits         []*Edit `protobuf:"bytes,3,rep,name=edits,proto3" json:"edits,omitempty"`
@@ -3096,9 +3096,9 @@ func (*EditChangeSetRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{32}
 }
 
-func (x *EditChangeSetRequest) GetName() string {
+func (x *EditChangeSetRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3179,8 +3179,8 @@ func (x *EditChangeSetResponse) GetWarnings() []string {
 
 type RebaseChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The change set's name.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The change set's resource name.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, refused unless the head is this revision.
 	IfRevision *int32 `protobuf:"varint,2,opt,name=if_revision,json=ifRevision,proto3,oneof" json:"if_revision,omitempty"`
 	// One for each conflict GetChangeSet lists.
@@ -3219,9 +3219,9 @@ func (*RebaseChangeSetRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{34}
 }
 
-func (x *RebaseChangeSetRequest) GetName() string {
+func (x *RebaseChangeSetRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3302,9 +3302,9 @@ func (x *RebaseChangeSetResponse) GetWarnings() []string {
 
 type GetChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The change set's name. `projects/-/environments/-/changesets/{uid}`
+	// The change set's resource name. `projects/-/environments/-/changesets/{uid}`
 	// finds it without its project and environment.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3339,9 +3339,9 @@ func (*GetChangeSetRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{36}
 }
 
-func (x *GetChangeSetRequest) GetName() string {
+func (x *GetChangeSetRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3543,8 +3543,8 @@ func (x *ListChangeSetsResponse) GetNextPageToken() string {
 
 type DiscardChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The change set's name.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The change set's resource name.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3579,9 +3579,9 @@ func (*DiscardChangeSetRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{40}
 }
 
-func (x *DiscardChangeSetRequest) GetName() string {
+func (x *DiscardChangeSetRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3632,10 +3632,10 @@ func (x *DiscardChangeSetResponse) GetChangeSet() *ChangeSet {
 
 type GetComponentValuesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component in the change set, the change set's name followed by
+	// The component in the change set, the change set's resource name followed by
 	// `/components/{component}`, such as
 	// `projects/payments-api/environments/prod/changesets/cs-01jg7m3k2x9q/components/web`.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// Return the whole tree the component will receive: its own defaults, the
 	// organization's baseline, what the environment runs with, then this
 	// change set's edits. An upload never uses this view.
@@ -3674,9 +3674,9 @@ func (*GetComponentValuesRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{42}
 }
 
-func (x *GetComponentValuesRequest) GetName() string {
+func (x *GetComponentValuesRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3769,8 +3769,8 @@ func (x *GetComponentValuesResponse) GetSources() []*ValueSource {
 
 type DiffChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The change set's name.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The change set's resource name.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3805,9 +3805,9 @@ func (*DiffChangeSetRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{44}
 }
 
-func (x *DiffChangeSetRequest) GetName() string {
+func (x *DiffChangeSetRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4038,8 +4038,8 @@ func (x *PathDiff) GetAfterJson() string {
 
 type GetRevisionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The revision's name, ending in its number or its `rev-` uid.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The revision's resource name, ending in its number or its `rev-` uid.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4074,9 +4074,9 @@ func (*GetRevisionRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{48}
 }
 
-func (x *GetRevisionRequest) GetName() string {
+func (x *GetRevisionRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4242,8 +4242,8 @@ func (x *ListRevisionsResponse) GetNextPageToken() string {
 
 type GetPrepareRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The revision's name followed by `/prepare`.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The revision's resource name followed by `/prepare`.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4278,9 +4278,9 @@ func (*GetPrepareRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{52}
 }
 
-func (x *GetPrepareRequest) GetName() string {
+func (x *GetPrepareRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4331,8 +4331,8 @@ func (x *GetPrepareResponse) GetPrepare() *Prepare {
 
 type GetArtifactRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The revision's name followed by `/artifact`.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The revision's resource name followed by `/artifact`.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4367,9 +4367,9 @@ func (*GetArtifactRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{54}
 }
 
-func (x *GetArtifactRequest) GetName() string {
+func (x *GetArtifactRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4431,7 +4431,7 @@ func (x *GetArtifactResponse) GetArtifact() []byte {
 type RevertChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The change set to revert.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The new change set's title and description, when the revert opens one.
 	// An empty title becomes "Revert" and the reverted change set's title.
 	ChangeSet *ChangeSet `protobuf:"bytes,3,opt,name=change_set,json=changeSet,proto3" json:"change_set,omitempty"`
@@ -4480,9 +4480,9 @@ func (*RevertChangeSetRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{56}
 }
 
-func (x *RevertChangeSetRequest) GetName() string {
+func (x *RevertChangeSetRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -4567,9 +4567,9 @@ var File_admiral_api_changeset_v1_changeset_proto protoreflect.FileDescriptor
 
 const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\n" +
-	"(admiral/api/changeset/v1/changeset.proto\x12\x18admiral.api.changeset.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\b\n" +
-	"\tChangeSet\x12\x99\x01\n" +
-	"\x04name\x18\x10 \x01(\tB\x84\x01\xe0A\b\xbaH~\xd8\x01\x01ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\x04name\x12-\n" +
+	"(admiral/api/changeset/v1/changeset.proto\x12\x18admiral.api.changeset.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\t\n" +
+	"\tChangeSet\x12\xaa\x01\n" +
+	"\rresource_name\x18\x10 \x01(\tB\x84\x01\xe0A\b\xbaH~\xd8\x01\x01ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\x12-\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1b\xe0A\x03\xbaH\x15\xd8\x01\x01r\x102\x0e^cs-[0-9a-z]+$R\x03uid\x12\"\n" +
 	"\n" +
 	"project_id\x18\x02 \x01(\tB\x03\xe0A\x03R\tprojectId\x12*\n" +
@@ -4596,12 +4596,12 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\aAPPLIED\x10\x02\x12\n" +
 	"\n" +
 	"\x06CLOSED\x10\x03\x12\f\n" +
-	"\bREVERTED\x10\x04:v\xeaAs\n" +
-	"\x14admiral.io/ChangeSet\x12Dprojects/{project}/environments/{environment}/changesets/{changeset}*\n" +
+	"\bREVERTED\x10\x04:\x86\x01\xeaA\x82\x01\n" +
+	"\x14admiral.io/ChangeSet\x12Dprojects/{project}/environments/{environment}/changesets/{changeset}\x1a\rresource_name*\n" +
 	"changesets2\tchangesetJ\x04\b\t\x10\n" +
-	"R\x0fcreated_by_kind\"\xcd\x05\n" +
-	"\bRevision\x12\x17\n" +
-	"\x04name\x18\v \x01(\tB\x03\xe0A\bR\x04name\x12.\n" +
+	"R\x0fcreated_by_kind\"\xed\x05\n" +
+	"\bRevision\x12(\n" +
+	"\rresource_name\x18\v \x01(\tB\x03\xe0A\bR\fresourceName\x12.\n" +
 	"\x03uid\x18\n" +
 	" \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^rev-[0-9a-z]+$R\x03uid\x12'\n" +
 	"\rchange_set_id\x18\x02 \x01(\tB\x03\xe0A\x03R\vchangeSetId\x12\x16\n" +
@@ -4620,8 +4620,8 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x11CAUSE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04EDIT\x10\x01\x12\n" +
 	"\n" +
-	"\x06REBASE\x10\x02:\x89\x01\xeaA\x85\x01\n" +
-	"\x13admiral.io/Revision\x12Yprojects/{project}/environments/{environment}/changesets/{changeset}/revisions/{revision}*\trevisions2\brevisionJ\x04\b\a\x10\bR\x0fcreated_by_kind\"\xc1\x03\n" +
+	"\x06REBASE\x10\x02:\x98\x01\xeaA\x94\x01\n" +
+	"\x13admiral.io/Revision\x12Yprojects/{project}/environments/{environment}/changesets/{changeset}/revisions/{revision}\x1a\rresource_name*\trevisions2\brevisionJ\x04\b\a\x10\bR\x0fcreated_by_kind\"\xc1\x03\n" +
 	"\x05Entry\x12\x1c\n" +
 	"\tcomponent\x18\x02 \x01(\tR\tcomponent\x12=\n" +
 	"\x06action\x18\x03 \x01(\x0e2%.admiral.api.changeset.v1.EntryActionR\x06action\x12>\n" +
@@ -4712,9 +4712,9 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x06config\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x06config\"\xd0\x01\n" +
 	"\x1bKubernetesComponentSettings\x12N\n" +
 	"\tnamespace\x18\x01 \x01(\tB0\xbaH-r+\x18?2'^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)?$R\tnamespace\x12a\n" +
-	"\x10extra_namespaces\x18\x02 \x03(\tB6\xbaH3\x92\x010\x10\x10\x18\x01\"*r(\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x0fextraNamespaces\"\xae\x06\n" +
-	"\aPrepare\x12\x17\n" +
-	"\x04name\x18\f \x01(\tB\x03\xe0A\bR\x04name\x12\x1a\n" +
+	"\x10extra_namespaces\x18\x02 \x03(\tB6\xbaH3\x92\x010\x10\x10\x18\x01\"*r(\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x0fextraNamespaces\"\xce\x06\n" +
+	"\aPrepare\x12(\n" +
+	"\rresource_name\x18\f \x01(\tB\x03\xe0A\bR\fresourceName\x12\x1a\n" +
 	"\brevision\x18\x01 \x01(\x05R\brevision\x12\x1f\n" +
 	"\vrevision_id\x18\v \x01(\tR\n" +
 	"revisionId\x12@\n" +
@@ -4737,8 +4737,8 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\n" +
 	"\x06FAILED\x10\x04\x12\x0e\n" +
 	"\n" +
-	"SUPERSEDED\x10\x05:\x8e\x01\xeaA\x8a\x01\n" +
-	"\x12admiral.io/Prepare\x12aprojects/{project}/environments/{environment}/changesets/{changeset}/revisions/{revision}/prepare*\bprepares2\aprepareJ\x04\b\a\x10\bR\x11requested_by_kind\"\x84\x02\n" +
+	"SUPERSEDED\x10\x05:\x9d\x01\xeaA\x99\x01\n" +
+	"\x12admiral.io/Prepare\x12aprojects/{project}/environments/{environment}/changesets/{changeset}/revisions/{revision}/prepare\x1a\rresource_name*\bprepares2\aprepareJ\x04\b\a\x10\bR\x11requested_by_kind\"\x84\x02\n" +
 	"\aFinding\x12\x1c\n" +
 	"\tcomponent\x18\x01 \x01(\tR\tcomponent\x12:\n" +
 	"\x04code\x18\x02 \x01(\x0e2&.admiral.api.changeset.v1.Finding.CodeR\x04code\x12\x18\n" +
@@ -4779,10 +4779,10 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\x12J\n" +
 	"\aversion\x18\x02 \x01(\v2%.admiral.api.changeset.v1.RegistryRefB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\aversion\x12*\n" +
 	"\vvalues_json\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x18\x80\x80@R\n" +
-	"valuesJson\"\xef\x01\n" +
-	"\vRegistryRef\x12g\n" +
-	"\x04name\x18\x02 \x01(\tBS\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/Component\xbaH4r2\x10\x01\x18J2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12f\n" +
+	"valuesJson\"\x80\x02\n" +
+	"\vRegistryRef\x12x\n" +
+	"\rresource_name\x18\x02 \x01(\tBS\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/Component\xbaH4r2\x10\x01\x18J2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12f\n" +
 	"\treference\x18\x03 \x01(\tBH\xe0A\x02\xbaHBr@\x10\x01\x18\x80\x0129^(sha256:[0-9a-f]{64}|[A-Za-z0-9][A-Za-z0-9._+-]{0,127})$R\treferenceJ\x04\b\x01\x10\x02R\tnamespace\"\xe0\x01\n" +
 	"\bSetValue\x12M\n" +
 	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\x12V\n" +
@@ -4829,10 +4829,10 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"updateMask\"]\n" +
 	"\x17UpdateChangeSetResponse\x12B\n" +
 	"\n" +
-	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\"\x8a\x04\n" +
-	"\x14EditChangeSetRequest\x12\xaf\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\x04name\x12-\n" +
+	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\"\x9b\x04\n" +
+	"\x14EditChangeSetRequest\x12\xc0\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\x12-\n" +
 	"\vif_revision\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\n" +
 	"ifRevision\x88\x01\x01\x12@\n" +
 	"\x05edits\x18\x03 \x03(\v2\x1e.admiral.api.changeset.v1.EditB\n" +
@@ -4843,10 +4843,10 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\n" +
 	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\x12>\n" +
 	"\brevision\x18\x02 \x01(\v2\".admiral.api.changeset.v1.RevisionR\brevision\x12\x1a\n" +
-	"\bwarnings\x18\x03 \x03(\tR\bwarningsJ\x04\b\x04\x10\x05R\aprepare\"\xe8\x02\n" +
-	"\x16RebaseChangeSetRequest\x12\xaf\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\x04name\x12-\n" +
+	"\bwarnings\x18\x03 \x03(\tR\bwarningsJ\x04\b\x04\x10\x05R\aprepare\"\xf9\x02\n" +
+	"\x16RebaseChangeSetRequest\x12\xc0\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\x12-\n" +
 	"\vif_revision\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\n" +
 	"ifRevision\x88\x01\x01\x12Q\n" +
 	"\vresolutions\x18\x03 \x03(\v2$.admiral.api.changeset.v1.ResolutionB\t\xbaH\x06\x92\x01\x03\x10\xe8\aR\vresolutionsB\x0e\n" +
@@ -4855,10 +4855,10 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\n" +
 	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\x12>\n" +
 	"\brevision\x18\x02 \x01(\v2\".admiral.api.changeset.v1.RevisionR\brevision\x12\x1a\n" +
-	"\bwarnings\x18\x03 \x03(\tR\bwarningsJ\x04\b\x04\x10\x05R\aprepare\"\xc7\x01\n" +
-	"\x13GetChangeSetRequest\x12\xaf\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\x04name\"\xfc\x01\n" +
+	"\bwarnings\x18\x03 \x03(\tR\bwarningsJ\x04\b\x04\x10\x05R\aprepare\"\xd8\x01\n" +
+	"\x13GetChangeSetRequest\x12\xc0\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\"\xfc\x01\n" +
 	"\x14GetChangeSetResponse\x12B\n" +
 	"\n" +
 	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\x126\n" +
@@ -4874,15 +4874,15 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x16ListChangeSetsResponse\x12D\n" +
 	"\vchange_sets\x18\x01 \x03(\v2#.admiral.api.changeset.v1.ChangeSetR\n" +
 	"changeSets\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcb\x01\n" +
-	"\x17DiscardChangeSetRequest\x12\xaf\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\x04name\"^\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xdc\x01\n" +
+	"\x17DiscardChangeSetRequest\x12\xc0\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\"^\n" +
 	"\x18DiscardChangeSetResponse\x12B\n" +
 	"\n" +
-	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\"\x91\x02\n" +
-	"\x19GetComponentValuesRequest\x12\xc4\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xaf\x01\xe0A\x02\xbaH\xa8\x01r\xa5\x012\xa2\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/components/[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\x12\x1c\n" +
+	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\"\xa2\x02\n" +
+	"\x19GetComponentValuesRequest\x12\xd5\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xaf\x01\xe0A\x02\xbaH\xa8\x01r\xa5\x012\xa2\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/components/[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\fresourceName\x12\x1c\n" +
 	"\teffective\x18\x03 \x01(\bR\teffectiveJ\x04\b\x02\x10\x03R\tcomponent\"\xe5\x01\n" +
 	"\x1aGetComponentValuesResponse\x12\x1b\n" +
 	"\ttree_json\x18\x01 \x01(\tR\btreeJson\x12\x1f\n" +
@@ -4890,10 +4890,10 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"baseDigest\x12#\n" +
 	"\rresult_digest\x18\x03 \x01(\tR\fresultDigest\x12#\n" +
 	"\rhead_revision\x18\x04 \x01(\x05R\fheadRevision\x12?\n" +
-	"\asources\x18\x05 \x03(\v2%.admiral.api.changeset.v1.ValueSourceR\asources\"\xc8\x01\n" +
-	"\x14DiffChangeSetRequest\x12\xaf\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\x04name\"|\n" +
+	"\asources\x18\x05 \x03(\v2%.admiral.api.changeset.v1.ValueSourceR\asources\"\xd9\x01\n" +
+	"\x14DiffChangeSetRequest\x12\xc0\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\"|\n" +
 	"\x15DiffChangeSetResponse\x12\x1a\n" +
 	"\brevision\x18\x01 \x01(\x05R\brevision\x12G\n" +
 	"\n" +
@@ -4918,10 +4918,10 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"beforeJson\x12#\n" +
 	"\rafter_present\x18\x05 \x01(\bR\fafterPresent\x12\x1d\n" +
 	"\n" +
-	"after_json\x18\x06 \x01(\tR\tafterJson\"\x90\x02\n" +
-	"\x12GetRevisionRequest\x12\xdb\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xc6\x01\xe0A\x02\xfaA\x15\n" +
-	"\x13admiral.io/Revision\xbaH\xa7\x01r\xa4\x012\xa1\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/revisions/([1-9][0-9]{0,8}|rev-[0-9a-z]+)$R\x04nameJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x06numberR\brevision\"U\n" +
+	"after_json\x18\x06 \x01(\tR\tafterJson\"\xa1\x02\n" +
+	"\x12GetRevisionRequest\x12\xec\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xc6\x01\xe0A\x02\xfaA\x15\n" +
+	"\x13admiral.io/Revision\xbaH\xa7\x01r\xa4\x012\xa1\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/revisions/([1-9][0-9]{0,8}|rev-[0-9a-z]+)$R\fresourceNameJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x06numberR\brevision\"U\n" +
 	"\x13GetRevisionResponse\x12>\n" +
 	"\brevision\x18\x01 \x01(\v2\".admiral.api.changeset.v1.RevisionR\brevision\"\x92\x02\n" +
 	"\x14ListRevisionsRequest\x12\xb2\x01\n" +
@@ -4931,21 +4931,21 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x81\x01\n" +
 	"\x15ListRevisionsResponse\x12@\n" +
 	"\trevisions\x18\x01 \x03(\v2\".admiral.api.changeset.v1.RevisionR\trevisions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8e\x02\n" +
-	"\x11GetPrepareRequest\x12\xe2\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xcd\x01\xe0A\x02\xfaA\x14\n" +
-	"\x12admiral.io/Prepare\xbaH\xaf\x01r\xac\x012\xa9\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/revisions/([1-9][0-9]{0,8}|rev-[0-9a-z]+)/prepare$R\x04nameJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\brevision\"Q\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9f\x02\n" +
+	"\x11GetPrepareRequest\x12\xf3\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xcd\x01\xe0A\x02\xfaA\x14\n" +
+	"\x12admiral.io/Prepare\xbaH\xaf\x01r\xac\x012\xa9\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/revisions/([1-9][0-9]{0,8}|rev-[0-9a-z]+)/prepare$R\fresourceNameJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\brevision\"Q\n" +
 	"\x12GetPrepareResponse\x12;\n" +
-	"\aprepare\x18\x01 \x01(\v2!.admiral.api.changeset.v1.PrepareR\aprepare\"\x91\x02\n" +
-	"\x12GetArtifactRequest\x12\xe4\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xcf\x01\xe0A\x02\xfaA\x15\n" +
-	"\x13admiral.io/Artifact\xbaH\xb0\x01r\xad\x012\xaa\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/revisions/([1-9][0-9]{0,8}|rev-[0-9a-z]+)/artifact$R\x04nameJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\brevision\"Z\n" +
+	"\aprepare\x18\x01 \x01(\v2!.admiral.api.changeset.v1.PrepareR\aprepare\"\xa2\x02\n" +
+	"\x12GetArtifactRequest\x12\xf5\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xcf\x01\xe0A\x02\xfaA\x15\n" +
+	"\x13admiral.io/Artifact\xbaH\xb0\x01r\xad\x012\xaa\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/revisions/([1-9][0-9]{0,8}|rev-[0-9a-z]+)/artifact$R\fresourceNameJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\brevision\"Z\n" +
 	"\x13GetArtifactResponse\x12'\n" +
 	"\x0fartifact_digest\x18\x01 \x01(\tR\x0eartifactDigest\x12\x1a\n" +
-	"\bartifact\x18\x02 \x01(\fR\bartifact\"\x8c\x04\n" +
-	"\x16RevertChangeSetRequest\x12\xaf\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\x04name\x12B\n" +
+	"\bartifact\x18\x02 \x01(\fR\bartifact\"\x9d\x04\n" +
+	"\x16RevertChangeSetRequest\x12\xc0\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\x12B\n" +
 	"\n" +
 	"change_set\x18\x03 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\x12R\n" +
 	"\n" +
@@ -4966,66 +4966,66 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x06UPDATE\x10\x02\x12\v\n" +
 	"\aDESTROY\x10\x03\x12\n" +
 	"\n" +
-	"\x06ORPHAN\x10\x042\x9d\x1b\n" +
+	"\x06ORPHAN\x10\x042\x84\x1c\n" +
 	"\fChangeSetAPI\x12\xed\x01\n" +
 	"\x0fCreateChangeSet\x120.admiral.api.changeset.v1.CreateChangeSetRequest\x1a1.admiral.api.changeset.v1.CreateChangeSetResponse\"u\xbaG!\n" +
 	"\n" +
 	"ChangeSets\x12\x13Create a change set\xa2\x97$\x11\n" +
-	"\x0fchangeset:write\x82\xd3\xe4\x93\x026:\x01*\"1/v1/{parent=projects/*/environments/*}/changesets\x12\x82\x02\n" +
-	"\x0fUpdateChangeSet\x120.admiral.api.changeset.v1.UpdateChangeSetRequest\x1a1.admiral.api.changeset.v1.UpdateChangeSetResponse\"\x89\x01\xbaG!\n" +
+	"\x0fchangeset:write\x82\xd3\xe4\x93\x026:\x01*\"1/v1/{parent=projects/*/environments/*}/changesets\x12\x8b\x02\n" +
+	"\x0fUpdateChangeSet\x120.admiral.api.changeset.v1.UpdateChangeSetRequest\x1a1.admiral.api.changeset.v1.UpdateChangeSetResponse\"\x92\x01\xbaG!\n" +
 	"\n" +
 	"ChangeSets\x12\x13Update a change set\xa2\x97$\x11\n" +
-	"\x0fchangeset:write\x82\xd3\xe4\x93\x02J:\n" +
-	"change_set2</v1/{change_set.name=projects/*/environments/*/changesets/*}\x12\xea\x01\n" +
-	"\rEditChangeSet\x12..admiral.api.changeset.v1.EditChangeSetRequest\x1a/.admiral.api.changeset.v1.EditChangeSetResponse\"x\xbaG\x1f\n" +
+	"\x0fchangeset:write\x82\xd3\xe4\x93\x02S:\n" +
+	"change_set2E/v1/{change_set.resource_name=projects/*/environments/*/changesets/*}\x12\xf4\x01\n" +
+	"\rEditChangeSet\x12..admiral.api.changeset.v1.EditChangeSetRequest\x1a/.admiral.api.changeset.v1.EditChangeSetResponse\"\x81\x01\xbaG\x1f\n" +
 	"\n" +
 	"ChangeSets\x12\x11Edit a change set\xa2\x97$\x11\n" +
-	"\x0fchangeset:write\x82\xd3\xe4\x93\x02;:\x01*\"6/v1/{name=projects/*/environments/*/changesets/*}/edit\x12\xf4\x01\n" +
-	"\x0fRebaseChangeSet\x120.admiral.api.changeset.v1.RebaseChangeSetRequest\x1a1.admiral.api.changeset.v1.RebaseChangeSetResponse\"|\xbaG!\n" +
+	"\x0fchangeset:write\x82\xd3\xe4\x93\x02D:\x01*\"?/v1/{resource_name=projects/*/environments/*/changesets/*}/edit\x12\xfe\x01\n" +
+	"\x0fRebaseChangeSet\x120.admiral.api.changeset.v1.RebaseChangeSetRequest\x1a1.admiral.api.changeset.v1.RebaseChangeSetResponse\"\x85\x01\xbaG!\n" +
 	"\n" +
 	"ChangeSets\x12\x13Rebase a change set\xa2\x97$\x11\n" +
-	"\x0fchangeset:write\x82\xd3\xe4\x93\x02=:\x01*\"8/v1/{name=projects/*/environments/*/changesets/*}/rebase\x12\xe2\x01\n" +
-	"\fGetChangeSet\x12-.admiral.api.changeset.v1.GetChangeSetRequest\x1a..admiral.api.changeset.v1.GetChangeSetResponse\"s\xbaG#\n" +
+	"\x0fchangeset:write\x82\xd3\xe4\x93\x02F:\x01*\"A/v1/{resource_name=projects/*/environments/*/changesets/*}/rebase\x12\xeb\x01\n" +
+	"\fGetChangeSet\x12-.admiral.api.changeset.v1.GetChangeSetRequest\x1a..admiral.api.changeset.v1.GetChangeSetResponse\"|\xbaG#\n" +
 	"\n" +
 	"ChangeSets\x12\x15Retrieve a change set\xa2\x97$\x10\n" +
-	"\x0echangeset:read\x82\xd3\xe4\x93\x023\x121/v1/{name=projects/*/environments/*/changesets/*}\x12\xe3\x01\n" +
+	"\x0echangeset:read\x82\xd3\xe4\x93\x02<\x12:/v1/{resource_name=projects/*/environments/*/changesets/*}\x12\xe3\x01\n" +
 	"\x0eListChangeSets\x12/.admiral.api.changeset.v1.ListChangeSetsRequest\x1a0.admiral.api.changeset.v1.ListChangeSetsResponse\"n\xbaG\x1e\n" +
 	"\n" +
 	"ChangeSets\x12\x10List change sets\xa2\x97$\x10\n" +
-	"\x0echangeset:read\x82\xd3\xe4\x93\x023\x121/v1/{parent=projects/*/environments/*}/changesets\x12\xf9\x01\n" +
-	"\x10DiscardChangeSet\x121.admiral.api.changeset.v1.DiscardChangeSetRequest\x1a2.admiral.api.changeset.v1.DiscardChangeSetResponse\"~\xbaG\"\n" +
+	"\x0echangeset:read\x82\xd3\xe4\x93\x023\x121/v1/{parent=projects/*/environments/*}/changesets\x12\x83\x02\n" +
+	"\x10DiscardChangeSet\x121.admiral.api.changeset.v1.DiscardChangeSetRequest\x1a2.admiral.api.changeset.v1.DiscardChangeSetResponse\"\x87\x01\xbaG\"\n" +
 	"\n" +
 	"ChangeSets\x12\x14Discard a change set\xa2\x97$\x11\n" +
-	"\x0fchangeset:write\x82\xd3\xe4\x93\x02>:\x01*\"9/v1/{name=projects/*/environments/*/changesets/*}/discard\x12\x91\x02\n" +
-	"\x12GetComponentValues\x123.admiral.api.changeset.v1.GetComponentValuesRequest\x1a4.admiral.api.changeset.v1.GetComponentValuesResponse\"\x8f\x01\xbaG+\n" +
+	"\x0fchangeset:write\x82\xd3\xe4\x93\x02G:\x01*\"B/v1/{resource_name=projects/*/environments/*/changesets/*}/discard\x12\x9a\x02\n" +
+	"\x12GetComponentValues\x123.admiral.api.changeset.v1.GetComponentValuesRequest\x1a4.admiral.api.changeset.v1.GetComponentValuesResponse\"\x98\x01\xbaG+\n" +
 	"\n" +
 	"ChangeSets\x12\x1dRetrieve a component's values\xa2\x97$\x10\n" +
-	"\x0echangeset:read\x82\xd3\xe4\x93\x02G\x12E/v1/{name=projects/*/environments/*/changesets/*/components/*}/values\x12\xe6\x01\n" +
-	"\rDiffChangeSet\x12..admiral.api.changeset.v1.DiffChangeSetRequest\x1a/.admiral.api.changeset.v1.DiffChangeSetResponse\"t\xbaG\x1f\n" +
+	"\x0echangeset:read\x82\xd3\xe4\x93\x02P\x12N/v1/{resource_name=projects/*/environments/*/changesets/*/components/*}/values\x12\xef\x01\n" +
+	"\rDiffChangeSet\x12..admiral.api.changeset.v1.DiffChangeSetRequest\x1a/.admiral.api.changeset.v1.DiffChangeSetResponse\"}\xbaG\x1f\n" +
 	"\n" +
 	"ChangeSets\x12\x11Diff a change set\xa2\x97$\x10\n" +
-	"\x0echangeset:read\x82\xd3\xe4\x93\x028\x126/v1/{name=projects/*/environments/*/changesets/*}/diff\x12\xf5\x01\n" +
-	"\vGetRevision\x12,.admiral.api.changeset.v1.GetRevisionRequest\x1a-.admiral.api.changeset.v1.GetRevisionResponse\"\x88\x01\xbaG,\n" +
+	"\x0echangeset:read\x82\xd3\xe4\x93\x02A\x12?/v1/{resource_name=projects/*/environments/*/changesets/*}/diff\x12\xfe\x01\n" +
+	"\vGetRevision\x12,.admiral.api.changeset.v1.GetRevisionRequest\x1a-.admiral.api.changeset.v1.GetRevisionResponse\"\x91\x01\xbaG,\n" +
 	"\n" +
 	"ChangeSets\x12\x1eRetrieve a change set revision\xa2\x97$\x10\n" +
-	"\x0echangeset:read\x82\xd3\xe4\x93\x02?\x12=/v1/{name=projects/*/environments/*/changesets/*/revisions/*}\x12\xfa\x01\n" +
+	"\x0echangeset:read\x82\xd3\xe4\x93\x02H\x12F/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*}\x12\xfa\x01\n" +
 	"\rListRevisions\x12..admiral.api.changeset.v1.ListRevisionsRequest\x1a/.admiral.api.changeset.v1.ListRevisionsResponse\"\x87\x01\xbaG+\n" +
 	"\n" +
 	"ChangeSets\x12\x1dList a change set's revisions\xa2\x97$\x10\n" +
-	"\x0echangeset:read\x82\xd3\xe4\x93\x02?\x12=/v1/{parent=projects/*/environments/*/changesets/*}/revisions\x12\xf9\x01\n" +
+	"\x0echangeset:read\x82\xd3\xe4\x93\x02?\x12=/v1/{parent=projects/*/environments/*/changesets/*}/revisions\x12\x82\x02\n" +
 	"\n" +
-	"GetPrepare\x12+.admiral.api.changeset.v1.GetPrepareRequest\x1a,.admiral.api.changeset.v1.GetPrepareResponse\"\x8f\x01\xbaG+\n" +
+	"GetPrepare\x12+.admiral.api.changeset.v1.GetPrepareRequest\x1a,.admiral.api.changeset.v1.GetPrepareResponse\"\x98\x01\xbaG+\n" +
 	"\n" +
 	"ChangeSets\x12\x1dRetrieve a revision's prepare\xa2\x97$\x10\n" +
-	"\x0echangeset:read\x82\xd3\xe4\x93\x02G\x12E/v1/{name=projects/*/environments/*/changesets/*/revisions/*/prepare}\x12\x87\x02\n" +
-	"\vGetArtifact\x12,.admiral.api.changeset.v1.GetArtifactRequest\x1a-.admiral.api.changeset.v1.GetArtifactResponse\"\x9a\x01\xbaG5\n" +
+	"\x0echangeset:read\x82\xd3\xe4\x93\x02P\x12N/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*/prepare}\x12\x90\x02\n" +
+	"\vGetArtifact\x12,.admiral.api.changeset.v1.GetArtifactRequest\x1a-.admiral.api.changeset.v1.GetArtifactResponse\"\xa3\x01\xbaG5\n" +
 	"\n" +
 	"ChangeSets\x12'Retrieve a revision's rendered artifact\xa2\x97$\x10\n" +
-	"\x0echangeset:read\x82\xd3\xe4\x93\x02H\x12F/v1/{name=projects/*/environments/*/changesets/*/revisions/*/artifact}\x12\xf4\x01\n" +
-	"\x0fRevertChangeSet\x120.admiral.api.changeset.v1.RevertChangeSetRequest\x1a1.admiral.api.changeset.v1.RevertChangeSetResponse\"|\xbaG!\n" +
+	"\x0echangeset:read\x82\xd3\xe4\x93\x02Q\x12O/v1/{resource_name=projects/*/environments/*/changesets/*/revisions/*/artifact}\x12\xfe\x01\n" +
+	"\x0fRevertChangeSet\x120.admiral.api.changeset.v1.RevertChangeSetRequest\x1a1.admiral.api.changeset.v1.RevertChangeSetResponse\"\x85\x01\xbaG!\n" +
 	"\n" +
 	"ChangeSets\x12\x13Revert a change set\xa2\x97$\x11\n" +
-	"\x0fchangeset:write\x82\xd3\xe4\x93\x02=:\x01*\"8/v1/{name=projects/*/environments/*/changesets/*}/revertB\x81\x03\xeaA\x8e\x01\n" +
+	"\x0fchangeset:write\x82\xd3\xe4\x93\x02F:\x01*\"A/v1/{resource_name=projects/*/environments/*/changesets/*}/revertB\x81\x03\xeaA\x8e\x01\n" +
 	"\x13admiral.io/Artifact\x12bprojects/{project}/environments/{environment}/changesets/{changeset}/revisions/{revision}/artifact*\tartifacts2\bartifact\n" +
 	"\x1ccom.admiral.api.changeset.v1B\x0eChangesetProtoP\x01Z<go.admiral.io/sdk/proto/admiral/api/changeset/v1;changesetv1\xa2\x02\x03AAC\xaa\x02\x18Admiral.Api.Changeset.V1\xca\x02\x18Admiral\\Api\\Changeset\\V1\xe2\x02$Admiral\\Api\\Changeset\\V1\\GPBMetadata\xea\x02\x1bAdmiral::Api::Changeset::V1b\x06proto3"
 

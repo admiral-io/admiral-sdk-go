@@ -36,27 +36,27 @@ const (
 // one, made with the agent; one that runs no agent, such as CI's, is made
 // with CreateServiceAccount.
 //
-// A service account's name is `serviceAccounts/{service_account}`, such as
-// `serviceAccounts/ci-deployer`. Its `uid` addresses it too, as
-// `serviceAccounts/sa-01jk2r8m4q7t`. An id can be changed with
+// A service account's resource name is `serviceAccounts/{service_account}`,
+// such as `serviceAccounts/ci-deployer`. Its `uid` addresses it too, as
+// `serviceAccounts/sa-01jk2r8m4q7t`. A name can be changed with
 // RenameServiceAccount. A client that keeps a reference to a service account
 // keeps its `uid`, which never changes.
 type ServiceAccountAPIClient interface {
 	// CreateServiceAccount makes a service account that runs no agent, with the
-	// id given in `service_account_id`, which signs in with a token from
+	// name given in `service_account.name`, which signs in with a token from
 	// `issuer_id` carrying `subject`. For GitHub Actions the subject names the
 	// repository and the ref or environment, so a run from anywhere else cannot
 	// sign in as it.
 	//
-	//   - ALREADY_EXISTS when another service account has that id, or trusts
+	//   - ALREADY_EXISTS when another service account has that name, or trusts
 	//     the same issuer and subject.
 	//
 	// Scope: `serviceaccount:write`
 	CreateServiceAccount(ctx context.Context, in *CreateServiceAccountRequest, opts ...grpc.CallOption) (*CreateServiceAccountResponse, error)
-	// GetServiceAccount returns a service account by name, and the issuer and
-	// subject it signs in with once known.
+	// GetServiceAccount returns a service account by resource name, and the
+	// issuer and subject it signs in with once known.
 	//
-	//   - NOT_FOUND when no service account has that name.
+	//   - NOT_FOUND when no service account has that resource name.
 	//
 	// Scope: `serviceaccount:read`
 	GetServiceAccount(ctx context.Context, in *GetServiceAccountRequest, opts ...grpc.CallOption) (*GetServiceAccountResponse, error)
@@ -65,11 +65,12 @@ type ServiceAccountAPIClient interface {
 	//
 	// Scope: `serviceaccount:read`
 	ListServiceAccounts(ctx context.Context, in *ListServiceAccountsRequest, opts ...grpc.CallOption) (*ListServiceAccountsResponse, error)
-	// RenameServiceAccount gives a service account a new id. Its `uid`, roles,
-	// keys and the issuer and subject it trusts stay the same. Afterwards the
-	// old name is not found, and a new service account may take the old id.
+	// RenameServiceAccount gives a service account a new name. Its `uid`,
+	// roles, keys and the issuer and subject it trusts stay the same.
+	// Afterwards the old resource name is not found, and a new service account
+	// may take the old name.
 	//
-	//   - ALREADY_EXISTS when another service account has the new id.
+	//   - ALREADY_EXISTS when another service account has the new name.
 	//   - ABORTED when `etag` is set and the service account changed since it
 	//     was read.
 	//
@@ -154,27 +155,27 @@ func (c *serviceAccountAPIClient) DeleteServiceAccount(ctx context.Context, in *
 // one, made with the agent; one that runs no agent, such as CI's, is made
 // with CreateServiceAccount.
 //
-// A service account's name is `serviceAccounts/{service_account}`, such as
-// `serviceAccounts/ci-deployer`. Its `uid` addresses it too, as
-// `serviceAccounts/sa-01jk2r8m4q7t`. An id can be changed with
+// A service account's resource name is `serviceAccounts/{service_account}`,
+// such as `serviceAccounts/ci-deployer`. Its `uid` addresses it too, as
+// `serviceAccounts/sa-01jk2r8m4q7t`. A name can be changed with
 // RenameServiceAccount. A client that keeps a reference to a service account
 // keeps its `uid`, which never changes.
 type ServiceAccountAPIServer interface {
 	// CreateServiceAccount makes a service account that runs no agent, with the
-	// id given in `service_account_id`, which signs in with a token from
+	// name given in `service_account.name`, which signs in with a token from
 	// `issuer_id` carrying `subject`. For GitHub Actions the subject names the
 	// repository and the ref or environment, so a run from anywhere else cannot
 	// sign in as it.
 	//
-	//   - ALREADY_EXISTS when another service account has that id, or trusts
+	//   - ALREADY_EXISTS when another service account has that name, or trusts
 	//     the same issuer and subject.
 	//
 	// Scope: `serviceaccount:write`
 	CreateServiceAccount(context.Context, *CreateServiceAccountRequest) (*CreateServiceAccountResponse, error)
-	// GetServiceAccount returns a service account by name, and the issuer and
-	// subject it signs in with once known.
+	// GetServiceAccount returns a service account by resource name, and the
+	// issuer and subject it signs in with once known.
 	//
-	//   - NOT_FOUND when no service account has that name.
+	//   - NOT_FOUND when no service account has that resource name.
 	//
 	// Scope: `serviceaccount:read`
 	GetServiceAccount(context.Context, *GetServiceAccountRequest) (*GetServiceAccountResponse, error)
@@ -183,11 +184,12 @@ type ServiceAccountAPIServer interface {
 	//
 	// Scope: `serviceaccount:read`
 	ListServiceAccounts(context.Context, *ListServiceAccountsRequest) (*ListServiceAccountsResponse, error)
-	// RenameServiceAccount gives a service account a new id. Its `uid`, roles,
-	// keys and the issuer and subject it trusts stay the same. Afterwards the
-	// old name is not found, and a new service account may take the old id.
+	// RenameServiceAccount gives a service account a new name. Its `uid`,
+	// roles, keys and the issuer and subject it trusts stay the same.
+	// Afterwards the old resource name is not found, and a new service account
+	// may take the old name.
 	//
-	//   - ALREADY_EXISTS when another service account has the new id.
+	//   - ALREADY_EXISTS when another service account has the new name.
 	//   - ABORTED when `etag` is set and the service account changed since it
 	//     was read.
 	//
@@ -389,21 +391,21 @@ const (
 // An agent's issuer is found or made when it enrolls, so this API is for an
 // issuer named before anything enrolls, and for accepting rotated keys.
 //
-// An issuer's name is `issuers/{issuer}`, such as `issuers/github-actions`.
-// Its `uid` addresses it too, as `issuers/iss-4m8q2x7k1p9c`. An id can be
-// changed with RenameIssuer.
+// An issuer's resource name is `issuers/{issuer}`, such as
+// `issuers/github-actions`. Its `uid` addresses it too, as
+// `issuers/iss-4m8q2x7k1p9c`. A name can be changed with RenameIssuer.
 type IssuerAPIClient interface {
-	// CreateIssuer records an issuer to trust, with the id given in
-	// `issuer_id`: give `jwks_uri` when its keys are public (GKE, EKS, GitHub
+	// CreateIssuer records an issuer to trust, with the name given in
+	// `issuer.name`: give `jwks_uri` when its keys are public (GKE, EKS, GitHub
 	// Actions, Google, AWS), or the keys themselves when not.
 	//
-	//   - ALREADY_EXISTS when another issuer has that id.
+	//   - ALREADY_EXISTS when another issuer has that name.
 	//
 	// Scope: `serviceaccount:write`
 	CreateIssuer(ctx context.Context, in *CreateIssuerRequest, opts ...grpc.CallOption) (*CreateIssuerResponse, error)
-	// GetIssuer returns an issuer by name, and the key ids it trusts.
+	// GetIssuer returns an issuer by resource name, and the key ids it trusts.
 	//
-	//   - NOT_FOUND when no issuer has that name.
+	//   - NOT_FOUND when no issuer has that resource name.
 	//
 	// Scope: `serviceaccount:read`
 	GetIssuer(ctx context.Context, in *GetIssuerRequest, opts ...grpc.CallOption) (*GetIssuerResponse, error)
@@ -414,15 +416,15 @@ type IssuerAPIClient interface {
 	// SetIssuerKeys replaces where an issuer's keys come from, or accepts the
 	// keys an agent last reported.
 	//
-	//   - NOT_FOUND when no issuer has that name.
+	//   - NOT_FOUND when no issuer has that resource name.
 	//
 	// Scope: `serviceaccount:write`
 	SetIssuerKeys(ctx context.Context, in *SetIssuerKeysRequest, opts ...grpc.CallOption) (*SetIssuerKeysResponse, error)
-	// RenameIssuer gives an issuer a new id. Its `uid`, `iss`, keys and the
-	// service accounts that trust it stay the same. Afterwards the old name is
-	// not found, and a new issuer may take the old id.
+	// RenameIssuer gives an issuer a new name. Its `uid`, `iss`, keys and the
+	// service accounts that trust it stay the same. Afterwards the old resource
+	// name is not found, and a new issuer may take the old name.
 	//
-	//   - ALREADY_EXISTS when another issuer has the new id.
+	//   - ALREADY_EXISTS when another issuer has the new name.
 	//   - ABORTED when `etag` is set and the issuer changed since it was read.
 	//
 	// Scope: `serviceaccount:write`
@@ -517,21 +519,21 @@ func (c *issuerAPIClient) DeleteIssuer(ctx context.Context, in *DeleteIssuerRequ
 // An agent's issuer is found or made when it enrolls, so this API is for an
 // issuer named before anything enrolls, and for accepting rotated keys.
 //
-// An issuer's name is `issuers/{issuer}`, such as `issuers/github-actions`.
-// Its `uid` addresses it too, as `issuers/iss-4m8q2x7k1p9c`. An id can be
-// changed with RenameIssuer.
+// An issuer's resource name is `issuers/{issuer}`, such as
+// `issuers/github-actions`. Its `uid` addresses it too, as
+// `issuers/iss-4m8q2x7k1p9c`. A name can be changed with RenameIssuer.
 type IssuerAPIServer interface {
-	// CreateIssuer records an issuer to trust, with the id given in
-	// `issuer_id`: give `jwks_uri` when its keys are public (GKE, EKS, GitHub
+	// CreateIssuer records an issuer to trust, with the name given in
+	// `issuer.name`: give `jwks_uri` when its keys are public (GKE, EKS, GitHub
 	// Actions, Google, AWS), or the keys themselves when not.
 	//
-	//   - ALREADY_EXISTS when another issuer has that id.
+	//   - ALREADY_EXISTS when another issuer has that name.
 	//
 	// Scope: `serviceaccount:write`
 	CreateIssuer(context.Context, *CreateIssuerRequest) (*CreateIssuerResponse, error)
-	// GetIssuer returns an issuer by name, and the key ids it trusts.
+	// GetIssuer returns an issuer by resource name, and the key ids it trusts.
 	//
-	//   - NOT_FOUND when no issuer has that name.
+	//   - NOT_FOUND when no issuer has that resource name.
 	//
 	// Scope: `serviceaccount:read`
 	GetIssuer(context.Context, *GetIssuerRequest) (*GetIssuerResponse, error)
@@ -542,15 +544,15 @@ type IssuerAPIServer interface {
 	// SetIssuerKeys replaces where an issuer's keys come from, or accepts the
 	// keys an agent last reported.
 	//
-	//   - NOT_FOUND when no issuer has that name.
+	//   - NOT_FOUND when no issuer has that resource name.
 	//
 	// Scope: `serviceaccount:write`
 	SetIssuerKeys(context.Context, *SetIssuerKeysRequest) (*SetIssuerKeysResponse, error)
-	// RenameIssuer gives an issuer a new id. Its `uid`, `iss`, keys and the
-	// service accounts that trust it stay the same. Afterwards the old name is
-	// not found, and a new issuer may take the old id.
+	// RenameIssuer gives an issuer a new name. Its `uid`, `iss`, keys and the
+	// service accounts that trust it stay the same. Afterwards the old resource
+	// name is not found, and a new issuer may take the old name.
 	//
-	//   - ALREADY_EXISTS when another issuer has the new id.
+	//   - ALREADY_EXISTS when another issuer has the new name.
 	//   - ABORTED when `etag` is set and the issuer changed since it was read.
 	//
 	// Scope: `serviceaccount:write`

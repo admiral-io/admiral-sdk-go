@@ -60,7 +60,7 @@ func (m *Run) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Uid
 
@@ -1903,7 +1903,7 @@ func (m *GetRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetRunRequestMultiError(errors)
@@ -2378,7 +2378,7 @@ func (m *ApproveRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for PlanDigest
 
@@ -2617,7 +2617,7 @@ func (m *ApplyRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for PlanDigest
 
@@ -2850,7 +2850,7 @@ func (m *AcceptRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Reason
 
@@ -3085,7 +3085,7 @@ func (m *CancelRunRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return CancelRunRequestMultiError(errors)
@@ -3318,7 +3318,7 @@ func (m *GetRunPlanDiffRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetRunPlanDiffRequestMultiError(errors)

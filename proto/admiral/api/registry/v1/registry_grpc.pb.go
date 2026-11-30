@@ -60,11 +60,11 @@ const (
 // version. Versions are never deleted; revoking one refuses new adoption
 // while what already runs it keeps running.
 //
-// A component's name is `components/{component}`, such as
+// A component's resource name is `components/{component}`, such as
 // `components/cloud-sql`, and its `uid` addresses it too, as
-// `components/cmp-7q2k9m4x8p1c`. A component's name never changes. A version
-// is `components/{component}/versions/{digest}`, and a tag is
-// `components/{component}/tags/{tag}`.
+// `components/cmp-7q2k9m4x8p1c`. A component's name never changes. A
+// version's resource name is `components/{component}/versions/{digest}`, and
+// a tag's is `components/{component}/tags/{tag}`.
 type RegistryAPIClient interface {
 	// PublishComponent uploads a bundle and records it as a version, creating
 	// the component on first use.
@@ -105,7 +105,7 @@ type RegistryAPIClient interface {
 	// The same resolution under the same name is the same version, returned
 	// with `unchanged` set.
 	//
-	// `name` is the component, always. The import that creates it needs
+	// `resource_name` is the component, always. The import that creates it needs
 	// `source_id` and sets the component's origin to that source and
 	// artifact. A later import under the same name is a bump: `source_id` and
 	// `artifact` may be left empty, and the origin supplies them.
@@ -141,9 +141,9 @@ type RegistryAPIClient interface {
 	//
 	// Scope: `component:read`
 	ListComponents(ctx context.Context, in *ListComponentsRequest, opts ...grpc.CallOption) (*ListComponentsResponse, error)
-	// GetComponent returns a component by name, with its tags.
+	// GetComponent returns a component by resource name, with its tags.
 	//
-	//   - NOT_FOUND when no component has that name.
+	//   - NOT_FOUND when no component has that resource name.
 	//
 	// Scope: `component:read`
 	GetComponent(ctx context.Context, in *GetComponentRequest, opts ...grpc.CallOption) (*GetComponentResponse, error)
@@ -196,12 +196,13 @@ type RegistryAPIClient interface {
 	//
 	// Scope: `component:read`
 	ListVersions(ctx context.Context, in *ListVersionsRequest, opts ...grpc.CallOption) (*ListVersionsResponse, error)
-	// GetVersion returns one version. A version's name ends in its digest,
+	// GetVersion returns one version. A version's resource name ends in its
+	// digest,
 	// `components/cloud-sql/versions/sha256:<hex>`, and the last segment also
 	// takes a tag (`components/cloud-sql/versions/v1.2.0`) or the version's
 	// uid (`components/-/versions/ver-<uid>`).
 	//
-	//   - NOT_FOUND when no version has that name.
+	//   - NOT_FOUND when no version has that resource name.
 	//
 	// Scope: `component:read`
 	GetVersion(ctx context.Context, in *GetVersionRequest, opts ...grpc.CallOption) (*GetVersionResponse, error)
@@ -400,11 +401,11 @@ func (c *registryAPIClient) DeleteTag(ctx context.Context, in *DeleteTagRequest,
 // version. Versions are never deleted; revoking one refuses new adoption
 // while what already runs it keeps running.
 //
-// A component's name is `components/{component}`, such as
+// A component's resource name is `components/{component}`, such as
 // `components/cloud-sql`, and its `uid` addresses it too, as
-// `components/cmp-7q2k9m4x8p1c`. A component's name never changes. A version
-// is `components/{component}/versions/{digest}`, and a tag is
-// `components/{component}/tags/{tag}`.
+// `components/cmp-7q2k9m4x8p1c`. A component's name never changes. A
+// version's resource name is `components/{component}/versions/{digest}`, and
+// a tag's is `components/{component}/tags/{tag}`.
 type RegistryAPIServer interface {
 	// PublishComponent uploads a bundle and records it as a version, creating
 	// the component on first use.
@@ -445,7 +446,7 @@ type RegistryAPIServer interface {
 	// The same resolution under the same name is the same version, returned
 	// with `unchanged` set.
 	//
-	// `name` is the component, always. The import that creates it needs
+	// `resource_name` is the component, always. The import that creates it needs
 	// `source_id` and sets the component's origin to that source and
 	// artifact. A later import under the same name is a bump: `source_id` and
 	// `artifact` may be left empty, and the origin supplies them.
@@ -481,9 +482,9 @@ type RegistryAPIServer interface {
 	//
 	// Scope: `component:read`
 	ListComponents(context.Context, *ListComponentsRequest) (*ListComponentsResponse, error)
-	// GetComponent returns a component by name, with its tags.
+	// GetComponent returns a component by resource name, with its tags.
 	//
-	//   - NOT_FOUND when no component has that name.
+	//   - NOT_FOUND when no component has that resource name.
 	//
 	// Scope: `component:read`
 	GetComponent(context.Context, *GetComponentRequest) (*GetComponentResponse, error)
@@ -536,12 +537,13 @@ type RegistryAPIServer interface {
 	//
 	// Scope: `component:read`
 	ListVersions(context.Context, *ListVersionsRequest) (*ListVersionsResponse, error)
-	// GetVersion returns one version. A version's name ends in its digest,
+	// GetVersion returns one version. A version's resource name ends in its
+	// digest,
 	// `components/cloud-sql/versions/sha256:<hex>`, and the last segment also
 	// takes a tag (`components/cloud-sql/versions/v1.2.0`) or the version's
 	// uid (`components/-/versions/ver-<uid>`).
 	//
-	//   - NOT_FOUND when no version has that name.
+	//   - NOT_FOUND when no version has that resource name.
 	//
 	// Scope: `component:read`
 	GetVersion(context.Context, *GetVersionRequest) (*GetVersionResponse, error)

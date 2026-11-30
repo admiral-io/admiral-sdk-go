@@ -93,8 +93,8 @@ func (Invitation_Status) EnumDescriptor() ([]byte, []int) {
 // the link or its token.
 type Invitation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The invitation's name, `invitations/{invitation}`. Set by the server.
-	Name string `protobuf:"bytes,13,opt,name=name,proto3" json:"name,omitempty"`
+	// The invitation's resource name, `invitations/{invitation}`. Set by the server.
+	ResourceName string `protobuf:"bytes,13,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `inv-` and twelve base36 characters. Never changes and is never reused.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// Where the mail goes, and the address the user will be created with.
@@ -148,9 +148,9 @@ func (*Invitation) Descriptor() ([]byte, []int) {
 	return file_admiral_api_invitation_v1_invitation_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Invitation) GetName() string {
+func (x *Invitation) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -228,7 +228,7 @@ func (x *Invitation) GetCreatedAt() *timestamppb.Timestamp {
 // CreateInvitationRequest invites one address into the caller's organization.
 type CreateInvitationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The invitation to issue: `email` and `role`. The server mints its name.
+	// The invitation to issue: `email` and `role`. The server mints its resource name.
 	Invitation *Invitation `protobuf:"bytes,3,opt,name=invitation,proto3" json:"invitation,omitempty"`
 	// A UUID the client generates once per create and sends again on every
 	// retry. A repeat within 24 hours returns the first result and creates
@@ -456,9 +456,9 @@ func (x *ListInvitationsResponse) GetNextPageToken() string {
 // RevokeInvitationRequest names one invitation in the caller's organization.
 type RevokeInvitationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The invitation's name, `invitations/{invitation}`, from CreateInvitation
+	// The invitation's resource name, `invitations/{invitation}`, from CreateInvitation
 	// or ListInvitations.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -493,9 +493,9 @@ func (*RevokeInvitationRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_invitation_v1_invitation_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *RevokeInvitationRequest) GetName() string {
+func (x *RevokeInvitationRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -549,10 +549,10 @@ var File_admiral_api_invitation_v1_invitation_proto protoreflect.FileDescriptor
 
 const file_admiral_api_invitation_v1_invitation_proto_rawDesc = "" +
 	"\n" +
-	"*admiral/api/invitation/v1/invitation.proto\x12\x19admiral.api.invitation.v1\x1a\x1eadmiral/api/user/v1/user.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa7\a\n" +
+	"*admiral/api/invitation/v1/invitation.proto\x12\x19admiral.api.invitation.v1\x1a\x1eadmiral/api/user/v1/user.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc7\a\n" +
 	"\n" +
-	"Invitation\x12<\n" +
-	"\x04name\x18\r \x01(\tB(\xe0A\b\xbaH\"\xd8\x01\x01r\x1d2\x1b^invitations/inv-[0-9a-z]+$R\x04name\x12.\n" +
+	"Invitation\x12M\n" +
+	"\rresource_name\x18\r \x01(\tB(\xe0A\b\xbaH\"\xd8\x01\x01r\x1d2\x1b^invitations/inv-[0-9a-z]+$R\fresourceName\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^inv-[0-9a-z]+$R\x03uid\x12&\n" +
 	"\x05email\x18\x02 \x01(\tB\x10\xe0A\x05\xbaH\n" +
 	"\xd8\x01\x01r\x05\x18\xfe\x01`\x01R\x05email\x12E\n" +
@@ -576,8 +576,8 @@ const file_admiral_api_invitation_v1_invitation_proto_rawDesc = "" +
 	"\aPENDING\x10\x01\x12\f\n" +
 	"\bACCEPTED\x10\x02\x12\v\n" +
 	"\aEXPIRED\x10\x03\x12\v\n" +
-	"\aREVOKED\x10\x04:M\xeaAJ\n" +
-	"\x15admiral.io/Invitation\x12\x18invitations/{invitation}*\vinvitations2\n" +
+	"\aREVOKED\x10\x04:\\\xeaAY\n" +
+	"\x15admiral.io/Invitation\x12\x18invitations/{invitation}\x1a\rresource_name*\vinvitations2\n" +
 	"invitationB\x0e\n" +
 	"\f_accepted_atB\r\n" +
 	"\v_revoked_atJ\x04\b\x05\x10\x06J\x04\b\t\x10\n" +
@@ -600,14 +600,14 @@ const file_admiral_api_invitation_v1_invitation_proto_rawDesc = "" +
 	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"\x8a\x01\n" +
 	"\x17ListInvitationsResponse\x12G\n" +
 	"\vinvitations\x18\x01 \x03(\v2%.admiral.api.invitation.v1.InvitationR\vinvitations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"n\n" +
-	"\x17RevokeInvitationRequest\x12S\n" +
-	"\x04name\x18\x01 \x01(\tB?\xe0A\x02\xfaA\x17\n" +
-	"\x15admiral.io/Invitation\xbaH\x1fr\x1d2\x1b^invitations/inv-[0-9a-z]+$R\x04name\"a\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x7f\n" +
+	"\x17RevokeInvitationRequest\x12d\n" +
+	"\rresource_name\x18\x01 \x01(\tB?\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/Invitation\xbaH\x1fr\x1d2\x1b^invitations/inv-[0-9a-z]+$R\fresourceName\"a\n" +
 	"\x18RevokeInvitationResponse\x12E\n" +
 	"\n" +
 	"invitation\x18\x01 \x01(\v2%.admiral.api.invitation.v1.InvitationR\n" +
-	"invitation2\xa7\x05\n" +
+	"invitation2\xb0\x05\n" +
 	"\rInvitationAPI\x12\xee\x01\n" +
 	"\x10CreateInvitation\x122.admiral.api.invitation.v1.CreateInvitationRequest\x1a3.admiral.api.invitation.v1.CreateInvitationResponse\"q\xbaG;\n" +
 	"\vInvitations\x12,Invite someone into the current organization\xa2\x97$\f\n" +
@@ -616,11 +616,11 @@ const file_admiral_api_invitation_v1_invitation_proto_rawDesc = "" +
 	"invitation\"\x0f/v1/invitations\x12\xc2\x01\n" +
 	"\x0fListInvitations\x121.admiral.api.invitation.v1.ListInvitationsRequest\x1a2.admiral.api.invitation.v1.ListInvitationsResponse\"H\xbaG\x1f\n" +
 	"\vInvitations\x12\x10List invitations\xa2\x97$\v\n" +
-	"\tuser:read\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/invitations\x12\xdf\x01\n" +
-	"\x10RevokeInvitation\x122.admiral.api.invitation.v1.RevokeInvitationRequest\x1a3.admiral.api.invitation.v1.RevokeInvitationResponse\"b\xbaG%\n" +
+	"\tuser:read\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/invitations\x12\xe8\x01\n" +
+	"\x10RevokeInvitation\x122.admiral.api.invitation.v1.RevokeInvitationRequest\x1a3.admiral.api.invitation.v1.RevokeInvitationResponse\"k\xbaG%\n" +
 	"\vInvitations\x12\x16Withdraw an invitation\xa2\x97$\f\n" +
 	"\n" +
-	"user:write\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=invitations/*}/revokeB\xf7\x01\n" +
+	"user:write\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/{resource_name=invitations/*}/revokeB\xf7\x01\n" +
 	"\x1dcom.admiral.api.invitation.v1B\x0fInvitationProtoP\x01Z>go.admiral.io/sdk/proto/admiral/api/invitation/v1;invitationv1\xa2\x02\x03AAI\xaa\x02\x19Admiral.Api.Invitation.V1\xca\x02\x19Admiral\\Api\\Invitation\\V1\xe2\x02%Admiral\\Api\\Invitation\\V1\\GPBMetadata\xea\x02\x1cAdmiral::Api::Invitation::V1b\x06proto3"
 
 var (

@@ -57,7 +57,7 @@ func (m *ChangeSet) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Uid
 
@@ -269,7 +269,7 @@ func (m *Revision) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Uid
 
@@ -2203,7 +2203,7 @@ func (m *Prepare) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Revision
 
@@ -3378,7 +3378,7 @@ func (m *RegistryRef) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Reference
 
@@ -4914,7 +4914,7 @@ func (m *EditChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	for idx, item := range m.GetEdits() {
 		_, _ = idx, item
@@ -5216,7 +5216,7 @@ func (m *RebaseChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	for idx, item := range m.GetResolutions() {
 		_, _ = idx, item
@@ -5518,7 +5518,7 @@ func (m *GetChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetChangeSetRequestMultiError(errors)
@@ -6064,7 +6064,7 @@ func (m *DiscardChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return DiscardChangeSetRequestMultiError(errors)
@@ -6299,7 +6299,7 @@ func (m *GetComponentValuesRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Effective
 
@@ -6549,7 +6549,7 @@ func (m *DiffChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return DiffChangeSetRequestMultiError(errors)
@@ -7164,7 +7164,7 @@ func (m *GetRevisionRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetRevisionRequestMultiError(errors)
@@ -7645,7 +7645,7 @@ func (m *GetPrepareRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetPrepareRequestMultiError(errors)
@@ -7880,7 +7880,7 @@ func (m *GetArtifactRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetArtifactRequestMultiError(errors)
@@ -8090,7 +8090,7 @@ func (m *RevertChangeSetRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if all {
 		switch v := interface{}(m.GetChangeSet()).(type) {

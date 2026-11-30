@@ -25,7 +25,7 @@ var File_admiral_api_openapi_proto protoreflect.FileDescriptor
 
 const file_admiral_api_openapi_proto_rawDesc = "" +
 	"\n" +
-	"\x19admiral/api/openapi.proto\x12\x0eadmiral.api.v1\x1a$gnostic/openapi/v3/annotations.protoB\xb6\x0f\xbaG\x8b\x0e\x12\x8c\x01\n" +
+	"\x19admiral/api/openapi.proto\x12\x0eadmiral.api.v1\x1a$gnostic/openapi/v3/annotations.protoB\xbe\x0f\xbaG\x93\x0e\x12\x8c\x01\n" +
 	"\vAdmiral API\x12}The Admiral REST API for managing projects, infrastructure, and runs. See https://admiral.io/docs for complete documentation.:7\n" +
 	"\bProjects\x12+Manage project lifecycle and configuration.:j\n" +
 	"\fEnvironments\x12ZManage deployment environments within a project, and view the components deployed to them.:\x83\x01\n" +
@@ -33,8 +33,8 @@ const file_admiral_api_openapi_proto_rawDesc = "" +
 	"ChangeSets\x12uManage change sets: scoped, isolated proposals to mutate the deployed state of a project within a single environment.:_\n" +
 	"\x04Runs\x12WPlan and apply change sets, check environments for drift, and reapply what they desire.:e\n" +
 	"\n" +
-	"Components\x12WPublish, import and curate the component registry: components, their versions and tags.:C\n" +
-	"\fOrganization\x123Your organization: its name, slug, status and logo.:A\n" +
+	"Components\x12WPublish, import and curate the component registry: components, their versions and tags.:K\n" +
+	"\fOrganization\x12;Your organization: its name, display name, status and logo.:A\n" +
 	"\vCredentials\x122Manage credentials for accessing external systems.:\x86\x01\n" +
 	"\fIntegrations\x12vThe outside services your organization connects, such as Admiral's GitHub App, and the install flow that connects one.:\xb1\x01\n" +
 	"\aSources\x12\xa5\x01The upstream locations components come from, a repository, a Helm repository or a registry namespace, with the grant that reaches each and what may enter through it.:o\n" +

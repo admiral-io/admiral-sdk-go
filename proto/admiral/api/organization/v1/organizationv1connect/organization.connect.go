@@ -57,7 +57,7 @@ type OrganizationAPIClient interface {
 	GetOrganization(context.Context, *v1.GetOrganizationRequest) (*v1.GetOrganizationResponse, error)
 	// UpdateOrganization updates the caller's own organization's mutable settings.
 	//
-	// Only `display_name` is mutable. The id in `name` is part of the account's
+	// Only `display_name` is mutable. The `name` is part of the account's
 	// identity and `status` is set by lifecycle operations, neither of which an
 	// organization performs on itself. The logo is set in the console.
 	//
@@ -84,7 +84,7 @@ type OrganizationAPIHandler interface {
 	GetOrganization(context.Context, *v1.GetOrganizationRequest) (*v1.GetOrganizationResponse, error)
 	// UpdateOrganization updates the caller's own organization's mutable settings.
 	//
-	// Only `display_name` is mutable. The id in `name` is part of the account's
+	// Only `display_name` is mutable. The `name` is part of the account's
 	// identity and `status` is set by lifecycle operations, neither of which an
 	// organization performs on itself. The logo is set in the console.
 	//

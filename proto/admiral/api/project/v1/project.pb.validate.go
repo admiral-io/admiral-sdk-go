@@ -56,6 +56,8 @@ func (m *Project) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for Uid
@@ -255,8 +257,6 @@ func (m *CreateProjectRequest) validate(all bool) error {
 	}
 
 	var errors []error
-
-	// no validation rules for ProjectId
 
 	if all {
 		switch v := interface{}(m.GetProject()).(type) {
@@ -522,7 +522,7 @@ func (m *GetProjectRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetProjectRequestMultiError(errors)
@@ -1294,9 +1294,9 @@ func (m *RenameProjectRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for ProjectId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -1533,7 +1533,7 @@ func (m *DeleteProjectRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 

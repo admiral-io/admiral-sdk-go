@@ -57,6 +57,8 @@ func (m *Component) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for Uid
@@ -746,7 +748,7 @@ func (m *Version) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Uid
 
@@ -1148,6 +1150,8 @@ func (m *Tag) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for ResourceName
 
 	// no validation rules for Name
 
@@ -2405,7 +2409,7 @@ func (m *PublishComponentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Kind
 
@@ -2708,7 +2712,7 @@ func (m *ImportComponentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for SourceId
 
@@ -3234,7 +3238,7 @@ func (m *GetComponentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetComponentRequestMultiError(errors)
@@ -3760,7 +3764,7 @@ func (m *SetComponentStatusRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Status
 
@@ -4001,7 +4005,7 @@ func (m *SetComponentOriginRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if all {
 		switch v := interface{}(m.GetOrigin()).(type) {
@@ -4265,7 +4269,7 @@ func (m *DeleteComponentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 
@@ -4721,7 +4725,7 @@ func (m *GetVersionRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetVersionRequestMultiError(errors)
@@ -4956,7 +4960,7 @@ func (m *SetVersionStatusRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Status
 
@@ -5195,7 +5199,7 @@ func (m *SetTagRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Digest
 
@@ -5428,7 +5432,7 @@ func (m *DeleteTagRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 

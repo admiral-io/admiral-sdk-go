@@ -47,38 +47,38 @@ const (
 // decrypted only inside a publish, and never returned. Get and List return
 // metadata only.
 //
-// A credential's name is `credentials/{credential}`, such as
+// A credential's resource name is `credentials/{credential}`, such as
 // `credentials/ghcr-read`, and its `uid` addresses it too, as
-// `credentials/cred-01jd8x4q2m7a`. An id can be renamed with
+// `credentials/cred-01jd8x4q2m7a`. A name can be changed with
 // RenameCredential. A source holds the credential's `uid`, so a rename
 // leaves it bound.
 type CredentialAPIClient interface {
 	// CreateCredential registers a credential in the caller's organization,
-	// with the id given in `credential_id`. The `type` and the populated
+	// with the name given in `credential.name`. The `type` and the populated
 	// `auth_config` variant must agree.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which
 	//     organization admins hold by default.
 	//   - ALREADY_EXISTS when the organization already has a credential with
-	//     that id.
+	//     that name.
 	//
 	// Scope: `credential:write`
 	CreateCredential(ctx context.Context, in *CreateCredentialRequest, opts ...grpc.CallOption) (*CreateCredentialResponse, error)
-	// GetCredential returns a credential's metadata by name. The secret is
+	// GetCredential returns a credential's metadata by resource name. The secret is
 	// never included.
 	//
-	//   - NOT_FOUND when no credential has that name.
+	//   - NOT_FOUND when no credential has that resource name.
 	//
 	// Scope: `credential:read`
 	GetCredential(ctx context.Context, in *GetCredentialRequest, opts ...grpc.CallOption) (*GetCredentialResponse, error)
 	// ListCredentials pages through the caller's organization's credentials,
-	// ordered by id. Secrets are never included.
+	// ordered by name. Secrets are never included.
 	//
 	// Scope: `credential:read`
 	ListCredentials(ctx context.Context, in *ListCredentialsRequest, opts ...grpc.CallOption) (*ListCredentialsResponse, error)
 	// UpdateCredential changes the fields named in `update_mask`: a
 	// credential's display name, description, labels, allowed hosts, or
-	// secret. The type is immutable, and the id changes with
+	// secret. The type is immutable, and the name changes with
 	// RenameCredential. A new secret replaces the old one whole; a rotation is
 	// an update with `auth_config` in the mask.
 	//
@@ -90,13 +90,13 @@ type CredentialAPIClient interface {
 	//
 	// Scope: `credential:write`
 	UpdateCredential(ctx context.Context, in *UpdateCredentialRequest, opts ...grpc.CallOption) (*UpdateCredentialResponse, error)
-	// RenameCredential gives a credential a new id. Its `uid`, its secret and
-	// the sources that hold it stay the same. Afterwards the old name is not
-	// found, and a new credential may take the old id.
+	// RenameCredential gives a credential a new name. Its `uid`, its secret
+	// and the sources that hold it stay the same. Afterwards the old resource
+	// name is not found, and a new credential may take the old name.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which
 	//     organization admins hold by default.
-	//   - ALREADY_EXISTS when another credential has the new id.
+	//   - ALREADY_EXISTS when another credential has the new name.
 	//   - ABORTED when `etag` is set and the credential changed since it was
 	//     read.
 	//
@@ -104,7 +104,7 @@ type CredentialAPIClient interface {
 	RenameCredential(ctx context.Context, in *RenameCredentialRequest, opts ...grpc.CallOption) (*RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's uid and id as history. A source that held it moves to
+	// credential's uid and name as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which
@@ -204,38 +204,38 @@ func (c *credentialAPIClient) DeleteCredential(ctx context.Context, in *DeleteCr
 // decrypted only inside a publish, and never returned. Get and List return
 // metadata only.
 //
-// A credential's name is `credentials/{credential}`, such as
+// A credential's resource name is `credentials/{credential}`, such as
 // `credentials/ghcr-read`, and its `uid` addresses it too, as
-// `credentials/cred-01jd8x4q2m7a`. An id can be renamed with
+// `credentials/cred-01jd8x4q2m7a`. A name can be changed with
 // RenameCredential. A source holds the credential's `uid`, so a rename
 // leaves it bound.
 type CredentialAPIServer interface {
 	// CreateCredential registers a credential in the caller's organization,
-	// with the id given in `credential_id`. The `type` and the populated
+	// with the name given in `credential.name`. The `type` and the populated
 	// `auth_config` variant must agree.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which
 	//     organization admins hold by default.
 	//   - ALREADY_EXISTS when the organization already has a credential with
-	//     that id.
+	//     that name.
 	//
 	// Scope: `credential:write`
 	CreateCredential(context.Context, *CreateCredentialRequest) (*CreateCredentialResponse, error)
-	// GetCredential returns a credential's metadata by name. The secret is
+	// GetCredential returns a credential's metadata by resource name. The secret is
 	// never included.
 	//
-	//   - NOT_FOUND when no credential has that name.
+	//   - NOT_FOUND when no credential has that resource name.
 	//
 	// Scope: `credential:read`
 	GetCredential(context.Context, *GetCredentialRequest) (*GetCredentialResponse, error)
 	// ListCredentials pages through the caller's organization's credentials,
-	// ordered by id. Secrets are never included.
+	// ordered by name. Secrets are never included.
 	//
 	// Scope: `credential:read`
 	ListCredentials(context.Context, *ListCredentialsRequest) (*ListCredentialsResponse, error)
 	// UpdateCredential changes the fields named in `update_mask`: a
 	// credential's display name, description, labels, allowed hosts, or
-	// secret. The type is immutable, and the id changes with
+	// secret. The type is immutable, and the name changes with
 	// RenameCredential. A new secret replaces the old one whole; a rotation is
 	// an update with `auth_config` in the mask.
 	//
@@ -247,13 +247,13 @@ type CredentialAPIServer interface {
 	//
 	// Scope: `credential:write`
 	UpdateCredential(context.Context, *UpdateCredentialRequest) (*UpdateCredentialResponse, error)
-	// RenameCredential gives a credential a new id. Its `uid`, its secret and
-	// the sources that hold it stay the same. Afterwards the old name is not
-	// found, and a new credential may take the old id.
+	// RenameCredential gives a credential a new name. Its `uid`, its secret
+	// and the sources that hold it stay the same. Afterwards the old resource
+	// name is not found, and a new credential may take the old name.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which
 	//     organization admins hold by default.
-	//   - ALREADY_EXISTS when another credential has the new id.
+	//   - ALREADY_EXISTS when another credential has the new name.
 	//   - ABORTED when `etag` is set and the credential changed since it was
 	//     read.
 	//
@@ -261,7 +261,7 @@ type CredentialAPIServer interface {
 	RenameCredential(context.Context, *RenameCredentialRequest) (*RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's uid and id as history. A source that held it moves to
+	// credential's uid and name as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which

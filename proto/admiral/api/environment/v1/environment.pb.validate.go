@@ -61,6 +61,8 @@ func (m *Environment) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for Uid
@@ -1242,8 +1244,6 @@ func (m *CreateEnvironmentRequest) validate(all bool) error {
 
 	// no validation rules for Parent
 
-	// no validation rules for EnvironmentId
-
 	if all {
 		switch v := interface{}(m.GetEnvironment()).(type) {
 		case interface{ ValidateAll() error }:
@@ -1508,7 +1508,7 @@ func (m *GetEnvironmentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetEnvironmentRequestMultiError(errors)
@@ -2282,9 +2282,9 @@ func (m *RenameEnvironmentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for EnvironmentId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -2521,7 +2521,7 @@ func (m *DeleteEnvironmentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 
@@ -2863,6 +2863,8 @@ func (m *EnvironmentComponent) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for ResourceName
 
 	// no validation rules for Name
 
@@ -3547,7 +3549,7 @@ func (m *GetEnvironmentComponentRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetEnvironmentComponentRequestMultiError(errors)
@@ -3785,7 +3787,7 @@ func (m *GetEnvironmentComponentValuesRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Effective
 

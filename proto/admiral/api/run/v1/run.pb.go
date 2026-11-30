@@ -319,12 +319,13 @@ func (ComponentApply_Status) EnumDescriptor() ([]byte, []int) {
 // approved and applied.
 type Run struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The run's name,
+	// The resource name,
 	// `projects/{project}/environments/{environment}/runs/{run}`, such as
 	// `projects/payments-api/environments/dev/runs/run-01jh2c8v5n4r`. The last
 	// segment is the run's uid, and the others carry the project's and the
-	// environment's current ids.
-	Name string `protobuf:"bytes,16,opt,name=name,proto3" json:"name,omitempty"`
+	// environment's current names, so it changes when either is renamed; refer
+	// to a run by `uid` to keep a reference stable.
+	ResourceName string `protobuf:"bytes,16,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `run-` and twelve base36 characters. Never changes and is never reused,
 	// so it is what a reference to the run holds.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
@@ -393,9 +394,9 @@ func (*Run) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Run) GetName() string {
+func (x *Run) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1116,7 +1117,7 @@ func (x *Approval) GetApprovedAt() *timestamppb.Timestamp {
 type CreateRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The environment to run in,
-	// `projects/{project}/environments/{environment}`, by its id or its uid.
+	// `projects/{project}/environments/{environment}`, by its name or its uid.
 	// `-` may stand for the project. A revision's run names the environment of
 	// the revision's change set.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
@@ -1228,8 +1229,9 @@ func (x *CreateRunResponse) GetRun() *Run {
 
 type GetRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The run's name. `-` may stand for the project and the environment.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The run's resource name. `-` may stand for the project and the
+	// environment.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1264,9 +1266,9 @@ func (*GetRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *GetRunRequest) GetName() string {
+func (x *GetRunRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1453,8 +1455,9 @@ func (x *ListRunsResponse) GetNextPageToken() string {
 
 type ApproveRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The run's name. `-` may stand for the project and the environment.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The run's resource name. `-` may stand for the project and the
+	// environment.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The plan being approved; refused unless it is the run's plan.
 	PlanDigest string `protobuf:"bytes,2,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`
 	// An optional note shown with the approval.
@@ -1493,9 +1496,9 @@ func (*ApproveRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *ApproveRunRequest) GetName() string {
+func (x *ApproveRunRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1560,8 +1563,9 @@ func (x *ApproveRunResponse) GetApproval() *Approval {
 
 type ApplyRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The run's name. `-` may stand for the project and the environment.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The run's resource name. `-` may stand for the project and the
+	// environment.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The plan being applied; refused unless it is the run's plan.
 	PlanDigest    string `protobuf:"bytes,2,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1598,9 +1602,9 @@ func (*ApplyRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *ApplyRunRequest) GetName() string {
+func (x *ApplyRunRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1658,8 +1662,9 @@ func (x *ApplyRunResponse) GetRun() *Run {
 
 type AcceptRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The run's name. `-` may stand for the project and the environment.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The run's resource name. `-` may stand for the project and the
+	// environment.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// Why the partial apply is taken as the environment's new state.
 	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1696,9 +1701,9 @@ func (*AcceptRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{18}
 }
 
-func (x *AcceptRunRequest) GetName() string {
+func (x *AcceptRunRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1756,8 +1761,9 @@ func (x *AcceptRunResponse) GetRun() *Run {
 
 type CancelRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The run's name. `-` may stand for the project and the environment.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The run's resource name. `-` may stand for the project and the
+	// environment.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1792,9 +1798,9 @@ func (*CancelRunRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *CancelRunRequest) GetName() string {
+func (x *CancelRunRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1845,10 +1851,10 @@ func (x *CancelRunResponse) GetRun() *Run {
 
 type GetRunPlanDiffRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The plan diff's name,
+	// The plan diff's resource name,
 	// `projects/{project}/environments/{environment}/runs/{run}/planDiff`.
 	// `-` may stand for the project and the environment.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1883,9 +1889,9 @@ func (*GetRunPlanDiffRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{22}
 }
 
-func (x *GetRunPlanDiffRequest) GetName() string {
+func (x *GetRunPlanDiffRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1938,9 +1944,9 @@ var File_admiral_api_run_v1_run_proto protoreflect.FileDescriptor
 
 const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\n" +
-	"\x1cadmiral/api/run/v1/run.proto\x12\x12admiral.api.run.v1\x1a admiral/api/agent/v1/agent.proto\x1a,admiral/api/environment/v1/environment.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe5\v\n" +
-	"\x03Run\x12\x8b\x01\n" +
-	"\x04name\x18\x10 \x01(\tBw\xe0A\b\xbaHq\xd8\x01\x01rl2j^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+$R\x04name\x12.\n" +
+	"\x1cadmiral/api/run/v1/run.proto\x12\x12admiral.api.run.v1\x1a admiral/api/agent/v1/agent.proto\x1a,admiral/api/environment/v1/environment.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x85\f\n" +
+	"\x03Run\x12\x9c\x01\n" +
+	"\rresource_name\x18\x10 \x01(\tBw\xe0A\b\xbaHq\xd8\x01\x01rl2j^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+$R\fresourceName\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x03uid\x12C\n" +
 	"\x0eenvironment_id\x18\x02 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x129\n" +
 	"\vrevision_id\x18\x03 \x01(\tB\x16\xbaH\x13r\x112\x0f^rev-[0-9a-z]+$H\x00R\n" +
@@ -1988,8 +1994,8 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\x13TRIGGER_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04USER\x10\x01\x12\f\n" +
 	"\bSCHEDULE\x10\x03\x12\b\n" +
-	"\x04GATE\x10\x04\"\x04\b\x02\x10\x02*\x06REBASE:X\xeaAU\n" +
-	"\x0eadmiral.io/Run\x128projects/{project}/environments/{environment}/runs/{run}*\x04runs2\x03runB\b\n" +
+	"\x04GATE\x10\x04\"\x04\b\x02\x10\x02*\x06REBASE:g\xeaAd\n" +
+	"\x0eadmiral.io/Run\x128projects/{project}/environments/{environment}/runs/{run}\x1a\rresource_name*\x04runs2\x03runB\b\n" +
 	"\x06source\"\xd8\x02\n" +
 	"\aDesired\x12@\n" +
 	"\x04mode\x18\x01 \x01(\x0e2 .admiral.api.run.v1.Desired.ModeB\n" +
@@ -2086,10 +2092,10 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"request_id\x18\x03 \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
 	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestId\">\n" +
 	"\x11CreateRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xb6\x01\n" +
-	"\rGetRunRequest\x12\xa4\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\";\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xc7\x01\n" +
+	"\rGetRunRequest\x12\xb5\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\fresourceName\";\n" +
 	"\x0eGetRunResponse\x12)\n" +
 	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\x91\x02\n" +
 	"\x0fListRunsRequest\x12\x94\x01\n" +
@@ -2100,67 +2106,67 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"g\n" +
 	"\x10ListRunsResponse\x12+\n" +
 	"\x04runs\x18\x01 \x03(\v2\x17.admiral.api.run.v1.RunR\x04runs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9e\x02\n" +
-	"\x11ApproveRunRequest\x12\xa4\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\x12@\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xaf\x02\n" +
+	"\x11ApproveRunRequest\x12\xb5\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\fresourceName\x12@\n" +
 	"\vplan_digest\x18\x02 \x01(\tB\x1f\xe0A\x02\xbaH\x19r\x172\x15^sha256:[0-9a-f]{64}$R\n" +
 	"planDigest\x12 \n" +
 	"\x06reason\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06reason\"N\n" +
 	"\x12ApproveRunResponse\x128\n" +
-	"\bapproval\x18\x01 \x01(\v2\x1c.admiral.api.run.v1.ApprovalR\bapproval\"\xfa\x01\n" +
-	"\x0fApplyRunRequest\x12\xa4\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\x12@\n" +
+	"\bapproval\x18\x01 \x01(\v2\x1c.admiral.api.run.v1.ApprovalR\bapproval\"\x8b\x02\n" +
+	"\x0fApplyRunRequest\x12\xb5\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\fresourceName\x12@\n" +
 	"\vplan_digest\x18\x02 \x01(\tB\x1f\xe0A\x02\xbaH\x19r\x172\x15^sha256:[0-9a-f]{64}$R\n" +
 	"planDigest\"=\n" +
 	"\x10ApplyRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xe0\x01\n" +
-	"\x10AcceptRunRequest\x12\xa4\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\x12%\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xf1\x01\n" +
+	"\x10AcceptRunRequest\x12\xb5\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\fresourceName\x12%\n" +
 	"\x06reason\x18\x02 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\bR\x06reason\">\n" +
 	"\x11AcceptRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xb9\x01\n" +
-	"\x10CancelRunRequest\x12\xa4\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\x04name\">\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xca\x01\n" +
+	"\x10CancelRunRequest\x12\xb5\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\fresourceName\">\n" +
 	"\x11CancelRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xcc\x01\n" +
-	"\x15GetRunPlanDiffRequest\x12\xb2\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x9d\x01\xe0A\x02\xfaA\x15\n" +
-	"\x13admiral.io/PlanDiff\xbaH\x7fr}2{^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+/planDiff$R\x04name\"L\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xdd\x01\n" +
+	"\x15GetRunPlanDiffRequest\x12\xc3\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x9d\x01\xe0A\x02\xfaA\x15\n" +
+	"\x13admiral.io/PlanDiff\xbaH\x7fr}2{^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+/planDiff$R\fresourceName\"L\n" +
 	"\x16GetRunPlanDiffResponse\x122\n" +
-	"\x04diff\x18\x01 \x01(\v2\x1e.admiral.api.agent.v1.PlanDiffR\x04diff2\x8c\f\n" +
+	"\x04diff\x18\x01 \x01(\v2\x1e.admiral.api.agent.v1.PlanDiffR\x04diff2\xc2\f\n" +
 	"\x06RunAPI\x12\xb7\x01\n" +
 	"\tCreateRun\x12$.admiral.api.run.v1.CreateRunRequest\x1a%.admiral.api.run.v1.CreateRunResponse\"]\xbaG\x13\n" +
 	"\x04Runs\x12\vStart a run\xa2\x97$\v\n" +
-	"\trun:write\x82\xd3\xe4\x93\x022:\x03run\"+/v1/{parent=projects/*/environments/*}/runs\x12\xab\x01\n" +
-	"\x06GetRun\x12!.admiral.api.run.v1.GetRunRequest\x1a\".admiral.api.run.v1.GetRunResponse\"Z\xbaG\x16\n" +
+	"\trun:write\x82\xd3\xe4\x93\x022:\x03run\"+/v1/{parent=projects/*/environments/*}/runs\x12\xb4\x01\n" +
+	"\x06GetRun\x12!.admiral.api.run.v1.GetRunRequest\x1a\".admiral.api.run.v1.GetRunResponse\"c\xbaG\x16\n" +
 	"\x04Runs\x12\x0eRetrieve a run\xa2\x97$\n" +
 	"\n" +
-	"\brun:read\x82\xd3\xe4\x93\x02-\x12+/v1/{name=projects/*/environments/*/runs/*}\x12\xac\x01\n" +
+	"\brun:read\x82\xd3\xe4\x93\x026\x124/v1/{resource_name=projects/*/environments/*/runs/*}\x12\xac\x01\n" +
 	"\bListRuns\x12#.admiral.api.run.v1.ListRunsRequest\x1a$.admiral.api.run.v1.ListRunsResponse\"U\xbaG\x11\n" +
 	"\x04Runs\x12\tList runs\xa2\x97$\n" +
 	"\n" +
-	"\brun:read\x82\xd3\xe4\x93\x02-\x12+/v1/{parent=projects/*/environments/*}/runs\x12\xc9\x01\n" +
+	"\brun:read\x82\xd3\xe4\x93\x02-\x12+/v1/{parent=projects/*/environments/*}/runs\x12\xd2\x01\n" +
 	"\n" +
-	"ApproveRun\x12%.admiral.api.run.v1.ApproveRunRequest\x1a&.admiral.api.run.v1.ApproveRunResponse\"l\xbaG\x1c\n" +
+	"ApproveRun\x12%.admiral.api.run.v1.ApproveRunRequest\x1a&.admiral.api.run.v1.ApproveRunResponse\"u\xbaG\x1c\n" +
 	"\x04Runs\x12\x14Approve a run's plan\xa2\x97$\v\n" +
-	"\trun:write\x82\xd3\xe4\x93\x028:\x01*\"3/v1/{name=projects/*/environments/*/runs/*}/approve\x12\xb8\x01\n" +
-	"\bApplyRun\x12#.admiral.api.run.v1.ApplyRunRequest\x1a$.admiral.api.run.v1.ApplyRunResponse\"a\xbaG\x13\n" +
+	"\trun:write\x82\xd3\xe4\x93\x02A:\x01*\"</v1/{resource_name=projects/*/environments/*/runs/*}/approve\x12\xc1\x01\n" +
+	"\bApplyRun\x12#.admiral.api.run.v1.ApplyRunRequest\x1a$.admiral.api.run.v1.ApplyRunResponse\"j\xbaG\x13\n" +
 	"\x04Runs\x12\vApply a run\xa2\x97$\v\n" +
-	"\trun:apply\x82\xd3\xe4\x93\x026:\x01*\"1/v1/{name=projects/*/environments/*/runs/*}/apply\x12\xc7\x01\n" +
-	"\tAcceptRun\x12$.admiral.api.run.v1.AcceptRunRequest\x1a%.admiral.api.run.v1.AcceptRunResponse\"m\xbaG\x1e\n" +
+	"\trun:apply\x82\xd3\xe4\x93\x02?:\x01*\":/v1/{resource_name=projects/*/environments/*/runs/*}/apply\x12\xd0\x01\n" +
+	"\tAcceptRun\x12$.admiral.api.run.v1.AcceptRunRequest\x1a%.admiral.api.run.v1.AcceptRunResponse\"v\xbaG\x1e\n" +
 	"\x04Runs\x12\x16Accept a partial apply\xa2\x97$\v\n" +
-	"\trun:apply\x82\xd3\xe4\x93\x027:\x01*\"2/v1/{name=projects/*/environments/*/runs/*}/accept\x12\xbd\x01\n" +
-	"\tCancelRun\x12$.admiral.api.run.v1.CancelRunRequest\x1a%.admiral.api.run.v1.CancelRunResponse\"c\xbaG\x14\n" +
+	"\trun:apply\x82\xd3\xe4\x93\x02@:\x01*\";/v1/{resource_name=projects/*/environments/*/runs/*}/accept\x12\xc6\x01\n" +
+	"\tCancelRun\x12$.admiral.api.run.v1.CancelRunRequest\x1a%.admiral.api.run.v1.CancelRunResponse\"l\xbaG\x14\n" +
 	"\x04Runs\x12\fCancel a run\xa2\x97$\v\n" +
-	"\trun:write\x82\xd3\xe4\x93\x027:\x01*\"2/v1/{name=projects/*/environments/*/runs/*}/cancel\x12\xd9\x01\n" +
-	"\x0eGetRunPlanDiff\x12).admiral.api.run.v1.GetRunPlanDiffRequest\x1a*.admiral.api.run.v1.GetRunPlanDiffResponse\"p\xbaG#\n" +
+	"\trun:write\x82\xd3\xe4\x93\x02@:\x01*\";/v1/{resource_name=projects/*/environments/*/runs/*}/cancel\x12\xe2\x01\n" +
+	"\x0eGetRunPlanDiff\x12).admiral.api.run.v1.GetRunPlanDiffRequest\x1a*.admiral.api.run.v1.GetRunPlanDiffResponse\"y\xbaG#\n" +
 	"\x04Runs\x12\x1bRetrieve a run's plan diffs\xa2\x97$\n" +
 	"\n" +
-	"\brun:read\x82\xd3\xe4\x93\x026\x124/v1/{name=projects/*/environments/*/runs/*/planDiff}B\xaf\x02\xeaAm\n" +
+	"\brun:read\x82\xd3\xe4\x93\x02?\x12=/v1/{resource_name=projects/*/environments/*/runs/*/planDiff}B\xaf\x02\xeaAm\n" +
 	"\x13admiral.io/PlanDiff\x12Aprojects/{project}/environments/{environment}/runs/{run}/planDiff*\tplanDiffs2\bplanDiff\n" +
 	"\x16com.admiral.api.run.v1B\bRunProtoP\x01Z0go.admiral.io/sdk/proto/admiral/api/run/v1;runv1\xa2\x02\x03AAR\xaa\x02\x12Admiral.Api.Run.V1\xca\x02\x12Admiral\\Api\\Run\\V1\xe2\x02\x1eAdmiral\\Api\\Run\\V1\\GPBMetadata\xea\x02\x15Admiral::Api::Run::V1b\x06proto3"
 

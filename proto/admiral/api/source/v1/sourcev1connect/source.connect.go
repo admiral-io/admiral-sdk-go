@@ -106,17 +106,17 @@ var (
 // SourceAPIClient is a client for the admiral.api.source.v1.SourceAPI service.
 type SourceAPIClient interface {
 	// ListSources pages through an organization's sources, every status
-	// included, ordered by id.
+	// included, ordered by name.
 	//
 	// Scope: `source:read`
 	ListSources(context.Context, *v1.ListSourcesRequest) (*v1.ListSourcesResponse, error)
-	// GetSource returns one source by name.
+	// GetSource returns one source by resource name.
 	//
-	//   - NOT_FOUND when no source has that name.
+	//   - NOT_FOUND when no source has that resource name.
 	//
 	// Scope: `source:read`
 	GetSource(context.Context, *v1.GetSourceRequest) (*v1.GetSourceResponse, error)
-	// CreateSource records a source, with the id given in `source_id`.
+	// CreateSource records a source, with the name given in `source.name`.
 	// Creating a source is the approval: it
 	// chooses the location, the grant and `allows`, and nothing that comes in
 	// through the source is approved a second time.
@@ -145,7 +145,7 @@ type SourceAPIClient interface {
 	//     must exist in this organization and allow the location's host.
 	//     FAILED_PRECONDITION when it does not.
 	//
-	// ALREADY_EXISTS when the organization has a source with that id.
+	// ALREADY_EXISTS when the organization has a source with that name.
 	//
 	// Scope: `source:write`
 	CreateSource(context.Context, *v1.CreateSourceRequest) (*v1.CreateSourceResponse, error)
@@ -153,7 +153,7 @@ type SourceAPIClient interface {
 	// name, the description, the grant, the trigger, `allows` and the
 	// settings. The kind and the location are immutable: a component's origin
 	// and every version's provenance name the source, so a source always
-	// means one location. Another location is another source. The id changes
+	// means one location. Another location is another source. The name changes
 	// with RenameSource.
 	//
 	// Updating a source needs permission to create sources, and permission to
@@ -169,14 +169,14 @@ type SourceAPIClient interface {
 	//
 	// Scope: `source:write`
 	UpdateSource(context.Context, *v1.UpdateSourceRequest) (*v1.UpdateSourceResponse, error)
-	// RenameSource gives a source a new id. Its `uid`, its location and
-	// everything that came through it stay the same. Afterwards the old name
-	// is not found, and a new source may take the old id.
+	// RenameSource gives a source a new name. Its `uid`, its location and
+	// everything that came through it stay the same. Afterwards the old
+	// resource name is not found, and a new source may take the old name.
 	//
 	// Renaming a source needs permission to create sources; PERMISSION_DENIED
 	// otherwise.
 	//
-	//   - ALREADY_EXISTS when another source has the new id.
+	//   - ALREADY_EXISTS when another source has the new name.
 	//   - ABORTED when `etag` is set and the source changed since it was read.
 	//
 	// Scope: `source:write`
@@ -201,7 +201,7 @@ type SourceAPIClient interface {
 	// `refreshed_at` is unset. Either way the list is bounded by the name
 	// patterns in `allows`; what the upstream has beyond them is not shown.
 	//
-	// It takes the source's `name`, not a `parent`, because an artifact is not
+	// It takes the source's `resource_name`, not a `parent`, because an artifact is not
 	// a resource of its own.
 	//
 	// Scope: `source:read`
@@ -213,7 +213,7 @@ type SourceAPIClient interface {
 	// is ordered when the protocol orders it, a tag or a registry version; a
 	// branch is a moving head and carries the commit it points at.
 	//
-	// It takes the source's `name`, not a `parent`, because a version at a
+	// It takes the source's `resource_name`, not a `parent`, because a version at a
 	// source is not a resource of its own.
 	//
 	// Only the versions `allows` permits are listed: an entry with a version
@@ -235,17 +235,17 @@ func NewSourceAPIClient(client *connect.Client) SourceAPIClient {
 // SourceAPIHandler is an implementation of the admiral.api.source.v1.SourceAPI service.
 type SourceAPIHandler interface {
 	// ListSources pages through an organization's sources, every status
-	// included, ordered by id.
+	// included, ordered by name.
 	//
 	// Scope: `source:read`
 	ListSources(context.Context, *v1.ListSourcesRequest) (*v1.ListSourcesResponse, error)
-	// GetSource returns one source by name.
+	// GetSource returns one source by resource name.
 	//
-	//   - NOT_FOUND when no source has that name.
+	//   - NOT_FOUND when no source has that resource name.
 	//
 	// Scope: `source:read`
 	GetSource(context.Context, *v1.GetSourceRequest) (*v1.GetSourceResponse, error)
-	// CreateSource records a source, with the id given in `source_id`.
+	// CreateSource records a source, with the name given in `source.name`.
 	// Creating a source is the approval: it
 	// chooses the location, the grant and `allows`, and nothing that comes in
 	// through the source is approved a second time.
@@ -274,7 +274,7 @@ type SourceAPIHandler interface {
 	//     must exist in this organization and allow the location's host.
 	//     FAILED_PRECONDITION when it does not.
 	//
-	// ALREADY_EXISTS when the organization has a source with that id.
+	// ALREADY_EXISTS when the organization has a source with that name.
 	//
 	// Scope: `source:write`
 	CreateSource(context.Context, *v1.CreateSourceRequest) (*v1.CreateSourceResponse, error)
@@ -282,7 +282,7 @@ type SourceAPIHandler interface {
 	// name, the description, the grant, the trigger, `allows` and the
 	// settings. The kind and the location are immutable: a component's origin
 	// and every version's provenance name the source, so a source always
-	// means one location. Another location is another source. The id changes
+	// means one location. Another location is another source. The name changes
 	// with RenameSource.
 	//
 	// Updating a source needs permission to create sources, and permission to
@@ -298,14 +298,14 @@ type SourceAPIHandler interface {
 	//
 	// Scope: `source:write`
 	UpdateSource(context.Context, *v1.UpdateSourceRequest) (*v1.UpdateSourceResponse, error)
-	// RenameSource gives a source a new id. Its `uid`, its location and
-	// everything that came through it stay the same. Afterwards the old name
-	// is not found, and a new source may take the old id.
+	// RenameSource gives a source a new name. Its `uid`, its location and
+	// everything that came through it stay the same. Afterwards the old
+	// resource name is not found, and a new source may take the old name.
 	//
 	// Renaming a source needs permission to create sources; PERMISSION_DENIED
 	// otherwise.
 	//
-	//   - ALREADY_EXISTS when another source has the new id.
+	//   - ALREADY_EXISTS when another source has the new name.
 	//   - ABORTED when `etag` is set and the source changed since it was read.
 	//
 	// Scope: `source:write`
@@ -330,7 +330,7 @@ type SourceAPIHandler interface {
 	// `refreshed_at` is unset. Either way the list is bounded by the name
 	// patterns in `allows`; what the upstream has beyond them is not shown.
 	//
-	// It takes the source's `name`, not a `parent`, because an artifact is not
+	// It takes the source's `resource_name`, not a `parent`, because an artifact is not
 	// a resource of its own.
 	//
 	// Scope: `source:read`
@@ -342,7 +342,7 @@ type SourceAPIHandler interface {
 	// is ordered when the protocol orders it, a tag or a registry version; a
 	// branch is a moving head and carries the commit it points at.
 	//
-	// It takes the source's `name`, not a `parent`, because a version at a
+	// It takes the source's `resource_name`, not a `parent`, because a version at a
 	// source is not a resource of its own.
 	//
 	// Only the versions `allows` permits are listed: an entry with a version

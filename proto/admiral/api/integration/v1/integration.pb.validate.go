@@ -57,6 +57,8 @@ func (m *Integration) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for DisplayName
@@ -161,6 +163,8 @@ func (m *Connection) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for ResourceName
 
 	// no validation rules for Name
 
@@ -920,7 +924,7 @@ func (m *GetIntegrationRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetIntegrationRequestMultiError(errors)
@@ -1403,7 +1407,7 @@ func (m *GetConnectionRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetConnectionRequestMultiError(errors)
@@ -1638,9 +1642,9 @@ func (m *RenameConnectionRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for ConnectionId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -1877,7 +1881,7 @@ func (m *DeleteConnectionRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 
@@ -2085,7 +2089,7 @@ func (m *InstallIntegrationRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return InstallIntegrationRequestMultiError(errors)
@@ -2399,7 +2403,7 @@ func (m *ConnectIntegrationRequest) validate(all bool) error {
 
 	// no validation rules for Parent
 
-	// no validation rules for ConnectionId
+	// no validation rules for ConnectionName
 
 	// no validation rules for State
 

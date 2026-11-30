@@ -363,11 +363,15 @@ func (Provenance_Kind) EnumDescriptor() ([]byte, []int) {
 // it.
 type Component struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component's name, `components/{component}`, such as
+	// The resource name, `components/{component}`, such as
 	// `components/cloud-sql`. Set by the publish or import that creates the
 	// component, and never changed. Renaming a component means publishing
 	// under the new name and deprecating the old one with it as the successor.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The name, such as `cloud-sql`: the last segment of `resource_name`.
+	// Unique among the organization's components, taken from the publish or
+	// import that creates the component, and never changed.
+	Name string `protobuf:"bytes,17,opt,name=name,proto3" json:"name,omitempty"`
 	// `cmp-` and twelve base36 characters. Never changes and is never reused,
 	// so it is what a reference to the component holds.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
@@ -434,6 +438,13 @@ func (x *Component) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Component.ProtoReflect.Descriptor instead.
 func (*Component) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Component) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
 }
 
 func (x *Component) GetName() string {
@@ -735,9 +746,9 @@ func (*PublishedOrigin) Descriptor() ([]byte, []int) {
 // Version is one published artifact. Immutable except for its status.
 type Version struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The version's name, `components/{component}/versions/{digest}`, such as
+	// The resource name, `components/{component}/versions/{digest}`, such as
 	// `components/cloud-sql/versions/sha256:9f2c…`.
-	Name string `protobuf:"bytes,18,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,18,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// `ver-` and twelve base36 characters. A changeset holds it beside the
 	// digest, which is the identity of the bytes.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
@@ -813,9 +824,9 @@ func (*Version) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *Version) GetName() string {
+func (x *Version) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -996,9 +1007,13 @@ func (x *InfraEngineVersion) GetVersion() string {
 // Tag is a name pointing at a version.
 type Tag struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The tag's name, `components/{component}/tags/{tag}`. The last segment is
-	// what is written after the colon in `cloud-sql:v1.2.0`.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The resource name, `components/{component}/tags/{tag}`, such as
+	// `components/cloud-sql/tags/v1.2.0`.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The name, such as `v1.2.0` or `latest`: what is written after the colon
+	// in `cloud-sql:v1.2.0`. Set by SetTag and never changed; a tag moves, it
+	// is not renamed.
+	Name string `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
 	// The version it names, as `sha256:<hex>`.
 	Digest string `protobuf:"bytes,2,opt,name=digest,proto3" json:"digest,omitempty"`
 	// True for a semver tag: it never moves once assigned. Decided from the
@@ -1041,6 +1056,13 @@ func (x *Tag) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Tag.ProtoReflect.Descriptor instead.
 func (*Tag) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *Tag) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
 }
 
 func (x *Tag) GetName() string {
@@ -1542,7 +1564,8 @@ type PresentedCredential struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The uid of the credential presented, `cred-`.
 	CredentialId string `protobuf:"bytes,1,opt,name=credential_id,json=credentialId,proto3" json:"credential_id,omitempty"`
-	Name         string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The credential's name when it was presented, such as `ghcr-read`.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// The hosts it was presented to during this import.
 	Hosts         []string `protobuf:"bytes,3,rep,name=hosts,proto3" json:"hosts,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1754,7 +1777,7 @@ type PublishComponentRequest struct {
 	// lowercase letters, digits and hyphens, starting with a letter and ending
 	// with a letter or digit, 1 to 63 characters, and may not start with
 	// `cmp-`, which marks a uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The kind, when the caller knows better than inspection. KIND_UNSPECIFIED
 	// means detect.
 	Kind Component_Kind `protobuf:"varint,2,opt,name=kind,proto3,enum=admiral.api.registry.v1.Component_Kind" json:"kind,omitempty"`
@@ -1805,9 +1828,9 @@ func (*PublishComponentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *PublishComponentRequest) GetName() string {
+func (x *PublishComponentRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -1924,7 +1947,7 @@ type ImportComponentRequest struct {
 	// The component to create or bump, `components/{component}`. Required on
 	// every import. The last segment may not start with `cmp-`, which marks a
 	// uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The source to import through, `src-`. Required when the import creates
 	// the component. Optional on a bump, where the component's origin names
 	// the source; when set it must match the origin.
@@ -1932,7 +1955,7 @@ type ImportComponentRequest struct {
 	// The artifact in the source: a chart name, `name/provider`, a name under
 	// an OCI namespace, or a path in a git repository. Optional. On a bump the
 	// component's origin names it. On a create, empty means the component's
-	// name (the last segment of `name`) for a Helm
+	// name (the last segment of `resource_name`) for a Helm
 	// repository, an OCI registry or a Terraform registry, and the repository
 	// root for a git source.
 	Artifact string `protobuf:"bytes,9,opt,name=artifact,proto3" json:"artifact,omitempty"`
@@ -1991,9 +2014,9 @@ func (*ImportComponentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{17}
 }
 
-func (x *ImportComponentRequest) GetName() string {
+func (x *ImportComponentRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2128,9 +2151,10 @@ type ListComponentsRequest struct {
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// An AIP-160 filter expression. Filterable fields are `name`,
-	// `display_name`, `description`, `labels.<key>` and `status` (ACTIVE or
-	// DEPRECATED).
+	// An AIP-160 filter expression. Filterable fields are `resource_name`,
+	// `name`, `display_name`, `description`, `labels.<key>` and `status`
+	// (ACTIVE or DEPRECATED). `resource_name` takes the full resource name and
+	// `name` the short name, as in `name = "cloud-sql"`.
 	//
 	// Example: `status = ACTIVE AND labels.team = "payments"`
 	//
@@ -2250,10 +2274,11 @@ func (x *ListComponentsResponse) GetNextPageToken() string {
 // GetComponentRequest identifies a component to retrieve.
 type GetComponentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component's name, `components/{component}`, by its name or its uid:
+	// The component's resource name, `components/{component}`, by its name or
+	// its uid:
 	// `components/cloud-sql` or `components/cmp-7q2k9m4x8p1c`. A name never
 	// starts with `cmp-`, so the two cannot collide.
-	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName  string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2288,9 +2313,9 @@ func (*GetComponentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{21}
 }
 
-func (x *GetComponentRequest) GetName() string {
+func (x *GetComponentRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2344,8 +2369,8 @@ func (x *GetComponentResponse) GetComponent() *Component {
 // UpdateComponentRequest contains the component fields to update.
 type UpdateComponentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component with updated fields. Its `name` identifies the component,
-	// and only the fields named in `update_mask` are applied. Its `etag`, when
+	// The component with updated fields. Its `resource_name` identifies the
+	// component, and only the fields named in `update_mask` are applied. Its `etag`, when
 	// set, must match the component's current one.
 	Component *Component `protobuf:"bytes,4,opt,name=component,proto3" json:"component,omitempty"`
 	// The fields to update: `display_name`, `description` and `labels`.
@@ -2449,8 +2474,8 @@ func (x *UpdateComponentResponse) GetComponent() *Component {
 // SetComponentStatusRequest names a component, its new status, and why.
 type SetComponentStatusRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component's name, by its name or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The component's resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// ACTIVE or DEPRECATED.
 	Status Component_Status `protobuf:"varint,2,opt,name=status,proto3,enum=admiral.api.registry.v1.Component_Status" json:"status,omitempty"`
 	// Shown wherever the status warns. Required unless the status is ACTIVE.
@@ -2491,9 +2516,9 @@ func (*SetComponentStatusRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{25}
 }
 
-func (x *SetComponentStatusRequest) GetName() string {
+func (x *SetComponentStatusRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2569,8 +2594,8 @@ func (x *SetComponentStatusResponse) GetComponent() *Component {
 // come from.
 type SetComponentOriginRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component's name, by its name or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The component's resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// Where the component's new versions come from.
 	Origin        *ComponentOrigin `protobuf:"bytes,2,opt,name=origin,proto3" json:"origin,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2607,9 +2632,9 @@ func (*SetComponentOriginRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{27}
 }
 
-func (x *SetComponentOriginRequest) GetName() string {
+func (x *SetComponentOriginRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2670,8 +2695,8 @@ func (x *SetComponentOriginResponse) GetComponent() *Component {
 // DeleteComponentRequest identifies a component to delete.
 type DeleteComponentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component's name, by its name or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The component's resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the component's
 	// current etag.
 	Etag          string `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -2709,9 +2734,9 @@ func (*DeleteComponentRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{29}
 }
 
-func (x *DeleteComponentRequest) GetName() string {
+func (x *DeleteComponentRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2899,12 +2924,12 @@ func (x *ListVersionsResponse) GetNextPageToken() string {
 // GetVersionRequest identifies a version to retrieve.
 type GetVersionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The version's name. The last segment is a digest (`sha256:<hex>`), a tag
-	// (`v1.2.0`, `latest`) or the version's uid (`ver-…`). A digest and a uid
-	// are recognised by their prefix; anything else is a tag, and no tag
-	// starts with `ver-`. With a uid, the component may be `-`:
+	// The version's resource name. The last segment is a digest
+	// (`sha256:<hex>`), a tag (`v1.2.0`, `latest`) or the version's uid
+	// (`ver-…`). A digest and a uid are recognised by their prefix; anything
+	// else is a tag, and no tag starts with `ver-`. With a uid, the component may be `-`:
 	// `components/-/versions/ver-7q2k9m4x8p1c`.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2939,9 +2964,9 @@ func (*GetVersionRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{33}
 }
 
-func (x *GetVersionRequest) GetName() string {
+func (x *GetVersionRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -2995,11 +3020,11 @@ func (x *GetVersionResponse) GetVersion() *Version {
 // SetVersionStatusRequest names a version, its new status, and why.
 type SetVersionStatusRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The version's name, ending in its digest or its uid, never a tag: the
-	// status belongs to the bytes, and a floating tag might name different
-	// bytes by the time anyone reads the reason. With a uid, the component may
-	// be `-`.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The version's resource name, ending in its digest or its uid, never a
+	// tag: the status belongs to the bytes, and a floating tag might name
+	// different bytes by the time anyone reads the reason. With a uid, the
+	// component may be `-`.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// PUBLISHED, DEPRECATED or REVOKED.
 	Status Version_Status `protobuf:"varint,3,opt,name=status,proto3,enum=admiral.api.registry.v1.Version_Status" json:"status,omitempty"`
 	// Shown to anyone who adopts or tries to adopt the version, and to every
@@ -3039,9 +3064,9 @@ func (*SetVersionStatusRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{35}
 }
 
-func (x *SetVersionStatusRequest) GetName() string {
+func (x *SetVersionStatusRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3109,10 +3134,10 @@ func (x *SetVersionStatusResponse) GetVersion() *Version {
 // SetTagRequest points a tag at a version.
 type SetTagRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The tag's name, `components/{component}/tags/{tag}`, such as
+	// The tag's resource name, `components/{component}/tags/{tag}`, such as
 	// `components/cloud-sql/tags/v1.2.0`. The component may be named by its
 	// uid.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The version to name, as `sha256:<hex>`.
 	Digest        string `protobuf:"bytes,3,opt,name=digest,proto3" json:"digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -3149,9 +3174,9 @@ func (*SetTagRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{37}
 }
 
-func (x *SetTagRequest) GetName() string {
+func (x *SetTagRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3212,9 +3237,10 @@ func (x *SetTagResponse) GetTag() *Tag {
 // DeleteTagRequest identifies a floating tag to remove.
 type DeleteTagRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The tag's name, `components/{component}/tags/{tag}`. The component may
+	// The tag's resource name, `components/{component}/tags/{tag}`. The
+	// component may
 	// be named by its uid.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the tag's current
 	// etag.
 	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -3252,9 +3278,9 @@ func (*DeleteTagRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{39}
 }
 
-func (x *DeleteTagRequest) GetName() string {
+func (x *DeleteTagRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -3307,10 +3333,11 @@ var File_admiral_api_registry_v1_registry_proto protoreflect.FileDescriptor
 
 const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\n" +
-	"&admiral/api/registry/v1/registry.proto\x12\x17admiral.api.registry.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x86\n" +
+	"&admiral/api/registry/v1/registry.proto\x12\x17admiral.api.registry.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xea\n" +
 	"\n" +
-	"\tComponent\x12M\n" +
-	"\x04name\x18\x02 \x01(\tB9\xe0A\b\xbaH3\xd8\x01\x01r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"\tComponent\x12^\n" +
+	"\rresource_name\x18\x02 \x01(\tB9\xe0A\b\xbaH3\xd8\x01\x01r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12B\n" +
+	"\x04name\x18\x11 \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^cmp-[0-9a-z]+$R\x03uid\x120\n" +
 	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12_\n" +
@@ -3343,8 +3370,8 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tTERRAFORM\x10\x01\x12\b\n" +
 	"\x04HELM\x10\x02\x12\r\n" +
-	"\tMANIFESTS\x10\x03:H\xeaAE\n" +
-	"\x14admiral.io/Component\x12\x16components/{component}*\n" +
+	"\tMANIFESTS\x10\x03:W\xeaAT\n" +
+	"\x14admiral.io/Component\x12\x16components/{component}\x1a\rresource_name*\n" +
 	"components2\tcomponentB\x0f\n" +
 	"\r_display_name\"\xab\x01\n" +
 	"\x0fComponentOrigin\x12?\n" +
@@ -3355,9 +3382,9 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\tsource_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^src-[0-9a-z]+$R\bsourceId\x12)\n" +
 	"\bartifact\x18\x02 \x01(\tB\r\xbaH\n" +
 	"r\b\x18\x80\x02\xba\x01\x02..R\bartifact\"\x11\n" +
-	"\x0fPublishedOrigin\"\xa7\t\n" +
-	"\aVersion\x12j\n" +
-	"\x04name\x18\x12 \x01(\tBV\xe0A\b\xbaHP\xd8\x01\x01rK2I^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/sha256:[0-9a-f]{64}$R\x04name\x12.\n" +
+	"\x0fPublishedOrigin\"\xc7\t\n" +
+	"\aVersion\x12{\n" +
+	"\rresource_name\x18\x12 \x01(\tBV\xe0A\b\xbaHP\xd8\x01\x01rK2I^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/sha256:[0-9a-f]{64}$R\fresourceName\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^ver-[0-9a-z]+$R\x03uid\x12&\n" +
 	"\fcomponent_id\x18\x02 \x01(\tB\x03\xe0A\x03R\vcomponentId\x12\x1b\n" +
 	"\x06digest\x18\x03 \x01(\tB\x03\xe0A\x03R\x06digest\x12@\n" +
@@ -3386,8 +3413,8 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\tPUBLISHED\x10\x01\x12\x0e\n" +
 	"\n" +
 	"DEPRECATED\x10\x02\x12\v\n" +
-	"\aREVOKED\x10\x03:U\xeaAR\n" +
-	"\x12admiral.io/Version\x12)components/{component}/versions/{version}*\bversions2\aversion\"\xfa\x01\n" +
+	"\aREVOKED\x10\x03:d\xeaAa\n" +
+	"\x12admiral.io/Version\x12)components/{component}/versions/{version}\x1a\rresource_name*\bversions2\aversion\"\xfa\x01\n" +
 	"\x12InfraEngineVersion\x12V\n" +
 	"\x06engine\x18\x01 \x01(\x0e22.admiral.api.registry.v1.InfraEngineVersion.EngineB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06engine\x12M\n" +
@@ -3395,17 +3422,18 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x06Engine\x12\x16\n" +
 	"\x12ENGINE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tTERRAFORM\x10\x01\x12\f\n" +
-	"\bOPENTOFU\x10\x02\"\x97\x03\n" +
-	"\x03Tag\x12t\n" +
-	"\x04name\x18\x01 \x01(\tB`\xe0A\b\xbaHZ\xd8\x01\x01rU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04name\x12\x1b\n" +
+	"\bOPENTOFU\x10\x02\"\xfe\x03\n" +
+	"\x03Tag\x12\x85\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB`\xe0A\b\xbaHZ\xd8\x01\x01rU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\fresourceName\x12D\n" +
+	"\x04name\x18\a \x01(\tB0\xe0A\x03\xbaH*\xd8\x01\x01r%2#^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04name\x12\x1b\n" +
 	"\x06digest\x18\x02 \x01(\tB\x03\xe0A\x03R\x06digest\x12!\n" +
 	"\timmutable\x18\x03 \x01(\bB\x03\xe0A\x03R\timmutable\x12\x17\n" +
 	"\x04etag\x18\x06 \x01(\tB\x03\xe0A\x03R\x04etag\x12>\n" +
 	"\n" +
 	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
 	"\n" +
-	"updated_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt:A\xeaA>\n" +
-	"\x0eadmiral.io/Tag\x12!components/{component}/tags/{tag}*\x04tags2\x03tag\"\x8d\x01\n" +
+	"updated_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt:P\xeaAM\n" +
+	"\x0eadmiral.io/Tag\x12!components/{component}/tags/{tag}\x1a\rresource_name*\x04tags2\x03tag\"\x8d\x01\n" +
 	"\bContract\x12>\n" +
 	"\x06inputs\x18\x01 \x03(\v2&.admiral.api.registry.v1.ContractInputR\x06inputs\x12A\n" +
 	"\aoutputs\x18\x02 \x03(\v2'.admiral.api.registry.v1.ContractOutputR\aoutputs\"\xb1\x03\n" +
@@ -3466,11 +3494,11 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x12\n" +
 	"\x04code\x18\x03 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12\x12\n" +
-	"\x04path\x18\x05 \x01(\tR\x04path\"\xe2\x06\n" +
-	"\x17PublishComponentRequest\x12\xec\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xd7\x01\xe0A\x02\xfaA\x16\n" +
+	"\x04path\x18\x05 \x01(\tR\x04path\"\xf3\x06\n" +
+	"\x17PublishComponentRequest\x12\xfd\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xd7\x01\xe0A\x02\xfaA\x16\n" +
 	"\x14admiral.io/Component\xbaH\xb7\x01\xba\x01\x83\x01\n" +
-	" publish_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks a uid\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12;\n" +
+	" publish_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks a uid\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12;\n" +
 	"\x04kind\x18\x02 \x01(\x0e2'.admiral.api.registry.v1.Component.KindR\x04kind\x12E\n" +
 	"\x04tags\x18\x03 \x03(\tB1\xbaH.\x92\x01+\x10\x10\"'r%2#^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04tags\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12m\n" +
@@ -3486,11 +3514,11 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x18PublishComponentResponse\x12@\n" +
 	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\x12:\n" +
 	"\aversion\x18\x02 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\x12\x1c\n" +
-	"\tunchanged\x18\x03 \x01(\bR\tunchanged\"\xd3\a\n" +
-	"\x16ImportComponentRequest\x12\xeb\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x16\n" +
+	"\tunchanged\x18\x03 \x01(\bR\tunchanged\"\xe4\a\n" +
+	"\x16ImportComponentRequest\x12\xfc\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x16\n" +
 	"\x14admiral.io/Component\xbaH\xb6\x01\xba\x01\x82\x01\n" +
-	"\x1fimport_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks a uid\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x126\n" +
+	"\x1fimport_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks a uid\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x126\n" +
 	"\tsource_id\x18\b \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\bsourceId\x12)\n" +
 	"\bartifact\x18\t \x01(\tB\r\xbaH\n" +
 	"r\b\x18\x80\x02\xba\x01\x02..R\bartifact\x12Z\n" +
@@ -3518,10 +3546,10 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\n" +
 	"components\x18\x01 \x03(\v2\".admiral.api.registry.v1.ComponentR\n" +
 	"components\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x80\x01\n" +
-	"\x13GetComponentRequest\x12c\n" +
-	"\x04name\x18\x02 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04nameJ\x04\b\x01\x10\x02\"X\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x91\x01\n" +
+	"\x13GetComponentRequest\x12t\n" +
+	"\rresource_name\x18\x02 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceNameJ\x04\b\x01\x10\x02\"X\n" +
 	"\x14GetComponentResponse\x12@\n" +
 	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xd7\x01\n" +
 	"\x16UpdateComponentRequest\x12K\n" +
@@ -3529,26 +3557,26 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\fcomponent_idR\vdescriptionR\x06labels\"[\n" +
 	"\x17UpdateComponentResponse\x12@\n" +
-	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xc2\x04\n" +
-	"\x19SetComponentStatusRequest\x12c\n" +
-	"\x04name\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12P\n" +
+	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xd3\x04\n" +
+	"\x19SetComponentStatusRequest\x12t\n" +
+	"\rresource_name\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12P\n" +
 	"\x06status\x18\x02 \x01(\x0e2).admiral.api.registry.v1.Component.StatusB\r\xe0A\x02\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06status\x12 \n" +
 	"\x06reason\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06reason\x12O\n" +
 	"\x16successor_component_id\x18\x04 \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^cmp-[0-9a-z]+$R\x14successorComponentId:\xfa\x01\xbaH\xf6\x01\x1ak\n" +
 	"\x1bset_component_status.reason\x12%a deprecated component needs a reason\x1a%this.status == 1 || this.reason != ''\x1a\x86\x01\n" +
 	"\x1eset_component_status.successor\x12-only a deprecated component names a successor\x1a5this.successor_component_id == '' || this.status == 2\"^\n" +
 	"\x1aSetComponentStatusResponse\x12@\n" +
-	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xcd\x01\n" +
-	"\x19SetComponentOriginRequest\x12c\n" +
-	"\x04name\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12K\n" +
+	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xde\x01\n" +
+	"\x19SetComponentOriginRequest\x12t\n" +
+	"\rresource_name\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12K\n" +
 	"\x06origin\x18\x02 \x01(\v2(.admiral.api.registry.v1.ComponentOriginB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x06origin\"^\n" +
 	"\x1aSetComponentOriginResponse\x12@\n" +
-	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\x91\x01\n" +
-	"\x16DeleteComponentRequest\x12c\n" +
-	"\x04name\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xa2\x01\n" +
+	"\x16DeleteComponentRequest\x12t\n" +
+	"\rresource_name\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x19\n" +
 	"\x17DeleteComponentResponse\"\xeb\x01\n" +
 	"\x13ListVersionsRequest\x12k\n" +
@@ -3560,29 +3588,29 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"|\n" +
 	"\x14ListVersionsResponse\x12<\n" +
 	"\bversions\x18\x01 \x03(\v2 .admiral.api.registry.v1.VersionR\bversions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xf6\x01\n" +
-	"\x11GetVersionRequest\x12\xcf\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xba\x01\xe0A\x02\xfaA\x14\n" +
-	"\x12admiral.io/Version\xbaH\x9c\x01r\x99\x012\x96\x01^components/([a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/(sha256:[0-9a-f]{64}|ver-[0-9a-z]+|[A-Za-z0-9][A-Za-z0-9._+-]{0,127})|-/versions/ver-[0-9a-z]+)$R\x04nameJ\x04\b\x02\x10\x03R\treference\"P\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x87\x02\n" +
+	"\x11GetVersionRequest\x12\xe0\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\xba\x01\xe0A\x02\xfaA\x14\n" +
+	"\x12admiral.io/Version\xbaH\x9c\x01r\x99\x012\x96\x01^components/([a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/(sha256:[0-9a-f]{64}|ver-[0-9a-z]+|[A-Za-z0-9][A-Za-z0-9._+-]{0,127})|-/versions/ver-[0-9a-z]+)$R\fresourceNameJ\x04\b\x02\x10\x03R\treference\"P\n" +
 	"\x12GetVersionResponse\x12:\n" +
-	"\aversion\x18\x01 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\"\xcb\x02\n" +
-	"\x17SetVersionStatusRequest\x12\xaa\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x95\x01\xe0A\x02\xfaA\x14\n" +
-	"\x12admiral.io/Version\xbaHxrv2t^components/([a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/(sha256:[0-9a-f]{64}|ver-[0-9a-z]+)|-/versions/ver-[0-9a-z]+)$R\x04name\x12N\n" +
+	"\aversion\x18\x01 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\"\xdc\x02\n" +
+	"\x17SetVersionStatusRequest\x12\xbb\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x95\x01\xe0A\x02\xfaA\x14\n" +
+	"\x12admiral.io/Version\xbaHxrv2t^components/([a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/(sha256:[0-9a-f]{64}|ver-[0-9a-z]+)|-/versions/ver-[0-9a-z]+)$R\fresourceName\x12N\n" +
 	"\x06status\x18\x03 \x01(\x0e2'.admiral.api.registry.v1.Version.StatusB\r\xe0A\x02\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06status\x12%\n" +
 	"\x06reason\x18\x04 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\bR\x06reasonJ\x04\b\x02\x10\x03R\x06digest\"V\n" +
 	"\x18SetVersionStatusResponse\x12:\n" +
-	"\aversion\x18\x01 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\"\xdd\x02\n" +
-	"\rSetTagRequest\x12\x84\x01\n" +
-	"\x04name\x18\x02 \x01(\tBp\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Tag\xbaHWrU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04name\x127\n" +
-	"\x06digest\x18\x03 \x01(\tB\x1f\xe0A\x02\xbaH\x19r\x172\x15^sha256:[0-9a-f]{64}$R\x06digest:x\xbaHu\x1as\n" +
-	"\x15set_tag.tag_not_an_id\x127a tag cannot start with ver-, which marks a version uid\x1a!!this.name.contains('/tags/ver-')J\x04\b\x01\x10\x02R\fcomponent_id\"@\n" +
+	"\aversion\x18\x01 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\"\xf8\x02\n" +
+	"\rSetTagRequest\x12\x95\x01\n" +
+	"\rresource_name\x18\x02 \x01(\tBp\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Tag\xbaHWrU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\fresourceName\x127\n" +
+	"\x06digest\x18\x03 \x01(\tB\x1f\xe0A\x02\xbaH\x19r\x172\x15^sha256:[0-9a-f]{64}$R\x06digest:\x81\x01\xbaH~\x1a|\n" +
+	"\x15set_tag.tag_not_an_id\x127a tag cannot start with ver-, which marks a version uid\x1a*!this.resource_name.contains('/tags/ver-')J\x04\b\x01\x10\x02R\fcomponent_id\"@\n" +
 	"\x0eSetTagResponse\x12.\n" +
-	"\x03tag\x18\x01 \x01(\v2\x1c.admiral.api.registry.v1.TagR\x03tag\"\xc1\x01\n" +
-	"\x10DeleteTagRequest\x12\x84\x01\n" +
-	"\x04name\x18\x02 \x01(\tBp\xe0A\x02\xfaA\x10\n" +
-	"\x0eadmiral.io/Tag\xbaHWrU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04name\x12\x12\n" +
+	"\x03tag\x18\x01 \x01(\v2\x1c.admiral.api.registry.v1.TagR\x03tag\"\xd2\x01\n" +
+	"\x10DeleteTagRequest\x12\x95\x01\n" +
+	"\rresource_name\x18\x02 \x01(\tBp\xe0A\x02\xfaA\x10\n" +
+	"\x0eadmiral.io/Tag\xbaHWrU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\fresourceName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etagJ\x04\b\x01\x10\x02R\fcomponent_id\"\x13\n" +
 	"\x11DeleteTagResponse*j\n" +
 	"\x0fFindingSeverity\x12 \n" +
@@ -3592,7 +3620,7 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\n" +
 	"\x06MEDIUM\x10\x03\x12\b\n" +
 	"\x04HIGH\x10\x04\x12\f\n" +
-	"\bCRITICAL\x10\x052\x86\x16\n" +
+	"\bCRITICAL\x10\x052\xd7\x16\n" +
 	"\vRegistryAPI\x12\xdd\x01\n" +
 	"\x10PublishComponent\x120.admiral.api.registry.v1.PublishComponentRequest\x1a1.admiral.api.registry.v1.PublishComponentResponse\"d\xbaG)\n" +
 	"\n" +
@@ -3605,48 +3633,48 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x0eListComponents\x12..admiral.api.registry.v1.ListComponentsRequest\x1a/.admiral.api.registry.v1.ListComponentsResponse\"J\xbaG\x1d\n" +
 	"\n" +
 	"Components\x12\x0fList components\xa2\x97$\x10\n" +
-	"\x0ecomponent:read\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/components\x12\xc5\x01\n" +
-	"\fGetComponent\x12,.admiral.api.registry.v1.GetComponentRequest\x1a-.admiral.api.registry.v1.GetComponentResponse\"X\xbaG\"\n" +
+	"\x0ecomponent:read\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/components\x12\xce\x01\n" +
+	"\fGetComponent\x12,.admiral.api.registry.v1.GetComponentRequest\x1a-.admiral.api.registry.v1.GetComponentResponse\"a\xbaG\"\n" +
 	"\n" +
 	"Components\x12\x14Retrieve a component\xa2\x97$\x10\n" +
-	"\x0ecomponent:read\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/{name=components/*}\x12\xe2\x01\n" +
-	"\x0fUpdateComponent\x12/.admiral.api.registry.v1.UpdateComponentRequest\x1a0.admiral.api.registry.v1.UpdateComponentResponse\"l\xbaG \n" +
+	"\x0ecomponent:read\x82\xd3\xe4\x93\x02\"\x12 /v1/{resource_name=components/*}\x12\xeb\x01\n" +
+	"\x0fUpdateComponent\x12/.admiral.api.registry.v1.UpdateComponentRequest\x1a0.admiral.api.registry.v1.UpdateComponentResponse\"u\xbaG \n" +
 	"\n" +
 	"Components\x12\x12Update a component\xa2\x97$\x11\n" +
-	"\x0fcomponent:write\x82\xd3\xe4\x93\x02.:\tcomponent2!/v1/{component.name=components/*}\x12\xea\x01\n" +
-	"\x12SetComponentStatus\x122.admiral.api.registry.v1.SetComponentStatusRequest\x1a3.admiral.api.registry.v1.SetComponentStatusResponse\"k\xbaG&\n" +
+	"\x0fcomponent:write\x82\xd3\xe4\x93\x027:\tcomponent2*/v1/{component.resource_name=components/*}\x12\xf3\x01\n" +
+	"\x12SetComponentStatus\x122.admiral.api.registry.v1.SetComponentStatusRequest\x1a3.admiral.api.registry.v1.SetComponentStatusResponse\"t\xbaG&\n" +
 	"\n" +
 	"Components\x12\x18Set a component's status\xa2\x97$\x11\n" +
-	"\x0fcomponent:write\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/{name=components/*}/set-status\x12\xea\x01\n" +
-	"\x12SetComponentOrigin\x122.admiral.api.registry.v1.SetComponentOriginRequest\x1a3.admiral.api.registry.v1.SetComponentOriginResponse\"k\xbaG&\n" +
+	"\x0fcomponent:write\x82\xd3\xe4\x93\x020:\x01*\"+/v1/{resource_name=components/*}/set-status\x12\xf3\x01\n" +
+	"\x12SetComponentOrigin\x122.admiral.api.registry.v1.SetComponentOriginRequest\x1a3.admiral.api.registry.v1.SetComponentOriginResponse\"t\xbaG&\n" +
 	"\n" +
 	"Components\x12\x18Set a component's origin\xa2\x97$\x11\n" +
-	"\x0fcomponent:write\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/{name=components/*}/set-origin\x12\xcd\x01\n" +
-	"\x0fDeleteComponent\x12/.admiral.api.registry.v1.DeleteComponentRequest\x1a0.admiral.api.registry.v1.DeleteComponentResponse\"W\xbaG \n" +
+	"\x0fcomponent:write\x82\xd3\xe4\x93\x020:\x01*\"+/v1/{resource_name=components/*}/set-origin\x12\xd6\x01\n" +
+	"\x0fDeleteComponent\x12/.admiral.api.registry.v1.DeleteComponentRequest\x1a0.admiral.api.registry.v1.DeleteComponentResponse\"`\xbaG \n" +
 	"\n" +
 	"Components\x12\x12Delete a component\xa2\x97$\x11\n" +
-	"\x0fcomponent:write\x82\xd3\xe4\x93\x02\x19*\x17/v1/{name=components/*}\x12\xd7\x01\n" +
+	"\x0fcomponent:write\x82\xd3\xe4\x93\x02\"* /v1/{resource_name=components/*}\x12\xd7\x01\n" +
 	"\fListVersions\x12,.admiral.api.registry.v1.ListVersionsRequest\x1a-.admiral.api.registry.v1.ListVersionsResponse\"j\xbaG)\n" +
 	"\n" +
 	"Components\x12\x1bList a component's versions\xa2\x97$\x10\n" +
-	"\x0ecomponent:read\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=components/*}/versions\x12\xc8\x01\n" +
+	"\x0ecomponent:read\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=components/*}/versions\x12\xd1\x01\n" +
 	"\n" +
-	"GetVersion\x12*.admiral.api.registry.v1.GetVersionRequest\x1a+.admiral.api.registry.v1.GetVersionResponse\"a\xbaG \n" +
+	"GetVersion\x12*.admiral.api.registry.v1.GetVersionRequest\x1a+.admiral.api.registry.v1.GetVersionResponse\"j\xbaG \n" +
 	"\n" +
 	"Components\x12\x12Retrieve a version\xa2\x97$\x10\n" +
-	"\x0ecomponent:read\x82\xd3\xe4\x93\x02$\x12\"/v1/{name=components/*/versions/*}\x12\xed\x01\n" +
-	"\x10SetVersionStatus\x120.admiral.api.registry.v1.SetVersionStatusRequest\x1a1.admiral.api.registry.v1.SetVersionStatusResponse\"t\xbaG$\n" +
+	"\x0ecomponent:read\x82\xd3\xe4\x93\x02-\x12+/v1/{resource_name=components/*/versions/*}\x12\xf6\x01\n" +
+	"\x10SetVersionStatus\x120.admiral.api.registry.v1.SetVersionStatusRequest\x1a1.admiral.api.registry.v1.SetVersionStatusResponse\"}\xbaG$\n" +
 	"\n" +
 	"Components\x12\x16Set a version's status\xa2\x97$\x11\n" +
-	"\x0fcomponent:write\x82\xd3\xe4\x93\x022:\x01*\"-/v1/{name=components/*/versions/*}/set-status\x12\xb5\x01\n" +
-	"\x06SetTag\x12&.admiral.api.registry.v1.SetTagRequest\x1a'.admiral.api.registry.v1.SetTagResponse\"Z\xbaG\x17\n" +
+	"\x0fcomponent:write\x82\xd3\xe4\x93\x02;:\x01*\"6/v1/{resource_name=components/*/versions/*}/set-status\x12\xbe\x01\n" +
+	"\x06SetTag\x12&.admiral.api.registry.v1.SetTagRequest\x1a'.admiral.api.registry.v1.SetTagResponse\"c\xbaG\x17\n" +
 	"\n" +
 	"Components\x12\tSet a tag\xa2\x97$\x13\n" +
-	"\x11component:publish\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/v1/{name=components/*/tags/*}\x12\xbc\x01\n" +
-	"\tDeleteTag\x12).admiral.api.registry.v1.DeleteTagRequest\x1a*.admiral.api.registry.v1.DeleteTagResponse\"X\xbaG\x1a\n" +
+	"\x11component:publish\x82\xd3\xe4\x93\x02,:\x01*\x1a'/v1/{resource_name=components/*/tags/*}\x12\xc5\x01\n" +
+	"\tDeleteTag\x12).admiral.api.registry.v1.DeleteTagRequest\x1a*.admiral.api.registry.v1.DeleteTagResponse\"a\xbaG\x1a\n" +
 	"\n" +
 	"Components\x12\fDelete a tag\xa2\x97$\x11\n" +
-	"\x0fcomponent:write\x82\xd3\xe4\x93\x02 *\x1e/v1/{name=components/*/tags/*}B\xe7\x01\n" +
+	"\x0fcomponent:write\x82\xd3\xe4\x93\x02)*'/v1/{resource_name=components/*/tags/*}B\xe7\x01\n" +
 	"\x1bcom.admiral.api.registry.v1B\rRegistryProtoP\x01Z:go.admiral.io/sdk/proto/admiral/api/registry/v1;registryv1\xa2\x02\x03AAR\xaa\x02\x17Admiral.Api.Registry.V1\xca\x02\x17Admiral\\Api\\Registry\\V1\xe2\x02#Admiral\\Api\\Registry\\V1\\GPBMetadata\xea\x02\x1aAdmiral::Api::Registry::V1b\x06proto3"
 
 var (

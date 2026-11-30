@@ -31,14 +31,22 @@ const (
 // groups environments.
 type Project struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The project's name, `projects/{project}`, such as
-	// `projects/payments-api`. Identifies the project on update.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The resource name, `projects/{project}`, such as `projects/payments-api`.
+	// Built from the project's name, so it changes when the project is
+	// renamed; refer to a project by `uid` to keep a reference stable.
+	// Identifies the project on update.
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The name, such as `payments-api`. Unique among the organization's
+	// projects, set on create and changed only by RenameProject. Lowercase
+	// letters, digits and hyphens, starting with a letter and ending with a
+	// letter or digit, 1 to 63 characters. It may not have the shape of a uid
+	// (`prj-` and twelve characters).
+	Name string `protobuf:"bytes,10,opt,name=name,proto3" json:"name,omitempty"`
 	// `prj-` and twelve base36 characters. Never changes and is never reused,
 	// so it is what a reference to the project holds.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// A label for people, such as "Payments API". Optional; clients show the
-	// id when it is unset.
+	// name when it is unset.
 	DisplayName *string `protobuf:"bytes,8,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// Optional longer-form description of the project's purpose
 	// (e.g., "Core inventory service tracking warehouse stock and fulfillment").
@@ -87,6 +95,13 @@ func (x *Project) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Project.ProtoReflect.Descriptor instead.
 func (*Project) Descriptor() ([]byte, []int) {
 	return file_admiral_api_project_v1_project_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Project) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
 }
 
 func (x *Project) GetName() string {
@@ -155,12 +170,8 @@ func (x *Project) GetUpdatedAt() *timestamppb.Timestamp {
 // CreateProjectRequest creates a project in the caller's organization.
 type CreateProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The new project's id, the last segment of its name. Lowercase letters,
-	// digits and hyphens, starting with a letter and ending with a letter or
-	// digit, 1 to 63 characters. It may not have the shape of a uid
-	// (`prj-` and twelve characters).
-	ProjectId string `protobuf:"bytes,5,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// The project to create. Output-only fields and `name` are ignored.
+	// The project to create, with its `name`. Output-only fields and
+	// `resource_name` are ignored.
 	Project *Project `protobuf:"bytes,4,opt,name=project,proto3" json:"project,omitempty"`
 	// A UUID the client generates once per create and sends again on every
 	// retry. A repeat within 24 hours returns the first result and creates
@@ -199,13 +210,6 @@ func (x *CreateProjectRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use CreateProjectRequest.ProtoReflect.Descriptor instead.
 func (*CreateProjectRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_project_v1_project_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *CreateProjectRequest) GetProjectId() string {
-	if x != nil {
-		return x.ProjectId
-	}
-	return ""
 }
 
 func (x *CreateProjectRequest) GetProject() *Project {
@@ -271,8 +275,9 @@ func (x *CreateProjectResponse) GetProject() *Project {
 // GetProjectRequest identifies a project to retrieve.
 type GetProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The project's name, `projects/{project}`, by its id or its uid.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The project's resource name, `projects/{project}`, by its name or its
+	// uid.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -307,9 +312,9 @@ func (*GetProjectRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_project_v1_project_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetProjectRequest) GetName() string {
+func (x *GetProjectRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -368,10 +373,11 @@ type ListProjectsRequest struct {
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// An AIP-160 filter expression. Filterable fields are `name`,
-	// `display_name` and `labels.<key>`.
+	// An AIP-160 filter expression. Filterable fields are `resource_name`,
+	// `name`, `display_name` and `labels.<key>`. `resource_name` takes the full
+	// resource name and `name` the short name.
 	//
-	// Example: `labels.team = "logistics" AND name = "projects/inventory-api"`
+	// Example: `labels.team = "logistics" AND name = "inventory-api"`
 	//
 	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
 	// them by uid in one call.
@@ -489,7 +495,8 @@ func (x *ListProjectsResponse) GetNextPageToken() string {
 // UpdateProjectRequest contains the project fields to update.
 type UpdateProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The project with updated fields. Its `name` identifies the project, and
+	// The project with updated fields. Its `resource_name` identifies the
+	// project, and
 	// only the fields named in `update_mask` are applied. Its `etag`, when
 	// set, must match the project's current one.
 	Project *Project `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
@@ -591,13 +598,13 @@ func (x *UpdateProjectResponse) GetProject() *Project {
 	return nil
 }
 
-// RenameProjectRequest gives a project a new id.
+// RenameProjectRequest gives a project a new name.
 type RenameProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The project's current name, by its id or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The new id, under the same rules as CreateProject's `project_id`.
-	ProjectId string `protobuf:"bytes,2,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// The project's current resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The new name, under the same rules as the project's `name`.
+	NewName string `protobuf:"bytes,2,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
 	// When set, the rename is refused unless it matches the project's current
 	// etag.
 	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -635,16 +642,16 @@ func (*RenameProjectRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_project_v1_project_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *RenameProjectRequest) GetName() string {
+func (x *RenameProjectRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
 
-func (x *RenameProjectRequest) GetProjectId() string {
+func (x *RenameProjectRequest) GetNewName() string {
 	if x != nil {
-		return x.ProjectId
+		return x.NewName
 	}
 	return ""
 }
@@ -705,8 +712,8 @@ func (x *RenameProjectResponse) GetProject() *Project {
 // DeleteProjectRequest identifies a project to delete.
 type DeleteProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The project's name, by its id or its uid.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The project's resource name, by its name or its uid.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the project's current
 	// etag.
 	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -744,9 +751,9 @@ func (*DeleteProjectRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_project_v1_project_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *DeleteProjectRequest) GetName() string {
+func (x *DeleteProjectRequest) GetResourceName() string {
 	if x != nil {
-		return x.Name
+		return x.ResourceName
 	}
 	return ""
 }
@@ -799,9 +806,12 @@ var File_admiral_api_project_v1_project_proto protoreflect.FileDescriptor
 
 const file_admiral_api_project_v1_project_proto_rawDesc = "" +
 	"\n" +
-	"$admiral/api/project/v1/project.proto\x12\x16admiral.api.project.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa8\x05\n" +
-	"\aProject\x12K\n" +
-	"\x04name\x18\x02 \x01(\tB7\xe0A\b\xbaH1\xd8\x01\x01r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	"$admiral/api/project/v1/project.proto\x12\x16admiral.api.project.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfc\x06\n" +
+	"\aProject\x12\\\n" +
+	"\rresource_name\x18\x02 \x01(\tB7\xe0A\b\xbaH1\xd8\x01\x01r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb1\x01\n" +
+	"\x04name\x18\n" +
+	" \x01(\tB\x9c\x01\xe0A\x02\xe0A\x05\xbaH\x92\x01\xba\x01c\n" +
+	"\fname.not_uid\x12.a project name may not have the shape of a uid\x1a#!this.matches('^prj-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\x03uid\x120\n" +
 	"\fdisplay_name\x18\b \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12\\\n" +
@@ -815,22 +825,21 @@ const file_admiral_api_project_v1_project_proto_rawDesc = "" +
 	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:>\xeaA;\n" +
-	"\x12admiral.io/Project\x12\x12projects/{project}*\bprojects2\aprojectB\x0f\n" +
-	"\r_display_name\"\xe3\x03\n" +
-	"\x14CreateProjectRequest\x12\xba\x01\n" +
-	"\n" +
-	"project_id\x18\x05 \x01(\tB\x9a\x01\xe0A\x02\xbaH\x93\x01\xba\x01g\n" +
-	"\x12project_id.not_uid\x12,a project id may not have the shape of a uid\x1a#!this.matches('^prj-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\tprojectId\x12D\n" +
-	"\aproject\x18\x04 \x01(\v2\x1f.admiral.api.project.v1.ProjectB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\aproject\x12\x9a\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:M\xeaAJ\n" +
+	"\x12admiral.io/Project\x12\x12projects/{project}\x1a\rresource_name*\bprojects2\aprojectB\x0f\n" +
+	"\r_display_name\"\xfc\x02\n" +
+	"\x14CreateProjectRequest\x12\x87\x01\n" +
+	"\aproject\x18\x04 \x01(\v2\x1f.admiral.api.project.v1.ProjectBL\xe0A\x02\xbaHF\xba\x01@\n" +
+	"\x15project.name.required\x12\x16a project needs a name\x1a\x0fthis.name != ''\xc8\x01\x01R\aproject\x12\x9a\x01\n" +
 	"\n" +
 	"request_id\x18\x06 \x01(\tB{\xe0A\x01\xbaHu\xba\x01j\n" +
-	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestIdJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x04nameR\vdescriptionR\x06labels\"R\n" +
+	"\x13request_id.not_zero\x12#request_id may not be the zero UUID\x1a.this != '00000000-0000-0000-0000-000000000000'\xd8\x01\x01r\x03\xb0\x01\x01R\trequestIdJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06R\x04nameR\vdescriptionR\x06labelsR\n" +
+	"project_id\"R\n" +
 	"\x15CreateProjectResponse\x129\n" +
-	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"t\n" +
-	"\x11GetProjectRequest\x12_\n" +
-	"\x04name\x18\x01 \x01(\tBK\xe0A\x02\xfaA\x14\n" +
-	"\x12admiral.io/Project\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\"O\n" +
+	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"\x85\x01\n" +
+	"\x11GetProjectRequest\x12p\n" +
+	"\rresource_name\x18\x01 \x01(\tBK\xe0A\x02\xfaA\x14\n" +
+	"\x12admiral.io/Project\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\"O\n" +
 	"\x12GetProjectResponse\x129\n" +
 	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"~\n" +
 	"\x13ListProjectsRequest\x12&\n" +
@@ -846,42 +855,41 @@ const file_admiral_api_project_v1_project_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\"R\n" +
 	"\x15UpdateProjectResponse\x129\n" +
-	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"\xc8\x02\n" +
-	"\x14RenameProjectRequest\x12_\n" +
-	"\x04name\x18\x01 \x01(\tBK\xe0A\x02\xfaA\x14\n" +
-	"\x12admiral.io/Project\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\xba\x01\n" +
-	"\n" +
-	"project_id\x18\x02 \x01(\tB\x9a\x01\xe0A\x02\xbaH\x93\x01\xba\x01g\n" +
-	"\x12project_id.not_uid\x12,a project id may not have the shape of a uid\x1a#!this.matches('^prj-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\tprojectId\x12\x12\n" +
+	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"\xd5\x02\n" +
+	"\x14RenameProjectRequest\x12p\n" +
+	"\rresource_name\x18\x01 \x01(\tBK\xe0A\x02\xfaA\x14\n" +
+	"\x12admiral.io/Project\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb6\x01\n" +
+	"\bnew_name\x18\x02 \x01(\tB\x9a\x01\xe0A\x02\xbaH\x93\x01\xba\x01g\n" +
+	"\x10new_name.not_uid\x12.a project name may not have the shape of a uid\x1a#!this.matches('^prj-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"R\n" +
 	"\x15RenameProjectResponse\x129\n" +
-	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"\x98\x01\n" +
-	"\x14DeleteProjectRequest\x12_\n" +
-	"\x04name\x18\x01 \x01(\tBK\xe0A\x02\xfaA\x14\n" +
-	"\x12admiral.io/Project\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x12\n" +
+	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"\xa9\x01\n" +
+	"\x14DeleteProjectRequest\x12p\n" +
+	"\rresource_name\x18\x01 \x01(\tBK\xe0A\x02\xfaA\x14\n" +
+	"\x12admiral.io/Project\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etagJ\x04\b\x02\x10\x03R\x05force\"\x17\n" +
-	"\x15DeleteProjectResponse2\x8f\t\n" +
+	"\x15DeleteProjectResponse2\xb3\t\n" +
 	"\n" +
 	"ProjectAPI\x12\xbd\x01\n" +
 	"\rCreateProject\x12,.admiral.api.project.v1.CreateProjectRequest\x1a-.admiral.api.project.v1.CreateProjectResponse\"O\xbaG\x1c\n" +
 	"\bProjects\x12\x10Create a project\xa2\x97$\x0f\n" +
-	"\rproject:write\x82\xd3\xe4\x93\x02\x17:\aproject\"\f/v1/projects\x12\xb5\x01\n" +
+	"\rproject:write\x82\xd3\xe4\x93\x02\x17:\aproject\"\f/v1/projects\x12\xbe\x01\n" +
 	"\n" +
-	"GetProject\x12).admiral.api.project.v1.GetProjectRequest\x1a*.admiral.api.project.v1.GetProjectResponse\"P\xbaG\x1e\n" +
+	"GetProject\x12).admiral.api.project.v1.GetProjectRequest\x1a*.admiral.api.project.v1.GetProjectResponse\"Y\xbaG\x1e\n" +
 	"\bProjects\x12\x12Retrieve a project\xa2\x97$\x0e\n" +
-	"\fproject:read\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/{name=projects/*}\x12\xad\x01\n" +
+	"\fproject:read\x82\xd3\xe4\x93\x02 \x12\x1e/v1/{resource_name=projects/*}\x12\xad\x01\n" +
 	"\fListProjects\x12+.admiral.api.project.v1.ListProjectsRequest\x1a,.admiral.api.project.v1.ListProjectsResponse\"B\xbaG\x19\n" +
 	"\bProjects\x12\rList projects\xa2\x97$\x0e\n" +
-	"\fproject:read\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/projects\x12\xce\x01\n" +
-	"\rUpdateProject\x12,.admiral.api.project.v1.UpdateProjectRequest\x1a-.admiral.api.project.v1.UpdateProjectResponse\"`\xbaG\x1c\n" +
+	"\fproject:read\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/projects\x12\xd7\x01\n" +
+	"\rUpdateProject\x12,.admiral.api.project.v1.UpdateProjectRequest\x1a-.admiral.api.project.v1.UpdateProjectResponse\"i\xbaG\x1c\n" +
 	"\bProjects\x12\x10Update a project\xa2\x97$\x0f\n" +
-	"\rproject:write\x82\xd3\xe4\x93\x02(:\aproject2\x1d/v1/{project.name=projects/*}\x12\xc7\x01\n" +
-	"\rRenameProject\x12,.admiral.api.project.v1.RenameProjectRequest\x1a-.admiral.api.project.v1.RenameProjectResponse\"Y\xbaG\x1c\n" +
+	"\rproject:write\x82\xd3\xe4\x93\x021:\aproject2&/v1/{project.resource_name=projects/*}\x12\xd0\x01\n" +
+	"\rRenameProject\x12,.admiral.api.project.v1.RenameProjectRequest\x1a-.admiral.api.project.v1.RenameProjectResponse\"b\xbaG\x1c\n" +
 	"\bProjects\x12\x10Rename a project\xa2\x97$\x0f\n" +
-	"\rproject:write\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/{name=projects/*}/rename\x12\xbd\x01\n" +
-	"\rDeleteProject\x12,.admiral.api.project.v1.DeleteProjectRequest\x1a-.admiral.api.project.v1.DeleteProjectResponse\"O\xbaG\x1c\n" +
+	"\rproject:write\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/{resource_name=projects/*}/rename\x12\xc6\x01\n" +
+	"\rDeleteProject\x12,.admiral.api.project.v1.DeleteProjectRequest\x1a-.admiral.api.project.v1.DeleteProjectResponse\"X\xbaG\x1c\n" +
 	"\bProjects\x12\x10Delete a project\xa2\x97$\x0f\n" +
-	"\rproject:write\x82\xd3\xe4\x93\x02\x17*\x15/v1/{name=projects/*}B\xdf\x01\n" +
+	"\rproject:write\x82\xd3\xe4\x93\x02 *\x1e/v1/{resource_name=projects/*}B\xdf\x01\n" +
 	"\x1acom.admiral.api.project.v1B\fProjectProtoP\x01Z8go.admiral.io/sdk/proto/admiral/api/project/v1;projectv1\xa2\x02\x03AAP\xaa\x02\x16Admiral.Api.Project.V1\xca\x02\x16Admiral\\Api\\Project\\V1\xe2\x02\"Admiral\\Api\\Project\\V1\\GPBMetadata\xea\x02\x19Admiral::Api::Project::V1b\x06proto3"
 
 var (

@@ -57,6 +57,8 @@ func (m *ServiceAccount) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for ResourceName
+
 	// no validation rules for Name
 
 	// no validation rules for Uid
@@ -258,6 +260,8 @@ func (m *Issuer) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for ResourceName
 
 	// no validation rules for Name
 
@@ -684,8 +688,6 @@ func (m *CreateServiceAccountRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ServiceAccountId
-
 	if all {
 		switch v := interface{}(m.GetServiceAccount()).(type) {
 		case interface{ ValidateAll() error }:
@@ -952,7 +954,7 @@ func (m *GetServiceAccountRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetServiceAccountRequestMultiError(errors)
@@ -1434,9 +1436,9 @@ func (m *RenameServiceAccountRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for ServiceAccountId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -1675,7 +1677,7 @@ func (m *DeleteServiceAccountRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 
@@ -1884,8 +1886,6 @@ func (m *CreateIssuerRequest) validate(all bool) error {
 	}
 
 	var errors []error
-
-	// no validation rules for IssuerId
 
 	if all {
 		switch v := interface{}(m.GetIssuer()).(type) {
@@ -2151,7 +2151,7 @@ func (m *GetIssuerRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetIssuerRequestMultiError(errors)
@@ -2630,7 +2630,7 @@ func (m *SetIssuerKeysRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	switch v := m.Change.(type) {
 	case *SetIssuerKeysRequest_Keys:
@@ -2952,9 +2952,9 @@ func (m *RenameIssuerRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
-	// no validation rules for IssuerId
+	// no validation rules for NewName
 
 	// no validation rules for Etag
 
@@ -3191,7 +3191,7 @@ func (m *DeleteIssuerRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Name
+	// no validation rules for ResourceName
 
 	// no validation rules for Etag
 

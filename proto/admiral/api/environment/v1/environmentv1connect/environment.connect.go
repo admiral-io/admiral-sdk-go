@@ -121,18 +121,18 @@ var (
 
 // EnvironmentAPIClient is a client for the admiral.api.environment.v1.EnvironmentAPI service.
 type EnvironmentAPIClient interface {
-	// CreateEnvironment creates an environment in a project, with the id given
-	// in `environment_id`.
+	// CreateEnvironment creates an environment in a project, with the name
+	// given in `environment.name`.
 	//
 	//   - NOT_FOUND when the project does not exist.
 	//   - ALREADY_EXISTS when the project already has an environment with that
-	//     id.
+	//     name.
 	//
 	// Scope: `env:write`
 	CreateEnvironment(context.Context, *v1.CreateEnvironmentRequest) (*v1.CreateEnvironmentResponse, error)
-	// GetEnvironment returns an environment by name.
+	// GetEnvironment returns an environment by resource name.
 	//
-	//   - NOT_FOUND when no environment has that name.
+	//   - NOT_FOUND when no environment has that resource name.
 	//
 	// Scope: `env:read`
 	GetEnvironment(context.Context, *v1.GetEnvironmentRequest) (*v1.GetEnvironmentResponse, error)
@@ -142,7 +142,7 @@ type EnvironmentAPIClient interface {
 	// Scope: `env:read`
 	ListEnvironments(context.Context, *v1.ListEnvironmentsRequest) (*v1.ListEnvironmentsResponse, error)
 	// UpdateEnvironment changes the fields named in `update_mask`. An
-	// environment's id is changed with RenameEnvironment, not here.
+	// environment's name is changed with RenameEnvironment, not here.
 	//
 	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
 	//   - ABORTED when `etag` is set and the environment changed since it was
@@ -150,17 +150,17 @@ type EnvironmentAPIClient interface {
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(context.Context, *v1.UpdateEnvironmentRequest) (*v1.UpdateEnvironmentResponse, error)
-	// RenameEnvironment gives an environment a new id. Its `uid`, what it runs
-	// and its change sets stay the same. Afterwards the old name is not found,
-	// and a new environment in the project may take the old id.
+	// RenameEnvironment gives an environment a new name. Its `uid`, what it
+	// runs and its change sets stay the same. Afterwards the old resource name
+	// is not found, and a new environment in the project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
 	//   - ALREADY_EXISTS when another environment in the project has the new
-	//     id.
+	//     name.
 	//   - ABORTED when `etag` is set and the environment changed since it was
 	//     read.
 	//
@@ -186,9 +186,9 @@ type EnvironmentAPIClient interface {
 	//
 	// Scope: `env:read`
 	ListEnvironmentComponents(context.Context, *v1.ListEnvironmentComponentsRequest) (*v1.ListEnvironmentComponentsResponse, error)
-	// GetEnvironmentComponent returns one live component by name.
+	// GetEnvironmentComponent returns one live component by resource name.
 	//
-	//   - NOT_FOUND when no live component has that name.
+	//   - NOT_FOUND when no live component has that resource name.
 	//
 	// Scope: `env:read`
 	GetEnvironmentComponent(context.Context, *v1.GetEnvironmentComponentRequest) (*v1.GetEnvironmentComponentResponse, error)
@@ -197,7 +197,7 @@ type EnvironmentAPIClient interface {
 	// it, with `effective` the whole tree it receives, each value labelled with
 	// where it came from.
 	//
-	//   - NOT_FOUND when no live component has that name.
+	//   - NOT_FOUND when no live component has that resource name.
 	//
 	// Scope: `env:read`
 	GetEnvironmentComponentValues(context.Context, *v1.GetEnvironmentComponentValuesRequest) (*v1.GetEnvironmentComponentValuesResponse, error)
@@ -212,18 +212,18 @@ func NewEnvironmentAPIClient(client *connect.Client) EnvironmentAPIClient {
 // EnvironmentAPIHandler is an implementation of the admiral.api.environment.v1.EnvironmentAPI
 // service.
 type EnvironmentAPIHandler interface {
-	// CreateEnvironment creates an environment in a project, with the id given
-	// in `environment_id`.
+	// CreateEnvironment creates an environment in a project, with the name
+	// given in `environment.name`.
 	//
 	//   - NOT_FOUND when the project does not exist.
 	//   - ALREADY_EXISTS when the project already has an environment with that
-	//     id.
+	//     name.
 	//
 	// Scope: `env:write`
 	CreateEnvironment(context.Context, *v1.CreateEnvironmentRequest) (*v1.CreateEnvironmentResponse, error)
-	// GetEnvironment returns an environment by name.
+	// GetEnvironment returns an environment by resource name.
 	//
-	//   - NOT_FOUND when no environment has that name.
+	//   - NOT_FOUND when no environment has that resource name.
 	//
 	// Scope: `env:read`
 	GetEnvironment(context.Context, *v1.GetEnvironmentRequest) (*v1.GetEnvironmentResponse, error)
@@ -233,7 +233,7 @@ type EnvironmentAPIHandler interface {
 	// Scope: `env:read`
 	ListEnvironments(context.Context, *v1.ListEnvironmentsRequest) (*v1.ListEnvironmentsResponse, error)
 	// UpdateEnvironment changes the fields named in `update_mask`. An
-	// environment's id is changed with RenameEnvironment, not here.
+	// environment's name is changed with RenameEnvironment, not here.
 	//
 	//   - INVALID_ARGUMENT when the mask names a field that can't be updated.
 	//   - ABORTED when `etag` is set and the environment changed since it was
@@ -241,17 +241,17 @@ type EnvironmentAPIHandler interface {
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(context.Context, *v1.UpdateEnvironmentRequest) (*v1.UpdateEnvironmentResponse, error)
-	// RenameEnvironment gives an environment a new id. Its `uid`, what it runs
-	// and its change sets stay the same. Afterwards the old name is not found,
-	// and a new environment in the project may take the old id.
+	// RenameEnvironment gives an environment a new name. Its `uid`, what it
+	// runs and its change sets stay the same. Afterwards the old resource name
+	// is not found, and a new environment in the project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old id stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
 	//   - ALREADY_EXISTS when another environment in the project has the new
-	//     id.
+	//     name.
 	//   - ABORTED when `etag` is set and the environment changed since it was
 	//     read.
 	//
@@ -277,9 +277,9 @@ type EnvironmentAPIHandler interface {
 	//
 	// Scope: `env:read`
 	ListEnvironmentComponents(context.Context, *v1.ListEnvironmentComponentsRequest) (*v1.ListEnvironmentComponentsResponse, error)
-	// GetEnvironmentComponent returns one live component by name.
+	// GetEnvironmentComponent returns one live component by resource name.
 	//
-	//   - NOT_FOUND when no live component has that name.
+	//   - NOT_FOUND when no live component has that resource name.
 	//
 	// Scope: `env:read`
 	GetEnvironmentComponent(context.Context, *v1.GetEnvironmentComponentRequest) (*v1.GetEnvironmentComponentResponse, error)
@@ -288,7 +288,7 @@ type EnvironmentAPIHandler interface {
 	// it, with `effective` the whole tree it receives, each value labelled with
 	// where it came from.
 	//
-	//   - NOT_FOUND when no live component has that name.
+	//   - NOT_FOUND when no live component has that resource name.
 	//
 	// Scope: `env:read`
 	GetEnvironmentComponentValues(context.Context, *v1.GetEnvironmentComponentValuesRequest) (*v1.GetEnvironmentComponentValuesResponse, error)

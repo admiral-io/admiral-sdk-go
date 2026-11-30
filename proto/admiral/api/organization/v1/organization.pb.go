@@ -86,10 +86,13 @@ func (Organization_Status) EnumDescriptor() ([]byte, []int) {
 // account is run is not part of this view.
 type Organization struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The organization's name, `organizations/{organization}`, such as
-	// `organizations/acme`. Unique across Admiral and fixed at creation. Update
-	// ignores it, because it acts on the caller's own organization.
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The resource name, `organizations/{organization}`, such as
+	// `organizations/acme`. Built from the organization's name. Update ignores
+	// it, because it acts on the caller's own organization.
+	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The name, such as `acme`. Unique across Admiral and fixed when the
+	// organization is registered.
+	Name string `protobuf:"bytes,12,opt,name=name,proto3" json:"name,omitempty"`
 	// `org-` and twelve base36 characters. Never changes and is never reused.
 	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
 	// Human-readable name.
@@ -136,6 +139,13 @@ func (x *Organization) ProtoReflect() protoreflect.Message {
 // Deprecated: Use Organization.ProtoReflect.Descriptor instead.
 func (*Organization) Descriptor() ([]byte, []int) {
 	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Organization) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
 }
 
 func (x *Organization) GetName() string {
@@ -275,7 +285,8 @@ func (x *GetOrganizationResponse) GetOrganization() *Organization {
 	return nil
 }
 
-// UpdateOrganizationRequest updates the caller's own organization, so it names no id.
+// UpdateOrganizationRequest updates the caller's own organization, so it
+// names none.
 type UpdateOrganizationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The organization with updated fields. Only fields named in `update_mask` are
@@ -380,9 +391,10 @@ var File_admiral_api_organization_v1_organization_proto protoreflect.FileDescrip
 
 const file_admiral_api_organization_v1_organization_proto_rawDesc = "" +
 	"\n" +
-	".admiral/api/organization/v1/organization.proto\x12\x1badmiral.api.organization.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\x05\n" +
-	"\fOrganization\x12P\n" +
-	"\x04name\x18\x02 \x01(\tB<\xe0A\b\xbaH6\xd8\x01\x01r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
+	".admiral/api/organization/v1/organization.proto\x12\x1badmiral.api.organization.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\x06\n" +
+	"\fOrganization\x12a\n" +
+	"\rresource_name\x18\x02 \x01(\tB<\xe0A\b\xbaH6\xd8\x01\x01r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12B\n" +
+	"\x04name\x18\f \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12.\n" +
 	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^org-[0-9a-z]+$R\x03uid\x12+\n" +
 	"\fdisplay_name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vdisplayName\x12'\n" +
 	"\n" +
@@ -397,8 +409,8 @@ const file_admiral_api_organization_v1_organization_proto_rawDesc = "" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x02\x12\r\n" +
-	"\tSUSPENDED\x10\x03\"\x04\b\x01\x10\x01*\aPENDING:W\xeaAT\n" +
-	"\x17admiral.io/Organization\x12\x1corganizations/{organization}*\rorganizations2\forganizationB\r\n" +
+	"\tSUSPENDED\x10\x03\"\x04\b\x01\x10\x01*\aPENDING:f\xeaAc\n" +
+	"\x17admiral.io/Organization\x12\x1corganizations/{organization}\x1a\rresource_name*\rorganizations2\forganizationB\r\n" +
 	"\v_avatar_urlJ\x04\b\x05\x10\x06J\x04\b\t\x10\n" +
 	"J\x04\b\n" +
 	"\x10\vR\x06labelsR\x16source_creation_policyR\x19component_creation_policy\"\x18\n" +

@@ -232,7 +232,7 @@ var Catalog = map[string]Scope{
 	},
 	OrganizationRead: {
 		Name:         OrganizationRead,
-		Description:  "Read organizations, their name, slug, status and logo.",
+		Description:  "Read organizations, their name, display name, status and logo.",
 		AssignableTo: []string{TokenTypePAT},
 	},
 	OrganizationWrite: {
