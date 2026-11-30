@@ -36,10 +36,7 @@ const (
 // RunAPI plans and applies. A run belongs to an environment and has one plan
 // phase and, when its plan is approved and applied, one apply phase.
 //
-// A run's source is either a change set revision, which proposes a change,
-// or what the environment desires, the configuration each component was last
-// applied with. A desired run checks for drift (refresh-only, never applied)
-// or reapplies it (a full plan of the chosen components, then apply).
+// A run's source is a change set revision, which proposes a change.
 //
 // When the environment moves, an open change set falls behind and its
 // planned run cannot apply; the run of its rebased revision supersedes it.
@@ -49,13 +46,12 @@ const (
 // A run's resource name is
 // `projects/{project}/environments/{environment}/runs/{run}`,
 // such as `projects/payments-api/environments/dev/runs/run-01jh2c8v5n4r`.
-// The last segment is the run's uid. Because a uid is unique, `-` may stand
+// The last segment is the run's id. Because an id is unique, `-` may stand
 // for the project and the environment when a run is addressed, as in
 // `projects/-/environments/-/runs/run-01jh2c8v5n4r`.
 type RunAPIClient interface {
-	// CreateRun starts a run in the environment named by `parent`. For a
-	// change set revision it prepares the revision if needed, then plans it.
-	// For what is desired it checks for drift or plans a reapply.
+	// CreateRun starts a run of a change set revision in the environment named
+	// by `parent`: it renders the revision if needed, then plans it.
 	//
 	//   - NOT_FOUND when the environment or the revision does not exist.
 	//   - INVALID_ARGUMENT when the revision belongs to another environment.
@@ -71,18 +67,14 @@ type RunAPIClient interface {
 	//
 	// Scope: `run:read`
 	GetRun(ctx context.Context, in *GetRunRequest, opts ...grpc.CallOption) (*GetRunResponse, error)
-	// ListRuns lists the runs of an environment, newest first. Without a
-	// `kind` in the filter it lists change set runs.
+	// ListRuns lists the runs of an environment, newest first.
 	//
 	// Scope: `run:read`
 	ListRuns(ctx context.Context, in *ListRunsRequest, opts ...grpc.CallOption) (*ListRunsResponse, error)
 	// ApproveRun approves a run's plan. Only a person approves, and not one who
 	// revised the change set: the author never counts toward an approval rule,
 	// and an environment that needs no approval needs none of this. An
-	// approval carries to a later run of the same revision, or of a revision a
-	// rebase cut without resolving a conflict, when its plan gives every
-	// resource the same action and the same new value for each attribute the
-	// apply changes.
+	// approval covers this run's plan only.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
@@ -98,8 +90,8 @@ type RunAPIClient interface {
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
-	//     `required_approval` is missing, the change set is behind, the
-	//     environment is held, or the run is a drift check.
+	//     `required_approval` is missing, the change set is behind, or the
+	//     environment is held.
 	//
 	// Scope: `run:apply`
 	ApplyRun(ctx context.Context, in *ApplyRunRequest, opts ...grpc.CallOption) (*ApplyRunResponse, error)
@@ -113,7 +105,7 @@ type RunAPIClient interface {
 	//
 	// Scope: `run:apply`
 	AcceptRun(ctx context.Context, in *AcceptRunRequest, opts ...grpc.CallOption) (*AcceptRunResponse, error)
-	// CancelRun stops a run that is preparing, queued, planning or applying.
+	// CancelRun stops a run that is rendering, queued, planning or applying.
 	// An apply already changing the environment stops at the next component
 	// and ends PARTIAL.
 	//
@@ -230,10 +222,7 @@ func (c *runAPIClient) GetRunPlanDiff(ctx context.Context, in *GetRunPlanDiffReq
 // RunAPI plans and applies. A run belongs to an environment and has one plan
 // phase and, when its plan is approved and applied, one apply phase.
 //
-// A run's source is either a change set revision, which proposes a change,
-// or what the environment desires, the configuration each component was last
-// applied with. A desired run checks for drift (refresh-only, never applied)
-// or reapplies it (a full plan of the chosen components, then apply).
+// A run's source is a change set revision, which proposes a change.
 //
 // When the environment moves, an open change set falls behind and its
 // planned run cannot apply; the run of its rebased revision supersedes it.
@@ -243,13 +232,12 @@ func (c *runAPIClient) GetRunPlanDiff(ctx context.Context, in *GetRunPlanDiffReq
 // A run's resource name is
 // `projects/{project}/environments/{environment}/runs/{run}`,
 // such as `projects/payments-api/environments/dev/runs/run-01jh2c8v5n4r`.
-// The last segment is the run's uid. Because a uid is unique, `-` may stand
+// The last segment is the run's id. Because an id is unique, `-` may stand
 // for the project and the environment when a run is addressed, as in
 // `projects/-/environments/-/runs/run-01jh2c8v5n4r`.
 type RunAPIServer interface {
-	// CreateRun starts a run in the environment named by `parent`. For a
-	// change set revision it prepares the revision if needed, then plans it.
-	// For what is desired it checks for drift or plans a reapply.
+	// CreateRun starts a run of a change set revision in the environment named
+	// by `parent`: it renders the revision if needed, then plans it.
 	//
 	//   - NOT_FOUND when the environment or the revision does not exist.
 	//   - INVALID_ARGUMENT when the revision belongs to another environment.
@@ -265,18 +253,14 @@ type RunAPIServer interface {
 	//
 	// Scope: `run:read`
 	GetRun(context.Context, *GetRunRequest) (*GetRunResponse, error)
-	// ListRuns lists the runs of an environment, newest first. Without a
-	// `kind` in the filter it lists change set runs.
+	// ListRuns lists the runs of an environment, newest first.
 	//
 	// Scope: `run:read`
 	ListRuns(context.Context, *ListRunsRequest) (*ListRunsResponse, error)
 	// ApproveRun approves a run's plan. Only a person approves, and not one who
 	// revised the change set: the author never counts toward an approval rule,
 	// and an environment that needs no approval needs none of this. An
-	// approval carries to a later run of the same revision, or of a revision a
-	// rebase cut without resolving a conflict, when its plan gives every
-	// resource the same action and the same new value for each attribute the
-	// apply changes.
+	// approval covers this run's plan only.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
@@ -292,8 +276,8 @@ type RunAPIServer interface {
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
-	//     `required_approval` is missing, the change set is behind, the
-	//     environment is held, or the run is a drift check.
+	//     `required_approval` is missing, the change set is behind, or the
+	//     environment is held.
 	//
 	// Scope: `run:apply`
 	ApplyRun(context.Context, *ApplyRunRequest) (*ApplyRunResponse, error)
@@ -307,7 +291,7 @@ type RunAPIServer interface {
 	//
 	// Scope: `run:apply`
 	AcceptRun(context.Context, *AcceptRunRequest) (*AcceptRunResponse, error)
-	// CancelRun stops a run that is preparing, queued, planning or applying.
+	// CancelRun stops a run that is rendering, queued, planning or applying.
 	// An apply already changing the environment stops at the next component
 	// and ends PARTIAL.
 	//

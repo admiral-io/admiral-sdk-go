@@ -42,11 +42,11 @@ const (
 // on that service, such as `integrations/github/connections/acme`, with a
 // settings block for its integration and a status. An organization connects
 // a GitHub account once, here, and a source then names the connection by
-// its `uid`.
+// its `id`.
 //
 // A connection's name defaults to the vendor account's login, and it can be
-// changed with RenameConnection. Its `uid` addresses it too, as
-// `integrations/github/connections/int-01jd8x4q2m7a`, and never changes.
+// changed with RenameConnection. Its `id` addresses it too, as
+// `integrations/github/connections/con-01jd8x4q2m7a`, and never changes.
 //
 // The GitHub integration is Admiral's own GitHub App. A connection to it is
 // an installation of that App, and holds no credential of yours: Admiral's
@@ -81,7 +81,7 @@ type IntegrationAPIClient interface {
 	//
 	// Scope: `integration:read`
 	GetConnection(ctx context.Context, in *GetConnectionRequest, opts ...grpc.CallOption) (*GetConnectionResponse, error)
-	// RenameConnection gives a connection a new name. Its `uid` stays the
+	// RenameConnection gives a connection a new name. Its `id` stays the
 	// same, so every source that names it keeps working. Afterwards the old
 	// resource name is not found, and a new connection may take the old name.
 	//
@@ -243,11 +243,11 @@ func (c *integrationAPIClient) ConnectIntegration(ctx context.Context, in *Conne
 // on that service, such as `integrations/github/connections/acme`, with a
 // settings block for its integration and a status. An organization connects
 // a GitHub account once, here, and a source then names the connection by
-// its `uid`.
+// its `id`.
 //
 // A connection's name defaults to the vendor account's login, and it can be
-// changed with RenameConnection. Its `uid` addresses it too, as
-// `integrations/github/connections/int-01jd8x4q2m7a`, and never changes.
+// changed with RenameConnection. Its `id` addresses it too, as
+// `integrations/github/connections/con-01jd8x4q2m7a`, and never changes.
 //
 // The GitHub integration is Admiral's own GitHub App. A connection to it is
 // an installation of that App, and holds no credential of yours: Admiral's
@@ -282,7 +282,7 @@ type IntegrationAPIServer interface {
 	//
 	// Scope: `integration:read`
 	GetConnection(context.Context, *GetConnectionRequest) (*GetConnectionResponse, error)
-	// RenameConnection gives a connection a new name. Its `uid` stays the
+	// RenameConnection gives a connection a new name. Its `id` stays the
 	// same, so every source that names it keeps working. Afterwards the old
 	// resource name is not found, and a new connection may take the old name.
 	//

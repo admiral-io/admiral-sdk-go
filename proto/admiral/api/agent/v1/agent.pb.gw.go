@@ -1269,9 +1269,9 @@ func local_request_AgentRuntimeAPI_AppendJobLog_0(ctx context.Context, marshaler
 	return msg, metadata, err
 }
 
-func request_AgentRuntimeAPI_GetJobArtifact_0(ctx context.Context, marshaler runtime.Marshaler, client AgentRuntimeAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_AgentRuntimeAPI_ReadJobArtifact_0(ctx context.Context, marshaler runtime.Marshaler, client AgentRuntimeAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetJobArtifactRequest
+		protoReq ReadJobArtifactRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -1295,13 +1295,13 @@ func request_AgentRuntimeAPI_GetJobArtifact_0(ctx context.Context, marshaler run
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.GetJobArtifact(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ReadJobArtifact(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_AgentRuntimeAPI_GetJobArtifact_0(ctx context.Context, marshaler runtime.Marshaler, server AgentRuntimeAPIServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_AgentRuntimeAPI_ReadJobArtifact_0(ctx context.Context, marshaler runtime.Marshaler, server AgentRuntimeAPIServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetJobArtifactRequest
+		protoReq ReadJobArtifactRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -1322,7 +1322,7 @@ func local_request_AgentRuntimeAPI_GetJobArtifact_0(ctx context.Context, marshal
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "attempt.job_id", err)
 	}
-	msg, err := server.GetJobArtifact(ctx, &protoReq)
+	msg, err := server.ReadJobArtifact(ctx, &protoReq)
 	return msg, metadata, err
 }
 
@@ -1440,9 +1440,9 @@ func local_request_AgentRuntimeAPI_UploadJobPlanFile_0(ctx context.Context, mars
 	return msg, metadata, err
 }
 
-func request_AgentRuntimeAPI_GetJobPlanFile_0(ctx context.Context, marshaler runtime.Marshaler, client AgentRuntimeAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_AgentRuntimeAPI_ReadJobPlanFile_0(ctx context.Context, marshaler runtime.Marshaler, client AgentRuntimeAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetJobPlanFileRequest
+		protoReq ReadJobPlanFileRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -1466,13 +1466,13 @@ func request_AgentRuntimeAPI_GetJobPlanFile_0(ctx context.Context, marshaler run
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.GetJobPlanFile(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ReadJobPlanFile(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_AgentRuntimeAPI_GetJobPlanFile_0(ctx context.Context, marshaler runtime.Marshaler, server AgentRuntimeAPIServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_AgentRuntimeAPI_ReadJobPlanFile_0(ctx context.Context, marshaler runtime.Marshaler, server AgentRuntimeAPIServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetJobPlanFileRequest
+		protoReq ReadJobPlanFileRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -1493,7 +1493,7 @@ func local_request_AgentRuntimeAPI_GetJobPlanFile_0(ctx context.Context, marshal
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "attempt.job_id", err)
 	}
-	msg, err := server.GetJobPlanFile(ctx, &protoReq)
+	msg, err := server.ReadJobPlanFile(ctx, &protoReq)
 	return msg, metadata, err
 }
 
@@ -2117,25 +2117,25 @@ func RegisterAgentRuntimeAPIHandlerServer(ctx context.Context, mux *runtime.Serv
 		}
 		forward_AgentRuntimeAPI_AppendJobLog_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_GetJobArtifact_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_ReadJobArtifact_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.agent.v1.AgentRuntimeAPI/GetJobArtifact", runtime.WithHTTPPathPattern("/v1/agent/jobs/{attempt.job_id}/artifact"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.agent.v1.AgentRuntimeAPI/ReadJobArtifact", runtime.WithHTTPPathPattern("/v1/agent/jobs/{attempt.job_id}/artifact"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_AgentRuntimeAPI_GetJobArtifact_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_AgentRuntimeAPI_ReadJobArtifact_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_AgentRuntimeAPI_GetJobArtifact_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_AgentRuntimeAPI_ReadJobArtifact_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
 	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_UploadJobPlanDiff_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
@@ -2177,25 +2177,25 @@ func RegisterAgentRuntimeAPIHandlerServer(ctx context.Context, mux *runtime.Serv
 		}
 		forward_AgentRuntimeAPI_UploadJobPlanFile_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_GetJobPlanFile_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_ReadJobPlanFile_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.agent.v1.AgentRuntimeAPI/GetJobPlanFile", runtime.WithHTTPPathPattern("/v1/agent/jobs/{attempt.job_id}/plan-file/read"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/admiral.api.agent.v1.AgentRuntimeAPI/ReadJobPlanFile", runtime.WithHTTPPathPattern("/v1/agent/jobs/{attempt.job_id}/plan-file/read"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_AgentRuntimeAPI_GetJobPlanFile_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_AgentRuntimeAPI_ReadJobPlanFile_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_AgentRuntimeAPI_GetJobPlanFile_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_AgentRuntimeAPI_ReadJobPlanFile_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
 	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_CheckJobPlan_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
@@ -2811,22 +2811,22 @@ func RegisterAgentRuntimeAPIHandlerClient(ctx context.Context, mux *runtime.Serv
 		}
 		forward_AgentRuntimeAPI_AppendJobLog_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_GetJobArtifact_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_ReadJobArtifact_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.agent.v1.AgentRuntimeAPI/GetJobArtifact", runtime.WithHTTPPathPattern("/v1/agent/jobs/{attempt.job_id}/artifact"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.agent.v1.AgentRuntimeAPI/ReadJobArtifact", runtime.WithHTTPPathPattern("/v1/agent/jobs/{attempt.job_id}/artifact"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_AgentRuntimeAPI_GetJobArtifact_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_AgentRuntimeAPI_ReadJobArtifact_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_AgentRuntimeAPI_GetJobArtifact_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_AgentRuntimeAPI_ReadJobArtifact_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
 	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_UploadJobPlanDiff_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
@@ -2862,22 +2862,22 @@ func RegisterAgentRuntimeAPIHandlerClient(ctx context.Context, mux *runtime.Serv
 		}
 		forward_AgentRuntimeAPI_UploadJobPlanFile_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_GetJobPlanFile_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_ReadJobPlanFile_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.agent.v1.AgentRuntimeAPI/GetJobPlanFile", runtime.WithHTTPPathPattern("/v1/agent/jobs/{attempt.job_id}/plan-file/read"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/admiral.api.agent.v1.AgentRuntimeAPI/ReadJobPlanFile", runtime.WithHTTPPathPattern("/v1/agent/jobs/{attempt.job_id}/plan-file/read"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_AgentRuntimeAPI_GetJobPlanFile_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_AgentRuntimeAPI_ReadJobPlanFile_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_AgentRuntimeAPI_GetJobPlanFile_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_AgentRuntimeAPI_ReadJobPlanFile_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
 	mux.Handle(http.MethodPost, pattern_AgentRuntimeAPI_CheckJobPlan_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
@@ -2923,10 +2923,10 @@ var (
 	pattern_AgentRuntimeAPI_StartJob_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "start"}, ""))
 	pattern_AgentRuntimeAPI_RenewJob_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "renew"}, ""))
 	pattern_AgentRuntimeAPI_AppendJobLog_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "log"}, ""))
-	pattern_AgentRuntimeAPI_GetJobArtifact_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "artifact"}, ""))
+	pattern_AgentRuntimeAPI_ReadJobArtifact_0   = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "artifact"}, ""))
 	pattern_AgentRuntimeAPI_UploadJobPlanDiff_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "plan-diff"}, ""))
 	pattern_AgentRuntimeAPI_UploadJobPlanFile_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "plan-file"}, ""))
-	pattern_AgentRuntimeAPI_GetJobPlanFile_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4, 2, 5}, []string{"v1", "agent", "jobs", "attempt.job_id", "plan-file", "read"}, ""))
+	pattern_AgentRuntimeAPI_ReadJobPlanFile_0   = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4, 2, 5}, []string{"v1", "agent", "jobs", "attempt.job_id", "plan-file", "read"}, ""))
 	pattern_AgentRuntimeAPI_CheckJobPlan_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "check-plan"}, ""))
 	pattern_AgentRuntimeAPI_FinishJob_0         = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3, 2, 4}, []string{"v1", "agent", "jobs", "attempt.job_id", "finish"}, ""))
 )
@@ -2938,10 +2938,10 @@ var (
 	forward_AgentRuntimeAPI_StartJob_0          = runtime.ForwardResponseMessage
 	forward_AgentRuntimeAPI_RenewJob_0          = runtime.ForwardResponseMessage
 	forward_AgentRuntimeAPI_AppendJobLog_0      = runtime.ForwardResponseMessage
-	forward_AgentRuntimeAPI_GetJobArtifact_0    = runtime.ForwardResponseMessage
+	forward_AgentRuntimeAPI_ReadJobArtifact_0   = runtime.ForwardResponseMessage
 	forward_AgentRuntimeAPI_UploadJobPlanDiff_0 = runtime.ForwardResponseMessage
 	forward_AgentRuntimeAPI_UploadJobPlanFile_0 = runtime.ForwardResponseMessage
-	forward_AgentRuntimeAPI_GetJobPlanFile_0    = runtime.ForwardResponseMessage
+	forward_AgentRuntimeAPI_ReadJobPlanFile_0   = runtime.ForwardResponseMessage
 	forward_AgentRuntimeAPI_CheckJobPlan_0      = runtime.ForwardResponseMessage
 	forward_AgentRuntimeAPI_FinishJob_0         = runtime.ForwardResponseMessage
 )

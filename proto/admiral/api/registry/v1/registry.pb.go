@@ -298,7 +298,7 @@ func (x InfraEngineVersion_Engine) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use InfraEngineVersion_Engine.Descriptor instead.
 func (InfraEngineVersion_Engine) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{5, 0}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{8, 0}
 }
 
 // Kind is how a version arrived: whose code it is and who triggered the
@@ -356,7 +356,7 @@ func (x Provenance_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Provenance_Kind.Descriptor instead.
 func (Provenance_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{11, 0}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{14, 0}
 }
 
 // Component is a registry entry: a name, and the versions and tags beneath
@@ -365,7 +365,7 @@ type Component struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// `cmp-` and twelve base36 characters. Never changes and is never reused,
 	// so it is what a reference to the component holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The name, such as `cloud-sql`: the last segment of `resource_name`.
 	// Unique among the organization's components, taken from the publish or
 	// import that creates the component, and never changed.
@@ -397,9 +397,9 @@ type Component struct {
 	// only ever been ACTIVE.
 	StatusReason    string                 `protobuf:"bytes,10,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
 	StatusChangedAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=status_changed_at,json=statusChangedAt,proto3" json:"status_changed_at,omitempty"`
-	// The uid of the component to use instead, `cmp-`; set only while
+	// The id of the component to use instead, `cmp-`; set only while
 	// DEPRECATED.
-	SuccessorComponentId string `protobuf:"bytes,12,opt,name=successor_component_id,json=successorComponentId,proto3" json:"successor_component_id,omitempty"`
+	SuccessorId string `protobuf:"bytes,12,opt,name=successor_id,json=successorId,proto3" json:"successor_id,omitempty"`
 	// Changes whenever the component does. Send it back on update or delete to
 	// refuse the change if someone else changed the component first.
 	Etag          string                 `protobuf:"bytes,15,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -440,9 +440,9 @@ func (*Component) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Component) GetUid() string {
+func (x *Component) GetId() string {
 	if x != nil {
-		return x.Uid
+		return x.Id
 	}
 	return ""
 }
@@ -524,9 +524,9 @@ func (x *Component) GetStatusChangedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Component) GetSuccessorComponentId() string {
+func (x *Component) GetSuccessorId() string {
 	if x != nil {
-		return x.SuccessorComponentId
+		return x.SuccessorId
 	}
 	return ""
 }
@@ -748,11 +748,11 @@ type Version struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// `ver-` and twelve base36 characters. A changeset holds it beside the
 	// digest, which is the identity of the bytes.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The resource name, `components/{component}/versions/{digest}`, such as
 	// `components/cloud-sql/versions/sha256:9f2c…`.
 	ResourceName string `protobuf:"bytes,18,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	// The uid of the component this version belongs to, `cmp-`.
+	// The id of the component this version belongs to, `cmp-`.
 	ComponentId string `protobuf:"bytes,2,opt,name=component_id,json=componentId,proto3" json:"component_id,omitempty"`
 	// The identity: SHA-256 of the normalized bundle, as `sha256:<hex>`.
 	Digest string         `protobuf:"bytes,3,opt,name=digest,proto3" json:"digest,omitempty"`
@@ -762,19 +762,11 @@ type Version struct {
 	// The inputs and outputs the bundle exposes, inferred from the bundle at
 	// publish.
 	Contract *Contract `protobuf:"bytes,6,opt,name=contract,proto3" json:"contract,omitempty"`
-	// The Terraform providers the bundle's root and vendored modules require,
-	// as `namespace/type` addresses without a registry host, read offline at
-	// publish. Empty for a Kubernetes component.
-	Providers []string `protobuf:"bytes,15,rep,name=providers,proto3" json:"providers,omitempty"`
 	// The organization's defaults stored with this version, as a JSON object;
 	// empty when there are none. The contract's defaults already include them.
 	BaselineValuesJson string `protobuf:"bytes,16,opt,name=baseline_values_json,json=baselineValuesJson,proto3" json:"baseline_values_json,omitempty"`
-	// The `required_version` constraint of a Terraform bundle's root, read at
-	// publish; empty when it states none. A range must accept the environment's
-	// version. An exact constraint (`= 1.10.6`) pins the component: it runs the
-	// environment's engine at that version, whatever version the environment
-	// sets, and never blocks the environment's version from moving.
-	RequiredVersion string `protobuf:"bytes,17,opt,name=required_version,json=requiredVersion,proto3" json:"required_version,omitempty"`
+	// What the bundle needs from where it runs, read at publish.
+	Requirements *Requirements `protobuf:"bytes,19,opt,name=requirements,proto3" json:"requirements,omitempty"`
 	// Where the bytes came from.
 	Provenance *Provenance `protobuf:"bytes,7,opt,name=provenance,proto3" json:"provenance,omitempty"`
 	// What the checks at publish found. Informational findings do not block a
@@ -824,9 +816,9 @@ func (*Version) Descriptor() ([]byte, []int) {
 	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *Version) GetUid() string {
+func (x *Version) GetId() string {
 	if x != nil {
-		return x.Uid
+		return x.Id
 	}
 	return ""
 }
@@ -873,13 +865,6 @@ func (x *Version) GetContract() *Contract {
 	return nil
 }
 
-func (x *Version) GetProviders() []string {
-	if x != nil {
-		return x.Providers
-	}
-	return nil
-}
-
 func (x *Version) GetBaselineValuesJson() string {
 	if x != nil {
 		return x.BaselineValuesJson
@@ -887,11 +872,11 @@ func (x *Version) GetBaselineValuesJson() string {
 	return ""
 }
 
-func (x *Version) GetRequiredVersion() string {
+func (x *Version) GetRequirements() *Requirements {
 	if x != nil {
-		return x.RequiredVersion
+		return x.Requirements
 	}
-	return ""
+	return nil
 }
 
 func (x *Version) GetProvenance() *Provenance {
@@ -950,6 +935,201 @@ func (x *Version) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Requirements is what a version's bundle needs from where it runs, one
+// branch by the component's kind.
+type Requirements struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Kind:
+	//
+	//	*Requirements_Kubernetes
+	//	*Requirements_Infra
+	Kind          isRequirements_Kind `protobuf_oneof:"kind"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Requirements) Reset() {
+	*x = Requirements{}
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Requirements) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Requirements) ProtoMessage() {}
+
+func (x *Requirements) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Requirements.ProtoReflect.Descriptor instead.
+func (*Requirements) Descriptor() ([]byte, []int) {
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Requirements) GetKind() isRequirements_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return nil
+}
+
+func (x *Requirements) GetKubernetes() *KubernetesRequirements {
+	if x != nil {
+		if x, ok := x.Kind.(*Requirements_Kubernetes); ok {
+			return x.Kubernetes
+		}
+	}
+	return nil
+}
+
+func (x *Requirements) GetInfra() *InfraRequirements {
+	if x != nil {
+		if x, ok := x.Kind.(*Requirements_Infra); ok {
+			return x.Infra
+		}
+	}
+	return nil
+}
+
+type isRequirements_Kind interface {
+	isRequirements_Kind()
+}
+
+type Requirements_Kubernetes struct {
+	Kubernetes *KubernetesRequirements `protobuf:"bytes,1,opt,name=kubernetes,proto3,oneof"`
+}
+
+type Requirements_Infra struct {
+	Infra *InfraRequirements `protobuf:"bytes,2,opt,name=infra,proto3,oneof"`
+}
+
+func (*Requirements_Kubernetes) isRequirements_Kind() {}
+
+func (*Requirements_Infra) isRequirements_Kind() {}
+
+// KubernetesRequirements is what a Helm chart or manifests need from the
+// Kubernetes they run on.
+type KubernetesRequirements struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A Helm chart's `kubeVersion` from Chart.yaml, such as `>=1.27`, read at
+	// publish. Empty for manifests, or a chart that states none. Admiral checks
+	// it against the Kubernetes version the agent reports when it renders.
+	KubeVersion   string `protobuf:"bytes,1,opt,name=kube_version,json=kubeVersion,proto3" json:"kube_version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesRequirements) Reset() {
+	*x = KubernetesRequirements{}
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesRequirements) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesRequirements) ProtoMessage() {}
+
+func (x *KubernetesRequirements) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesRequirements.ProtoReflect.Descriptor instead.
+func (*KubernetesRequirements) Descriptor() ([]byte, []int) {
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *KubernetesRequirements) GetKubeVersion() string {
+	if x != nil {
+		return x.KubeVersion
+	}
+	return ""
+}
+
+// InfraRequirements is what a Terraform bundle needs from the engine that
+// runs it.
+type InfraRequirements struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The `required_version` constraint of a Terraform bundle's root, read at
+	// publish; empty when it states none. A range must accept the environment's
+	// version. An exact constraint (`= 1.10.6`) pins the component: it runs the
+	// environment's engine at that version, whatever version the environment
+	// sets, and never blocks the environment's version from moving.
+	RequiredVersion string `protobuf:"bytes,1,opt,name=required_version,json=requiredVersion,proto3" json:"required_version,omitempty"`
+	// The Terraform providers the bundle's root and vendored modules require,
+	// as `namespace/type` addresses without a registry host, read offline at
+	// publish.
+	Providers     []string `protobuf:"bytes,2,rep,name=providers,proto3" json:"providers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InfraRequirements) Reset() {
+	*x = InfraRequirements{}
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InfraRequirements) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InfraRequirements) ProtoMessage() {}
+
+func (x *InfraRequirements) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InfraRequirements.ProtoReflect.Descriptor instead.
+func (*InfraRequirements) Descriptor() ([]byte, []int) {
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *InfraRequirements) GetRequiredVersion() string {
+	if x != nil {
+		return x.RequiredVersion
+	}
+	return ""
+}
+
+func (x *InfraRequirements) GetProviders() []string {
+	if x != nil {
+		return x.Providers
+	}
+	return nil
+}
+
 // InfraEngineVersion is one engine at one exact version.
 type InfraEngineVersion struct {
 	state  protoimpl.MessageState    `protogen:"open.v1"`
@@ -962,7 +1142,7 @@ type InfraEngineVersion struct {
 
 func (x *InfraEngineVersion) Reset() {
 	*x = InfraEngineVersion{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[5]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -974,7 +1154,7 @@ func (x *InfraEngineVersion) String() string {
 func (*InfraEngineVersion) ProtoMessage() {}
 
 func (x *InfraEngineVersion) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[5]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -987,7 +1167,7 @@ func (x *InfraEngineVersion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InfraEngineVersion.ProtoReflect.Descriptor instead.
 func (*InfraEngineVersion) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{5}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *InfraEngineVersion) GetEngine() InfraEngineVersion_Engine {
@@ -1030,7 +1210,7 @@ type Tag struct {
 
 func (x *Tag) Reset() {
 	*x = Tag{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[6]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1042,7 +1222,7 @@ func (x *Tag) String() string {
 func (*Tag) ProtoMessage() {}
 
 func (x *Tag) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[6]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1055,7 +1235,7 @@ func (x *Tag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Tag.ProtoReflect.Descriptor instead.
 func (*Tag) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{6}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Tag) GetName() string {
@@ -1119,7 +1299,7 @@ type Contract struct {
 
 func (x *Contract) Reset() {
 	*x = Contract{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[7]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1131,7 +1311,7 @@ func (x *Contract) String() string {
 func (*Contract) ProtoMessage() {}
 
 func (x *Contract) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[7]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1144,7 +1324,7 @@ func (x *Contract) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Contract.ProtoReflect.Descriptor instead.
 func (*Contract) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{7}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Contract) GetInputs() []*ContractInput {
@@ -1196,7 +1376,7 @@ type ContractInput struct {
 
 func (x *ContractInput) Reset() {
 	*x = ContractInput{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[8]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1208,7 +1388,7 @@ func (x *ContractInput) String() string {
 func (*ContractInput) ProtoMessage() {}
 
 func (x *ContractInput) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[8]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1221,7 +1401,7 @@ func (x *ContractInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContractInput.ProtoReflect.Descriptor instead.
 func (*ContractInput) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{8}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ContractInput) GetName() string {
@@ -1314,7 +1494,7 @@ type ContractValidation struct {
 
 func (x *ContractValidation) Reset() {
 	*x = ContractValidation{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[9]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1326,7 +1506,7 @@ func (x *ContractValidation) String() string {
 func (*ContractValidation) ProtoMessage() {}
 
 func (x *ContractValidation) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[9]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1339,7 +1519,7 @@ func (x *ContractValidation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContractValidation.ProtoReflect.Descriptor instead.
 func (*ContractValidation) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{9}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ContractValidation) GetCondition() string {
@@ -1368,7 +1548,7 @@ type ContractOutput struct {
 
 func (x *ContractOutput) Reset() {
 	*x = ContractOutput{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[10]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1380,7 +1560,7 @@ func (x *ContractOutput) String() string {
 func (*ContractOutput) ProtoMessage() {}
 
 func (x *ContractOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[10]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1393,7 +1573,7 @@ func (x *ContractOutput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContractOutput.ProtoReflect.Descriptor instead.
 func (*ContractOutput) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{10}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ContractOutput) GetName() string {
@@ -1460,7 +1640,7 @@ type Provenance struct {
 
 func (x *Provenance) Reset() {
 	*x = Provenance{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[11]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1472,7 +1652,7 @@ func (x *Provenance) String() string {
 func (*Provenance) ProtoMessage() {}
 
 func (x *Provenance) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[11]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1485,7 +1665,7 @@ func (x *Provenance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Provenance.ProtoReflect.Descriptor instead.
 func (*Provenance) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{11}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Provenance) GetKind() Provenance_Kind {
@@ -1562,7 +1742,7 @@ func (x *Provenance) GetSourceId() string {
 // the time; the credential may since have been renamed or deleted.
 type PresentedCredential struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The uid of the credential presented, `cred-`.
+	// The id of the credential presented, `cred-`.
 	CredentialId string `protobuf:"bytes,1,opt,name=credential_id,json=credentialId,proto3" json:"credential_id,omitempty"`
 	// The credential's name when it was presented, such as `ghcr-read`.
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
@@ -1574,7 +1754,7 @@ type PresentedCredential struct {
 
 func (x *PresentedCredential) Reset() {
 	*x = PresentedCredential{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[12]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1586,7 +1766,7 @@ func (x *PresentedCredential) String() string {
 func (*PresentedCredential) ProtoMessage() {}
 
 func (x *PresentedCredential) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[12]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1599,7 +1779,7 @@ func (x *PresentedCredential) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PresentedCredential.ProtoReflect.Descriptor instead.
 func (*PresentedCredential) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{12}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PresentedCredential) GetCredentialId() string {
@@ -1639,7 +1819,7 @@ type Dependency struct {
 
 func (x *Dependency) Reset() {
 	*x = Dependency{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[13]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1651,7 +1831,7 @@ func (x *Dependency) String() string {
 func (*Dependency) ProtoMessage() {}
 
 func (x *Dependency) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[13]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1664,7 +1844,7 @@ func (x *Dependency) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dependency.ProtoReflect.Descriptor instead.
 func (*Dependency) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{13}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Dependency) GetSource() string {
@@ -1706,7 +1886,7 @@ type Finding struct {
 
 func (x *Finding) Reset() {
 	*x = Finding{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[14]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1718,7 +1898,7 @@ func (x *Finding) String() string {
 func (*Finding) ProtoMessage() {}
 
 func (x *Finding) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[14]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1731,7 +1911,7 @@ func (x *Finding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Finding.ProtoReflect.Descriptor instead.
 func (*Finding) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{14}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Finding) GetSeverity() FindingSeverity {
@@ -1776,7 +1956,7 @@ type PublishComponentRequest struct {
 	// `components/cloud-sql`. Created on first use. The last segment is
 	// lowercase letters, digits and hyphens, starting with a letter and ending
 	// with a letter or digit, 1 to 63 characters, and may not start with
-	// `cmp-`, which marks a uid.
+	// `cmp-`, which marks an id.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The kind, when the caller knows better than inspection. KIND_UNSPECIFIED
 	// means detect.
@@ -1800,7 +1980,7 @@ type PublishComponentRequest struct {
 
 func (x *PublishComponentRequest) Reset() {
 	*x = PublishComponentRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[15]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1812,7 +1992,7 @@ func (x *PublishComponentRequest) String() string {
 func (*PublishComponentRequest) ProtoMessage() {}
 
 func (x *PublishComponentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[15]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1825,7 +2005,7 @@ func (x *PublishComponentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishComponentRequest.ProtoReflect.Descriptor instead.
 func (*PublishComponentRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{15}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *PublishComponentRequest) GetResourceName() string {
@@ -1891,7 +2071,7 @@ type PublishComponentResponse struct {
 
 func (x *PublishComponentResponse) Reset() {
 	*x = PublishComponentResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[16]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1903,7 +2083,7 @@ func (x *PublishComponentResponse) String() string {
 func (*PublishComponentResponse) ProtoMessage() {}
 
 func (x *PublishComponentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[16]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1916,7 +2096,7 @@ func (x *PublishComponentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishComponentResponse.ProtoReflect.Descriptor instead.
 func (*PublishComponentResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{16}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *PublishComponentResponse) GetComponent() *Component {
@@ -1946,7 +2126,7 @@ type ImportComponentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The component to create or bump, `components/{component}`. Required on
 	// every import. The last segment may not start with `cmp-`, which marks a
-	// uid.
+	// id.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The source to import through, `src-`. Required when the import creates
 	// the component. Optional on a bump, where the component's origin names
@@ -1986,7 +2166,7 @@ type ImportComponentRequest struct {
 
 func (x *ImportComponentRequest) Reset() {
 	*x = ImportComponentRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[17]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1998,7 +2178,7 @@ func (x *ImportComponentRequest) String() string {
 func (*ImportComponentRequest) ProtoMessage() {}
 
 func (x *ImportComponentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[17]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2011,7 +2191,7 @@ func (x *ImportComponentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportComponentRequest.ProtoReflect.Descriptor instead.
 func (*ImportComponentRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{17}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ImportComponentRequest) GetResourceName() string {
@@ -2087,7 +2267,7 @@ type ImportComponentResponse struct {
 
 func (x *ImportComponentResponse) Reset() {
 	*x = ImportComponentResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[18]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2099,7 +2279,7 @@ func (x *ImportComponentResponse) String() string {
 func (*ImportComponentResponse) ProtoMessage() {}
 
 func (x *ImportComponentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[18]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2112,7 +2292,7 @@ func (x *ImportComponentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportComponentResponse.ProtoReflect.Descriptor instead.
 func (*ImportComponentResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{18}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ImportComponentResponse) GetComponent() *Component {
@@ -2158,16 +2338,20 @@ type ListComponentsRequest struct {
 	//
 	// Example: `status = ACTIVE AND labels.team = "payments"`
 	//
-	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
-	// them by uid in one call.
-	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// `id` is filterable too: `id = "a" OR id = "b"` reads up to 100 of
+	// them by id in one call.
+	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Fields to order by, in AIP-132 syntax such as `created_at desc`. Accepted
+	// fields: `created_at`, `name`, `updated_at`. Left empty, the list keeps the
+	// order stated above. An unknown field is INVALID_ARGUMENT.
+	OrderBy       string `protobuf:"bytes,4,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListComponentsRequest) Reset() {
 	*x = ListComponentsRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[19]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2179,7 +2363,7 @@ func (x *ListComponentsRequest) String() string {
 func (*ListComponentsRequest) ProtoMessage() {}
 
 func (x *ListComponentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[19]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2192,7 +2376,7 @@ func (x *ListComponentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListComponentsRequest.ProtoReflect.Descriptor instead.
 func (*ListComponentsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{19}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListComponentsRequest) GetPageSize() int32 {
@@ -2216,6 +2400,13 @@ func (x *ListComponentsRequest) GetFilter() string {
 	return ""
 }
 
+func (x *ListComponentsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
 // ListComponentsResponse contains a page of components.
 type ListComponentsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2229,7 +2420,7 @@ type ListComponentsResponse struct {
 
 func (x *ListComponentsResponse) Reset() {
 	*x = ListComponentsResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[20]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2241,7 +2432,7 @@ func (x *ListComponentsResponse) String() string {
 func (*ListComponentsResponse) ProtoMessage() {}
 
 func (x *ListComponentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[20]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2254,7 +2445,7 @@ func (x *ListComponentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListComponentsResponse.ProtoReflect.Descriptor instead.
 func (*ListComponentsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{20}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListComponentsResponse) GetComponents() []*Component {
@@ -2275,7 +2466,7 @@ func (x *ListComponentsResponse) GetNextPageToken() string {
 type GetComponentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The component's resource name, `components/{component}`, by its name or
-	// its uid:
+	// its id:
 	// `components/cloud-sql` or `components/cmp-7q2k9m4x8p1c`. A name never
 	// starts with `cmp-`, so the two cannot collide.
 	ResourceName  string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
@@ -2285,7 +2476,7 @@ type GetComponentRequest struct {
 
 func (x *GetComponentRequest) Reset() {
 	*x = GetComponentRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[21]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2297,7 +2488,7 @@ func (x *GetComponentRequest) String() string {
 func (*GetComponentRequest) ProtoMessage() {}
 
 func (x *GetComponentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[21]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2310,7 +2501,7 @@ func (x *GetComponentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetComponentRequest.ProtoReflect.Descriptor instead.
 func (*GetComponentRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{21}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *GetComponentRequest) GetResourceName() string {
@@ -2331,7 +2522,7 @@ type GetComponentResponse struct {
 
 func (x *GetComponentResponse) Reset() {
 	*x = GetComponentResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[22]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2343,7 +2534,7 @@ func (x *GetComponentResponse) String() string {
 func (*GetComponentResponse) ProtoMessage() {}
 
 func (x *GetComponentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[22]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2356,7 +2547,7 @@ func (x *GetComponentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetComponentResponse.ProtoReflect.Descriptor instead.
 func (*GetComponentResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{22}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetComponentResponse) GetComponent() *Component {
@@ -2383,7 +2574,7 @@ type UpdateComponentRequest struct {
 
 func (x *UpdateComponentRequest) Reset() {
 	*x = UpdateComponentRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[23]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2395,7 +2586,7 @@ func (x *UpdateComponentRequest) String() string {
 func (*UpdateComponentRequest) ProtoMessage() {}
 
 func (x *UpdateComponentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[23]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2408,7 +2599,7 @@ func (x *UpdateComponentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateComponentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateComponentRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{23}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *UpdateComponentRequest) GetComponent() *Component {
@@ -2436,7 +2627,7 @@ type UpdateComponentResponse struct {
 
 func (x *UpdateComponentResponse) Reset() {
 	*x = UpdateComponentResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[24]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2448,7 +2639,7 @@ func (x *UpdateComponentResponse) String() string {
 func (*UpdateComponentResponse) ProtoMessage() {}
 
 func (x *UpdateComponentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[24]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2461,7 +2652,7 @@ func (x *UpdateComponentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateComponentResponse.ProtoReflect.Descriptor instead.
 func (*UpdateComponentResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{24}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UpdateComponentResponse) GetComponent() *Component {
@@ -2474,21 +2665,21 @@ func (x *UpdateComponentResponse) GetComponent() *Component {
 // SetComponentStatusRequest names a component, its new status, and why.
 type SetComponentStatusRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component's resource name, by its name or its uid.
+	// The component's resource name, by its name or its id.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// ACTIVE or DEPRECATED.
 	Status Component_Status `protobuf:"varint,2,opt,name=status,proto3,enum=admiral.api.registry.v1.Component_Status" json:"status,omitempty"`
 	// Shown wherever the status warns. Required unless the status is ACTIVE.
 	Reason string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
-	// The uid of the component to use instead, for DEPRECATED.
-	SuccessorComponentId string `protobuf:"bytes,4,opt,name=successor_component_id,json=successorComponentId,proto3" json:"successor_component_id,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// The id of the component to use instead, for DEPRECATED.
+	SuccessorId   string `protobuf:"bytes,4,opt,name=successor_id,json=successorId,proto3" json:"successor_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SetComponentStatusRequest) Reset() {
 	*x = SetComponentStatusRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[25]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2500,7 +2691,7 @@ func (x *SetComponentStatusRequest) String() string {
 func (*SetComponentStatusRequest) ProtoMessage() {}
 
 func (x *SetComponentStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[25]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2513,7 +2704,7 @@ func (x *SetComponentStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetComponentStatusRequest.ProtoReflect.Descriptor instead.
 func (*SetComponentStatusRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{25}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SetComponentStatusRequest) GetResourceName() string {
@@ -2537,9 +2728,9 @@ func (x *SetComponentStatusRequest) GetReason() string {
 	return ""
 }
 
-func (x *SetComponentStatusRequest) GetSuccessorComponentId() string {
+func (x *SetComponentStatusRequest) GetSuccessorId() string {
 	if x != nil {
-		return x.SuccessorComponentId
+		return x.SuccessorId
 	}
 	return ""
 }
@@ -2555,7 +2746,7 @@ type SetComponentStatusResponse struct {
 
 func (x *SetComponentStatusResponse) Reset() {
 	*x = SetComponentStatusResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[26]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2567,7 +2758,7 @@ func (x *SetComponentStatusResponse) String() string {
 func (*SetComponentStatusResponse) ProtoMessage() {}
 
 func (x *SetComponentStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[26]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2580,7 +2771,7 @@ func (x *SetComponentStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetComponentStatusResponse.ProtoReflect.Descriptor instead.
 func (*SetComponentStatusResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{26}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *SetComponentStatusResponse) GetComponent() *Component {
@@ -2594,7 +2785,7 @@ func (x *SetComponentStatusResponse) GetComponent() *Component {
 // come from.
 type SetComponentOriginRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component's resource name, by its name or its uid.
+	// The component's resource name, by its name or its id.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// Where the component's new versions come from.
 	Origin        *ComponentOrigin `protobuf:"bytes,2,opt,name=origin,proto3" json:"origin,omitempty"`
@@ -2604,7 +2795,7 @@ type SetComponentOriginRequest struct {
 
 func (x *SetComponentOriginRequest) Reset() {
 	*x = SetComponentOriginRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[27]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2616,7 +2807,7 @@ func (x *SetComponentOriginRequest) String() string {
 func (*SetComponentOriginRequest) ProtoMessage() {}
 
 func (x *SetComponentOriginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[27]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2629,7 +2820,7 @@ func (x *SetComponentOriginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetComponentOriginRequest.ProtoReflect.Descriptor instead.
 func (*SetComponentOriginRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{27}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SetComponentOriginRequest) GetResourceName() string {
@@ -2657,7 +2848,7 @@ type SetComponentOriginResponse struct {
 
 func (x *SetComponentOriginResponse) Reset() {
 	*x = SetComponentOriginResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[28]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2669,7 +2860,7 @@ func (x *SetComponentOriginResponse) String() string {
 func (*SetComponentOriginResponse) ProtoMessage() {}
 
 func (x *SetComponentOriginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[28]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2682,7 +2873,7 @@ func (x *SetComponentOriginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetComponentOriginResponse.ProtoReflect.Descriptor instead.
 func (*SetComponentOriginResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{28}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SetComponentOriginResponse) GetComponent() *Component {
@@ -2695,7 +2886,7 @@ func (x *SetComponentOriginResponse) GetComponent() *Component {
 // DeleteComponentRequest identifies a component to delete.
 type DeleteComponentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component's resource name, by its name or its uid.
+	// The component's resource name, by its name or its id.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the component's
 	// current etag.
@@ -2706,7 +2897,7 @@ type DeleteComponentRequest struct {
 
 func (x *DeleteComponentRequest) Reset() {
 	*x = DeleteComponentRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[29]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2718,7 +2909,7 @@ func (x *DeleteComponentRequest) String() string {
 func (*DeleteComponentRequest) ProtoMessage() {}
 
 func (x *DeleteComponentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[29]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2731,7 +2922,7 @@ func (x *DeleteComponentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteComponentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteComponentRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{29}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DeleteComponentRequest) GetResourceName() string {
@@ -2757,7 +2948,7 @@ type DeleteComponentResponse struct {
 
 func (x *DeleteComponentResponse) Reset() {
 	*x = DeleteComponentResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[30]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2769,7 +2960,7 @@ func (x *DeleteComponentResponse) String() string {
 func (*DeleteComponentResponse) ProtoMessage() {}
 
 func (x *DeleteComponentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[30]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2782,13 +2973,13 @@ func (x *DeleteComponentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteComponentResponse.ProtoReflect.Descriptor instead.
 func (*DeleteComponentResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{30}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{33}
 }
 
 // ListVersionsRequest pages through one component's versions.
 type ListVersionsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The component, `components/{component}`, by its name or its uid.
+	// The component, `components/{component}`, by its name or its id.
 	// `components/-` reads the versions of every component.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Maximum number of versions to return per page. Defaults to 50 when
@@ -2801,16 +2992,20 @@ type ListVersionsRequest struct {
 	//
 	// Example: `status = PUBLISHED AND kind = HELM`
 	//
-	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
-	// them by uid in one call.
-	Filter        string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	// `id` is filterable too: `id = "a" OR id = "b"` reads up to 100 of
+	// them by id in one call.
+	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Fields to order by, in AIP-132 syntax such as `created_at desc`. Accepted
+	// fields: `created_at`. Left empty, the list keeps the order stated above. An
+	// unknown field is INVALID_ARGUMENT.
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListVersionsRequest) Reset() {
 	*x = ListVersionsRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[31]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2822,7 +3017,7 @@ func (x *ListVersionsRequest) String() string {
 func (*ListVersionsRequest) ProtoMessage() {}
 
 func (x *ListVersionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[31]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2835,7 +3030,7 @@ func (x *ListVersionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVersionsRequest.ProtoReflect.Descriptor instead.
 func (*ListVersionsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{31}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ListVersionsRequest) GetParent() string {
@@ -2866,6 +3061,13 @@ func (x *ListVersionsRequest) GetFilter() string {
 	return ""
 }
 
+func (x *ListVersionsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
 // ListVersionsResponse contains a page of versions, newest first.
 type ListVersionsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2879,7 +3081,7 @@ type ListVersionsResponse struct {
 
 func (x *ListVersionsResponse) Reset() {
 	*x = ListVersionsResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[32]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2891,7 +3093,7 @@ func (x *ListVersionsResponse) String() string {
 func (*ListVersionsResponse) ProtoMessage() {}
 
 func (x *ListVersionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[32]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2904,7 +3106,7 @@ func (x *ListVersionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVersionsResponse.ProtoReflect.Descriptor instead.
 func (*ListVersionsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{32}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListVersionsResponse) GetVersions() []*Version {
@@ -2925,9 +3127,9 @@ func (x *ListVersionsResponse) GetNextPageToken() string {
 type GetVersionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The version's resource name. The last segment is a digest
-	// (`sha256:<hex>`), a tag (`v1.2.0`, `latest`) or the version's uid
-	// (`ver-…`). A digest and a uid are recognised by their prefix; anything
-	// else is a tag, and no tag starts with `ver-`. With a uid, the component may be `-`:
+	// (`sha256:<hex>`), a tag (`v1.2.0`, `latest`) or the version's id
+	// (`ver-…`). A digest and an id are recognised by their prefix; anything
+	// else is a tag, and no tag starts with `ver-`. With an id, the component may be `-`:
 	// `components/-/versions/ver-7q2k9m4x8p1c`.
 	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2936,7 +3138,7 @@ type GetVersionRequest struct {
 
 func (x *GetVersionRequest) Reset() {
 	*x = GetVersionRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[33]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2948,7 +3150,7 @@ func (x *GetVersionRequest) String() string {
 func (*GetVersionRequest) ProtoMessage() {}
 
 func (x *GetVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[33]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2961,7 +3163,7 @@ func (x *GetVersionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVersionRequest.ProtoReflect.Descriptor instead.
 func (*GetVersionRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{33}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *GetVersionRequest) GetResourceName() string {
@@ -2982,7 +3184,7 @@ type GetVersionResponse struct {
 
 func (x *GetVersionResponse) Reset() {
 	*x = GetVersionResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[34]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2994,7 +3196,7 @@ func (x *GetVersionResponse) String() string {
 func (*GetVersionResponse) ProtoMessage() {}
 
 func (x *GetVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[34]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3007,7 +3209,7 @@ func (x *GetVersionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVersionResponse.ProtoReflect.Descriptor instead.
 func (*GetVersionResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{34}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetVersionResponse) GetVersion() *Version {
@@ -3020,9 +3222,9 @@ func (x *GetVersionResponse) GetVersion() *Version {
 // SetVersionStatusRequest names a version, its new status, and why.
 type SetVersionStatusRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The version's resource name, ending in its digest or its uid, never a
+	// The version's resource name, ending in its digest or its id, never a
 	// tag: the status belongs to the bytes, and a floating tag might name
-	// different bytes by the time anyone reads the reason. With a uid, the
+	// different bytes by the time anyone reads the reason. With an id, the
 	// component may be `-`.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// PUBLISHED, DEPRECATED or REVOKED.
@@ -3036,7 +3238,7 @@ type SetVersionStatusRequest struct {
 
 func (x *SetVersionStatusRequest) Reset() {
 	*x = SetVersionStatusRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[35]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3048,7 +3250,7 @@ func (x *SetVersionStatusRequest) String() string {
 func (*SetVersionStatusRequest) ProtoMessage() {}
 
 func (x *SetVersionStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[35]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3061,7 +3263,7 @@ func (x *SetVersionStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVersionStatusRequest.ProtoReflect.Descriptor instead.
 func (*SetVersionStatusRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{35}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SetVersionStatusRequest) GetResourceName() string {
@@ -3096,7 +3298,7 @@ type SetVersionStatusResponse struct {
 
 func (x *SetVersionStatusResponse) Reset() {
 	*x = SetVersionStatusResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[36]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3108,7 +3310,7 @@ func (x *SetVersionStatusResponse) String() string {
 func (*SetVersionStatusResponse) ProtoMessage() {}
 
 func (x *SetVersionStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[36]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3121,7 +3323,7 @@ func (x *SetVersionStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVersionStatusResponse.ProtoReflect.Descriptor instead.
 func (*SetVersionStatusResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{36}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *SetVersionStatusResponse) GetVersion() *Version {
@@ -3136,7 +3338,7 @@ type SetTagRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The tag's resource name, `components/{component}/tags/{tag}`, such as
 	// `components/cloud-sql/tags/v1.2.0`. The component may be named by its
-	// uid.
+	// id.
 	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The version to name, as `sha256:<hex>`.
 	Digest        string `protobuf:"bytes,3,opt,name=digest,proto3" json:"digest,omitempty"`
@@ -3146,7 +3348,7 @@ type SetTagRequest struct {
 
 func (x *SetTagRequest) Reset() {
 	*x = SetTagRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[37]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3158,7 +3360,7 @@ func (x *SetTagRequest) String() string {
 func (*SetTagRequest) ProtoMessage() {}
 
 func (x *SetTagRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[37]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3171,7 +3373,7 @@ func (x *SetTagRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTagRequest.ProtoReflect.Descriptor instead.
 func (*SetTagRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{37}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *SetTagRequest) GetResourceName() string {
@@ -3199,7 +3401,7 @@ type SetTagResponse struct {
 
 func (x *SetTagResponse) Reset() {
 	*x = SetTagResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[38]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3211,7 +3413,7 @@ func (x *SetTagResponse) String() string {
 func (*SetTagResponse) ProtoMessage() {}
 
 func (x *SetTagResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[38]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3224,7 +3426,7 @@ func (x *SetTagResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTagResponse.ProtoReflect.Descriptor instead.
 func (*SetTagResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{38}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *SetTagResponse) GetTag() *Tag {
@@ -3239,7 +3441,7 @@ type DeleteTagRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The tag's resource name, `components/{component}/tags/{tag}`. The
 	// component may
-	// be named by its uid.
+	// be named by its id.
 	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the tag's current
 	// etag.
@@ -3250,7 +3452,7 @@ type DeleteTagRequest struct {
 
 func (x *DeleteTagRequest) Reset() {
 	*x = DeleteTagRequest{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[39]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3262,7 +3464,7 @@ func (x *DeleteTagRequest) String() string {
 func (*DeleteTagRequest) ProtoMessage() {}
 
 func (x *DeleteTagRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[39]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3275,7 +3477,7 @@ func (x *DeleteTagRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTagRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTagRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{39}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *DeleteTagRequest) GetResourceName() string {
@@ -3301,7 +3503,7 @@ type DeleteTagResponse struct {
 
 func (x *DeleteTagResponse) Reset() {
 	*x = DeleteTagResponse{}
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[40]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3313,7 +3515,7 @@ func (x *DeleteTagResponse) String() string {
 func (*DeleteTagResponse) ProtoMessage() {}
 
 func (x *DeleteTagResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[40]
+	mi := &file_admiral_api_registry_v1_registry_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3326,17 +3528,17 @@ func (x *DeleteTagResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTagResponse.ProtoReflect.Descriptor instead.
 func (*DeleteTagResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{40}
+	return file_admiral_api_registry_v1_registry_proto_rawDescGZIP(), []int{43}
 }
 
 var File_admiral_api_registry_v1_registry_proto protoreflect.FileDescriptor
 
 const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\n" +
-	"&admiral/api/registry/v1/registry.proto\x12\x17admiral.api.registry.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xea\n" +
+	"&admiral/api/registry/v1/registry.proto\x12\x17admiral.api.registry.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd5\n" +
 	"\n" +
-	"\tComponent\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^cmp-[0-9a-z]+$R\x03uid\x12B\n" +
+	"\tComponent\x12,\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^cmp-[0-9a-z]+$R\x02id\x12B\n" +
 	"\x04name\x18\x11 \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12^\n" +
 	"\rresource_name\x18\x02 \x01(\tB9\xe0A\b\xbaH3\xd8\x01\x01r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
@@ -3348,8 +3550,8 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x06status\x18\t \x01(\x0e2).admiral.api.registry.v1.Component.StatusB\x03\xe0A\x03R\x06status\x12(\n" +
 	"\rstatus_reason\x18\n" +
 	" \x01(\tB\x03\xe0A\x03R\fstatusReason\x12K\n" +
-	"\x11status_changed_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0fstatusChangedAt\x129\n" +
-	"\x16successor_component_id\x18\f \x01(\tB\x03\xe0A\x03R\x14successorComponentId\x12\x17\n" +
+	"\x11status_changed_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0fstatusChangedAt\x12&\n" +
+	"\fsuccessor_id\x18\f \x01(\tB\x03\xe0A\x03R\vsuccessorId\x12\x17\n" +
 	"\x04etag\x18\x0f \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +
 	"\n" +
 	"created_by\x18\x06 \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
@@ -3382,19 +3584,18 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\tsource_id\x18\x01 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^src-[0-9a-z]+$R\bsourceId\x12)\n" +
 	"\bartifact\x18\x02 \x01(\tB\r\xbaH\n" +
 	"r\b\x18\x80\x02\xba\x01\x02..R\bartifact\"\x11\n" +
-	"\x0fPublishedOrigin\"\xc7\t\n" +
-	"\aVersion\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^ver-[0-9a-z]+$R\x03uid\x12{\n" +
+	"\x0fPublishedOrigin\"\xeb\t\n" +
+	"\aVersion\x12,\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^ver-[0-9a-z]+$R\x02id\x12{\n" +
 	"\rresource_name\x18\x12 \x01(\tBV\xe0A\b\xbaHP\xd8\x01\x01rK2I^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/versions/sha256:[0-9a-f]{64}$R\fresourceName\x12&\n" +
 	"\fcomponent_id\x18\x02 \x01(\tB\x03\xe0A\x03R\vcomponentId\x12\x1b\n" +
 	"\x06digest\x18\x03 \x01(\tB\x03\xe0A\x03R\x06digest\x12@\n" +
 	"\x04kind\x18\x04 \x01(\x0e2'.admiral.api.registry.v1.Component.KindB\x03\xe0A\x03R\x04kind\x12\"\n" +
 	"\n" +
 	"size_bytes\x18\x05 \x01(\x03B\x03\xe0A\x03R\tsizeBytes\x12B\n" +
-	"\bcontract\x18\x06 \x01(\v2!.admiral.api.registry.v1.ContractB\x03\xe0A\x03R\bcontract\x12!\n" +
-	"\tproviders\x18\x0f \x03(\tB\x03\xe0A\x03R\tproviders\x125\n" +
-	"\x14baseline_values_json\x18\x10 \x01(\tB\x03\xe0A\x03R\x12baselineValuesJson\x12.\n" +
-	"\x10required_version\x18\x11 \x01(\tB\x03\xe0A\x03R\x0frequiredVersion\x12H\n" +
+	"\bcontract\x18\x06 \x01(\v2!.admiral.api.registry.v1.ContractB\x03\xe0A\x03R\bcontract\x125\n" +
+	"\x14baseline_values_json\x18\x10 \x01(\tB\x03\xe0A\x03R\x12baselineValuesJson\x12N\n" +
+	"\frequirements\x18\x13 \x01(\v2%.admiral.api.registry.v1.RequirementsB\x03\xe0A\x03R\frequirements\x12H\n" +
 	"\n" +
 	"provenance\x18\a \x01(\v2#.admiral.api.registry.v1.ProvenanceB\x03\xe0A\x03R\n" +
 	"provenance\x12A\n" +
@@ -3414,7 +3615,18 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\n" +
 	"DEPRECATED\x10\x02\x12\v\n" +
 	"\aREVOKED\x10\x03:d\xeaAa\n" +
-	"\x12admiral.io/Version\x12)components/{component}/versions/{version}\x1a\rresource_name*\bversions2\aversion\"\xfa\x01\n" +
+	"\x12admiral.io/Version\x12)components/{component}/versions/{version}\x1a\rresource_name*\bversions2\aversionJ\x04\b\x0f\x10\x10J\x04\b\x11\x10\x12R\tprovidersR\x10required_version\"\xad\x01\n" +
+	"\fRequirements\x12Q\n" +
+	"\n" +
+	"kubernetes\x18\x01 \x01(\v2/.admiral.api.registry.v1.KubernetesRequirementsH\x00R\n" +
+	"kubernetes\x12B\n" +
+	"\x05infra\x18\x02 \x01(\v2*.admiral.api.registry.v1.InfraRequirementsH\x00R\x05infraB\x06\n" +
+	"\x04kind\";\n" +
+	"\x16KubernetesRequirements\x12!\n" +
+	"\fkube_version\x18\x01 \x01(\tR\vkubeVersion\"\\\n" +
+	"\x11InfraRequirements\x12)\n" +
+	"\x10required_version\x18\x01 \x01(\tR\x0frequiredVersion\x12\x1c\n" +
+	"\tproviders\x18\x02 \x03(\tR\tproviders\"\xfa\x01\n" +
 	"\x12InfraEngineVersion\x12V\n" +
 	"\x06engine\x18\x01 \x01(\x0e22.admiral.api.registry.v1.InfraEngineVersion.EngineB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06engine\x12M\n" +
@@ -3494,11 +3706,11 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x12\n" +
 	"\x04code\x18\x03 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12\x12\n" +
-	"\x04path\x18\x05 \x01(\tR\x04path\"\xf3\x06\n" +
+	"\x04path\x18\x05 \x01(\tR\x04path\"\xf2\x06\n" +
 	"\x17PublishComponentRequest\x12\xfd\x01\n" +
 	"\rresource_name\x18\x01 \x01(\tB\xd7\x01\xe0A\x02\xfaA\x16\n" +
 	"\x14admiral.io/Component\xbaH\xb7\x01\xba\x01\x83\x01\n" +
-	" publish_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks a uid\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12;\n" +
+	" publish_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks an id\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12;\n" +
 	"\x04kind\x18\x02 \x01(\x0e2'.admiral.api.registry.v1.Component.KindR\x04kind\x12E\n" +
 	"\x04tags\x18\x03 \x03(\tB1\xbaH.\x92\x01+\x10\x10\"'r%2#^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04tags\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12m\n" +
@@ -3509,16 +3721,16 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x06bundle\x18\a \x01(\fB\x0f\xe0A\x02\xbaH\tz\a\x10\x01\x18\x80\x80\x80 R\x06bundle\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8f\x01\xbaH\x8b\x01\x1a\x88\x01\n" +
-	"$publish_component.tags.tag_not_an_id\x127a tag cannot start with ver-, which marks a version uid\x1a'this.tags.all(t, !t.startsWith('ver-'))\"\xb6\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8e\x01\xbaH\x8a\x01\x1a\x87\x01\n" +
+	"$publish_component.tags.tag_not_an_id\x126a tag cannot start with ver-, which marks a version id\x1a'this.tags.all(t, !t.startsWith('ver-'))\"\xb6\x01\n" +
 	"\x18PublishComponentResponse\x12@\n" +
 	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\x12:\n" +
 	"\aversion\x18\x02 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\x12\x1c\n" +
-	"\tunchanged\x18\x03 \x01(\bR\tunchanged\"\xe4\a\n" +
+	"\tunchanged\x18\x03 \x01(\bR\tunchanged\"\xe3\a\n" +
 	"\x16ImportComponentRequest\x12\xfc\x01\n" +
 	"\rresource_name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x16\n" +
 	"\x14admiral.io/Component\xbaH\xb6\x01\xba\x01\x82\x01\n" +
-	"\x1fimport_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks a uid\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x126\n" +
+	"\x1fimport_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks an id\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x126\n" +
 	"\tsource_id\x18\b \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\bsourceId\x12)\n" +
 	"\bartifact\x18\t \x01(\tB\r\xbaH\n" +
 	"r\b\x18\x80\x02\xba\x01\x02..R\bartifact\x12Z\n" +
@@ -3530,18 +3742,19 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x14baseline_values_json\x18\a \x01(\tB\t\xbaH\x06r\x04\x18\x80\x80@R\x12baselineValuesJson\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8e\x01\xbaH\x8a\x01\x1a\x87\x01\n" +
-	"#import_component.tags.tag_not_an_id\x127a tag cannot start with ver-, which marks a version uid\x1a'this.tags.all(t, !t.startsWith('ver-'))J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x06sourceR\x0ecredential_ids\"\xda\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8d\x01\xbaH\x89\x01\x1a\x86\x01\n" +
+	"#import_component.tags.tag_not_an_id\x126a tag cannot start with ver-, which marks a version id\x1a'this.tags.all(t, !t.startsWith('ver-'))J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x06sourceR\x0ecredential_ids\"\xda\x01\n" +
 	"\x17ImportComponentResponse\x12@\n" +
 	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\x12:\n" +
 	"\aversion\x18\x02 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\x12\x1c\n" +
 	"\tunchanged\x18\x03 \x01(\bR\tunchanged\x12#\n" +
-	"\rresolved_from\x18\x04 \x01(\tR\fresolvedFrom\"\x80\x01\n" +
+	"\rresolved_from\x18\x04 \x01(\tR\fresolvedFrom\"\xa5\x01\n" +
 	"\x15ListComponentsRequest\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"\x84\x01\n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\x12#\n" +
+	"\border_by\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderBy\"\x84\x01\n" +
 	"\x16ListComponentsResponse\x12B\n" +
 	"\n" +
 	"components\x18\x01 \x03(\v2\".admiral.api.registry.v1.ComponentR\n" +
@@ -3557,15 +3770,15 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\fcomponent_idR\vdescriptionR\x06labels\"[\n" +
 	"\x17UpdateComponentResponse\x12@\n" +
-	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xd3\x04\n" +
+	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xb5\x04\n" +
 	"\x19SetComponentStatusRequest\x12t\n" +
 	"\rresource_name\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
 	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12P\n" +
 	"\x06status\x18\x02 \x01(\x0e2).admiral.api.registry.v1.Component.StatusB\r\xe0A\x02\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06status\x12 \n" +
-	"\x06reason\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06reason\x12O\n" +
-	"\x16successor_component_id\x18\x04 \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^cmp-[0-9a-z]+$R\x14successorComponentId:\xfa\x01\xbaH\xf6\x01\x1ak\n" +
-	"\x1bset_component_status.reason\x12%a deprecated component needs a reason\x1a%this.status == 1 || this.reason != ''\x1a\x86\x01\n" +
-	"\x1eset_component_status.successor\x12-only a deprecated component names a successor\x1a5this.successor_component_id == '' || this.status == 2\"^\n" +
+	"\x06reason\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\x06reason\x12<\n" +
+	"\fsuccessor_id\x18\x04 \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^cmp-[0-9a-z]+$R\vsuccessorId:\xef\x01\xbaH\xeb\x01\x1ak\n" +
+	"\x1bset_component_status.reason\x12%a deprecated component needs a reason\x1a%this.status == 1 || this.reason != ''\x1a|\n" +
+	"\x1eset_component_status.successor\x12-only a deprecated component names a successor\x1a+this.successor_id == '' || this.status == 2\"^\n" +
 	"\x1aSetComponentStatusResponse\x12@\n" +
 	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\"\xde\x01\n" +
 	"\x19SetComponentOriginRequest\x12t\n" +
@@ -3578,14 +3791,15 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\rresource_name\x18\x01 \x01(\tBO\xe0A\x02\xfaA\x16\n" +
 	"\x14admiral.io/Component\xbaH0r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x19\n" +
-	"\x17DeleteComponentResponse\"\xeb\x01\n" +
+	"\x17DeleteComponentResponse\"\x90\x02\n" +
 	"\x13ListVersionsRequest\x12k\n" +
 	"\x06parent\x18\x01 \x01(\tBS\xe0A\x02\xfaA\x16\n" +
 	"\x14admiral.io/Component\xbaH4r220^components/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)$R\x06parent\x12&\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x04 \x01(\tR\tpageToken\x12 \n" +
-	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"|\n" +
+	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\x12#\n" +
+	"\border_by\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderBy\"|\n" +
 	"\x14ListVersionsResponse\x12<\n" +
 	"\bversions\x18\x01 \x03(\v2 .admiral.api.registry.v1.VersionR\bversions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x87\x02\n" +
@@ -3600,12 +3814,12 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x06status\x18\x03 \x01(\x0e2'.admiral.api.registry.v1.Version.StatusB\r\xe0A\x02\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06status\x12%\n" +
 	"\x06reason\x18\x04 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\bR\x06reasonJ\x04\b\x02\x10\x03R\x06digest\"V\n" +
 	"\x18SetVersionStatusResponse\x12:\n" +
-	"\aversion\x18\x01 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\"\xf8\x02\n" +
+	"\aversion\x18\x01 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\"\xf7\x02\n" +
 	"\rSetTagRequest\x12\x95\x01\n" +
 	"\rresource_name\x18\x02 \x01(\tBp\xe0A\x02\xfaA\x10\n" +
 	"\x0eadmiral.io/Tag\xbaHWrU2S^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/tags/[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\fresourceName\x127\n" +
-	"\x06digest\x18\x03 \x01(\tB\x1f\xe0A\x02\xbaH\x19r\x172\x15^sha256:[0-9a-f]{64}$R\x06digest:\x81\x01\xbaH~\x1a|\n" +
-	"\x15set_tag.tag_not_an_id\x127a tag cannot start with ver-, which marks a version uid\x1a*!this.resource_name.contains('/tags/ver-')J\x04\b\x01\x10\x02R\fcomponent_id\"@\n" +
+	"\x06digest\x18\x03 \x01(\tB\x1f\xe0A\x02\xbaH\x19r\x172\x15^sha256:[0-9a-f]{64}$R\x06digest:\x80\x01\xbaH}\x1a{\n" +
+	"\x15set_tag.tag_not_an_id\x126a tag cannot start with ver-, which marks a version id\x1a*!this.resource_name.contains('/tags/ver-')J\x04\b\x01\x10\x02R\fcomponent_id\"@\n" +
 	"\x0eSetTagResponse\x12.\n" +
 	"\x03tag\x18\x01 \x01(\v2\x1c.admiral.api.registry.v1.TagR\x03tag\"\xd2\x01\n" +
 	"\x10DeleteTagRequest\x12\x95\x01\n" +
@@ -3690,7 +3904,7 @@ func file_admiral_api_registry_v1_registry_proto_rawDescGZIP() []byte {
 }
 
 var file_admiral_api_registry_v1_registry_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_admiral_api_registry_v1_registry_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
+var file_admiral_api_registry_v1_registry_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
 var file_admiral_api_registry_v1_registry_proto_goTypes = []any{
 	(FindingSeverity)(0),               // 0: admiral.api.registry.v1.FindingSeverity
 	(Component_Status)(0),              // 1: admiral.api.registry.v1.Component.Status
@@ -3703,136 +3917,142 @@ var file_admiral_api_registry_v1_registry_proto_goTypes = []any{
 	(*SourceOrigin)(nil),               // 8: admiral.api.registry.v1.SourceOrigin
 	(*PublishedOrigin)(nil),            // 9: admiral.api.registry.v1.PublishedOrigin
 	(*Version)(nil),                    // 10: admiral.api.registry.v1.Version
-	(*InfraEngineVersion)(nil),         // 11: admiral.api.registry.v1.InfraEngineVersion
-	(*Tag)(nil),                        // 12: admiral.api.registry.v1.Tag
-	(*Contract)(nil),                   // 13: admiral.api.registry.v1.Contract
-	(*ContractInput)(nil),              // 14: admiral.api.registry.v1.ContractInput
-	(*ContractValidation)(nil),         // 15: admiral.api.registry.v1.ContractValidation
-	(*ContractOutput)(nil),             // 16: admiral.api.registry.v1.ContractOutput
-	(*Provenance)(nil),                 // 17: admiral.api.registry.v1.Provenance
-	(*PresentedCredential)(nil),        // 18: admiral.api.registry.v1.PresentedCredential
-	(*Dependency)(nil),                 // 19: admiral.api.registry.v1.Dependency
-	(*Finding)(nil),                    // 20: admiral.api.registry.v1.Finding
-	(*PublishComponentRequest)(nil),    // 21: admiral.api.registry.v1.PublishComponentRequest
-	(*PublishComponentResponse)(nil),   // 22: admiral.api.registry.v1.PublishComponentResponse
-	(*ImportComponentRequest)(nil),     // 23: admiral.api.registry.v1.ImportComponentRequest
-	(*ImportComponentResponse)(nil),    // 24: admiral.api.registry.v1.ImportComponentResponse
-	(*ListComponentsRequest)(nil),      // 25: admiral.api.registry.v1.ListComponentsRequest
-	(*ListComponentsResponse)(nil),     // 26: admiral.api.registry.v1.ListComponentsResponse
-	(*GetComponentRequest)(nil),        // 27: admiral.api.registry.v1.GetComponentRequest
-	(*GetComponentResponse)(nil),       // 28: admiral.api.registry.v1.GetComponentResponse
-	(*UpdateComponentRequest)(nil),     // 29: admiral.api.registry.v1.UpdateComponentRequest
-	(*UpdateComponentResponse)(nil),    // 30: admiral.api.registry.v1.UpdateComponentResponse
-	(*SetComponentStatusRequest)(nil),  // 31: admiral.api.registry.v1.SetComponentStatusRequest
-	(*SetComponentStatusResponse)(nil), // 32: admiral.api.registry.v1.SetComponentStatusResponse
-	(*SetComponentOriginRequest)(nil),  // 33: admiral.api.registry.v1.SetComponentOriginRequest
-	(*SetComponentOriginResponse)(nil), // 34: admiral.api.registry.v1.SetComponentOriginResponse
-	(*DeleteComponentRequest)(nil),     // 35: admiral.api.registry.v1.DeleteComponentRequest
-	(*DeleteComponentResponse)(nil),    // 36: admiral.api.registry.v1.DeleteComponentResponse
-	(*ListVersionsRequest)(nil),        // 37: admiral.api.registry.v1.ListVersionsRequest
-	(*ListVersionsResponse)(nil),       // 38: admiral.api.registry.v1.ListVersionsResponse
-	(*GetVersionRequest)(nil),          // 39: admiral.api.registry.v1.GetVersionRequest
-	(*GetVersionResponse)(nil),         // 40: admiral.api.registry.v1.GetVersionResponse
-	(*SetVersionStatusRequest)(nil),    // 41: admiral.api.registry.v1.SetVersionStatusRequest
-	(*SetVersionStatusResponse)(nil),   // 42: admiral.api.registry.v1.SetVersionStatusResponse
-	(*SetTagRequest)(nil),              // 43: admiral.api.registry.v1.SetTagRequest
-	(*SetTagResponse)(nil),             // 44: admiral.api.registry.v1.SetTagResponse
-	(*DeleteTagRequest)(nil),           // 45: admiral.api.registry.v1.DeleteTagRequest
-	(*DeleteTagResponse)(nil),          // 46: admiral.api.registry.v1.DeleteTagResponse
-	nil,                                // 47: admiral.api.registry.v1.Component.LabelsEntry
-	nil,                                // 48: admiral.api.registry.v1.PublishComponentRequest.LabelsEntry
-	nil,                                // 49: admiral.api.registry.v1.ImportComponentRequest.LabelsEntry
-	(*timestamppb.Timestamp)(nil),      // 50: google.protobuf.Timestamp
-	(*v1.ActorRef)(nil),                // 51: admiral.common.v1.ActorRef
-	(*structpb.Value)(nil),             // 52: google.protobuf.Value
-	(*structpb.Struct)(nil),            // 53: google.protobuf.Struct
-	(*fieldmaskpb.FieldMask)(nil),      // 54: google.protobuf.FieldMask
+	(*Requirements)(nil),               // 11: admiral.api.registry.v1.Requirements
+	(*KubernetesRequirements)(nil),     // 12: admiral.api.registry.v1.KubernetesRequirements
+	(*InfraRequirements)(nil),          // 13: admiral.api.registry.v1.InfraRequirements
+	(*InfraEngineVersion)(nil),         // 14: admiral.api.registry.v1.InfraEngineVersion
+	(*Tag)(nil),                        // 15: admiral.api.registry.v1.Tag
+	(*Contract)(nil),                   // 16: admiral.api.registry.v1.Contract
+	(*ContractInput)(nil),              // 17: admiral.api.registry.v1.ContractInput
+	(*ContractValidation)(nil),         // 18: admiral.api.registry.v1.ContractValidation
+	(*ContractOutput)(nil),             // 19: admiral.api.registry.v1.ContractOutput
+	(*Provenance)(nil),                 // 20: admiral.api.registry.v1.Provenance
+	(*PresentedCredential)(nil),        // 21: admiral.api.registry.v1.PresentedCredential
+	(*Dependency)(nil),                 // 22: admiral.api.registry.v1.Dependency
+	(*Finding)(nil),                    // 23: admiral.api.registry.v1.Finding
+	(*PublishComponentRequest)(nil),    // 24: admiral.api.registry.v1.PublishComponentRequest
+	(*PublishComponentResponse)(nil),   // 25: admiral.api.registry.v1.PublishComponentResponse
+	(*ImportComponentRequest)(nil),     // 26: admiral.api.registry.v1.ImportComponentRequest
+	(*ImportComponentResponse)(nil),    // 27: admiral.api.registry.v1.ImportComponentResponse
+	(*ListComponentsRequest)(nil),      // 28: admiral.api.registry.v1.ListComponentsRequest
+	(*ListComponentsResponse)(nil),     // 29: admiral.api.registry.v1.ListComponentsResponse
+	(*GetComponentRequest)(nil),        // 30: admiral.api.registry.v1.GetComponentRequest
+	(*GetComponentResponse)(nil),       // 31: admiral.api.registry.v1.GetComponentResponse
+	(*UpdateComponentRequest)(nil),     // 32: admiral.api.registry.v1.UpdateComponentRequest
+	(*UpdateComponentResponse)(nil),    // 33: admiral.api.registry.v1.UpdateComponentResponse
+	(*SetComponentStatusRequest)(nil),  // 34: admiral.api.registry.v1.SetComponentStatusRequest
+	(*SetComponentStatusResponse)(nil), // 35: admiral.api.registry.v1.SetComponentStatusResponse
+	(*SetComponentOriginRequest)(nil),  // 36: admiral.api.registry.v1.SetComponentOriginRequest
+	(*SetComponentOriginResponse)(nil), // 37: admiral.api.registry.v1.SetComponentOriginResponse
+	(*DeleteComponentRequest)(nil),     // 38: admiral.api.registry.v1.DeleteComponentRequest
+	(*DeleteComponentResponse)(nil),    // 39: admiral.api.registry.v1.DeleteComponentResponse
+	(*ListVersionsRequest)(nil),        // 40: admiral.api.registry.v1.ListVersionsRequest
+	(*ListVersionsResponse)(nil),       // 41: admiral.api.registry.v1.ListVersionsResponse
+	(*GetVersionRequest)(nil),          // 42: admiral.api.registry.v1.GetVersionRequest
+	(*GetVersionResponse)(nil),         // 43: admiral.api.registry.v1.GetVersionResponse
+	(*SetVersionStatusRequest)(nil),    // 44: admiral.api.registry.v1.SetVersionStatusRequest
+	(*SetVersionStatusResponse)(nil),   // 45: admiral.api.registry.v1.SetVersionStatusResponse
+	(*SetTagRequest)(nil),              // 46: admiral.api.registry.v1.SetTagRequest
+	(*SetTagResponse)(nil),             // 47: admiral.api.registry.v1.SetTagResponse
+	(*DeleteTagRequest)(nil),           // 48: admiral.api.registry.v1.DeleteTagRequest
+	(*DeleteTagResponse)(nil),          // 49: admiral.api.registry.v1.DeleteTagResponse
+	nil,                                // 50: admiral.api.registry.v1.Component.LabelsEntry
+	nil,                                // 51: admiral.api.registry.v1.PublishComponentRequest.LabelsEntry
+	nil,                                // 52: admiral.api.registry.v1.ImportComponentRequest.LabelsEntry
+	(*timestamppb.Timestamp)(nil),      // 53: google.protobuf.Timestamp
+	(*v1.ActorRef)(nil),                // 54: admiral.common.v1.ActorRef
+	(*structpb.Value)(nil),             // 55: google.protobuf.Value
+	(*structpb.Struct)(nil),            // 56: google.protobuf.Struct
+	(*fieldmaskpb.FieldMask)(nil),      // 57: google.protobuf.FieldMask
 }
 var file_admiral_api_registry_v1_registry_proto_depIdxs = []int32{
-	47, // 0: admiral.api.registry.v1.Component.labels:type_name -> admiral.api.registry.v1.Component.LabelsEntry
+	50, // 0: admiral.api.registry.v1.Component.labels:type_name -> admiral.api.registry.v1.Component.LabelsEntry
 	2,  // 1: admiral.api.registry.v1.Component.kind:type_name -> admiral.api.registry.v1.Component.Kind
 	7,  // 2: admiral.api.registry.v1.Component.origin:type_name -> admiral.api.registry.v1.ComponentOrigin
-	12, // 3: admiral.api.registry.v1.Component.tags:type_name -> admiral.api.registry.v1.Tag
+	15, // 3: admiral.api.registry.v1.Component.tags:type_name -> admiral.api.registry.v1.Tag
 	1,  // 4: admiral.api.registry.v1.Component.status:type_name -> admiral.api.registry.v1.Component.Status
-	50, // 5: admiral.api.registry.v1.Component.status_changed_at:type_name -> google.protobuf.Timestamp
-	51, // 6: admiral.api.registry.v1.Component.created_by:type_name -> admiral.common.v1.ActorRef
-	50, // 7: admiral.api.registry.v1.Component.created_at:type_name -> google.protobuf.Timestamp
-	50, // 8: admiral.api.registry.v1.Component.updated_at:type_name -> google.protobuf.Timestamp
+	53, // 5: admiral.api.registry.v1.Component.status_changed_at:type_name -> google.protobuf.Timestamp
+	54, // 6: admiral.api.registry.v1.Component.created_by:type_name -> admiral.common.v1.ActorRef
+	53, // 7: admiral.api.registry.v1.Component.created_at:type_name -> google.protobuf.Timestamp
+	53, // 8: admiral.api.registry.v1.Component.updated_at:type_name -> google.protobuf.Timestamp
 	8,  // 9: admiral.api.registry.v1.ComponentOrigin.source:type_name -> admiral.api.registry.v1.SourceOrigin
 	9,  // 10: admiral.api.registry.v1.ComponentOrigin.published:type_name -> admiral.api.registry.v1.PublishedOrigin
 	2,  // 11: admiral.api.registry.v1.Version.kind:type_name -> admiral.api.registry.v1.Component.Kind
-	13, // 12: admiral.api.registry.v1.Version.contract:type_name -> admiral.api.registry.v1.Contract
-	17, // 13: admiral.api.registry.v1.Version.provenance:type_name -> admiral.api.registry.v1.Provenance
-	20, // 14: admiral.api.registry.v1.Version.findings:type_name -> admiral.api.registry.v1.Finding
-	3,  // 15: admiral.api.registry.v1.Version.status:type_name -> admiral.api.registry.v1.Version.Status
-	50, // 16: admiral.api.registry.v1.Version.status_changed_at:type_name -> google.protobuf.Timestamp
-	51, // 17: admiral.api.registry.v1.Version.created_by:type_name -> admiral.common.v1.ActorRef
-	50, // 18: admiral.api.registry.v1.Version.created_at:type_name -> google.protobuf.Timestamp
-	4,  // 19: admiral.api.registry.v1.InfraEngineVersion.engine:type_name -> admiral.api.registry.v1.InfraEngineVersion.Engine
-	50, // 20: admiral.api.registry.v1.Tag.created_at:type_name -> google.protobuf.Timestamp
-	50, // 21: admiral.api.registry.v1.Tag.updated_at:type_name -> google.protobuf.Timestamp
-	14, // 22: admiral.api.registry.v1.Contract.inputs:type_name -> admiral.api.registry.v1.ContractInput
-	16, // 23: admiral.api.registry.v1.Contract.outputs:type_name -> admiral.api.registry.v1.ContractOutput
-	52, // 24: admiral.api.registry.v1.ContractInput.default:type_name -> google.protobuf.Value
-	15, // 25: admiral.api.registry.v1.ContractInput.validations:type_name -> admiral.api.registry.v1.ContractValidation
-	53, // 26: admiral.api.registry.v1.ContractInput.schema:type_name -> google.protobuf.Struct
-	5,  // 27: admiral.api.registry.v1.Provenance.kind:type_name -> admiral.api.registry.v1.Provenance.Kind
-	19, // 28: admiral.api.registry.v1.Provenance.dependencies:type_name -> admiral.api.registry.v1.Dependency
-	18, // 29: admiral.api.registry.v1.Provenance.credentials:type_name -> admiral.api.registry.v1.PresentedCredential
-	0,  // 30: admiral.api.registry.v1.Finding.severity:type_name -> admiral.api.registry.v1.FindingSeverity
-	2,  // 31: admiral.api.registry.v1.PublishComponentRequest.kind:type_name -> admiral.api.registry.v1.Component.Kind
-	48, // 32: admiral.api.registry.v1.PublishComponentRequest.labels:type_name -> admiral.api.registry.v1.PublishComponentRequest.LabelsEntry
-	17, // 33: admiral.api.registry.v1.PublishComponentRequest.provenance:type_name -> admiral.api.registry.v1.Provenance
-	6,  // 34: admiral.api.registry.v1.PublishComponentResponse.component:type_name -> admiral.api.registry.v1.Component
-	10, // 35: admiral.api.registry.v1.PublishComponentResponse.version:type_name -> admiral.api.registry.v1.Version
-	49, // 36: admiral.api.registry.v1.ImportComponentRequest.labels:type_name -> admiral.api.registry.v1.ImportComponentRequest.LabelsEntry
-	6,  // 37: admiral.api.registry.v1.ImportComponentResponse.component:type_name -> admiral.api.registry.v1.Component
-	10, // 38: admiral.api.registry.v1.ImportComponentResponse.version:type_name -> admiral.api.registry.v1.Version
-	6,  // 39: admiral.api.registry.v1.ListComponentsResponse.components:type_name -> admiral.api.registry.v1.Component
-	6,  // 40: admiral.api.registry.v1.GetComponentResponse.component:type_name -> admiral.api.registry.v1.Component
-	6,  // 41: admiral.api.registry.v1.UpdateComponentRequest.component:type_name -> admiral.api.registry.v1.Component
-	54, // 42: admiral.api.registry.v1.UpdateComponentRequest.update_mask:type_name -> google.protobuf.FieldMask
-	6,  // 43: admiral.api.registry.v1.UpdateComponentResponse.component:type_name -> admiral.api.registry.v1.Component
-	1,  // 44: admiral.api.registry.v1.SetComponentStatusRequest.status:type_name -> admiral.api.registry.v1.Component.Status
-	6,  // 45: admiral.api.registry.v1.SetComponentStatusResponse.component:type_name -> admiral.api.registry.v1.Component
-	7,  // 46: admiral.api.registry.v1.SetComponentOriginRequest.origin:type_name -> admiral.api.registry.v1.ComponentOrigin
-	6,  // 47: admiral.api.registry.v1.SetComponentOriginResponse.component:type_name -> admiral.api.registry.v1.Component
-	10, // 48: admiral.api.registry.v1.ListVersionsResponse.versions:type_name -> admiral.api.registry.v1.Version
-	10, // 49: admiral.api.registry.v1.GetVersionResponse.version:type_name -> admiral.api.registry.v1.Version
-	3,  // 50: admiral.api.registry.v1.SetVersionStatusRequest.status:type_name -> admiral.api.registry.v1.Version.Status
-	10, // 51: admiral.api.registry.v1.SetVersionStatusResponse.version:type_name -> admiral.api.registry.v1.Version
-	12, // 52: admiral.api.registry.v1.SetTagResponse.tag:type_name -> admiral.api.registry.v1.Tag
-	21, // 53: admiral.api.registry.v1.RegistryAPI.PublishComponent:input_type -> admiral.api.registry.v1.PublishComponentRequest
-	23, // 54: admiral.api.registry.v1.RegistryAPI.ImportComponent:input_type -> admiral.api.registry.v1.ImportComponentRequest
-	25, // 55: admiral.api.registry.v1.RegistryAPI.ListComponents:input_type -> admiral.api.registry.v1.ListComponentsRequest
-	27, // 56: admiral.api.registry.v1.RegistryAPI.GetComponent:input_type -> admiral.api.registry.v1.GetComponentRequest
-	29, // 57: admiral.api.registry.v1.RegistryAPI.UpdateComponent:input_type -> admiral.api.registry.v1.UpdateComponentRequest
-	31, // 58: admiral.api.registry.v1.RegistryAPI.SetComponentStatus:input_type -> admiral.api.registry.v1.SetComponentStatusRequest
-	33, // 59: admiral.api.registry.v1.RegistryAPI.SetComponentOrigin:input_type -> admiral.api.registry.v1.SetComponentOriginRequest
-	35, // 60: admiral.api.registry.v1.RegistryAPI.DeleteComponent:input_type -> admiral.api.registry.v1.DeleteComponentRequest
-	37, // 61: admiral.api.registry.v1.RegistryAPI.ListVersions:input_type -> admiral.api.registry.v1.ListVersionsRequest
-	39, // 62: admiral.api.registry.v1.RegistryAPI.GetVersion:input_type -> admiral.api.registry.v1.GetVersionRequest
-	41, // 63: admiral.api.registry.v1.RegistryAPI.SetVersionStatus:input_type -> admiral.api.registry.v1.SetVersionStatusRequest
-	43, // 64: admiral.api.registry.v1.RegistryAPI.SetTag:input_type -> admiral.api.registry.v1.SetTagRequest
-	45, // 65: admiral.api.registry.v1.RegistryAPI.DeleteTag:input_type -> admiral.api.registry.v1.DeleteTagRequest
-	22, // 66: admiral.api.registry.v1.RegistryAPI.PublishComponent:output_type -> admiral.api.registry.v1.PublishComponentResponse
-	24, // 67: admiral.api.registry.v1.RegistryAPI.ImportComponent:output_type -> admiral.api.registry.v1.ImportComponentResponse
-	26, // 68: admiral.api.registry.v1.RegistryAPI.ListComponents:output_type -> admiral.api.registry.v1.ListComponentsResponse
-	28, // 69: admiral.api.registry.v1.RegistryAPI.GetComponent:output_type -> admiral.api.registry.v1.GetComponentResponse
-	30, // 70: admiral.api.registry.v1.RegistryAPI.UpdateComponent:output_type -> admiral.api.registry.v1.UpdateComponentResponse
-	32, // 71: admiral.api.registry.v1.RegistryAPI.SetComponentStatus:output_type -> admiral.api.registry.v1.SetComponentStatusResponse
-	34, // 72: admiral.api.registry.v1.RegistryAPI.SetComponentOrigin:output_type -> admiral.api.registry.v1.SetComponentOriginResponse
-	36, // 73: admiral.api.registry.v1.RegistryAPI.DeleteComponent:output_type -> admiral.api.registry.v1.DeleteComponentResponse
-	38, // 74: admiral.api.registry.v1.RegistryAPI.ListVersions:output_type -> admiral.api.registry.v1.ListVersionsResponse
-	40, // 75: admiral.api.registry.v1.RegistryAPI.GetVersion:output_type -> admiral.api.registry.v1.GetVersionResponse
-	42, // 76: admiral.api.registry.v1.RegistryAPI.SetVersionStatus:output_type -> admiral.api.registry.v1.SetVersionStatusResponse
-	44, // 77: admiral.api.registry.v1.RegistryAPI.SetTag:output_type -> admiral.api.registry.v1.SetTagResponse
-	46, // 78: admiral.api.registry.v1.RegistryAPI.DeleteTag:output_type -> admiral.api.registry.v1.DeleteTagResponse
-	66, // [66:79] is the sub-list for method output_type
-	53, // [53:66] is the sub-list for method input_type
-	53, // [53:53] is the sub-list for extension type_name
-	53, // [53:53] is the sub-list for extension extendee
-	0,  // [0:53] is the sub-list for field type_name
+	16, // 12: admiral.api.registry.v1.Version.contract:type_name -> admiral.api.registry.v1.Contract
+	11, // 13: admiral.api.registry.v1.Version.requirements:type_name -> admiral.api.registry.v1.Requirements
+	20, // 14: admiral.api.registry.v1.Version.provenance:type_name -> admiral.api.registry.v1.Provenance
+	23, // 15: admiral.api.registry.v1.Version.findings:type_name -> admiral.api.registry.v1.Finding
+	3,  // 16: admiral.api.registry.v1.Version.status:type_name -> admiral.api.registry.v1.Version.Status
+	53, // 17: admiral.api.registry.v1.Version.status_changed_at:type_name -> google.protobuf.Timestamp
+	54, // 18: admiral.api.registry.v1.Version.created_by:type_name -> admiral.common.v1.ActorRef
+	53, // 19: admiral.api.registry.v1.Version.created_at:type_name -> google.protobuf.Timestamp
+	12, // 20: admiral.api.registry.v1.Requirements.kubernetes:type_name -> admiral.api.registry.v1.KubernetesRequirements
+	13, // 21: admiral.api.registry.v1.Requirements.infra:type_name -> admiral.api.registry.v1.InfraRequirements
+	4,  // 22: admiral.api.registry.v1.InfraEngineVersion.engine:type_name -> admiral.api.registry.v1.InfraEngineVersion.Engine
+	53, // 23: admiral.api.registry.v1.Tag.created_at:type_name -> google.protobuf.Timestamp
+	53, // 24: admiral.api.registry.v1.Tag.updated_at:type_name -> google.protobuf.Timestamp
+	17, // 25: admiral.api.registry.v1.Contract.inputs:type_name -> admiral.api.registry.v1.ContractInput
+	19, // 26: admiral.api.registry.v1.Contract.outputs:type_name -> admiral.api.registry.v1.ContractOutput
+	55, // 27: admiral.api.registry.v1.ContractInput.default:type_name -> google.protobuf.Value
+	18, // 28: admiral.api.registry.v1.ContractInput.validations:type_name -> admiral.api.registry.v1.ContractValidation
+	56, // 29: admiral.api.registry.v1.ContractInput.schema:type_name -> google.protobuf.Struct
+	5,  // 30: admiral.api.registry.v1.Provenance.kind:type_name -> admiral.api.registry.v1.Provenance.Kind
+	22, // 31: admiral.api.registry.v1.Provenance.dependencies:type_name -> admiral.api.registry.v1.Dependency
+	21, // 32: admiral.api.registry.v1.Provenance.credentials:type_name -> admiral.api.registry.v1.PresentedCredential
+	0,  // 33: admiral.api.registry.v1.Finding.severity:type_name -> admiral.api.registry.v1.FindingSeverity
+	2,  // 34: admiral.api.registry.v1.PublishComponentRequest.kind:type_name -> admiral.api.registry.v1.Component.Kind
+	51, // 35: admiral.api.registry.v1.PublishComponentRequest.labels:type_name -> admiral.api.registry.v1.PublishComponentRequest.LabelsEntry
+	20, // 36: admiral.api.registry.v1.PublishComponentRequest.provenance:type_name -> admiral.api.registry.v1.Provenance
+	6,  // 37: admiral.api.registry.v1.PublishComponentResponse.component:type_name -> admiral.api.registry.v1.Component
+	10, // 38: admiral.api.registry.v1.PublishComponentResponse.version:type_name -> admiral.api.registry.v1.Version
+	52, // 39: admiral.api.registry.v1.ImportComponentRequest.labels:type_name -> admiral.api.registry.v1.ImportComponentRequest.LabelsEntry
+	6,  // 40: admiral.api.registry.v1.ImportComponentResponse.component:type_name -> admiral.api.registry.v1.Component
+	10, // 41: admiral.api.registry.v1.ImportComponentResponse.version:type_name -> admiral.api.registry.v1.Version
+	6,  // 42: admiral.api.registry.v1.ListComponentsResponse.components:type_name -> admiral.api.registry.v1.Component
+	6,  // 43: admiral.api.registry.v1.GetComponentResponse.component:type_name -> admiral.api.registry.v1.Component
+	6,  // 44: admiral.api.registry.v1.UpdateComponentRequest.component:type_name -> admiral.api.registry.v1.Component
+	57, // 45: admiral.api.registry.v1.UpdateComponentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	6,  // 46: admiral.api.registry.v1.UpdateComponentResponse.component:type_name -> admiral.api.registry.v1.Component
+	1,  // 47: admiral.api.registry.v1.SetComponentStatusRequest.status:type_name -> admiral.api.registry.v1.Component.Status
+	6,  // 48: admiral.api.registry.v1.SetComponentStatusResponse.component:type_name -> admiral.api.registry.v1.Component
+	7,  // 49: admiral.api.registry.v1.SetComponentOriginRequest.origin:type_name -> admiral.api.registry.v1.ComponentOrigin
+	6,  // 50: admiral.api.registry.v1.SetComponentOriginResponse.component:type_name -> admiral.api.registry.v1.Component
+	10, // 51: admiral.api.registry.v1.ListVersionsResponse.versions:type_name -> admiral.api.registry.v1.Version
+	10, // 52: admiral.api.registry.v1.GetVersionResponse.version:type_name -> admiral.api.registry.v1.Version
+	3,  // 53: admiral.api.registry.v1.SetVersionStatusRequest.status:type_name -> admiral.api.registry.v1.Version.Status
+	10, // 54: admiral.api.registry.v1.SetVersionStatusResponse.version:type_name -> admiral.api.registry.v1.Version
+	15, // 55: admiral.api.registry.v1.SetTagResponse.tag:type_name -> admiral.api.registry.v1.Tag
+	24, // 56: admiral.api.registry.v1.RegistryAPI.PublishComponent:input_type -> admiral.api.registry.v1.PublishComponentRequest
+	26, // 57: admiral.api.registry.v1.RegistryAPI.ImportComponent:input_type -> admiral.api.registry.v1.ImportComponentRequest
+	28, // 58: admiral.api.registry.v1.RegistryAPI.ListComponents:input_type -> admiral.api.registry.v1.ListComponentsRequest
+	30, // 59: admiral.api.registry.v1.RegistryAPI.GetComponent:input_type -> admiral.api.registry.v1.GetComponentRequest
+	32, // 60: admiral.api.registry.v1.RegistryAPI.UpdateComponent:input_type -> admiral.api.registry.v1.UpdateComponentRequest
+	34, // 61: admiral.api.registry.v1.RegistryAPI.SetComponentStatus:input_type -> admiral.api.registry.v1.SetComponentStatusRequest
+	36, // 62: admiral.api.registry.v1.RegistryAPI.SetComponentOrigin:input_type -> admiral.api.registry.v1.SetComponentOriginRequest
+	38, // 63: admiral.api.registry.v1.RegistryAPI.DeleteComponent:input_type -> admiral.api.registry.v1.DeleteComponentRequest
+	40, // 64: admiral.api.registry.v1.RegistryAPI.ListVersions:input_type -> admiral.api.registry.v1.ListVersionsRequest
+	42, // 65: admiral.api.registry.v1.RegistryAPI.GetVersion:input_type -> admiral.api.registry.v1.GetVersionRequest
+	44, // 66: admiral.api.registry.v1.RegistryAPI.SetVersionStatus:input_type -> admiral.api.registry.v1.SetVersionStatusRequest
+	46, // 67: admiral.api.registry.v1.RegistryAPI.SetTag:input_type -> admiral.api.registry.v1.SetTagRequest
+	48, // 68: admiral.api.registry.v1.RegistryAPI.DeleteTag:input_type -> admiral.api.registry.v1.DeleteTagRequest
+	25, // 69: admiral.api.registry.v1.RegistryAPI.PublishComponent:output_type -> admiral.api.registry.v1.PublishComponentResponse
+	27, // 70: admiral.api.registry.v1.RegistryAPI.ImportComponent:output_type -> admiral.api.registry.v1.ImportComponentResponse
+	29, // 71: admiral.api.registry.v1.RegistryAPI.ListComponents:output_type -> admiral.api.registry.v1.ListComponentsResponse
+	31, // 72: admiral.api.registry.v1.RegistryAPI.GetComponent:output_type -> admiral.api.registry.v1.GetComponentResponse
+	33, // 73: admiral.api.registry.v1.RegistryAPI.UpdateComponent:output_type -> admiral.api.registry.v1.UpdateComponentResponse
+	35, // 74: admiral.api.registry.v1.RegistryAPI.SetComponentStatus:output_type -> admiral.api.registry.v1.SetComponentStatusResponse
+	37, // 75: admiral.api.registry.v1.RegistryAPI.SetComponentOrigin:output_type -> admiral.api.registry.v1.SetComponentOriginResponse
+	39, // 76: admiral.api.registry.v1.RegistryAPI.DeleteComponent:output_type -> admiral.api.registry.v1.DeleteComponentResponse
+	41, // 77: admiral.api.registry.v1.RegistryAPI.ListVersions:output_type -> admiral.api.registry.v1.ListVersionsResponse
+	43, // 78: admiral.api.registry.v1.RegistryAPI.GetVersion:output_type -> admiral.api.registry.v1.GetVersionResponse
+	45, // 79: admiral.api.registry.v1.RegistryAPI.SetVersionStatus:output_type -> admiral.api.registry.v1.SetVersionStatusResponse
+	47, // 80: admiral.api.registry.v1.RegistryAPI.SetTag:output_type -> admiral.api.registry.v1.SetTagResponse
+	49, // 81: admiral.api.registry.v1.RegistryAPI.DeleteTag:output_type -> admiral.api.registry.v1.DeleteTagResponse
+	69, // [69:82] is the sub-list for method output_type
+	56, // [56:69] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_registry_v1_registry_proto_init() }
@@ -3845,14 +4065,18 @@ func file_admiral_api_registry_v1_registry_proto_init() {
 		(*ComponentOrigin_Source)(nil),
 		(*ComponentOrigin_Published)(nil),
 	}
-	file_admiral_api_registry_v1_registry_proto_msgTypes[8].OneofWrappers = []any{}
+	file_admiral_api_registry_v1_registry_proto_msgTypes[5].OneofWrappers = []any{
+		(*Requirements_Kubernetes)(nil),
+		(*Requirements_Infra)(nil),
+	}
+	file_admiral_api_registry_v1_registry_proto_msgTypes[11].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_registry_v1_registry_proto_rawDesc), len(file_admiral_api_registry_v1_registry_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   44,
+			NumMessages:   47,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

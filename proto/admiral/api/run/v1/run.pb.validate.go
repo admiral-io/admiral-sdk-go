@@ -60,7 +60,7 @@ func (m *Run) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for ResourceName
 
@@ -69,8 +69,6 @@ func (m *Run) validate(all bool) error {
 	// no validation rules for ChangeSetId
 
 	// no validation rules for Status
-
-	// no validation rules for Trigger
 
 	// no validation rules for WaitReason
 
@@ -295,47 +293,6 @@ func (m *Run) validate(all bool) error {
 			errors = append(errors, err)
 		}
 		// no validation rules for RevisionId
-	case *Run_Desired:
-		if v == nil {
-			err := RunValidationError{
-				field:  "Source",
-				reason: "oneof value cannot be a typed-nil",
-			}
-			if !all {
-				return err
-			}
-			errors = append(errors, err)
-		}
-
-		if all {
-			switch v := interface{}(m.GetDesired()).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, RunValidationError{
-						field:  "Desired",
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, RunValidationError{
-						field:  "Desired",
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(m.GetDesired()).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return RunValidationError{
-					field:  "Desired",
-					reason: "embedded message failed validation",
-					cause:  err,
-				}
-			}
-		}
-
 	default:
 		_ = v // ensures v is used
 	}
@@ -416,246 +373,6 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = RunValidationError{}
-
-// Validate checks the field values on Desired with the rules defined in the
-// proto definition for this message. If any rules are violated, the first
-// error encountered is returned, or nil if there are no violations.
-func (m *Desired) Validate() error {
-	return m.validate(false)
-}
-
-// ValidateAll checks the field values on Desired with the rules defined in the
-// proto definition for this message. If any rules are violated, the result is
-// a list of violation errors wrapped in DesiredMultiError, or nil if none found.
-func (m *Desired) ValidateAll() error {
-	return m.validate(true)
-}
-
-func (m *Desired) validate(all bool) error {
-	if m == nil {
-		return nil
-	}
-
-	var errors []error
-
-	// no validation rules for Mode
-
-	// no validation rules for Generation
-
-	for idx, item := range m.GetDesiredComponents() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, DesiredValidationError{
-						field:  fmt.Sprintf("DesiredComponents[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, DesiredValidationError{
-						field:  fmt.Sprintf("DesiredComponents[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return DesiredValidationError{
-					field:  fmt.Sprintf("DesiredComponents[%v]", idx),
-					reason: "embedded message failed validation",
-					cause:  err,
-				}
-			}
-		}
-
-	}
-
-	if len(errors) > 0 {
-		return DesiredMultiError(errors)
-	}
-
-	return nil
-}
-
-// DesiredMultiError is an error wrapping multiple validation errors returned
-// by Desired.ValidateAll() if the designated constraints aren't met.
-type DesiredMultiError []error
-
-// Error returns a concatenation of all the error messages it wraps.
-func (m DesiredMultiError) Error() string {
-	msgs := make([]string, 0, len(m))
-	for _, err := range m {
-		msgs = append(msgs, err.Error())
-	}
-	return strings.Join(msgs, "; ")
-}
-
-// AllErrors returns a list of validation violation errors.
-func (m DesiredMultiError) AllErrors() []error { return m }
-
-// DesiredValidationError is the validation error returned by Desired.Validate
-// if the designated constraints aren't met.
-type DesiredValidationError struct {
-	field  string
-	reason string
-	cause  error
-	key    bool
-}
-
-// Field function returns field value.
-func (e DesiredValidationError) Field() string { return e.field }
-
-// Reason function returns reason value.
-func (e DesiredValidationError) Reason() string { return e.reason }
-
-// Cause function returns cause value.
-func (e DesiredValidationError) Cause() error { return e.cause }
-
-// Key function returns key value.
-func (e DesiredValidationError) Key() bool { return e.key }
-
-// ErrorName returns error name.
-func (e DesiredValidationError) ErrorName() string { return "DesiredValidationError" }
-
-// Error satisfies the builtin error interface
-func (e DesiredValidationError) Error() string {
-	cause := ""
-	if e.cause != nil {
-		cause = fmt.Sprintf(" | caused by: %v", e.cause)
-	}
-
-	key := ""
-	if e.key {
-		key = "key for "
-	}
-
-	return fmt.Sprintf(
-		"invalid %sDesired.%s: %s%s",
-		key,
-		e.field,
-		e.reason,
-		cause)
-}
-
-var _ error = DesiredValidationError{}
-
-var _ interface {
-	Field() string
-	Reason() string
-	Key() bool
-	Cause() error
-	ErrorName() string
-} = DesiredValidationError{}
-
-// Validate checks the field values on DesiredComponent with the rules defined
-// in the proto definition for this message. If any rules are violated, the
-// first error encountered is returned, or nil if there are no violations.
-func (m *DesiredComponent) Validate() error {
-	return m.validate(false)
-}
-
-// ValidateAll checks the field values on DesiredComponent with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the result is a list of violation errors wrapped in
-// DesiredComponentMultiError, or nil if none found.
-func (m *DesiredComponent) ValidateAll() error {
-	return m.validate(true)
-}
-
-func (m *DesiredComponent) validate(all bool) error {
-	if m == nil {
-		return nil
-	}
-
-	var errors []error
-
-	// no validation rules for Component
-
-	// no validation rules for RevisionId
-
-	if len(errors) > 0 {
-		return DesiredComponentMultiError(errors)
-	}
-
-	return nil
-}
-
-// DesiredComponentMultiError is an error wrapping multiple validation errors
-// returned by DesiredComponent.ValidateAll() if the designated constraints
-// aren't met.
-type DesiredComponentMultiError []error
-
-// Error returns a concatenation of all the error messages it wraps.
-func (m DesiredComponentMultiError) Error() string {
-	msgs := make([]string, 0, len(m))
-	for _, err := range m {
-		msgs = append(msgs, err.Error())
-	}
-	return strings.Join(msgs, "; ")
-}
-
-// AllErrors returns a list of validation violation errors.
-func (m DesiredComponentMultiError) AllErrors() []error { return m }
-
-// DesiredComponentValidationError is the validation error returned by
-// DesiredComponent.Validate if the designated constraints aren't met.
-type DesiredComponentValidationError struct {
-	field  string
-	reason string
-	cause  error
-	key    bool
-}
-
-// Field function returns field value.
-func (e DesiredComponentValidationError) Field() string { return e.field }
-
-// Reason function returns reason value.
-func (e DesiredComponentValidationError) Reason() string { return e.reason }
-
-// Cause function returns cause value.
-func (e DesiredComponentValidationError) Cause() error { return e.cause }
-
-// Key function returns key value.
-func (e DesiredComponentValidationError) Key() bool { return e.key }
-
-// ErrorName returns error name.
-func (e DesiredComponentValidationError) ErrorName() string { return "DesiredComponentValidationError" }
-
-// Error satisfies the builtin error interface
-func (e DesiredComponentValidationError) Error() string {
-	cause := ""
-	if e.cause != nil {
-		cause = fmt.Sprintf(" | caused by: %v", e.cause)
-	}
-
-	key := ""
-	if e.key {
-		key = "key for "
-	}
-
-	return fmt.Sprintf(
-		"invalid %sDesiredComponent.%s: %s%s",
-		key,
-		e.field,
-		e.reason,
-		cause)
-}
-
-var _ error = DesiredComponentValidationError{}
-
-var _ interface {
-	Field() string
-	Reason() string
-	Key() bool
-	Cause() error
-	ErrorName() string
-} = DesiredComponentValidationError{}
 
 // Validate checks the field values on PlanPhase with the rules defined in the
 // proto definition for this message. If any rules are violated, the first
@@ -1480,8 +1197,6 @@ func (m *Approval) validate(all bool) error {
 
 	// no validation rules for Reason
 
-	// no validation rules for CarriedFromRunId
-
 	if all {
 		switch v := interface{}(m.GetApprovedBy()).(type) {
 		case interface{ ValidateAll() error }:
@@ -2141,6 +1856,8 @@ func (m *ListRunsRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListRunsRequestMultiError(errors)

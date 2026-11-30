@@ -40,14 +40,11 @@ const (
 // exchange for it is a different thing and never appears here.
 //
 // A key's resource name is `users/{user}/apiKeys/{api_key}`, where `{user}`
-// is the caller's user uid, such as
-// `users/usr-01j9t5b6c3h1/apiKeys/ci-deploy`. The key's `uid` addresses it
+// is the caller's user id, such as
+// `users/usr-01j9t5b6c3h1/apiKeys/ci-deploy`. The key's `id` addresses it
 // too, as `users/-/apiKeys/key-8r3t6w1y4n9z`. A name can be changed with
 // RenameApiKey. A client that keeps a reference to a key
-// keeps its `uid`, which never changes.
-//
-// This API creates and lists the caller's own keys. A key bound to a
-// service account is named under `serviceAccounts/{service_account}`.
+// keeps its `id`, which never changes.
 type ApiKeyAPIClient interface {
 	// CreateApiKey creates an API key for the caller, with the name given in
 	// `api_key.name`. The response includes the raw secret, which is shown
@@ -84,7 +81,7 @@ type ApiKeyAPIClient interface {
 	//
 	// Scope: `apikey:write`
 	UpdateApiKey(ctx context.Context, in *UpdateApiKeyRequest, opts ...grpc.CallOption) (*UpdateApiKeyResponse, error)
-	// RenameApiKey gives an API key a new name. Its `uid`, secret and scopes
+	// RenameApiKey gives an API key a new name. Its `id`, secret and scopes
 	// stay the same. Afterwards the old resource name is not found, and a new
 	// key may take the old name.
 	//
@@ -185,14 +182,11 @@ func (c *apiKeyAPIClient) RevokeApiKey(ctx context.Context, in *RevokeApiKeyRequ
 // exchange for it is a different thing and never appears here.
 //
 // A key's resource name is `users/{user}/apiKeys/{api_key}`, where `{user}`
-// is the caller's user uid, such as
-// `users/usr-01j9t5b6c3h1/apiKeys/ci-deploy`. The key's `uid` addresses it
+// is the caller's user id, such as
+// `users/usr-01j9t5b6c3h1/apiKeys/ci-deploy`. The key's `id` addresses it
 // too, as `users/-/apiKeys/key-8r3t6w1y4n9z`. A name can be changed with
 // RenameApiKey. A client that keeps a reference to a key
-// keeps its `uid`, which never changes.
-//
-// This API creates and lists the caller's own keys. A key bound to a
-// service account is named under `serviceAccounts/{service_account}`.
+// keeps its `id`, which never changes.
 type ApiKeyAPIServer interface {
 	// CreateApiKey creates an API key for the caller, with the name given in
 	// `api_key.name`. The response includes the raw secret, which is shown
@@ -229,7 +223,7 @@ type ApiKeyAPIServer interface {
 	//
 	// Scope: `apikey:write`
 	UpdateApiKey(context.Context, *UpdateApiKeyRequest) (*UpdateApiKeyResponse, error)
-	// RenameApiKey gives an API key a new name. Its `uid`, secret and scopes
+	// RenameApiKey gives an API key a new name. Its `id`, secret and scopes
 	// stay the same. Afterwards the old resource name is not found, and a new
 	// key may take the old name.
 	//

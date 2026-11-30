@@ -43,8 +43,8 @@ const (
 // The organization comes from the caller's token, so no request names it.
 //
 // A source's resource name is `sources/{source}`, such as `sources/bitnami`,
-// and its `uid` addresses it too, as `sources/src-01jd8x4q2m7a`. A name can be
-// changed with RenameSource. A component's origin holds the source's `uid`, so a
+// and its `id` addresses it too, as `sources/src-01jd8x4q2m7a`. A name can be
+// changed with RenameSource. A component's origin holds the source's `id`, so a
 // rename leaves it in place.
 //
 // A source's trigger says what causes a version to exist. With REQUEST, a
@@ -120,7 +120,7 @@ type SourceAPIClient interface {
 	//
 	// Scope: `source:write`
 	UpdateSource(ctx context.Context, in *UpdateSourceRequest, opts ...grpc.CallOption) (*UpdateSourceResponse, error)
-	// RenameSource gives a source a new name. Its `uid`, its location and
+	// RenameSource gives a source a new name. Its `id`, its location and
 	// everything that came through it stay the same. Afterwards the old
 	// resource name is not found, and a new source may take the old name.
 	//
@@ -279,8 +279,8 @@ func (c *sourceAPIClient) ListSourceVersions(ctx context.Context, in *ListSource
 // The organization comes from the caller's token, so no request names it.
 //
 // A source's resource name is `sources/{source}`, such as `sources/bitnami`,
-// and its `uid` addresses it too, as `sources/src-01jd8x4q2m7a`. A name can be
-// changed with RenameSource. A component's origin holds the source's `uid`, so a
+// and its `id` addresses it too, as `sources/src-01jd8x4q2m7a`. A name can be
+// changed with RenameSource. A component's origin holds the source's `id`, so a
 // rename leaves it in place.
 //
 // A source's trigger says what causes a version to exist. With REQUEST, a
@@ -356,7 +356,7 @@ type SourceAPIServer interface {
 	//
 	// Scope: `source:write`
 	UpdateSource(context.Context, *UpdateSourceRequest) (*UpdateSourceResponse, error)
-	// RenameSource gives a source a new name. Its `uid`, its location and
+	// RenameSource gives a source a new name. Its `id`, its location and
 	// everything that came through it stay the same. Afterwards the old
 	// resource name is not found, and a new source may take the old name.
 	//

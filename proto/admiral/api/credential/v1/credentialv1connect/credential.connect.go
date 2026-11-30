@@ -128,7 +128,7 @@ type CredentialAPIClient interface {
 	//
 	// Scope: `credential:write`
 	UpdateCredential(context.Context, *v1.UpdateCredentialRequest) (*v1.UpdateCredentialResponse, error)
-	// RenameCredential gives a credential a new name. Its `uid`, its secret
+	// RenameCredential gives a credential a new name. Its `id`, its secret
 	// and the sources that hold it stay the same. Afterwards the old resource
 	// name is not found, and a new credential may take the old name.
 	//
@@ -142,7 +142,7 @@ type CredentialAPIClient interface {
 	RenameCredential(context.Context, *v1.RenameCredentialRequest) (*v1.RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's uid and name as history. A source that held it moves to
+	// credential's id and name as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which
@@ -199,7 +199,7 @@ type CredentialAPIHandler interface {
 	//
 	// Scope: `credential:write`
 	UpdateCredential(context.Context, *v1.UpdateCredentialRequest) (*v1.UpdateCredentialResponse, error)
-	// RenameCredential gives a credential a new name. Its `uid`, its secret
+	// RenameCredential gives a credential a new name. Its `id`, its secret
 	// and the sources that hold it stay the same. Afterwards the old resource
 	// name is not found, and a new credential may take the old name.
 	//
@@ -213,7 +213,7 @@ type CredentialAPIHandler interface {
 	RenameCredential(context.Context, *v1.RenameCredentialRequest) (*v1.RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's uid and name as history. A source that held it moves to
+	// credential's id and name as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which

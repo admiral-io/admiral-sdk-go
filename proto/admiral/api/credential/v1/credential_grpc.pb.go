@@ -48,9 +48,9 @@ const (
 // metadata only.
 //
 // A credential's resource name is `credentials/{credential}`, such as
-// `credentials/ghcr-read`, and its `uid` addresses it too, as
+// `credentials/ghcr-read`, and its `id` addresses it too, as
 // `credentials/cred-01jd8x4q2m7a`. A name can be changed with
-// RenameCredential. A source holds the credential's `uid`, so a rename
+// RenameCredential. A source holds the credential's `id`, so a rename
 // leaves it bound.
 type CredentialAPIClient interface {
 	// CreateCredential registers a credential in the caller's organization,
@@ -90,7 +90,7 @@ type CredentialAPIClient interface {
 	//
 	// Scope: `credential:write`
 	UpdateCredential(ctx context.Context, in *UpdateCredentialRequest, opts ...grpc.CallOption) (*UpdateCredentialResponse, error)
-	// RenameCredential gives a credential a new name. Its `uid`, its secret
+	// RenameCredential gives a credential a new name. Its `id`, its secret
 	// and the sources that hold it stay the same. Afterwards the old resource
 	// name is not found, and a new credential may take the old name.
 	//
@@ -104,7 +104,7 @@ type CredentialAPIClient interface {
 	RenameCredential(ctx context.Context, in *RenameCredentialRequest, opts ...grpc.CallOption) (*RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's uid and name as history. A source that held it moves to
+	// credential's id and name as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which
@@ -205,9 +205,9 @@ func (c *credentialAPIClient) DeleteCredential(ctx context.Context, in *DeleteCr
 // metadata only.
 //
 // A credential's resource name is `credentials/{credential}`, such as
-// `credentials/ghcr-read`, and its `uid` addresses it too, as
+// `credentials/ghcr-read`, and its `id` addresses it too, as
 // `credentials/cred-01jd8x4q2m7a`. A name can be changed with
-// RenameCredential. A source holds the credential's `uid`, so a rename
+// RenameCredential. A source holds the credential's `id`, so a rename
 // leaves it bound.
 type CredentialAPIServer interface {
 	// CreateCredential registers a credential in the caller's organization,
@@ -247,7 +247,7 @@ type CredentialAPIServer interface {
 	//
 	// Scope: `credential:write`
 	UpdateCredential(context.Context, *UpdateCredentialRequest) (*UpdateCredentialResponse, error)
-	// RenameCredential gives a credential a new name. Its `uid`, its secret
+	// RenameCredential gives a credential a new name. Its `id`, its secret
 	// and the sources that hold it stay the same. Afterwards the old resource
 	// name is not found, and a new credential may take the old name.
 	//
@@ -261,7 +261,7 @@ type CredentialAPIServer interface {
 	RenameCredential(context.Context, *RenameCredentialRequest) (*RenameCredentialResponse, error)
 	// DeleteCredential removes a credential and destroys its secret. Versions
 	// already published are unaffected, and their provenance keeps the
-	// credential's uid and name as history. A source that held it moves to
+	// credential's id and name as history. A source that held it moves to
 	// NEEDS_ATTENTION.
 	//
 	//   - PERMISSION_DENIED without permission to manage credentials, which

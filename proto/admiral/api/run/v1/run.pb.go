@@ -28,15 +28,14 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Status is where the run is. A change set run or a reapply ends APPLIED,
-// UNHEALTHY, PARTIAL, UNKNOWN, NO_CHANGES, SUPERSEDED, FAILED or
-// CANCELLED; a drift check ends CLEAN, DRIFTED, FAILED or CANCELLED.
+// Status is where the run is. A run ends APPLIED, UNHEALTHY, PARTIAL,
+// UNKNOWN, NO_CHANGES, SUPERSEDED, FAILED or CANCELLED.
 type Run_Status int32
 
 const (
 	Run_STATUS_UNSPECIFIED Run_Status = 0
 	// The revision is being rendered into its artifact.
-	Run_PREPARING Run_Status = 1
+	Run_RENDERING Run_Status = 1
 	// Waiting for an agent; `wait_reason` says why.
 	Run_QUEUED   Run_Status = 2
 	Run_PLANNING Run_Status = 3
@@ -47,17 +46,13 @@ const (
 	Run_APPLYING   Run_Status = 6
 	Run_APPLIED    Run_Status = 7
 	// The apply stopped partway; the environment is held until this run is
-	// accepted, or, for a change set run, its change set is reverted.
+	// accepted, or its change set is reverted.
 	Run_PARTIAL Run_Status = 8
 	// A newer plan replaced this one before it was applied.
 	Run_SUPERSEDED Run_Status = 9
 	// The plan or the apply failed; the phase says which.
 	Run_FAILED    Run_Status = 10
 	Run_CANCELLED Run_Status = 11
-	// A drift check found the environment as desired.
-	Run_CLEAN Run_Status = 12
-	// A drift check found changes made outside Admiral.
-	Run_DRIFTED Run_Status = 13
 	// The apply started and its agent never reported, so what it changed is
 	// not known. The environment is held as for PARTIAL: plan to see what
 	// landed, then revert or accept.
@@ -72,7 +67,7 @@ const (
 var (
 	Run_Status_name = map[int32]string{
 		0:  "STATUS_UNSPECIFIED",
-		1:  "PREPARING",
+		1:  "RENDERING",
 		2:  "QUEUED",
 		3:  "PLANNING",
 		4:  "PLANNED",
@@ -83,14 +78,12 @@ var (
 		9:  "SUPERSEDED",
 		10: "FAILED",
 		11: "CANCELLED",
-		12: "CLEAN",
-		13: "DRIFTED",
 		14: "UNKNOWN",
 		15: "UNHEALTHY",
 	}
 	Run_Status_value = map[string]int32{
 		"STATUS_UNSPECIFIED": 0,
-		"PREPARING":          1,
+		"RENDERING":          1,
 		"QUEUED":             2,
 		"PLANNING":           3,
 		"PLANNED":            4,
@@ -101,8 +94,6 @@ var (
 		"SUPERSEDED":         9,
 		"FAILED":             10,
 		"CANCELLED":          11,
-		"CLEAN":              12,
-		"DRIFTED":            13,
 		"UNKNOWN":            14,
 		"UNHEALTHY":          15,
 	}
@@ -133,116 +124,6 @@ func (x Run_Status) Number() protoreflect.EnumNumber {
 // Deprecated: Use Run_Status.Descriptor instead.
 func (Run_Status) EnumDescriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{0, 0}
-}
-
-// Trigger is what started the run.
-type Run_Trigger int32
-
-const (
-	Run_TRIGGER_UNSPECIFIED Run_Trigger = 0
-	// A person or an API call.
-	Run_USER Run_Trigger = 1
-	// A drift check on the environment's schedule.
-	Run_SCHEDULE Run_Trigger = 3
-	// A drift check the environment requires right before an apply.
-	Run_GATE Run_Trigger = 4
-)
-
-// Enum value maps for Run_Trigger.
-var (
-	Run_Trigger_name = map[int32]string{
-		0: "TRIGGER_UNSPECIFIED",
-		1: "USER",
-		3: "SCHEDULE",
-		4: "GATE",
-	}
-	Run_Trigger_value = map[string]int32{
-		"TRIGGER_UNSPECIFIED": 0,
-		"USER":                1,
-		"SCHEDULE":            3,
-		"GATE":                4,
-	}
-)
-
-func (x Run_Trigger) Enum() *Run_Trigger {
-	p := new(Run_Trigger)
-	*p = x
-	return p
-}
-
-func (x Run_Trigger) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (Run_Trigger) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_run_v1_run_proto_enumTypes[1].Descriptor()
-}
-
-func (Run_Trigger) Type() protoreflect.EnumType {
-	return &file_admiral_api_run_v1_run_proto_enumTypes[1]
-}
-
-func (x Run_Trigger) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use Run_Trigger.Descriptor instead.
-func (Run_Trigger) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{0, 1}
-}
-
-// Mode is what the run does with it.
-type Desired_Mode int32
-
-const (
-	Desired_MODE_UNSPECIFIED Desired_Mode = 0
-	// Check for drift: a refresh-only plan of every component, never applied.
-	Desired_DRIFT_CHECK Desired_Mode = 1
-	// Reapply: a full plan of the chosen components, then apply. Its content
-	// was approved before, so the environment's rule does not apply; the rule
-	// of each agent it touches still does, since it uses their credentials.
-	Desired_REAPPLY Desired_Mode = 2
-)
-
-// Enum value maps for Desired_Mode.
-var (
-	Desired_Mode_name = map[int32]string{
-		0: "MODE_UNSPECIFIED",
-		1: "DRIFT_CHECK",
-		2: "REAPPLY",
-	}
-	Desired_Mode_value = map[string]int32{
-		"MODE_UNSPECIFIED": 0,
-		"DRIFT_CHECK":      1,
-		"REAPPLY":          2,
-	}
-)
-
-func (x Desired_Mode) Enum() *Desired_Mode {
-	p := new(Desired_Mode)
-	*p = x
-	return p
-}
-
-func (x Desired_Mode) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (Desired_Mode) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_run_v1_run_proto_enumTypes[2].Descriptor()
-}
-
-func (Desired_Mode) Type() protoreflect.EnumType {
-	return &file_admiral_api_run_v1_run_proto_enumTypes[2]
-}
-
-func (x Desired_Mode) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use Desired_Mode.Descriptor instead.
-func (Desired_Mode) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{1, 0}
 }
 
 // Status is where one component's apply stands.
@@ -299,11 +180,11 @@ func (x ComponentApply_Status) String() string {
 }
 
 func (ComponentApply_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_run_v1_run_proto_enumTypes[3].Descriptor()
+	return file_admiral_api_run_v1_run_proto_enumTypes[1].Descriptor()
 }
 
 func (ComponentApply_Status) Type() protoreflect.EnumType {
-	return &file_admiral_api_run_v1_run_proto_enumTypes[3]
+	return &file_admiral_api_run_v1_run_proto_enumTypes[1]
 }
 
 func (x ComponentApply_Status) Number() protoreflect.EnumNumber {
@@ -312,7 +193,7 @@ func (x ComponentApply_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ComponentApply_Status.Descriptor instead.
 func (ComponentApply_Status) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{6, 0}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{4, 0}
 }
 
 // Run is one plan of an environment, and the apply of that plan when it is
@@ -321,15 +202,15 @@ type Run struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// `run-` and twelve base36 characters. Never changes and is never reused,
 	// so it is what a reference to the run holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The resource name,
 	// `projects/{project}/environments/{environment}/runs/{run}`, such as
 	// `projects/payments-api/environments/dev/runs/run-01jh2c8v5n4r`. The last
-	// segment is the run's uid, and the others carry the project's and the
+	// segment is the run's id, and the others carry the project's and the
 	// environment's current names, so it changes when either is renamed; refer
-	// to a run by `uid` to keep a reference stable.
+	// to a run by `id` to keep a reference stable.
 	ResourceName string `protobuf:"bytes,16,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	// The uid of the environment the run belongs to, which survives a rename
+	// The id of the environment the run belongs to, which survives a rename
 	// of the environment.
 	EnvironmentId string `protobuf:"bytes,2,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
 	// What the run plans.
@@ -337,12 +218,10 @@ type Run struct {
 	// Types that are valid to be assigned to Source:
 	//
 	//	*Run_RevisionId
-	//	*Run_Desired
 	Source isRun_Source `protobuf_oneof:"source"`
-	// The change set of `revision_id`. Absent for a desired run.
-	ChangeSetId string      `protobuf:"bytes,5,opt,name=change_set_id,json=changeSetId,proto3" json:"change_set_id,omitempty"`
-	Status      Run_Status  `protobuf:"varint,6,opt,name=status,proto3,enum=admiral.api.run.v1.Run_Status" json:"status,omitempty"`
-	Trigger     Run_Trigger `protobuf:"varint,7,opt,name=trigger,proto3,enum=admiral.api.run.v1.Run_Trigger" json:"trigger,omitempty"`
+	// The change set of `revision_id`.
+	ChangeSetId string     `protobuf:"bytes,5,opt,name=change_set_id,json=changeSetId,proto3" json:"change_set_id,omitempty"`
+	Status      Run_Status `protobuf:"varint,6,opt,name=status,proto3,enum=admiral.api.run.v1.Run_Status" json:"status,omitempty"`
 	// While QUEUED, the reason of the first job still waiting; each job in the
 	// phases carries its own.
 	WaitReason v1.WaitReason `protobuf:"varint,8,opt,name=wait_reason,json=waitReason,proto3,enum=admiral.api.agent.v1.WaitReason" json:"wait_reason,omitempty"`
@@ -354,8 +233,7 @@ type Run struct {
 	// edited rule never changes a run under its reviewers. Absent before then,
 	// and when nothing is required.
 	RequiredApproval *v11.ApprovalRule `protobuf:"bytes,15,opt,name=required_approval,json=requiredApproval,proto3" json:"required_approval,omitempty"`
-	// Approvals of this run's plan, including ones carried from an earlier run
-	// of the same revision.
+	// Approvals of this run's plan.
 	Approvals     []*Approval            `protobuf:"bytes,11,rep,name=approvals,proto3" json:"approvals,omitempty"`
 	FinishedAt    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
 	CreatedBy     *v12.ActorRef          `protobuf:"bytes,12,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
@@ -394,9 +272,9 @@ func (*Run) Descriptor() ([]byte, []int) {
 	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Run) GetUid() string {
+func (x *Run) GetId() string {
 	if x != nil {
-		return x.Uid
+		return x.Id
 	}
 	return ""
 }
@@ -431,15 +309,6 @@ func (x *Run) GetRevisionId() string {
 	return ""
 }
 
-func (x *Run) GetDesired() *Desired {
-	if x != nil {
-		if x, ok := x.Source.(*Run_Desired); ok {
-			return x.Desired
-		}
-	}
-	return nil
-}
-
 func (x *Run) GetChangeSetId() string {
 	if x != nil {
 		return x.ChangeSetId
@@ -452,13 +321,6 @@ func (x *Run) GetStatus() Run_Status {
 		return x.Status
 	}
 	return Run_STATUS_UNSPECIFIED
-}
-
-func (x *Run) GetTrigger() Run_Trigger {
-	if x != nil {
-		return x.Trigger
-	}
-	return Run_TRIGGER_UNSPECIFIED
 }
 
 func (x *Run) GetWaitReason() v1.WaitReason {
@@ -526,143 +388,7 @@ type Run_RevisionId struct {
 	RevisionId string `protobuf:"bytes,3,opt,name=revision_id,json=revisionId,proto3,oneof"`
 }
 
-type Run_Desired struct {
-	// What the environment desires.
-	Desired *Desired `protobuf:"bytes,4,opt,name=desired,proto3,oneof"`
-}
-
 func (*Run_RevisionId) isRun_Source() {}
-
-func (*Run_Desired) isRun_Source() {}
-
-// Desired is a run of what the environment desires: each component as the
-// revision that last applied it left it.
-type Desired struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Mode  Desired_Mode           `protobuf:"varint,1,opt,name=mode,proto3,enum=admiral.api.run.v1.Desired_Mode" json:"mode,omitempty"`
-	// For a reapply, the components to reapply. A drift check covers every
-	// component and ignores this.
-	Components []string `protobuf:"bytes,2,rep,name=components,proto3" json:"components,omitempty"`
-	// The environment's generation when the run started.
-	Generation int64 `protobuf:"varint,3,opt,name=generation,proto3" json:"generation,omitempty"`
-	// Each component and the revision that last applied it, frozen when the
-	// run started.
-	DesiredComponents []*DesiredComponent `protobuf:"bytes,4,rep,name=desired_components,json=desiredComponents,proto3" json:"desired_components,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
-}
-
-func (x *Desired) Reset() {
-	*x = Desired{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Desired) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Desired) ProtoMessage() {}
-
-func (x *Desired) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Desired.ProtoReflect.Descriptor instead.
-func (*Desired) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *Desired) GetMode() Desired_Mode {
-	if x != nil {
-		return x.Mode
-	}
-	return Desired_MODE_UNSPECIFIED
-}
-
-func (x *Desired) GetComponents() []string {
-	if x != nil {
-		return x.Components
-	}
-	return nil
-}
-
-func (x *Desired) GetGeneration() int64 {
-	if x != nil {
-		return x.Generation
-	}
-	return 0
-}
-
-func (x *Desired) GetDesiredComponents() []*DesiredComponent {
-	if x != nil {
-		return x.DesiredComponents
-	}
-	return nil
-}
-
-// DesiredComponent is one component as a desired run found it.
-type DesiredComponent struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Component string                 `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
-	// The change set revision that last applied it.
-	RevisionId    string `protobuf:"bytes,2,opt,name=revision_id,json=revisionId,proto3" json:"revision_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DesiredComponent) Reset() {
-	*x = DesiredComponent{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DesiredComponent) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DesiredComponent) ProtoMessage() {}
-
-func (x *DesiredComponent) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DesiredComponent.ProtoReflect.Descriptor instead.
-func (*DesiredComponent) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *DesiredComponent) GetComponent() string {
-	if x != nil {
-		return x.Component
-	}
-	return ""
-}
-
-func (x *DesiredComponent) GetRevisionId() string {
-	if x != nil {
-		return x.RevisionId
-	}
-	return ""
-}
 
 // PlanPhase is a run's plan.
 type PlanPhase struct {
@@ -683,7 +409,7 @@ type PlanPhase struct {
 
 func (x *PlanPhase) Reset() {
 	*x = PlanPhase{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[3]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -695,7 +421,7 @@ func (x *PlanPhase) String() string {
 func (*PlanPhase) ProtoMessage() {}
 
 func (x *PlanPhase) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[3]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -708,7 +434,7 @@ func (x *PlanPhase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanPhase.ProtoReflect.Descriptor instead.
 func (*PlanPhase) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{3}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *PlanPhase) GetJobs() []*RunJob {
@@ -780,7 +506,7 @@ type ApplyPhase struct {
 
 func (x *ApplyPhase) Reset() {
 	*x = ApplyPhase{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[4]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -792,7 +518,7 @@ func (x *ApplyPhase) String() string {
 func (*ApplyPhase) ProtoMessage() {}
 
 func (x *ApplyPhase) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[4]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -805,7 +531,7 @@ func (x *ApplyPhase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyPhase.ProtoReflect.Descriptor instead.
 func (*ApplyPhase) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{4}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ApplyPhase) GetJobs() []*RunJob {
@@ -902,7 +628,7 @@ type RunJob struct {
 
 func (x *RunJob) Reset() {
 	*x = RunJob{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[5]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -914,7 +640,7 @@ func (x *RunJob) String() string {
 func (*RunJob) ProtoMessage() {}
 
 func (x *RunJob) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[5]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -927,7 +653,7 @@ func (x *RunJob) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunJob.ProtoReflect.Descriptor instead.
 func (*RunJob) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{5}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *RunJob) GetJobId() string {
@@ -985,7 +711,7 @@ type ComponentApply struct {
 
 func (x *ComponentApply) Reset() {
 	*x = ComponentApply{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[6]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -997,7 +723,7 @@ func (x *ComponentApply) String() string {
 func (*ComponentApply) ProtoMessage() {}
 
 func (x *ComponentApply) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[6]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1010,7 +736,7 @@ func (x *ComponentApply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComponentApply.ProtoReflect.Descriptor instead.
 func (*ComponentApply) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{6}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ComponentApply) GetComponent() string {
@@ -1036,21 +762,18 @@ func (x *ComponentApply) GetStatusReason() string {
 
 // Approval is a sign-off on one plan.
 type Approval struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	PlanDigest string                 `protobuf:"bytes,1,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`
-	Reason     string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
-	// The uid of the run it was given on, when it was carried from an earlier
-	// run.
-	CarriedFromRunId string                 `protobuf:"bytes,6,opt,name=carried_from_run_id,json=carriedFromRunId,proto3" json:"carried_from_run_id,omitempty"`
-	ApprovedBy       *v12.ActorRef          `protobuf:"bytes,2,opt,name=approved_by,json=approvedBy,proto3" json:"approved_by,omitempty"`
-	ApprovedAt       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=approved_at,json=approvedAt,proto3" json:"approved_at,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlanDigest    string                 `protobuf:"bytes,1,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`
+	Reason        string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	ApprovedBy    *v12.ActorRef          `protobuf:"bytes,2,opt,name=approved_by,json=approvedBy,proto3" json:"approved_by,omitempty"`
+	ApprovedAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=approved_at,json=approvedAt,proto3" json:"approved_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Approval) Reset() {
 	*x = Approval{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[7]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1062,7 +785,7 @@ func (x *Approval) String() string {
 func (*Approval) ProtoMessage() {}
 
 func (x *Approval) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[7]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1075,7 +798,7 @@ func (x *Approval) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Approval.ProtoReflect.Descriptor instead.
 func (*Approval) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{7}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Approval) GetPlanDigest() string {
@@ -1088,13 +811,6 @@ func (x *Approval) GetPlanDigest() string {
 func (x *Approval) GetReason() string {
 	if x != nil {
 		return x.Reason
-	}
-	return ""
-}
-
-func (x *Approval) GetCarriedFromRunId() string {
-	if x != nil {
-		return x.CarriedFromRunId
 	}
 	return ""
 }
@@ -1117,11 +833,11 @@ func (x *Approval) GetApprovedAt() *timestamppb.Timestamp {
 type CreateRunRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The environment to run in,
-	// `projects/{project}/environments/{environment}`, by its name or its uid.
+	// `projects/{project}/environments/{environment}`, by its name or its id.
 	// `-` may stand for the project. A revision's run names the environment of
 	// the revision's change set.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The run to start: its `revision_id`, or `desired` with a mode.
+	// The run to start: its `revision_id`.
 	Run *Run `protobuf:"bytes,2,opt,name=run,proto3" json:"run,omitempty"`
 	// A UUID the client generates once per create and sends again on every
 	// retry. A repeat within 24 hours returns the first result and creates
@@ -1134,7 +850,7 @@ type CreateRunRequest struct {
 
 func (x *CreateRunRequest) Reset() {
 	*x = CreateRunRequest{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[8]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1146,7 +862,7 @@ func (x *CreateRunRequest) String() string {
 func (*CreateRunRequest) ProtoMessage() {}
 
 func (x *CreateRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[8]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1159,7 +875,7 @@ func (x *CreateRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRunRequest.ProtoReflect.Descriptor instead.
 func (*CreateRunRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{8}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateRunRequest) GetParent() string {
@@ -1192,7 +908,7 @@ type CreateRunResponse struct {
 
 func (x *CreateRunResponse) Reset() {
 	*x = CreateRunResponse{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[9]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1204,7 +920,7 @@ func (x *CreateRunResponse) String() string {
 func (*CreateRunResponse) ProtoMessage() {}
 
 func (x *CreateRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[9]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1217,7 +933,7 @@ func (x *CreateRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRunResponse.ProtoReflect.Descriptor instead.
 func (*CreateRunResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{9}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateRunResponse) GetRun() *Run {
@@ -1238,7 +954,7 @@ type GetRunRequest struct {
 
 func (x *GetRunRequest) Reset() {
 	*x = GetRunRequest{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[10]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1250,7 +966,7 @@ func (x *GetRunRequest) String() string {
 func (*GetRunRequest) ProtoMessage() {}
 
 func (x *GetRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[10]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1263,7 +979,7 @@ func (x *GetRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunRequest.ProtoReflect.Descriptor instead.
 func (*GetRunRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{10}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetRunRequest) GetResourceName() string {
@@ -1282,7 +998,7 @@ type GetRunResponse struct {
 
 func (x *GetRunResponse) Reset() {
 	*x = GetRunResponse{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[11]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1294,7 +1010,7 @@ func (x *GetRunResponse) String() string {
 func (*GetRunResponse) ProtoMessage() {}
 
 func (x *GetRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[11]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1307,7 +1023,7 @@ func (x *GetRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunResponse.ProtoReflect.Descriptor instead.
 func (*GetRunResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{11}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetRunResponse) GetRun() *Run {
@@ -1331,21 +1047,23 @@ type ListRunsRequest struct {
 	// Opaque pagination token from a previous response.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// An AIP-160 filter expression. Filterable fields:
-	//   - `uid`: runs by uid, for fetching several at once.
+	//   - `id`: runs by id, for fetching several at once.
 	//   - `change_set_id`: the runs of one change set.
 	//   - `status`: the run's status, such as `PLANNED`.
-	//   - `kind`: `"change_set"`, `"drift_check"` or `"reapply"`, which is
-	//     what started the run (a revision, or `desired` with its mode).
 	//
-	// Example: `status = PLANNED AND kind = "change_set"`
-	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Example: `status = PLANNED`
+	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Fields to order by, in AIP-132 syntax such as `created_at desc`. Accepted
+	// fields: `created_at`. Left empty, the list keeps the order stated above.
+	// An unknown field is INVALID_ARGUMENT.
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListRunsRequest) Reset() {
 	*x = ListRunsRequest{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[12]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1357,7 +1075,7 @@ func (x *ListRunsRequest) String() string {
 func (*ListRunsRequest) ProtoMessage() {}
 
 func (x *ListRunsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[12]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1370,7 +1088,7 @@ func (x *ListRunsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRunsRequest.ProtoReflect.Descriptor instead.
 func (*ListRunsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{12}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListRunsRequest) GetParent() string {
@@ -1401,6 +1119,13 @@ func (x *ListRunsRequest) GetFilter() string {
 	return ""
 }
 
+func (x *ListRunsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
 type ListRunsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Runs          []*Run                 `protobuf:"bytes,1,rep,name=runs,proto3" json:"runs,omitempty"`
@@ -1411,7 +1136,7 @@ type ListRunsResponse struct {
 
 func (x *ListRunsResponse) Reset() {
 	*x = ListRunsResponse{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[13]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1423,7 +1148,7 @@ func (x *ListRunsResponse) String() string {
 func (*ListRunsResponse) ProtoMessage() {}
 
 func (x *ListRunsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[13]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1436,7 +1161,7 @@ func (x *ListRunsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRunsResponse.ProtoReflect.Descriptor instead.
 func (*ListRunsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{13}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListRunsResponse) GetRuns() []*Run {
@@ -1468,7 +1193,7 @@ type ApproveRunRequest struct {
 
 func (x *ApproveRunRequest) Reset() {
 	*x = ApproveRunRequest{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[14]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1480,7 +1205,7 @@ func (x *ApproveRunRequest) String() string {
 func (*ApproveRunRequest) ProtoMessage() {}
 
 func (x *ApproveRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[14]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1493,7 +1218,7 @@ func (x *ApproveRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveRunRequest.ProtoReflect.Descriptor instead.
 func (*ApproveRunRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{14}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ApproveRunRequest) GetResourceName() string {
@@ -1526,7 +1251,7 @@ type ApproveRunResponse struct {
 
 func (x *ApproveRunResponse) Reset() {
 	*x = ApproveRunResponse{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[15]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1538,7 +1263,7 @@ func (x *ApproveRunResponse) String() string {
 func (*ApproveRunResponse) ProtoMessage() {}
 
 func (x *ApproveRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[15]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1551,7 +1276,7 @@ func (x *ApproveRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveRunResponse.ProtoReflect.Descriptor instead.
 func (*ApproveRunResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{15}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ApproveRunResponse) GetApproval() *Approval {
@@ -1574,7 +1299,7 @@ type ApplyRunRequest struct {
 
 func (x *ApplyRunRequest) Reset() {
 	*x = ApplyRunRequest{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[16]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1586,7 +1311,7 @@ func (x *ApplyRunRequest) String() string {
 func (*ApplyRunRequest) ProtoMessage() {}
 
 func (x *ApplyRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[16]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1599,7 +1324,7 @@ func (x *ApplyRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyRunRequest.ProtoReflect.Descriptor instead.
 func (*ApplyRunRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{16}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ApplyRunRequest) GetResourceName() string {
@@ -1625,7 +1350,7 @@ type ApplyRunResponse struct {
 
 func (x *ApplyRunResponse) Reset() {
 	*x = ApplyRunResponse{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[17]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1637,7 +1362,7 @@ func (x *ApplyRunResponse) String() string {
 func (*ApplyRunResponse) ProtoMessage() {}
 
 func (x *ApplyRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[17]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1650,7 +1375,7 @@ func (x *ApplyRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyRunResponse.ProtoReflect.Descriptor instead.
 func (*ApplyRunResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{17}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ApplyRunResponse) GetRun() *Run {
@@ -1673,7 +1398,7 @@ type AcceptRunRequest struct {
 
 func (x *AcceptRunRequest) Reset() {
 	*x = AcceptRunRequest{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[18]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1685,7 +1410,7 @@ func (x *AcceptRunRequest) String() string {
 func (*AcceptRunRequest) ProtoMessage() {}
 
 func (x *AcceptRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[18]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1698,7 +1423,7 @@ func (x *AcceptRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptRunRequest.ProtoReflect.Descriptor instead.
 func (*AcceptRunRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{18}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AcceptRunRequest) GetResourceName() string {
@@ -1724,7 +1449,7 @@ type AcceptRunResponse struct {
 
 func (x *AcceptRunResponse) Reset() {
 	*x = AcceptRunResponse{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[19]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1736,7 +1461,7 @@ func (x *AcceptRunResponse) String() string {
 func (*AcceptRunResponse) ProtoMessage() {}
 
 func (x *AcceptRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[19]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1749,7 +1474,7 @@ func (x *AcceptRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptRunResponse.ProtoReflect.Descriptor instead.
 func (*AcceptRunResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{19}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *AcceptRunResponse) GetRun() *Run {
@@ -1770,7 +1495,7 @@ type CancelRunRequest struct {
 
 func (x *CancelRunRequest) Reset() {
 	*x = CancelRunRequest{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[20]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1782,7 +1507,7 @@ func (x *CancelRunRequest) String() string {
 func (*CancelRunRequest) ProtoMessage() {}
 
 func (x *CancelRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[20]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1795,7 +1520,7 @@ func (x *CancelRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelRunRequest.ProtoReflect.Descriptor instead.
 func (*CancelRunRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{20}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CancelRunRequest) GetResourceName() string {
@@ -1814,7 +1539,7 @@ type CancelRunResponse struct {
 
 func (x *CancelRunResponse) Reset() {
 	*x = CancelRunResponse{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[21]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1826,7 +1551,7 @@ func (x *CancelRunResponse) String() string {
 func (*CancelRunResponse) ProtoMessage() {}
 
 func (x *CancelRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[21]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1839,7 +1564,7 @@ func (x *CancelRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelRunResponse.ProtoReflect.Descriptor instead.
 func (*CancelRunResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{21}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CancelRunResponse) GetRun() *Run {
@@ -1861,7 +1586,7 @@ type GetRunPlanDiffRequest struct {
 
 func (x *GetRunPlanDiffRequest) Reset() {
 	*x = GetRunPlanDiffRequest{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[22]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1873,7 +1598,7 @@ func (x *GetRunPlanDiffRequest) String() string {
 func (*GetRunPlanDiffRequest) ProtoMessage() {}
 
 func (x *GetRunPlanDiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[22]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1886,7 +1611,7 @@ func (x *GetRunPlanDiffRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunPlanDiffRequest.ProtoReflect.Descriptor instead.
 func (*GetRunPlanDiffRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{22}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetRunPlanDiffRequest) GetResourceName() string {
@@ -1905,7 +1630,7 @@ type GetRunPlanDiffResponse struct {
 
 func (x *GetRunPlanDiffResponse) Reset() {
 	*x = GetRunPlanDiffResponse{}
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[23]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1917,7 +1642,7 @@ func (x *GetRunPlanDiffResponse) String() string {
 func (*GetRunPlanDiffResponse) ProtoMessage() {}
 
 func (x *GetRunPlanDiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_run_v1_run_proto_msgTypes[23]
+	mi := &file_admiral_api_run_v1_run_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1930,7 +1655,7 @@ func (x *GetRunPlanDiffResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunPlanDiffResponse.ProtoReflect.Descriptor instead.
 func (*GetRunPlanDiffResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{23}
+	return file_admiral_api_run_v1_run_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetRunPlanDiffResponse) GetDiff() *v1.PlanDiff {
@@ -1944,17 +1669,16 @@ var File_admiral_api_run_v1_run_proto protoreflect.FileDescriptor
 
 const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\n" +
-	"\x1cadmiral/api/run/v1/run.proto\x12\x12admiral.api.run.v1\x1a admiral/api/agent/v1/agent.proto\x1a,admiral/api/environment/v1/environment.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x85\f\n" +
-	"\x03Run\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x03uid\x12\x9c\x01\n" +
+	"\x1cadmiral/api/run/v1/run.proto\x12\x12admiral.api.run.v1\x1a admiral/api/agent/v1/agent.proto\x1a,admiral/api/environment/v1/environment.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd8\n" +
+	"\n" +
+	"\x03Run\x12,\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^run-[0-9a-z]+$R\x02id\x12\x9c\x01\n" +
 	"\rresource_name\x18\x10 \x01(\tBw\xe0A\b\xbaHq\xd8\x01\x01rl2j^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/runs/run-[0-9a-z]+$R\fresourceName\x12C\n" +
 	"\x0eenvironment_id\x18\x02 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\renvironmentId\x129\n" +
 	"\vrevision_id\x18\x03 \x01(\tB\x16\xbaH\x13r\x112\x0f^rev-[0-9a-z]+$H\x00R\n" +
-	"revisionId\x127\n" +
-	"\adesired\x18\x04 \x01(\v2\x1b.admiral.api.run.v1.DesiredH\x00R\adesired\x12'\n" +
+	"revisionId\x12'\n" +
 	"\rchange_set_id\x18\x05 \x01(\tB\x03\xe0A\x03R\vchangeSetId\x12;\n" +
-	"\x06status\x18\x06 \x01(\x0e2\x1e.admiral.api.run.v1.Run.StatusB\x03\xe0A\x03R\x06status\x12>\n" +
-	"\atrigger\x18\a \x01(\x0e2\x1f.admiral.api.run.v1.Run.TriggerB\x03\xe0A\x03R\atrigger\x12F\n" +
+	"\x06status\x18\x06 \x01(\x0e2\x1e.admiral.api.run.v1.Run.StatusB\x03\xe0A\x03R\x06status\x12F\n" +
 	"\vwait_reason\x18\b \x01(\x0e2 .admiral.api.agent.v1.WaitReasonB\x03\xe0A\x03R\n" +
 	"waitReason\x126\n" +
 	"\x04plan\x18\t \x01(\v2\x1d.admiral.api.run.v1.PlanPhaseB\x03\xe0A\x03R\x04plan\x129\n" +
@@ -1967,10 +1691,10 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\n" +
 	"created_by\x18\f \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
 	"\n" +
-	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\"\xed\x01\n" +
+	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\"\xf1\x01\n" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\r\n" +
-	"\tPREPARING\x10\x01\x12\n" +
+	"\tRENDERING\x10\x01\x12\n" +
 	"\n" +
 	"\x06QUEUED\x10\x02\x12\f\n" +
 	"\bPLANNING\x10\x03\x12\v\n" +
@@ -1985,36 +1709,11 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\n" +
 	"\x06FAILED\x10\n" +
 	"\x12\r\n" +
-	"\tCANCELLED\x10\v\x12\t\n" +
-	"\x05CLEAN\x10\f\x12\v\n" +
-	"\aDRIFTED\x10\r\x12\v\n" +
+	"\tCANCELLED\x10\v\x12\v\n" +
 	"\aUNKNOWN\x10\x0e\x12\r\n" +
-	"\tUNHEALTHY\x10\x0f\"R\n" +
-	"\aTrigger\x12\x17\n" +
-	"\x13TRIGGER_UNSPECIFIED\x10\x00\x12\b\n" +
-	"\x04USER\x10\x01\x12\f\n" +
-	"\bSCHEDULE\x10\x03\x12\b\n" +
-	"\x04GATE\x10\x04\"\x04\b\x02\x10\x02*\x06REBASE:g\xeaAd\n" +
+	"\tUNHEALTHY\x10\x0f\"\x04\b\f\x10\f\"\x04\b\r\x10\r*\x05CLEAN*\aDRIFTED:g\xeaAd\n" +
 	"\x0eadmiral.io/Run\x128projects/{project}/environments/{environment}/runs/{run}\x1a\rresource_name*\x04runs2\x03runB\b\n" +
-	"\x06source\"\xd8\x02\n" +
-	"\aDesired\x12@\n" +
-	"\x04mode\x18\x01 \x01(\x0e2 .admiral.api.run.v1.Desired.ModeB\n" +
-	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04mode\x12P\n" +
-	"\n" +
-	"components\x18\x02 \x03(\tB0\xbaH-\x92\x01*\x10\x80\x02\"%r#2!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\n" +
-	"components\x12#\n" +
-	"\n" +
-	"generation\x18\x03 \x01(\x03B\x03\xe0A\x03R\n" +
-	"generation\x12X\n" +
-	"\x12desired_components\x18\x04 \x03(\v2$.admiral.api.run.v1.DesiredComponentB\x03\xe0A\x03R\x11desiredComponents\":\n" +
-	"\x04Mode\x12\x14\n" +
-	"\x10MODE_UNSPECIFIED\x10\x00\x12\x0f\n" +
-	"\vDRIFT_CHECK\x10\x01\x12\v\n" +
-	"\aREAPPLY\x10\x02\"Q\n" +
-	"\x10DesiredComponent\x12\x1c\n" +
-	"\tcomponent\x18\x01 \x01(\tR\tcomponent\x12\x1f\n" +
-	"\vrevision_id\x18\x02 \x01(\tR\n" +
-	"revisionId\"\xdc\x02\n" +
+	"\x06sourceJ\x04\b\x04\x10\x05J\x04\b\a\x10\bR\adesiredR\atrigger\"\xdc\x02\n" +
 	"\tPlanPhase\x12.\n" +
 	"\x04jobs\x18\b \x03(\v2\x1a.admiral.api.run.v1.RunJobR\x04jobs\x12\x1f\n" +
 	"\vplan_digest\x18\x03 \x01(\tR\n" +
@@ -2075,16 +1774,15 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\x06FAILED\x10\x04\x12\v\n" +
 	"\aSKIPPED\x10\x05\x12\v\n" +
 	"\aUNKNOWN\x10\x06\x12\r\n" +
-	"\tUNHEALTHY\x10\a\"\x82\x02\n" +
+	"\tUNHEALTHY\x10\a\"\xee\x01\n" +
 	"\bApproval\x12\x1f\n" +
 	"\vplan_digest\x18\x01 \x01(\tR\n" +
 	"planDigest\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason\x12-\n" +
-	"\x13carried_from_run_id\x18\x06 \x01(\tR\x10carriedFromRunId\x12<\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12<\n" +
 	"\vapproved_by\x18\x02 \x01(\v2\x1b.admiral.common.v1.ActorRefR\n" +
 	"approvedBy\x12;\n" +
 	"\vapproved_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"approvedAtJ\x04\b\x03\x10\x04R\rself_approval\"\xf8\x02\n" +
+	"approvedAtJ\x04\b\x03\x10\x04J\x04\b\x06\x10\aR\rself_approvalR\x13carried_from_run_id\"\xf8\x02\n" +
 	"\x10CreateRunRequest\x12\x90\x01\n" +
 	"\x06parent\x18\x01 \x01(\tBx\xe0A\x02\xfaA\x10\x12\x0eadmiral.io/Run\xbaH_r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x06parent\x124\n" +
 	"\x03run\x18\x02 \x01(\v2\x17.admiral.api.run.v1.RunB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x03run\x12\x9a\x01\n" +
@@ -2097,13 +1795,14 @@ const file_admiral_api_run_v1_run_proto_rawDesc = "" +
 	"\rresource_name\x18\x01 \x01(\tB\x8f\x01\xe0A\x02\xfaA\x10\n" +
 	"\x0eadmiral.io/Run\xbaHvrt2r^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/runs/run-[0-9a-z]+$R\fresourceName\";\n" +
 	"\x0eGetRunResponse\x12)\n" +
-	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\x91\x02\n" +
+	"\x03run\x18\x01 \x01(\v2\x17.admiral.api.run.v1.RunR\x03run\"\xb6\x02\n" +
 	"\x0fListRunsRequest\x12\x94\x01\n" +
 	"\x06parent\x18\x04 \x01(\tB|\xe0A\x02\xfaA\x10\x12\x0eadmiral.io/Run\xbaHcra2_^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)$R\x06parent\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"g\n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\x12#\n" +
+	"\border_by\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderBy\"g\n" +
 	"\x10ListRunsResponse\x12+\n" +
 	"\x04runs\x18\x01 \x03(\v2\x17.admiral.api.run.v1.RunR\x04runs\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xaf\x02\n" +
@@ -2182,106 +1881,98 @@ func file_admiral_api_run_v1_run_proto_rawDescGZIP() []byte {
 	return file_admiral_api_run_v1_run_proto_rawDescData
 }
 
-var file_admiral_api_run_v1_run_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_admiral_api_run_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_admiral_api_run_v1_run_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_admiral_api_run_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_admiral_api_run_v1_run_proto_goTypes = []any{
 	(Run_Status)(0),                // 0: admiral.api.run.v1.Run.Status
-	(Run_Trigger)(0),               // 1: admiral.api.run.v1.Run.Trigger
-	(Desired_Mode)(0),              // 2: admiral.api.run.v1.Desired.Mode
-	(ComponentApply_Status)(0),     // 3: admiral.api.run.v1.ComponentApply.Status
-	(*Run)(nil),                    // 4: admiral.api.run.v1.Run
-	(*Desired)(nil),                // 5: admiral.api.run.v1.Desired
-	(*DesiredComponent)(nil),       // 6: admiral.api.run.v1.DesiredComponent
-	(*PlanPhase)(nil),              // 7: admiral.api.run.v1.PlanPhase
-	(*ApplyPhase)(nil),             // 8: admiral.api.run.v1.ApplyPhase
-	(*RunJob)(nil),                 // 9: admiral.api.run.v1.RunJob
-	(*ComponentApply)(nil),         // 10: admiral.api.run.v1.ComponentApply
-	(*Approval)(nil),               // 11: admiral.api.run.v1.Approval
-	(*CreateRunRequest)(nil),       // 12: admiral.api.run.v1.CreateRunRequest
-	(*CreateRunResponse)(nil),      // 13: admiral.api.run.v1.CreateRunResponse
-	(*GetRunRequest)(nil),          // 14: admiral.api.run.v1.GetRunRequest
-	(*GetRunResponse)(nil),         // 15: admiral.api.run.v1.GetRunResponse
-	(*ListRunsRequest)(nil),        // 16: admiral.api.run.v1.ListRunsRequest
-	(*ListRunsResponse)(nil),       // 17: admiral.api.run.v1.ListRunsResponse
-	(*ApproveRunRequest)(nil),      // 18: admiral.api.run.v1.ApproveRunRequest
-	(*ApproveRunResponse)(nil),     // 19: admiral.api.run.v1.ApproveRunResponse
-	(*ApplyRunRequest)(nil),        // 20: admiral.api.run.v1.ApplyRunRequest
-	(*ApplyRunResponse)(nil),       // 21: admiral.api.run.v1.ApplyRunResponse
-	(*AcceptRunRequest)(nil),       // 22: admiral.api.run.v1.AcceptRunRequest
-	(*AcceptRunResponse)(nil),      // 23: admiral.api.run.v1.AcceptRunResponse
-	(*CancelRunRequest)(nil),       // 24: admiral.api.run.v1.CancelRunRequest
-	(*CancelRunResponse)(nil),      // 25: admiral.api.run.v1.CancelRunResponse
-	(*GetRunPlanDiffRequest)(nil),  // 26: admiral.api.run.v1.GetRunPlanDiffRequest
-	(*GetRunPlanDiffResponse)(nil), // 27: admiral.api.run.v1.GetRunPlanDiffResponse
-	(v1.WaitReason)(0),             // 28: admiral.api.agent.v1.WaitReason
-	(*v11.ApprovalRule)(nil),       // 29: admiral.api.environment.v1.ApprovalRule
-	(*timestamppb.Timestamp)(nil),  // 30: google.protobuf.Timestamp
-	(*v12.ActorRef)(nil),           // 31: admiral.common.v1.ActorRef
-	(*v1.ComponentPlan)(nil),       // 32: admiral.api.agent.v1.ComponentPlan
-	(v1.JobStatus)(0),              // 33: admiral.api.agent.v1.JobStatus
-	(*v1.PlanDiff)(nil),            // 34: admiral.api.agent.v1.PlanDiff
+	(ComponentApply_Status)(0),     // 1: admiral.api.run.v1.ComponentApply.Status
+	(*Run)(nil),                    // 2: admiral.api.run.v1.Run
+	(*PlanPhase)(nil),              // 3: admiral.api.run.v1.PlanPhase
+	(*ApplyPhase)(nil),             // 4: admiral.api.run.v1.ApplyPhase
+	(*RunJob)(nil),                 // 5: admiral.api.run.v1.RunJob
+	(*ComponentApply)(nil),         // 6: admiral.api.run.v1.ComponentApply
+	(*Approval)(nil),               // 7: admiral.api.run.v1.Approval
+	(*CreateRunRequest)(nil),       // 8: admiral.api.run.v1.CreateRunRequest
+	(*CreateRunResponse)(nil),      // 9: admiral.api.run.v1.CreateRunResponse
+	(*GetRunRequest)(nil),          // 10: admiral.api.run.v1.GetRunRequest
+	(*GetRunResponse)(nil),         // 11: admiral.api.run.v1.GetRunResponse
+	(*ListRunsRequest)(nil),        // 12: admiral.api.run.v1.ListRunsRequest
+	(*ListRunsResponse)(nil),       // 13: admiral.api.run.v1.ListRunsResponse
+	(*ApproveRunRequest)(nil),      // 14: admiral.api.run.v1.ApproveRunRequest
+	(*ApproveRunResponse)(nil),     // 15: admiral.api.run.v1.ApproveRunResponse
+	(*ApplyRunRequest)(nil),        // 16: admiral.api.run.v1.ApplyRunRequest
+	(*ApplyRunResponse)(nil),       // 17: admiral.api.run.v1.ApplyRunResponse
+	(*AcceptRunRequest)(nil),       // 18: admiral.api.run.v1.AcceptRunRequest
+	(*AcceptRunResponse)(nil),      // 19: admiral.api.run.v1.AcceptRunResponse
+	(*CancelRunRequest)(nil),       // 20: admiral.api.run.v1.CancelRunRequest
+	(*CancelRunResponse)(nil),      // 21: admiral.api.run.v1.CancelRunResponse
+	(*GetRunPlanDiffRequest)(nil),  // 22: admiral.api.run.v1.GetRunPlanDiffRequest
+	(*GetRunPlanDiffResponse)(nil), // 23: admiral.api.run.v1.GetRunPlanDiffResponse
+	(v1.WaitReason)(0),             // 24: admiral.api.agent.v1.WaitReason
+	(*v11.ApprovalRule)(nil),       // 25: admiral.api.environment.v1.ApprovalRule
+	(*timestamppb.Timestamp)(nil),  // 26: google.protobuf.Timestamp
+	(*v12.ActorRef)(nil),           // 27: admiral.common.v1.ActorRef
+	(*v1.ComponentPlan)(nil),       // 28: admiral.api.agent.v1.ComponentPlan
+	(v1.JobStatus)(0),              // 29: admiral.api.agent.v1.JobStatus
+	(*v1.PlanDiff)(nil),            // 30: admiral.api.agent.v1.PlanDiff
 }
 var file_admiral_api_run_v1_run_proto_depIdxs = []int32{
-	5,  // 0: admiral.api.run.v1.Run.desired:type_name -> admiral.api.run.v1.Desired
-	0,  // 1: admiral.api.run.v1.Run.status:type_name -> admiral.api.run.v1.Run.Status
-	1,  // 2: admiral.api.run.v1.Run.trigger:type_name -> admiral.api.run.v1.Run.Trigger
-	28, // 3: admiral.api.run.v1.Run.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
-	7,  // 4: admiral.api.run.v1.Run.plan:type_name -> admiral.api.run.v1.PlanPhase
-	8,  // 5: admiral.api.run.v1.Run.apply:type_name -> admiral.api.run.v1.ApplyPhase
-	29, // 6: admiral.api.run.v1.Run.required_approval:type_name -> admiral.api.environment.v1.ApprovalRule
-	11, // 7: admiral.api.run.v1.Run.approvals:type_name -> admiral.api.run.v1.Approval
-	30, // 8: admiral.api.run.v1.Run.finished_at:type_name -> google.protobuf.Timestamp
-	31, // 9: admiral.api.run.v1.Run.created_by:type_name -> admiral.common.v1.ActorRef
-	30, // 10: admiral.api.run.v1.Run.created_at:type_name -> google.protobuf.Timestamp
-	2,  // 11: admiral.api.run.v1.Desired.mode:type_name -> admiral.api.run.v1.Desired.Mode
-	6,  // 12: admiral.api.run.v1.Desired.desired_components:type_name -> admiral.api.run.v1.DesiredComponent
-	9,  // 13: admiral.api.run.v1.PlanPhase.jobs:type_name -> admiral.api.run.v1.RunJob
-	32, // 14: admiral.api.run.v1.PlanPhase.components:type_name -> admiral.api.agent.v1.ComponentPlan
-	30, // 15: admiral.api.run.v1.PlanPhase.started_at:type_name -> google.protobuf.Timestamp
-	30, // 16: admiral.api.run.v1.PlanPhase.finished_at:type_name -> google.protobuf.Timestamp
-	9,  // 17: admiral.api.run.v1.ApplyPhase.jobs:type_name -> admiral.api.run.v1.RunJob
-	10, // 18: admiral.api.run.v1.ApplyPhase.components:type_name -> admiral.api.run.v1.ComponentApply
-	32, // 19: admiral.api.run.v1.ApplyPhase.planned_components:type_name -> admiral.api.agent.v1.ComponentPlan
-	30, // 20: admiral.api.run.v1.ApplyPhase.started_at:type_name -> google.protobuf.Timestamp
-	30, // 21: admiral.api.run.v1.ApplyPhase.finished_at:type_name -> google.protobuf.Timestamp
-	31, // 22: admiral.api.run.v1.ApplyPhase.applied_by:type_name -> admiral.common.v1.ActorRef
-	31, // 23: admiral.api.run.v1.ApplyPhase.accepted_by:type_name -> admiral.common.v1.ActorRef
-	30, // 24: admiral.api.run.v1.ApplyPhase.accepted_at:type_name -> google.protobuf.Timestamp
-	33, // 25: admiral.api.run.v1.RunJob.status:type_name -> admiral.api.agent.v1.JobStatus
-	28, // 26: admiral.api.run.v1.RunJob.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
-	3,  // 27: admiral.api.run.v1.ComponentApply.status:type_name -> admiral.api.run.v1.ComponentApply.Status
-	31, // 28: admiral.api.run.v1.Approval.approved_by:type_name -> admiral.common.v1.ActorRef
-	30, // 29: admiral.api.run.v1.Approval.approved_at:type_name -> google.protobuf.Timestamp
-	4,  // 30: admiral.api.run.v1.CreateRunRequest.run:type_name -> admiral.api.run.v1.Run
-	4,  // 31: admiral.api.run.v1.CreateRunResponse.run:type_name -> admiral.api.run.v1.Run
-	4,  // 32: admiral.api.run.v1.GetRunResponse.run:type_name -> admiral.api.run.v1.Run
-	4,  // 33: admiral.api.run.v1.ListRunsResponse.runs:type_name -> admiral.api.run.v1.Run
-	11, // 34: admiral.api.run.v1.ApproveRunResponse.approval:type_name -> admiral.api.run.v1.Approval
-	4,  // 35: admiral.api.run.v1.ApplyRunResponse.run:type_name -> admiral.api.run.v1.Run
-	4,  // 36: admiral.api.run.v1.AcceptRunResponse.run:type_name -> admiral.api.run.v1.Run
-	4,  // 37: admiral.api.run.v1.CancelRunResponse.run:type_name -> admiral.api.run.v1.Run
-	34, // 38: admiral.api.run.v1.GetRunPlanDiffResponse.diff:type_name -> admiral.api.agent.v1.PlanDiff
-	12, // 39: admiral.api.run.v1.RunAPI.CreateRun:input_type -> admiral.api.run.v1.CreateRunRequest
-	14, // 40: admiral.api.run.v1.RunAPI.GetRun:input_type -> admiral.api.run.v1.GetRunRequest
-	16, // 41: admiral.api.run.v1.RunAPI.ListRuns:input_type -> admiral.api.run.v1.ListRunsRequest
-	18, // 42: admiral.api.run.v1.RunAPI.ApproveRun:input_type -> admiral.api.run.v1.ApproveRunRequest
-	20, // 43: admiral.api.run.v1.RunAPI.ApplyRun:input_type -> admiral.api.run.v1.ApplyRunRequest
-	22, // 44: admiral.api.run.v1.RunAPI.AcceptRun:input_type -> admiral.api.run.v1.AcceptRunRequest
-	24, // 45: admiral.api.run.v1.RunAPI.CancelRun:input_type -> admiral.api.run.v1.CancelRunRequest
-	26, // 46: admiral.api.run.v1.RunAPI.GetRunPlanDiff:input_type -> admiral.api.run.v1.GetRunPlanDiffRequest
-	13, // 47: admiral.api.run.v1.RunAPI.CreateRun:output_type -> admiral.api.run.v1.CreateRunResponse
-	15, // 48: admiral.api.run.v1.RunAPI.GetRun:output_type -> admiral.api.run.v1.GetRunResponse
-	17, // 49: admiral.api.run.v1.RunAPI.ListRuns:output_type -> admiral.api.run.v1.ListRunsResponse
-	19, // 50: admiral.api.run.v1.RunAPI.ApproveRun:output_type -> admiral.api.run.v1.ApproveRunResponse
-	21, // 51: admiral.api.run.v1.RunAPI.ApplyRun:output_type -> admiral.api.run.v1.ApplyRunResponse
-	23, // 52: admiral.api.run.v1.RunAPI.AcceptRun:output_type -> admiral.api.run.v1.AcceptRunResponse
-	25, // 53: admiral.api.run.v1.RunAPI.CancelRun:output_type -> admiral.api.run.v1.CancelRunResponse
-	27, // 54: admiral.api.run.v1.RunAPI.GetRunPlanDiff:output_type -> admiral.api.run.v1.GetRunPlanDiffResponse
-	47, // [47:55] is the sub-list for method output_type
-	39, // [39:47] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	0,  // 0: admiral.api.run.v1.Run.status:type_name -> admiral.api.run.v1.Run.Status
+	24, // 1: admiral.api.run.v1.Run.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
+	3,  // 2: admiral.api.run.v1.Run.plan:type_name -> admiral.api.run.v1.PlanPhase
+	4,  // 3: admiral.api.run.v1.Run.apply:type_name -> admiral.api.run.v1.ApplyPhase
+	25, // 4: admiral.api.run.v1.Run.required_approval:type_name -> admiral.api.environment.v1.ApprovalRule
+	7,  // 5: admiral.api.run.v1.Run.approvals:type_name -> admiral.api.run.v1.Approval
+	26, // 6: admiral.api.run.v1.Run.finished_at:type_name -> google.protobuf.Timestamp
+	27, // 7: admiral.api.run.v1.Run.created_by:type_name -> admiral.common.v1.ActorRef
+	26, // 8: admiral.api.run.v1.Run.created_at:type_name -> google.protobuf.Timestamp
+	5,  // 9: admiral.api.run.v1.PlanPhase.jobs:type_name -> admiral.api.run.v1.RunJob
+	28, // 10: admiral.api.run.v1.PlanPhase.components:type_name -> admiral.api.agent.v1.ComponentPlan
+	26, // 11: admiral.api.run.v1.PlanPhase.started_at:type_name -> google.protobuf.Timestamp
+	26, // 12: admiral.api.run.v1.PlanPhase.finished_at:type_name -> google.protobuf.Timestamp
+	5,  // 13: admiral.api.run.v1.ApplyPhase.jobs:type_name -> admiral.api.run.v1.RunJob
+	6,  // 14: admiral.api.run.v1.ApplyPhase.components:type_name -> admiral.api.run.v1.ComponentApply
+	28, // 15: admiral.api.run.v1.ApplyPhase.planned_components:type_name -> admiral.api.agent.v1.ComponentPlan
+	26, // 16: admiral.api.run.v1.ApplyPhase.started_at:type_name -> google.protobuf.Timestamp
+	26, // 17: admiral.api.run.v1.ApplyPhase.finished_at:type_name -> google.protobuf.Timestamp
+	27, // 18: admiral.api.run.v1.ApplyPhase.applied_by:type_name -> admiral.common.v1.ActorRef
+	27, // 19: admiral.api.run.v1.ApplyPhase.accepted_by:type_name -> admiral.common.v1.ActorRef
+	26, // 20: admiral.api.run.v1.ApplyPhase.accepted_at:type_name -> google.protobuf.Timestamp
+	29, // 21: admiral.api.run.v1.RunJob.status:type_name -> admiral.api.agent.v1.JobStatus
+	24, // 22: admiral.api.run.v1.RunJob.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
+	1,  // 23: admiral.api.run.v1.ComponentApply.status:type_name -> admiral.api.run.v1.ComponentApply.Status
+	27, // 24: admiral.api.run.v1.Approval.approved_by:type_name -> admiral.common.v1.ActorRef
+	26, // 25: admiral.api.run.v1.Approval.approved_at:type_name -> google.protobuf.Timestamp
+	2,  // 26: admiral.api.run.v1.CreateRunRequest.run:type_name -> admiral.api.run.v1.Run
+	2,  // 27: admiral.api.run.v1.CreateRunResponse.run:type_name -> admiral.api.run.v1.Run
+	2,  // 28: admiral.api.run.v1.GetRunResponse.run:type_name -> admiral.api.run.v1.Run
+	2,  // 29: admiral.api.run.v1.ListRunsResponse.runs:type_name -> admiral.api.run.v1.Run
+	7,  // 30: admiral.api.run.v1.ApproveRunResponse.approval:type_name -> admiral.api.run.v1.Approval
+	2,  // 31: admiral.api.run.v1.ApplyRunResponse.run:type_name -> admiral.api.run.v1.Run
+	2,  // 32: admiral.api.run.v1.AcceptRunResponse.run:type_name -> admiral.api.run.v1.Run
+	2,  // 33: admiral.api.run.v1.CancelRunResponse.run:type_name -> admiral.api.run.v1.Run
+	30, // 34: admiral.api.run.v1.GetRunPlanDiffResponse.diff:type_name -> admiral.api.agent.v1.PlanDiff
+	8,  // 35: admiral.api.run.v1.RunAPI.CreateRun:input_type -> admiral.api.run.v1.CreateRunRequest
+	10, // 36: admiral.api.run.v1.RunAPI.GetRun:input_type -> admiral.api.run.v1.GetRunRequest
+	12, // 37: admiral.api.run.v1.RunAPI.ListRuns:input_type -> admiral.api.run.v1.ListRunsRequest
+	14, // 38: admiral.api.run.v1.RunAPI.ApproveRun:input_type -> admiral.api.run.v1.ApproveRunRequest
+	16, // 39: admiral.api.run.v1.RunAPI.ApplyRun:input_type -> admiral.api.run.v1.ApplyRunRequest
+	18, // 40: admiral.api.run.v1.RunAPI.AcceptRun:input_type -> admiral.api.run.v1.AcceptRunRequest
+	20, // 41: admiral.api.run.v1.RunAPI.CancelRun:input_type -> admiral.api.run.v1.CancelRunRequest
+	22, // 42: admiral.api.run.v1.RunAPI.GetRunPlanDiff:input_type -> admiral.api.run.v1.GetRunPlanDiffRequest
+	9,  // 43: admiral.api.run.v1.RunAPI.CreateRun:output_type -> admiral.api.run.v1.CreateRunResponse
+	11, // 44: admiral.api.run.v1.RunAPI.GetRun:output_type -> admiral.api.run.v1.GetRunResponse
+	13, // 45: admiral.api.run.v1.RunAPI.ListRuns:output_type -> admiral.api.run.v1.ListRunsResponse
+	15, // 46: admiral.api.run.v1.RunAPI.ApproveRun:output_type -> admiral.api.run.v1.ApproveRunResponse
+	17, // 47: admiral.api.run.v1.RunAPI.ApplyRun:output_type -> admiral.api.run.v1.ApplyRunResponse
+	19, // 48: admiral.api.run.v1.RunAPI.AcceptRun:output_type -> admiral.api.run.v1.AcceptRunResponse
+	21, // 49: admiral.api.run.v1.RunAPI.CancelRun:output_type -> admiral.api.run.v1.CancelRunResponse
+	23, // 50: admiral.api.run.v1.RunAPI.GetRunPlanDiff:output_type -> admiral.api.run.v1.GetRunPlanDiffResponse
+	43, // [43:51] is the sub-list for method output_type
+	35, // [35:43] is the sub-list for method input_type
+	35, // [35:35] is the sub-list for extension type_name
+	35, // [35:35] is the sub-list for extension extendee
+	0,  // [0:35] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_run_v1_run_proto_init() }
@@ -2291,16 +1982,15 @@ func file_admiral_api_run_v1_run_proto_init() {
 	}
 	file_admiral_api_run_v1_run_proto_msgTypes[0].OneofWrappers = []any{
 		(*Run_RevisionId)(nil),
-		(*Run_Desired)(nil),
 	}
-	file_admiral_api_run_v1_run_proto_msgTypes[4].OneofWrappers = []any{}
+	file_admiral_api_run_v1_run_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_run_v1_run_proto_rawDesc), len(file_admiral_api_run_v1_run_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   24,
+			NumEnums:      2,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

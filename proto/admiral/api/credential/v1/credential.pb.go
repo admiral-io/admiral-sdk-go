@@ -449,19 +449,19 @@ type Credential struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// `cred-` and twelve base36 characters. Never changes and is never
 	// reused, so it is what a reference to the credential holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The name, such as `ghcr-read`. Unique among the organization's
 	// credentials, set on create and changed only by RenameCredential.
 	// Lowercase letters, digits and hyphens, starting with a letter and ending
 	// with a letter or digit, 1 to 63 characters. It may not have the shape of a
-	// uid (`cred-` and twelve characters).
+	// id (`cred-` and twelve characters).
 	Name string `protobuf:"bytes,14,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "GHCR read". Optional; clients show the
 	// name when it is unset.
 	DisplayName *string `protobuf:"bytes,12,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// The resource name, `credentials/{credential}`, such as
 	// `credentials/ghcr-read`. Built from the credential's name, so it changes
-	// when the credential is renamed; refer to a credential by `uid` to keep a
+	// when the credential is renamed; refer to a credential by `id` to keep a
 	// reference stable. Identifies the credential on update.
 	ResourceName string            `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	Description  string            `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
@@ -522,9 +522,9 @@ func (*Credential) Descriptor() ([]byte, []int) {
 	return file_admiral_api_credential_v1_credential_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *Credential) GetUid() string {
+func (x *Credential) GetId() string {
 	if x != nil {
-		return x.Uid
+		return x.Id
 	}
 	return ""
 }
@@ -730,7 +730,7 @@ func (x *CreateCredentialResponse) GetCredential() *Credential {
 type GetCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The credential's resource name, `credentials/{credential}`, by its name
-	// or its uid.
+	// or its id.
 	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -834,9 +834,13 @@ type ListCredentialsRequest struct {
 	//
 	// Example: `type = GITHUB_APP AND labels.team = "platform"`
 	//
-	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
-	// them by uid in one call.
-	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// `id` is filterable too: `id = "a" OR id = "b"` reads up to 100 of
+	// them by id in one call.
+	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Fields to order by, in AIP-132 syntax such as `created_at desc`. Accepted
+	// fields: `created_at`, `name`, `updated_at`. Left empty, the list keeps the
+	// order stated above. An unknown field is INVALID_ARGUMENT.
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -888,6 +892,13 @@ func (x *ListCredentialsRequest) GetPageToken() string {
 func (x *ListCredentialsRequest) GetFilter() string {
 	if x != nil {
 		return x.Filter
+	}
+	return ""
+}
+
+func (x *ListCredentialsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
 	}
 	return ""
 }
@@ -1052,7 +1063,7 @@ func (x *UpdateCredentialResponse) GetCredential() *Credential {
 // RenameCredentialRequest gives a credential a new name.
 type RenameCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The credential's current resource name, by its name or its uid.
+	// The credential's current resource name, by its name or its id.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The new name, under the same rules as the credential's `name`.
 	NewName string `protobuf:"bytes,2,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
@@ -1163,7 +1174,7 @@ func (x *RenameCredentialResponse) GetCredential() *Credential {
 // DeleteCredentialRequest identifies a credential to delete.
 type DeleteCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The credential's resource name, by its name or its uid.
+	// The credential's resource name, by its name or its id.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the credential's
 	// current etag.
@@ -1285,13 +1296,13 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"\fbearer_token\x18\x03 \x01(\v2*.admiral.api.credential.v1.BearerTokenAuthH\x00R\vbearerToken\x12I\n" +
 	"\n" +
 	"github_app\x18\x04 \x01(\v2(.admiral.api.credential.v1.GitHubAppAuthH\x00R\tgithubAppB\t\n" +
-	"\avariant\"\xe2\n" +
+	"\avariant\"\xe0\n" +
 	"\n" +
 	"\n" +
-	"Credential\x12/\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1d\xe0A\x03\xbaH\x17\xd8\x01\x01r\x122\x10^cred-[0-9a-z]+$R\x03uid\x12\xb5\x01\n" +
+	"Credential\x12-\n" +
+	"\x02id\x18\x01 \x01(\tB\x1d\xe0A\x03\xbaH\x17\xd8\x01\x01r\x122\x10^cred-[0-9a-z]+$R\x02id\x12\xb5\x01\n" +
 	"\x04name\x18\x0e \x01(\tB\xa0\x01\xe0A\x02\xe0A\x05\xbaH\x96\x01\xba\x01g\n" +
-	"\fname.not_uid\x121a credential name may not have the shape of a uid\x1a$!this.matches('^cred-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\fname.not_uid\x121a credential name may not have the shape of an id\x1a$!this.matches('^cred-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12_\n" +
 	"\rresource_name\x18\x02 \x01(\tB:\xe0A\b\xbaH4\xd8\x01\x01r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12b\n" +
@@ -1342,12 +1353,13 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"\x15GetCredentialResponse\x12E\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2%.admiral.api.credential.v1.CredentialR\n" +
-	"credential\"\x8d\x01\n" +
+	"credential\"\xb2\x01\n" +
 	"\x16ListCredentialsRequest\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filterJ\x04\b\x04\x10\x05R\x04type\"\x8a\x01\n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\x12#\n" +
+	"\border_by\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderByJ\x04\b\x04\x10\x05R\x04type\"\x8a\x01\n" +
 	"\x17ListCredentialsResponse\x12G\n" +
 	"\vcredentials\x18\x01 \x03(\v2%.admiral.api.credential.v1.CredentialR\vcredentials\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa8\x01\n" +
@@ -1365,7 +1377,7 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"\rresource_name\x18\x01 \x01(\tBQ\xe0A\x02\xfaA\x17\n" +
 	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xba\x01\n" +
 	"\bnew_name\x18\x02 \x01(\tB\x9e\x01\xe0A\x02\xbaH\x97\x01\xba\x01k\n" +
-	"\x10new_name.not_uid\x121a credential name may not have the shape of a uid\x1a$!this.matches('^cred-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x10new_name.not_uid\x121a credential name may not have the shape of an id\x1a$!this.matches('^cred-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"a\n" +
 	"\x18RenameCredentialResponse\x12E\n" +
 	"\n" +

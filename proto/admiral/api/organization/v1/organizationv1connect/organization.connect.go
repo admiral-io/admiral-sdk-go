@@ -30,6 +30,12 @@ const (
 	// OrganizationAPIUpdateOrganizationProcedure is the procedure name of the OrganizationAPI's
 	// UpdateOrganization RPC.
 	OrganizationAPIUpdateOrganizationProcedure = "/admiral.api.organization.v1.OrganizationAPI/UpdateOrganization"
+	// OrganizationAPIAddOrganizationOwnerProcedure is the procedure name of the OrganizationAPI's
+	// AddOrganizationOwner RPC.
+	OrganizationAPIAddOrganizationOwnerProcedure = "/admiral.api.organization.v1.OrganizationAPI/AddOrganizationOwner"
+	// OrganizationAPIRemoveOrganizationOwnerProcedure is the procedure name of the OrganizationAPI's
+	// RemoveOrganizationOwner RPC.
+	OrganizationAPIRemoveOrganizationOwnerProcedure = "/admiral.api.organization.v1.OrganizationAPI/RemoveOrganizationOwner"
 )
 
 var (
@@ -47,11 +53,28 @@ var (
 			Procedure:  OrganizationAPIUpdateOrganizationProcedure,
 		}
 	})
+	organizationAPIAddOrganizationOwnerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_organization_v1_organization_proto.Services().ByName("OrganizationAPI").Methods().ByName("AddOrganizationOwner"),
+			Procedure:  OrganizationAPIAddOrganizationOwnerProcedure,
+		}
+	})
+	organizationAPIRemoveOrganizationOwnerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_organization_v1_organization_proto.Services().ByName("OrganizationAPI").Methods().ByName("RemoveOrganizationOwner"),
+			Procedure:  OrganizationAPIRemoveOrganizationOwnerProcedure,
+		}
+	})
 )
 
 // OrganizationAPIClient is a client for the admiral.api.organization.v1.OrganizationAPI service.
 type OrganizationAPIClient interface {
-	// GetOrganization returns the caller's own organization.
+	// GetOrganization returns the caller's own organization, by its resource
+	// name or as `organizations/me`.
+	//
+	//   - NOT_FOUND when the resource name is not the caller's organization.
 	//
 	// Scope: `organization:read`
 	GetOrganization(context.Context, *v1.GetOrganizationRequest) (*v1.GetOrganizationResponse, error)
@@ -67,6 +90,25 @@ type OrganizationAPIClient interface {
 	//
 	// Scope: `organization:write`
 	UpdateOrganization(context.Context, *v1.UpdateOrganizationRequest) (*v1.UpdateOrganizationResponse, error)
+	// AddOrganizationOwner makes a member of the caller's organization one of
+	// its owners. Adding someone who is already an owner succeeds and changes
+	// nothing. Only an owner may call it.
+	//
+	//   - NOT_FOUND when `user_id` is not a member of the organization.
+	//
+	// Scope: `organization:write`
+	AddOrganizationOwner(context.Context, *v1.AddOrganizationOwnerRequest) (*v1.AddOrganizationOwnerResponse, error)
+	// RemoveOrganizationOwner makes one of the organization's owners an
+	// ordinary member again. They stay in the organization. Removing someone
+	// who is not an owner succeeds and changes nothing. Only an owner may call
+	// it, and an owner may remove themselves.
+	//
+	//   - NOT_FOUND when `user_id` is not a member of the organization.
+	//   - FAILED_PRECONDITION when they are the last owner. An organization
+	//     always has at least one.
+	//
+	// Scope: `organization:write`
+	RemoveOrganizationOwner(context.Context, *v1.RemoveOrganizationOwnerRequest) (*v1.RemoveOrganizationOwnerResponse, error)
 }
 
 // NewOrganizationAPIClient constructs a client for the admiral.api.organization.v1.OrganizationAPI
@@ -78,7 +120,10 @@ func NewOrganizationAPIClient(client *connect.Client) OrganizationAPIClient {
 // OrganizationAPIHandler is an implementation of the admiral.api.organization.v1.OrganizationAPI
 // service.
 type OrganizationAPIHandler interface {
-	// GetOrganization returns the caller's own organization.
+	// GetOrganization returns the caller's own organization, by its resource
+	// name or as `organizations/me`.
+	//
+	//   - NOT_FOUND when the resource name is not the caller's organization.
 	//
 	// Scope: `organization:read`
 	GetOrganization(context.Context, *v1.GetOrganizationRequest) (*v1.GetOrganizationResponse, error)
@@ -94,6 +139,25 @@ type OrganizationAPIHandler interface {
 	//
 	// Scope: `organization:write`
 	UpdateOrganization(context.Context, *v1.UpdateOrganizationRequest) (*v1.UpdateOrganizationResponse, error)
+	// AddOrganizationOwner makes a member of the caller's organization one of
+	// its owners. Adding someone who is already an owner succeeds and changes
+	// nothing. Only an owner may call it.
+	//
+	//   - NOT_FOUND when `user_id` is not a member of the organization.
+	//
+	// Scope: `organization:write`
+	AddOrganizationOwner(context.Context, *v1.AddOrganizationOwnerRequest) (*v1.AddOrganizationOwnerResponse, error)
+	// RemoveOrganizationOwner makes one of the organization's owners an
+	// ordinary member again. They stay in the organization. Removing someone
+	// who is not an owner succeeds and changes nothing. Only an owner may call
+	// it, and an owner may remove themselves.
+	//
+	//   - NOT_FOUND when `user_id` is not a member of the organization.
+	//   - FAILED_PRECONDITION when they are the last owner. An organization
+	//     always has at least one.
+	//
+	// Scope: `organization:write`
+	RemoveOrganizationOwner(context.Context, *v1.RemoveOrganizationOwnerRequest) (*v1.RemoveOrganizationOwnerResponse, error)
 }
 
 // RegisterOrganizationAPIHandler registers svc as the admiral.api.organization.v1.OrganizationAPI
@@ -103,6 +167,8 @@ func RegisterOrganizationAPIHandler(server *connect.Server, svc OrganizationAPIH
 	server.Register(
 		connect.Method{Spec: organizationAPIGetOrganizationSpec(), Handler: adapter.getOrganization},
 		connect.Method{Spec: organizationAPIUpdateOrganizationSpec(), Handler: adapter.updateOrganization},
+		connect.Method{Spec: organizationAPIAddOrganizationOwnerSpec(), Handler: adapter.addOrganizationOwner},
+		connect.Method{Spec: organizationAPIRemoveOrganizationOwnerSpec(), Handler: adapter.removeOrganizationOwner},
 	)
 }
 
@@ -115,6 +181,14 @@ func (UnimplementedOrganizationAPIHandler) GetOrganization(context.Context, *v1.
 
 func (UnimplementedOrganizationAPIHandler) UpdateOrganization(context.Context, *v1.UpdateOrganizationRequest) (*v1.UpdateOrganizationResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.organization.v1.OrganizationAPI.UpdateOrganization is not implemented")
+}
+
+func (UnimplementedOrganizationAPIHandler) AddOrganizationOwner(context.Context, *v1.AddOrganizationOwnerRequest) (*v1.AddOrganizationOwnerResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.organization.v1.OrganizationAPI.AddOrganizationOwner is not implemented")
+}
+
+func (UnimplementedOrganizationAPIHandler) RemoveOrganizationOwner(context.Context, *v1.RemoveOrganizationOwnerRequest) (*v1.RemoveOrganizationOwnerResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.organization.v1.OrganizationAPI.RemoveOrganizationOwner is not implemented")
 }
 
 type organizationAPIClient struct {
@@ -132,6 +206,22 @@ func (c *organizationAPIClient) GetOrganization(ctx context.Context, req *v1.Get
 func (c *organizationAPIClient) UpdateOrganization(ctx context.Context, req *v1.UpdateOrganizationRequest) (*v1.UpdateOrganizationResponse, error) {
 	var res v1.UpdateOrganizationResponse
 	if err := c.client.CallUnary(ctx, organizationAPIUpdateOrganizationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *organizationAPIClient) AddOrganizationOwner(ctx context.Context, req *v1.AddOrganizationOwnerRequest) (*v1.AddOrganizationOwnerResponse, error) {
+	var res v1.AddOrganizationOwnerResponse
+	if err := c.client.CallUnary(ctx, organizationAPIAddOrganizationOwnerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *organizationAPIClient) RemoveOrganizationOwner(ctx context.Context, req *v1.RemoveOrganizationOwnerRequest) (*v1.RemoveOrganizationOwnerResponse, error) {
+	var res v1.RemoveOrganizationOwnerResponse
+	if err := c.client.CallUnary(ctx, organizationAPIRemoveOrganizationOwnerSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -157,6 +247,30 @@ func (h organizationAPIHandler) updateOrganization(ctx context.Context, _ connec
 		return err
 	}
 	res, err := h.svc.UpdateOrganization(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h organizationAPIHandler) addOrganizationOwner(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddOrganizationOwnerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddOrganizationOwner(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h organizationAPIHandler) removeOrganizationOwner(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveOrganizationOwnerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveOrganizationOwner(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -103,9 +103,8 @@ var (
 
 // RunAPIClient is a client for the admiral.api.run.v1.RunAPI service.
 type RunAPIClient interface {
-	// CreateRun starts a run in the environment named by `parent`. For a
-	// change set revision it prepares the revision if needed, then plans it.
-	// For what is desired it checks for drift or plans a reapply.
+	// CreateRun starts a run of a change set revision in the environment named
+	// by `parent`: it renders the revision if needed, then plans it.
 	//
 	//   - NOT_FOUND when the environment or the revision does not exist.
 	//   - INVALID_ARGUMENT when the revision belongs to another environment.
@@ -121,18 +120,14 @@ type RunAPIClient interface {
 	//
 	// Scope: `run:read`
 	GetRun(context.Context, *v1.GetRunRequest) (*v1.GetRunResponse, error)
-	// ListRuns lists the runs of an environment, newest first. Without a
-	// `kind` in the filter it lists change set runs.
+	// ListRuns lists the runs of an environment, newest first.
 	//
 	// Scope: `run:read`
 	ListRuns(context.Context, *v1.ListRunsRequest) (*v1.ListRunsResponse, error)
 	// ApproveRun approves a run's plan. Only a person approves, and not one who
 	// revised the change set: the author never counts toward an approval rule,
 	// and an environment that needs no approval needs none of this. An
-	// approval carries to a later run of the same revision, or of a revision a
-	// rebase cut without resolving a conflict, when its plan gives every
-	// resource the same action and the same new value for each attribute the
-	// apply changes.
+	// approval covers this run's plan only.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
@@ -148,8 +143,8 @@ type RunAPIClient interface {
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
-	//     `required_approval` is missing, the change set is behind, the
-	//     environment is held, or the run is a drift check.
+	//     `required_approval` is missing, the change set is behind, or the
+	//     environment is held.
 	//
 	// Scope: `run:apply`
 	ApplyRun(context.Context, *v1.ApplyRunRequest) (*v1.ApplyRunResponse, error)
@@ -163,7 +158,7 @@ type RunAPIClient interface {
 	//
 	// Scope: `run:apply`
 	AcceptRun(context.Context, *v1.AcceptRunRequest) (*v1.AcceptRunResponse, error)
-	// CancelRun stops a run that is preparing, queued, planning or applying.
+	// CancelRun stops a run that is rendering, queued, planning or applying.
 	// An apply already changing the environment stops at the next component
 	// and ends PARTIAL.
 	//
@@ -193,9 +188,8 @@ func NewRunAPIClient(client *connect.Client) RunAPIClient {
 
 // RunAPIHandler is an implementation of the admiral.api.run.v1.RunAPI service.
 type RunAPIHandler interface {
-	// CreateRun starts a run in the environment named by `parent`. For a
-	// change set revision it prepares the revision if needed, then plans it.
-	// For what is desired it checks for drift or plans a reapply.
+	// CreateRun starts a run of a change set revision in the environment named
+	// by `parent`: it renders the revision if needed, then plans it.
 	//
 	//   - NOT_FOUND when the environment or the revision does not exist.
 	//   - INVALID_ARGUMENT when the revision belongs to another environment.
@@ -211,18 +205,14 @@ type RunAPIHandler interface {
 	//
 	// Scope: `run:read`
 	GetRun(context.Context, *v1.GetRunRequest) (*v1.GetRunResponse, error)
-	// ListRuns lists the runs of an environment, newest first. Without a
-	// `kind` in the filter it lists change set runs.
+	// ListRuns lists the runs of an environment, newest first.
 	//
 	// Scope: `run:read`
 	ListRuns(context.Context, *v1.ListRunsRequest) (*v1.ListRunsResponse, error)
 	// ApproveRun approves a run's plan. Only a person approves, and not one who
 	// revised the change set: the author never counts toward an approval rule,
 	// and an environment that needs no approval needs none of this. An
-	// approval carries to a later run of the same revision, or of a revision a
-	// rebase cut without resolving a conflict, when its plan gives every
-	// resource the same action and the same new value for each attribute the
-	// apply changes.
+	// approval covers this run's plan only.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
@@ -238,8 +228,8 @@ type RunAPIHandler interface {
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
-	//     `required_approval` is missing, the change set is behind, the
-	//     environment is held, or the run is a drift check.
+	//     `required_approval` is missing, the change set is behind, or the
+	//     environment is held.
 	//
 	// Scope: `run:apply`
 	ApplyRun(context.Context, *v1.ApplyRunRequest) (*v1.ApplyRunResponse, error)
@@ -253,7 +243,7 @@ type RunAPIHandler interface {
 	//
 	// Scope: `run:apply`
 	AcceptRun(context.Context, *v1.AcceptRunRequest) (*v1.AcceptRunResponse, error)
-	// CancelRun stops a run that is preparing, queued, planning or applying.
+	// CancelRun stops a run that is rendering, queued, planning or applying.
 	// An apply already changing the environment stops at the next component
 	// and ends PARTIAL.
 	//

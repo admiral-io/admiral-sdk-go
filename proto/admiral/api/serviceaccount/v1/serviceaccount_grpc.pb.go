@@ -37,10 +37,10 @@ const (
 // with CreateServiceAccount.
 //
 // A service account's resource name is `serviceAccounts/{service_account}`,
-// such as `serviceAccounts/ci-deployer`. Its `uid` addresses it too, as
+// such as `serviceAccounts/ci-deployer`. Its `id` addresses it too, as
 // `serviceAccounts/sa-01jk2r8m4q7t`. A name can be changed with
 // RenameServiceAccount. A client that keeps a reference to a service account
-// keeps its `uid`, which never changes.
+// keeps its `id`, which never changes.
 type ServiceAccountAPIClient interface {
 	// CreateServiceAccount makes a service account that runs no agent, with the
 	// name given in `service_account.name`, which signs in with a token from
@@ -61,11 +61,11 @@ type ServiceAccountAPIClient interface {
 	// Scope: `serviceaccount:read`
 	GetServiceAccount(ctx context.Context, in *GetServiceAccountRequest, opts ...grpc.CallOption) (*GetServiceAccountResponse, error)
 	// ListServiceAccounts pages through the organization's service accounts,
-	// oldest first. Narrow it with `filter`, by issuer or by agent.
+	// oldest first. Narrow it with `filter`, such as by issuer.
 	//
 	// Scope: `serviceaccount:read`
 	ListServiceAccounts(ctx context.Context, in *ListServiceAccountsRequest, opts ...grpc.CallOption) (*ListServiceAccountsResponse, error)
-	// RenameServiceAccount gives a service account a new name. Its `uid`,
+	// RenameServiceAccount gives a service account a new name. Its `id`,
 	// roles, keys and the issuer and subject it trusts stay the same.
 	// Afterwards the old resource name is not found, and a new service account
 	// may take the old name.
@@ -156,10 +156,10 @@ func (c *serviceAccountAPIClient) DeleteServiceAccount(ctx context.Context, in *
 // with CreateServiceAccount.
 //
 // A service account's resource name is `serviceAccounts/{service_account}`,
-// such as `serviceAccounts/ci-deployer`. Its `uid` addresses it too, as
+// such as `serviceAccounts/ci-deployer`. Its `id` addresses it too, as
 // `serviceAccounts/sa-01jk2r8m4q7t`. A name can be changed with
 // RenameServiceAccount. A client that keeps a reference to a service account
-// keeps its `uid`, which never changes.
+// keeps its `id`, which never changes.
 type ServiceAccountAPIServer interface {
 	// CreateServiceAccount makes a service account that runs no agent, with the
 	// name given in `service_account.name`, which signs in with a token from
@@ -180,11 +180,11 @@ type ServiceAccountAPIServer interface {
 	// Scope: `serviceaccount:read`
 	GetServiceAccount(context.Context, *GetServiceAccountRequest) (*GetServiceAccountResponse, error)
 	// ListServiceAccounts pages through the organization's service accounts,
-	// oldest first. Narrow it with `filter`, by issuer or by agent.
+	// oldest first. Narrow it with `filter`, such as by issuer.
 	//
 	// Scope: `serviceaccount:read`
 	ListServiceAccounts(context.Context, *ListServiceAccountsRequest) (*ListServiceAccountsResponse, error)
-	// RenameServiceAccount gives a service account a new name. Its `uid`,
+	// RenameServiceAccount gives a service account a new name. Its `id`,
 	// roles, keys and the issuer and subject it trusts stay the same.
 	// Afterwards the old resource name is not found, and a new service account
 	// may take the old name.
@@ -392,7 +392,7 @@ const (
 // issuer named before anything enrolls, and for accepting rotated keys.
 //
 // An issuer's resource name is `issuers/{issuer}`, such as
-// `issuers/github-actions`. Its `uid` addresses it too, as
+// `issuers/github-actions`. Its `id` addresses it too, as
 // `issuers/iss-4m8q2x7k1p9c`. A name can be changed with RenameIssuer.
 type IssuerAPIClient interface {
 	// CreateIssuer records an issuer to trust, with the name given in
@@ -420,7 +420,7 @@ type IssuerAPIClient interface {
 	//
 	// Scope: `serviceaccount:write`
 	SetIssuerKeys(ctx context.Context, in *SetIssuerKeysRequest, opts ...grpc.CallOption) (*SetIssuerKeysResponse, error)
-	// RenameIssuer gives an issuer a new name. Its `uid`, `iss`, keys and the
+	// RenameIssuer gives an issuer a new name. Its `id`, `iss`, keys and the
 	// service accounts that trust it stay the same. Afterwards the old resource
 	// name is not found, and a new issuer may take the old name.
 	//
@@ -520,7 +520,7 @@ func (c *issuerAPIClient) DeleteIssuer(ctx context.Context, in *DeleteIssuerRequ
 // issuer named before anything enrolls, and for accepting rotated keys.
 //
 // An issuer's resource name is `issuers/{issuer}`, such as
-// `issuers/github-actions`. Its `uid` addresses it too, as
+// `issuers/github-actions`. Its `id` addresses it too, as
 // `issuers/iss-4m8q2x7k1p9c`. A name can be changed with RenameIssuer.
 type IssuerAPIServer interface {
 	// CreateIssuer records an issuer to trust, with the name given in
@@ -548,7 +548,7 @@ type IssuerAPIServer interface {
 	//
 	// Scope: `serviceaccount:write`
 	SetIssuerKeys(context.Context, *SetIssuerKeysRequest) (*SetIssuerKeysResponse, error)
-	// RenameIssuer gives an issuer a new name. Its `uid`, `iss`, keys and the
+	// RenameIssuer gives an issuer a new name. Its `id`, `iss`, keys and the
 	// service accounts that trust it stay the same. Afterwards the old resource
 	// name is not found, and a new issuer may take the old name.
 	//

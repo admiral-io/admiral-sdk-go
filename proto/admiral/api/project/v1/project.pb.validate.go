@@ -56,7 +56,7 @@ func (m *Project) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for Name
 
@@ -762,6 +762,8 @@ func (m *ListProjectsRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListProjectsRequestMultiError(errors)

@@ -57,7 +57,7 @@ func (m *ServiceAccount) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for Name
 
@@ -66,8 +66,6 @@ func (m *ServiceAccount) validate(all bool) error {
 	// no validation rules for Subject
 
 	// no validation rules for IssuerId
-
-	// no validation rules for AgentId
 
 	if all {
 		switch v := interface{}(m.GetEnrolledAt()).(type) {
@@ -97,6 +95,10 @@ func (m *ServiceAccount) validate(all bool) error {
 			}
 		}
 	}
+
+	// no validation rules for Status
+
+	// no validation rules for StatusReason
 
 	// no validation rules for Etag
 
@@ -158,8 +160,41 @@ func (m *ServiceAccount) validate(all bool) error {
 		}
 	}
 
+	if all {
+		switch v := interface{}(m.GetUpdatedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ServiceAccountValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ServiceAccountValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetUpdatedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ServiceAccountValidationError{
+				field:  "UpdatedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	if m.DisplayName != nil {
 		// no validation rules for DisplayName
+	}
+
+	if m.AvatarUrl != nil {
+		// no validation rules for AvatarUrl
 	}
 
 	if len(errors) > 0 {
@@ -261,7 +296,7 @@ func (m *Issuer) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for Name
 
@@ -410,6 +445,35 @@ func (m *Issuer) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return IssuerValidationError{
 				field:  "CreatedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetUpdatedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, IssuerValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, IssuerValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetUpdatedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return IssuerValidationError{
+				field:  "UpdatedAt",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -1194,6 +1258,8 @@ func (m *ListServiceAccountsRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListServiceAccountsRequestMultiError(errors)
@@ -2389,6 +2455,8 @@ func (m *ListIssuersRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListIssuersRequestMultiError(errors)

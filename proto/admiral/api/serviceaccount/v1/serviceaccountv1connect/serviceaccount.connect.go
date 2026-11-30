@@ -115,11 +115,11 @@ type ServiceAccountAPIClient interface {
 	// Scope: `serviceaccount:read`
 	GetServiceAccount(context.Context, *v1.GetServiceAccountRequest) (*v1.GetServiceAccountResponse, error)
 	// ListServiceAccounts pages through the organization's service accounts,
-	// oldest first. Narrow it with `filter`, by issuer or by agent.
+	// oldest first. Narrow it with `filter`, such as by issuer.
 	//
 	// Scope: `serviceaccount:read`
 	ListServiceAccounts(context.Context, *v1.ListServiceAccountsRequest) (*v1.ListServiceAccountsResponse, error)
-	// RenameServiceAccount gives a service account a new name. Its `uid`,
+	// RenameServiceAccount gives a service account a new name. Its `id`,
 	// roles, keys and the issuer and subject it trusts stay the same.
 	// Afterwards the old resource name is not found, and a new service account
 	// may take the old name.
@@ -170,11 +170,11 @@ type ServiceAccountAPIHandler interface {
 	// Scope: `serviceaccount:read`
 	GetServiceAccount(context.Context, *v1.GetServiceAccountRequest) (*v1.GetServiceAccountResponse, error)
 	// ListServiceAccounts pages through the organization's service accounts,
-	// oldest first. Narrow it with `filter`, by issuer or by agent.
+	// oldest first. Narrow it with `filter`, such as by issuer.
 	//
 	// Scope: `serviceaccount:read`
 	ListServiceAccounts(context.Context, *v1.ListServiceAccountsRequest) (*v1.ListServiceAccountsResponse, error)
-	// RenameServiceAccount gives a service account a new name. Its `uid`,
+	// RenameServiceAccount gives a service account a new name. Its `id`,
 	// roles, keys and the issuer and subject it trusts stay the same.
 	// Afterwards the old resource name is not found, and a new service account
 	// may take the old name.
@@ -410,7 +410,7 @@ type IssuerAPIClient interface {
 	//
 	// Scope: `serviceaccount:write`
 	SetIssuerKeys(context.Context, *v1.SetIssuerKeysRequest) (*v1.SetIssuerKeysResponse, error)
-	// RenameIssuer gives an issuer a new name. Its `uid`, `iss`, keys and the
+	// RenameIssuer gives an issuer a new name. Its `id`, `iss`, keys and the
 	// service accounts that trust it stay the same. Afterwards the old resource
 	// name is not found, and a new issuer may take the old name.
 	//
@@ -462,7 +462,7 @@ type IssuerAPIHandler interface {
 	//
 	// Scope: `serviceaccount:write`
 	SetIssuerKeys(context.Context, *v1.SetIssuerKeysRequest) (*v1.SetIssuerKeysResponse, error)
-	// RenameIssuer gives an issuer a new name. Its `uid`, `iss`, keys and the
+	// RenameIssuer gives an issuer a new name. Its `id`, `iss`, keys and the
 	// service accounts that trust it stay the same. Afterwards the old resource
 	// name is not found, and a new issuer may take the old name.
 	//

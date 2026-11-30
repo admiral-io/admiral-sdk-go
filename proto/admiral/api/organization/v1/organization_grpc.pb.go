@@ -19,8 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	OrganizationAPI_GetOrganization_FullMethodName    = "/admiral.api.organization.v1.OrganizationAPI/GetOrganization"
-	OrganizationAPI_UpdateOrganization_FullMethodName = "/admiral.api.organization.v1.OrganizationAPI/UpdateOrganization"
+	OrganizationAPI_GetOrganization_FullMethodName         = "/admiral.api.organization.v1.OrganizationAPI/GetOrganization"
+	OrganizationAPI_UpdateOrganization_FullMethodName      = "/admiral.api.organization.v1.OrganizationAPI/UpdateOrganization"
+	OrganizationAPI_AddOrganizationOwner_FullMethodName    = "/admiral.api.organization.v1.OrganizationAPI/AddOrganizationOwner"
+	OrganizationAPI_RemoveOrganizationOwner_FullMethodName = "/admiral.api.organization.v1.OrganizationAPI/RemoveOrganizationOwner"
 )
 
 // OrganizationAPIClient is the client API for OrganizationAPI service.
@@ -34,15 +36,22 @@ const (
 // suspension, and deletion are administrative operations and are not part of
 // this API.
 //
-// No request names an organization. The caller's organization comes from
-// their token, so there is nothing to pass, nothing to get wrong, and no way
-// to name another organization.
+// Every request acts on the caller's own organization, which comes from
+// their token. A request that takes a resource name names it, or names it as
+// `organizations/me`; no request reaches another organization.
 //
 // An organization's resource name is `organizations/{organization}`, such as
 // `organizations/acme`. The segment is the name the organization signs in
-// under, and its `uid` never changes.
+// under, and its `id` never changes.
+//
+// The people who own an organization are listed in `owner_ids`. Everyone else
+// in it is a member. Ownership is granted and given up only with
+// AddOrganizationOwner and RemoveOrganizationOwner, never by an invitation.
 type OrganizationAPIClient interface {
-	// GetOrganization returns the caller's own organization.
+	// GetOrganization returns the caller's own organization, by its resource
+	// name or as `organizations/me`.
+	//
+	//   - NOT_FOUND when the resource name is not the caller's organization.
 	//
 	// Scope: `organization:read`
 	GetOrganization(ctx context.Context, in *GetOrganizationRequest, opts ...grpc.CallOption) (*GetOrganizationResponse, error)
@@ -58,6 +67,25 @@ type OrganizationAPIClient interface {
 	//
 	// Scope: `organization:write`
 	UpdateOrganization(ctx context.Context, in *UpdateOrganizationRequest, opts ...grpc.CallOption) (*UpdateOrganizationResponse, error)
+	// AddOrganizationOwner makes a member of the caller's organization one of
+	// its owners. Adding someone who is already an owner succeeds and changes
+	// nothing. Only an owner may call it.
+	//
+	//   - NOT_FOUND when `user_id` is not a member of the organization.
+	//
+	// Scope: `organization:write`
+	AddOrganizationOwner(ctx context.Context, in *AddOrganizationOwnerRequest, opts ...grpc.CallOption) (*AddOrganizationOwnerResponse, error)
+	// RemoveOrganizationOwner makes one of the organization's owners an
+	// ordinary member again. They stay in the organization. Removing someone
+	// who is not an owner succeeds and changes nothing. Only an owner may call
+	// it, and an owner may remove themselves.
+	//
+	//   - NOT_FOUND when `user_id` is not a member of the organization.
+	//   - FAILED_PRECONDITION when they are the last owner. An organization
+	//     always has at least one.
+	//
+	// Scope: `organization:write`
+	RemoveOrganizationOwner(ctx context.Context, in *RemoveOrganizationOwnerRequest, opts ...grpc.CallOption) (*RemoveOrganizationOwnerResponse, error)
 }
 
 type organizationAPIClient struct {
@@ -88,6 +116,26 @@ func (c *organizationAPIClient) UpdateOrganization(ctx context.Context, in *Upda
 	return out, nil
 }
 
+func (c *organizationAPIClient) AddOrganizationOwner(ctx context.Context, in *AddOrganizationOwnerRequest, opts ...grpc.CallOption) (*AddOrganizationOwnerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AddOrganizationOwnerResponse)
+	err := c.cc.Invoke(ctx, OrganizationAPI_AddOrganizationOwner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizationAPIClient) RemoveOrganizationOwner(ctx context.Context, in *RemoveOrganizationOwnerRequest, opts ...grpc.CallOption) (*RemoveOrganizationOwnerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveOrganizationOwnerResponse)
+	err := c.cc.Invoke(ctx, OrganizationAPI_RemoveOrganizationOwner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OrganizationAPIServer is the server API for OrganizationAPI service.
 // All implementations should embed UnimplementedOrganizationAPIServer
 // for forward compatibility.
@@ -99,15 +147,22 @@ func (c *organizationAPIClient) UpdateOrganization(ctx context.Context, in *Upda
 // suspension, and deletion are administrative operations and are not part of
 // this API.
 //
-// No request names an organization. The caller's organization comes from
-// their token, so there is nothing to pass, nothing to get wrong, and no way
-// to name another organization.
+// Every request acts on the caller's own organization, which comes from
+// their token. A request that takes a resource name names it, or names it as
+// `organizations/me`; no request reaches another organization.
 //
 // An organization's resource name is `organizations/{organization}`, such as
 // `organizations/acme`. The segment is the name the organization signs in
-// under, and its `uid` never changes.
+// under, and its `id` never changes.
+//
+// The people who own an organization are listed in `owner_ids`. Everyone else
+// in it is a member. Ownership is granted and given up only with
+// AddOrganizationOwner and RemoveOrganizationOwner, never by an invitation.
 type OrganizationAPIServer interface {
-	// GetOrganization returns the caller's own organization.
+	// GetOrganization returns the caller's own organization, by its resource
+	// name or as `organizations/me`.
+	//
+	//   - NOT_FOUND when the resource name is not the caller's organization.
 	//
 	// Scope: `organization:read`
 	GetOrganization(context.Context, *GetOrganizationRequest) (*GetOrganizationResponse, error)
@@ -123,6 +178,25 @@ type OrganizationAPIServer interface {
 	//
 	// Scope: `organization:write`
 	UpdateOrganization(context.Context, *UpdateOrganizationRequest) (*UpdateOrganizationResponse, error)
+	// AddOrganizationOwner makes a member of the caller's organization one of
+	// its owners. Adding someone who is already an owner succeeds and changes
+	// nothing. Only an owner may call it.
+	//
+	//   - NOT_FOUND when `user_id` is not a member of the organization.
+	//
+	// Scope: `organization:write`
+	AddOrganizationOwner(context.Context, *AddOrganizationOwnerRequest) (*AddOrganizationOwnerResponse, error)
+	// RemoveOrganizationOwner makes one of the organization's owners an
+	// ordinary member again. They stay in the organization. Removing someone
+	// who is not an owner succeeds and changes nothing. Only an owner may call
+	// it, and an owner may remove themselves.
+	//
+	//   - NOT_FOUND when `user_id` is not a member of the organization.
+	//   - FAILED_PRECONDITION when they are the last owner. An organization
+	//     always has at least one.
+	//
+	// Scope: `organization:write`
+	RemoveOrganizationOwner(context.Context, *RemoveOrganizationOwnerRequest) (*RemoveOrganizationOwnerResponse, error)
 }
 
 // UnimplementedOrganizationAPIServer should be embedded to have
@@ -137,6 +211,12 @@ func (UnimplementedOrganizationAPIServer) GetOrganization(context.Context, *GetO
 }
 func (UnimplementedOrganizationAPIServer) UpdateOrganization(context.Context, *UpdateOrganizationRequest) (*UpdateOrganizationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateOrganization not implemented")
+}
+func (UnimplementedOrganizationAPIServer) AddOrganizationOwner(context.Context, *AddOrganizationOwnerRequest) (*AddOrganizationOwnerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AddOrganizationOwner not implemented")
+}
+func (UnimplementedOrganizationAPIServer) RemoveOrganizationOwner(context.Context, *RemoveOrganizationOwnerRequest) (*RemoveOrganizationOwnerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveOrganizationOwner not implemented")
 }
 func (UnimplementedOrganizationAPIServer) testEmbeddedByValue() {}
 
@@ -194,6 +274,42 @@ func _OrganizationAPI_UpdateOrganization_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrganizationAPI_AddOrganizationOwner_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddOrganizationOwnerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizationAPIServer).AddOrganizationOwner(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizationAPI_AddOrganizationOwner_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizationAPIServer).AddOrganizationOwner(ctx, req.(*AddOrganizationOwnerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizationAPI_RemoveOrganizationOwner_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveOrganizationOwnerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizationAPIServer).RemoveOrganizationOwner(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizationAPI_RemoveOrganizationOwner_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizationAPIServer).RemoveOrganizationOwner(ctx, req.(*RemoveOrganizationOwnerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OrganizationAPI_ServiceDesc is the grpc.ServiceDesc for OrganizationAPI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -208,6 +324,14 @@ var OrganizationAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateOrganization",
 			Handler:    _OrganizationAPI_UpdateOrganization_Handler,
+		},
+		{
+			MethodName: "AddOrganizationOwner",
+			Handler:    _OrganizationAPI_AddOrganizationOwner_Handler,
+		},
+		{
+			MethodName: "RemoveOrganizationOwner",
+			Handler:    _OrganizationAPI_RemoveOrganizationOwner_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

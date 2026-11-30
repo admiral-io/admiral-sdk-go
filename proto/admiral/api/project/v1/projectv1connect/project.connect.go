@@ -112,13 +112,13 @@ type ProjectAPIClient interface {
 	//
 	// Scope: `project:write`
 	UpdateProject(context.Context, *v1.UpdateProjectRequest) (*v1.UpdateProjectResponse, error)
-	// RenameProject gives a project a new name. Its `uid` and everything in it
+	// RenameProject gives a project a new name. Its `id` and everything in it
 	// stay the same. Afterwards the old resource name is not found, and a new
 	// project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment id>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
 	//   - ALREADY_EXISTS when another project has the new name.
@@ -172,13 +172,13 @@ type ProjectAPIHandler interface {
 	//
 	// Scope: `project:write`
 	UpdateProject(context.Context, *v1.UpdateProjectRequest) (*v1.UpdateProjectResponse, error)
-	// RenameProject gives a project a new name. Its `uid` and everything in it
+	// RenameProject gives a project a new name. Its `id` and everything in it
 	// stay the same. Afterwards the old resource name is not found, and a new
 	// project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment id>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
 	//   - ALREADY_EXISTS when another project has the new name.

@@ -56,7 +56,7 @@ func (m *Source) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for Name
 
@@ -472,8 +472,6 @@ func (m *GitSourceSettings) validate(all bool) error {
 
 	// no validation rules for TagTemplate
 
-	// no validation rules for PullRequestComment
-
 	if len(errors) > 0 {
 		return GitSourceSettingsMultiError(errors)
 	}
@@ -822,6 +820,8 @@ func (m *ListSourcesRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListSourcesRequestMultiError(errors)

@@ -52,8 +52,8 @@ const (
 	ChangeSetAPIGetRevisionProcedure = "/admiral.api.changeset.v1.ChangeSetAPI/GetRevision"
 	// ChangeSetAPIListRevisionsProcedure is the procedure name of the ChangeSetAPI's ListRevisions RPC.
 	ChangeSetAPIListRevisionsProcedure = "/admiral.api.changeset.v1.ChangeSetAPI/ListRevisions"
-	// ChangeSetAPIGetPrepareProcedure is the procedure name of the ChangeSetAPI's GetPrepare RPC.
-	ChangeSetAPIGetPrepareProcedure = "/admiral.api.changeset.v1.ChangeSetAPI/GetPrepare"
+	// ChangeSetAPIGetRenderProcedure is the procedure name of the ChangeSetAPI's GetRender RPC.
+	ChangeSetAPIGetRenderProcedure = "/admiral.api.changeset.v1.ChangeSetAPI/GetRender"
 	// ChangeSetAPIGetArtifactProcedure is the procedure name of the ChangeSetAPI's GetArtifact RPC.
 	ChangeSetAPIGetArtifactProcedure = "/admiral.api.changeset.v1.ChangeSetAPI/GetArtifact"
 	// ChangeSetAPIRevertChangeSetProcedure is the procedure name of the ChangeSetAPI's RevertChangeSet
@@ -139,11 +139,11 @@ var (
 			Procedure:  ChangeSetAPIListRevisionsProcedure,
 		}
 	})
-	changeSetAPIGetPrepareSpec = sync.OnceValue(func() connect.Spec {
+	changeSetAPIGetRenderSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_admiral_api_changeset_v1_changeset_proto.Services().ByName("ChangeSetAPI").Methods().ByName("GetPrepare"),
-			Procedure:  ChangeSetAPIGetPrepareProcedure,
+			Schema:     v1.File_admiral_api_changeset_v1_changeset_proto.Services().ByName("ChangeSetAPI").Methods().ByName("GetRender"),
+			Procedure:  ChangeSetAPIGetRenderProcedure,
 		}
 	})
 	changeSetAPIGetArtifactSpec = sync.OnceValue(func() connect.Spec {
@@ -165,7 +165,7 @@ var (
 // ChangeSetAPIClient is a client for the admiral.api.changeset.v1.ChangeSetAPI service.
 type ChangeSetAPIClient interface {
 	// CreateChangeSet opens a change set against an environment. Admiral picks
-	// its uid. Edits given here cut revision 1 in the same request; with none,
+	// its id. Edits given here cut revision 1 in the same request; with none,
 	// it has no revision until its first edit. The whole request is the REST
 	// body, because `edits` describe the act, not the change set.
 	//
@@ -190,8 +190,8 @@ type ChangeSetAPIClient interface {
 	// A contract violation is accepted: it is stored on the revision and
 	// returned.
 	//
-	//   - FAILED_PRECONDITION when `if_revision` is not the head (the message
-	//     names the head), when the change set is not open or its apply is
+	//   - FAILED_PRECONDITION when `if_revision` is not the latest revision's
+	//     number (the message names the latest), when the change set is not open or its apply is
 	//     running or holding the environment, when a version is revoked (the
 	//     message carries the recorded reason), and when a component would
 	//     land on no agent assignment that may run it and serves its providers
@@ -202,7 +202,7 @@ type ChangeSetAPIClient interface {
 	// Scope: `changeset:write`
 	EditChangeSet(context.Context, *v1.EditChangeSetRequest) (*v1.EditChangeSetResponse, error)
 	// RebaseChangeSet re-applies the change set onto its environment as it is
-	// now and cuts one revision with cause REBASE. A change set falls behind
+	// now and cuts one revision with trigger REBASE. A change set falls behind
 	// whenever its environment moves, and cannot apply until it is rebased.
 	//
 	// Every conflict needs a resolution, and resolving any dismisses every
@@ -210,13 +210,13 @@ type ChangeSetAPIClient interface {
 	// its plan does the same thing to every resource, as ApproveRun says.
 	//
 	//   - FAILED_PRECONDITION when it is not behind, when `if_revision` is not
-	//     the head, when the change set is not open or its apply is running,
+	//     the latest revision's number, when the change set is not open or its apply is running,
 	//     and when a conflict has no resolution or a resolution matches no
 	//     conflict (the message names each).
 	//
 	// Scope: `changeset:write`
 	RebaseChangeSet(context.Context, *v1.RebaseChangeSetRequest) (*v1.RebaseChangeSetResponse, error)
-	// GetChangeSet returns a change set and its head revision with entries.
+	// GetChangeSet returns a change set and its latest revision with entries.
 	//
 	//   - NOT_FOUND when no change set has that resource name.
 	//
@@ -234,8 +234,8 @@ type ChangeSetAPIClient interface {
 	//
 	// Scope: `changeset:write`
 	DiscardChangeSet(context.Context, *v1.DiscardChangeSetRequest) (*v1.DiscardChangeSetResponse, error)
-	// GetComponentValues returns one component's values as the head revision
-	// leaves them, with the head's number, which an upload sends back as
+	// GetComponentValues returns one component's values as the latest revision
+	// leaves them, with that revision's number, which an upload sends back as
 	// `if_revision`. By default only the values set on it, which is what review
 	// and diff show; with `effective`, the whole tree the component will
 	// receive, each value labelled with where it came from.
@@ -244,7 +244,7 @@ type ChangeSetAPIClient interface {
 	//
 	// Scope: `changeset:read`
 	GetComponentValues(context.Context, *v1.GetComponentValuesRequest) (*v1.GetComponentValuesResponse, error)
-	// DiffChangeSet returns, per component the head revision touches, the
+	// DiffChangeSet returns, per component the latest revision touches, the
 	// action, the version before and after, each changed path before and after,
 	// and the component's violations.
 	//
@@ -261,20 +261,20 @@ type ChangeSetAPIClient interface {
 	//
 	// Scope: `changeset:read`
 	ListRevisions(context.Context, *v1.ListRevisionsRequest) (*v1.ListRevisionsResponse, error)
-	// GetPrepare returns the prepare of one revision: its status, findings,
+	// GetRender returns the render of one revision: its status, warnings,
 	// error and artifact digest.
 	//
-	//   - NOT_FOUND when that revision was never prepared.
+	//   - NOT_FOUND when that revision was never rendered.
 	//
 	// Scope: `changeset:read`
-	GetPrepare(context.Context, *v1.GetPrepareRequest) (*v1.GetPrepareResponse, error)
-	// GetArtifact returns a prepared revision's artifact, with every value the
+	GetRender(context.Context, *v1.GetRenderRequest) (*v1.GetRenderResponse, error)
+	// GetArtifact returns a rendered revision's artifact, with every value the
 	// component marks sensitive replaced by `sha256:` and the first twelve hex
 	// characters of its digest, so a change stays visible and the value does
 	// not: a Kubernetes Secret's `data` and `stringData`, and a Terraform
 	// variable declared `sensitive`.
 	//
-	//   - FAILED_PRECONDITION when the revision is not prepared.
+	//   - FAILED_PRECONDITION when the revision is not rendered.
 	//
 	// Scope: `changeset:read`
 	GetArtifact(context.Context, *v1.GetArtifactRequest) (*v1.GetArtifactResponse, error)
@@ -284,9 +284,10 @@ type ChangeSetAPIClient interface {
 	//
 	// A change set that holds its environment is reverted in place: a new
 	// revision of the same change set, for the components named or every one it
-	// touched. When every component is back, it reads REVERTED; when some are
-	// kept, it reads APPLIED with what it kept. A change set that has closed is
-	// reverted by a new change set, for the components named or every one it
+	// touched, with trigger REVERT. When every component is back, it reads
+	// REVERTED; when some are kept, it reads APPLIED with what it kept. A
+	// change set that has closed is reverted by a new change set whose
+	// `original_id` names it, for the components named or every one it
 	// touched, which may apply only while the environment has not moved past
 	// it.
 	//
@@ -303,7 +304,7 @@ func NewChangeSetAPIClient(client *connect.Client) ChangeSetAPIClient {
 // ChangeSetAPIHandler is an implementation of the admiral.api.changeset.v1.ChangeSetAPI service.
 type ChangeSetAPIHandler interface {
 	// CreateChangeSet opens a change set against an environment. Admiral picks
-	// its uid. Edits given here cut revision 1 in the same request; with none,
+	// its id. Edits given here cut revision 1 in the same request; with none,
 	// it has no revision until its first edit. The whole request is the REST
 	// body, because `edits` describe the act, not the change set.
 	//
@@ -328,8 +329,8 @@ type ChangeSetAPIHandler interface {
 	// A contract violation is accepted: it is stored on the revision and
 	// returned.
 	//
-	//   - FAILED_PRECONDITION when `if_revision` is not the head (the message
-	//     names the head), when the change set is not open or its apply is
+	//   - FAILED_PRECONDITION when `if_revision` is not the latest revision's
+	//     number (the message names the latest), when the change set is not open or its apply is
 	//     running or holding the environment, when a version is revoked (the
 	//     message carries the recorded reason), and when a component would
 	//     land on no agent assignment that may run it and serves its providers
@@ -340,7 +341,7 @@ type ChangeSetAPIHandler interface {
 	// Scope: `changeset:write`
 	EditChangeSet(context.Context, *v1.EditChangeSetRequest) (*v1.EditChangeSetResponse, error)
 	// RebaseChangeSet re-applies the change set onto its environment as it is
-	// now and cuts one revision with cause REBASE. A change set falls behind
+	// now and cuts one revision with trigger REBASE. A change set falls behind
 	// whenever its environment moves, and cannot apply until it is rebased.
 	//
 	// Every conflict needs a resolution, and resolving any dismisses every
@@ -348,13 +349,13 @@ type ChangeSetAPIHandler interface {
 	// its plan does the same thing to every resource, as ApproveRun says.
 	//
 	//   - FAILED_PRECONDITION when it is not behind, when `if_revision` is not
-	//     the head, when the change set is not open or its apply is running,
+	//     the latest revision's number, when the change set is not open or its apply is running,
 	//     and when a conflict has no resolution or a resolution matches no
 	//     conflict (the message names each).
 	//
 	// Scope: `changeset:write`
 	RebaseChangeSet(context.Context, *v1.RebaseChangeSetRequest) (*v1.RebaseChangeSetResponse, error)
-	// GetChangeSet returns a change set and its head revision with entries.
+	// GetChangeSet returns a change set and its latest revision with entries.
 	//
 	//   - NOT_FOUND when no change set has that resource name.
 	//
@@ -372,8 +373,8 @@ type ChangeSetAPIHandler interface {
 	//
 	// Scope: `changeset:write`
 	DiscardChangeSet(context.Context, *v1.DiscardChangeSetRequest) (*v1.DiscardChangeSetResponse, error)
-	// GetComponentValues returns one component's values as the head revision
-	// leaves them, with the head's number, which an upload sends back as
+	// GetComponentValues returns one component's values as the latest revision
+	// leaves them, with that revision's number, which an upload sends back as
 	// `if_revision`. By default only the values set on it, which is what review
 	// and diff show; with `effective`, the whole tree the component will
 	// receive, each value labelled with where it came from.
@@ -382,7 +383,7 @@ type ChangeSetAPIHandler interface {
 	//
 	// Scope: `changeset:read`
 	GetComponentValues(context.Context, *v1.GetComponentValuesRequest) (*v1.GetComponentValuesResponse, error)
-	// DiffChangeSet returns, per component the head revision touches, the
+	// DiffChangeSet returns, per component the latest revision touches, the
 	// action, the version before and after, each changed path before and after,
 	// and the component's violations.
 	//
@@ -399,20 +400,20 @@ type ChangeSetAPIHandler interface {
 	//
 	// Scope: `changeset:read`
 	ListRevisions(context.Context, *v1.ListRevisionsRequest) (*v1.ListRevisionsResponse, error)
-	// GetPrepare returns the prepare of one revision: its status, findings,
+	// GetRender returns the render of one revision: its status, warnings,
 	// error and artifact digest.
 	//
-	//   - NOT_FOUND when that revision was never prepared.
+	//   - NOT_FOUND when that revision was never rendered.
 	//
 	// Scope: `changeset:read`
-	GetPrepare(context.Context, *v1.GetPrepareRequest) (*v1.GetPrepareResponse, error)
-	// GetArtifact returns a prepared revision's artifact, with every value the
+	GetRender(context.Context, *v1.GetRenderRequest) (*v1.GetRenderResponse, error)
+	// GetArtifact returns a rendered revision's artifact, with every value the
 	// component marks sensitive replaced by `sha256:` and the first twelve hex
 	// characters of its digest, so a change stays visible and the value does
 	// not: a Kubernetes Secret's `data` and `stringData`, and a Terraform
 	// variable declared `sensitive`.
 	//
-	//   - FAILED_PRECONDITION when the revision is not prepared.
+	//   - FAILED_PRECONDITION when the revision is not rendered.
 	//
 	// Scope: `changeset:read`
 	GetArtifact(context.Context, *v1.GetArtifactRequest) (*v1.GetArtifactResponse, error)
@@ -422,9 +423,10 @@ type ChangeSetAPIHandler interface {
 	//
 	// A change set that holds its environment is reverted in place: a new
 	// revision of the same change set, for the components named or every one it
-	// touched. When every component is back, it reads REVERTED; when some are
-	// kept, it reads APPLIED with what it kept. A change set that has closed is
-	// reverted by a new change set, for the components named or every one it
+	// touched, with trigger REVERT. When every component is back, it reads
+	// REVERTED; when some are kept, it reads APPLIED with what it kept. A
+	// change set that has closed is reverted by a new change set whose
+	// `original_id` names it, for the components named or every one it
 	// touched, which may apply only while the environment has not moved past
 	// it.
 	//
@@ -448,7 +450,7 @@ func RegisterChangeSetAPIHandler(server *connect.Server, svc ChangeSetAPIHandler
 		connect.Method{Spec: changeSetAPIDiffChangeSetSpec(), Handler: adapter.diffChangeSet},
 		connect.Method{Spec: changeSetAPIGetRevisionSpec(), Handler: adapter.getRevision},
 		connect.Method{Spec: changeSetAPIListRevisionsSpec(), Handler: adapter.listRevisions},
-		connect.Method{Spec: changeSetAPIGetPrepareSpec(), Handler: adapter.getPrepare},
+		connect.Method{Spec: changeSetAPIGetRenderSpec(), Handler: adapter.getRender},
 		connect.Method{Spec: changeSetAPIGetArtifactSpec(), Handler: adapter.getArtifact},
 		connect.Method{Spec: changeSetAPIRevertChangeSetSpec(), Handler: adapter.revertChangeSet},
 	)
@@ -501,8 +503,8 @@ func (UnimplementedChangeSetAPIHandler) ListRevisions(context.Context, *v1.ListR
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.changeset.v1.ChangeSetAPI.ListRevisions is not implemented")
 }
 
-func (UnimplementedChangeSetAPIHandler) GetPrepare(context.Context, *v1.GetPrepareRequest) (*v1.GetPrepareResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.changeset.v1.ChangeSetAPI.GetPrepare is not implemented")
+func (UnimplementedChangeSetAPIHandler) GetRender(context.Context, *v1.GetRenderRequest) (*v1.GetRenderResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.changeset.v1.ChangeSetAPI.GetRender is not implemented")
 }
 
 func (UnimplementedChangeSetAPIHandler) GetArtifact(context.Context, *v1.GetArtifactRequest) (*v1.GetArtifactResponse, error) {
@@ -605,9 +607,9 @@ func (c *changeSetAPIClient) ListRevisions(ctx context.Context, req *v1.ListRevi
 	return &res, nil
 }
 
-func (c *changeSetAPIClient) GetPrepare(ctx context.Context, req *v1.GetPrepareRequest) (*v1.GetPrepareResponse, error) {
-	var res v1.GetPrepareResponse
-	if err := c.client.CallUnary(ctx, changeSetAPIGetPrepareSpec(), req, &res); err != nil {
+func (c *changeSetAPIClient) GetRender(ctx context.Context, req *v1.GetRenderRequest) (*v1.GetRenderResponse, error) {
+	var res v1.GetRenderResponse
+	if err := c.client.CallUnary(ctx, changeSetAPIGetRenderSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -763,12 +765,12 @@ func (h changeSetAPIHandler) listRevisions(ctx context.Context, _ connect.Spec, 
 	return stream.Send(res)
 }
 
-func (h changeSetAPIHandler) getPrepare(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
-	var req v1.GetPrepareRequest
+func (h changeSetAPIHandler) getRender(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRenderRequest
 	if err := stream.Receive(&req); err != nil {
 		return err
 	}
-	res, err := h.svc.GetPrepare(ctx, &req)
+	res, err := h.svc.GetRender(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -120,7 +120,7 @@ type ApiKeyAPIClient interface {
 	//
 	// Scope: `apikey:write`
 	UpdateApiKey(context.Context, *v1.UpdateApiKeyRequest) (*v1.UpdateApiKeyResponse, error)
-	// RenameApiKey gives an API key a new name. Its `uid`, secret and scopes
+	// RenameApiKey gives an API key a new name. Its `id`, secret and scopes
 	// stay the same. Afterwards the old resource name is not found, and a new
 	// key may take the old name.
 	//
@@ -183,7 +183,7 @@ type ApiKeyAPIHandler interface {
 	//
 	// Scope: `apikey:write`
 	UpdateApiKey(context.Context, *v1.UpdateApiKeyRequest) (*v1.UpdateApiKeyResponse, error)
-	// RenameApiKey gives an API key a new name. Its `uid`, secret and scopes
+	// RenameApiKey gives an API key a new name. Its `id`, secret and scopes
 	// stay the same. Afterwards the old resource name is not found, and a new
 	// key may take the old name.
 	//

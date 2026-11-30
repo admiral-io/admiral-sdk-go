@@ -26,65 +26,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// UserRole is a member's standing in the organization. The tiers imply one another
-// downward: an owner can do everything an administrator can, an administrator
-// everything a member can.
-type UserRole int32
-
-const (
-	// Default value. Must not be used.
-	UserRole_USER_ROLE_UNSPECIFIED UserRole = 0
-	// Owns the organization. An organization has exactly one owner.
-	UserRole_OWNER UserRole = 1
-	// Manages members and organization settings.
-	UserRole_ADMIN UserRole = 2
-	// Ordinary membership.
-	UserRole_MEMBER UserRole = 3
-)
-
-// Enum value maps for UserRole.
-var (
-	UserRole_name = map[int32]string{
-		0: "USER_ROLE_UNSPECIFIED",
-		1: "OWNER",
-		2: "ADMIN",
-		3: "MEMBER",
-	}
-	UserRole_value = map[string]int32{
-		"USER_ROLE_UNSPECIFIED": 0,
-		"OWNER":                 1,
-		"ADMIN":                 2,
-		"MEMBER":                3,
-	}
-)
-
-func (x UserRole) Enum() *UserRole {
-	p := new(UserRole)
-	*p = x
-	return p
-}
-
-func (x UserRole) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (UserRole) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_user_v1_user_proto_enumTypes[0].Descriptor()
-}
-
-func (UserRole) Type() protoreflect.EnumType {
-	return &file_admiral_api_user_v1_user_proto_enumTypes[0]
-}
-
-func (x UserRole) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use UserRole.Descriptor instead.
-func (UserRole) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{0}
-}
-
 // UserStatus is whether a member can currently sign in.
 type UserStatus int32
 
@@ -122,11 +63,11 @@ func (x UserStatus) String() string {
 }
 
 func (UserStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_user_v1_user_proto_enumTypes[1].Descriptor()
+	return file_admiral_api_user_v1_user_proto_enumTypes[0].Descriptor()
 }
 
 func (UserStatus) Type() protoreflect.EnumType {
-	return &file_admiral_api_user_v1_user_proto_enumTypes[1]
+	return &file_admiral_api_user_v1_user_proto_enumTypes[0]
 }
 
 func (x UserStatus) Number() protoreflect.EnumNumber {
@@ -135,14 +76,14 @@ func (x UserStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use UserStatus.Descriptor instead.
 func (UserStatus) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{1}
+	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{0}
 }
 
 // User represents a user's profile information.
 type User struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// `usr-` and twelve base36 characters. Never changes and is never reused.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// User's display name for UI purposes.
 	DisplayName *string `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"`
 	// The user's resource name, `users/{user}`, such as `users/usr-01j9t5b6c3h1`.
@@ -158,8 +99,6 @@ type User struct {
 	// Whether the identity provider the user signs in with has verified the
 	// email address.
 	EmailVerified bool `protobuf:"varint,3,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
-	// The user's standing in the organization.
-	Role UserRole `protobuf:"varint,10,opt,name=role,proto3,enum=admiral.api.user.v1.UserRole" json:"role,omitempty"`
 	// Whether the user can currently sign in.
 	Status UserStatus `protobuf:"varint,11,opt,name=status,proto3,enum=admiral.api.user.v1.UserStatus" json:"status,omitempty"`
 	// When the user was created.
@@ -200,9 +139,9 @@ func (*User) Descriptor() ([]byte, []int) {
 	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *User) GetUid() string {
+func (x *User) GetId() string {
 	if x != nil {
-		return x.Uid
+		return x.Id
 	}
 	return ""
 }
@@ -256,13 +195,6 @@ func (x *User) GetEmailVerified() bool {
 	return false
 }
 
-func (x *User) GetRole() UserRole {
-	if x != nil {
-		return x.Role
-	}
-	return UserRole_USER_ROLE_UNSPECIFIED
-}
-
 func (x *User) GetStatus() UserStatus {
 	if x != nil {
 		return x.Status
@@ -284,94 +216,10 @@ func (x *User) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-// GetMeRequest is the request message for GetMe.
-// No parameters are required as the user is identified by the auth token.
-type GetMeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetMeRequest) Reset() {
-	*x = GetMeRequest{}
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetMeRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetMeRequest) ProtoMessage() {}
-
-func (x *GetMeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetMeRequest.ProtoReflect.Descriptor instead.
-func (*GetMeRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{1}
-}
-
-// GetMeResponse contains the authenticated user's profile.
-type GetMeResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user profile.
-	User          *User `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetMeResponse) Reset() {
-	*x = GetMeResponse{}
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetMeResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetMeResponse) ProtoMessage() {}
-
-func (x *GetMeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetMeResponse.ProtoReflect.Descriptor instead.
-func (*GetMeResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *GetMeResponse) GetUser() *User {
-	if x != nil {
-		return x.User
-	}
-	return nil
-}
-
 // GetUserRequest identifies a user to retrieve.
 type GetUserRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user's resource name, `users/{user}`.
+	// The user's resource name, `users/{user}`, or `users/me` for the caller.
 	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -379,7 +227,7 @@ type GetUserRequest struct {
 
 func (x *GetUserRequest) Reset() {
 	*x = GetUserRequest{}
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[3]
+	mi := &file_admiral_api_user_v1_user_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -391,7 +239,7 @@ func (x *GetUserRequest) String() string {
 func (*GetUserRequest) ProtoMessage() {}
 
 func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[3]
+	mi := &file_admiral_api_user_v1_user_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -404,7 +252,7 @@ func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRequest.ProtoReflect.Descriptor instead.
 func (*GetUserRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{3}
+	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetUserRequest) GetResourceName() string {
@@ -425,7 +273,7 @@ type GetUserResponse struct {
 
 func (x *GetUserResponse) Reset() {
 	*x = GetUserResponse{}
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[4]
+	mi := &file_admiral_api_user_v1_user_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -437,7 +285,7 @@ func (x *GetUserResponse) String() string {
 func (*GetUserResponse) ProtoMessage() {}
 
 func (x *GetUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[4]
+	mi := &file_admiral_api_user_v1_user_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -450,7 +298,7 @@ func (x *GetUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserResponse.ProtoReflect.Descriptor instead.
 func (*GetUserResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{4}
+	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetUserResponse) GetUser() *User {
@@ -474,16 +322,20 @@ type ListUsersRequest struct {
 	//
 	// Example: `status = ACTIVE AND email = "alex@example.com"`
 	//
-	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
-	// them by uid in one call.
-	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// `id` is filterable too: `id = "a" OR id = "b"` reads up to 100 of
+	// them by id in one call.
+	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Fields to order by, in AIP-132 syntax such as `created_at desc`. Accepted
+	// fields: `created_at`, `updated_at`. Left empty, the list keeps the order
+	// stated above. An unknown field is INVALID_ARGUMENT.
+	OrderBy       string `protobuf:"bytes,4,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListUsersRequest) Reset() {
 	*x = ListUsersRequest{}
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[5]
+	mi := &file_admiral_api_user_v1_user_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -495,7 +347,7 @@ func (x *ListUsersRequest) String() string {
 func (*ListUsersRequest) ProtoMessage() {}
 
 func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[5]
+	mi := &file_admiral_api_user_v1_user_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -508,7 +360,7 @@ func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsersRequest.ProtoReflect.Descriptor instead.
 func (*ListUsersRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{5}
+	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListUsersRequest) GetPageSize() int32 {
@@ -532,6 +384,13 @@ func (x *ListUsersRequest) GetFilter() string {
 	return ""
 }
 
+func (x *ListUsersRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
 // ListUsersResponse contains a page of members.
 type ListUsersResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -544,7 +403,7 @@ type ListUsersResponse struct {
 
 func (x *ListUsersResponse) Reset() {
 	*x = ListUsersResponse{}
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[6]
+	mi := &file_admiral_api_user_v1_user_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -556,7 +415,7 @@ func (x *ListUsersResponse) String() string {
 func (*ListUsersResponse) ProtoMessage() {}
 
 func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_user_v1_user_proto_msgTypes[6]
+	mi := &file_admiral_api_user_v1_user_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -569,7 +428,7 @@ func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsersResponse.ProtoReflect.Descriptor instead.
 func (*ListUsersResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{6}
+	return file_admiral_api_user_v1_user_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListUsersResponse) GetUsers() []*User {
@@ -590,9 +449,9 @@ var File_admiral_api_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_admiral_api_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x1eadmiral/api/user/v1/user.proto\x12\x13admiral.api.user.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcc\x05\n" +
-	"\x04User\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^usr-[0-9a-z]+$R\x03uid\x12&\n" +
+	"\x1eadmiral/api/user/v1/user.proto\x12\x13admiral.api.user.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\x05\n" +
+	"\x04User\x12,\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^usr-[0-9a-z]+$R\x02id\x12&\n" +
 	"\fdisplay_name\x18\x04 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12G\n" +
 	"\rresource_name\x18\f \x01(\tB\"\xe0A\b\xbaH\x1c\xd8\x01\x01r\x172\x15^users/usr-[0-9a-z]+$R\fresourceName\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\"\n" +
@@ -602,9 +461,7 @@ const file_admiral_api_user_v1_user_proto_rawDesc = "" +
 	"familyName\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"avatar_url\x18\a \x01(\tH\x03R\tavatarUrl\x88\x01\x01\x12*\n" +
-	"\x0eemail_verified\x18\x03 \x01(\bB\x03\xe0A\x03R\remailVerified\x126\n" +
-	"\x04role\x18\n" +
-	" \x01(\x0e2\x1d.admiral.api.user.v1.UserRoleB\x03\xe0A\x03R\x04role\x12<\n" +
+	"\x0eemail_verified\x18\x03 \x01(\bB\x03\xe0A\x03R\remailVerified\x12<\n" +
 	"\x06status\x18\v \x01(\x0e2\x1f.admiral.api.user.v1.UserStatusB\x03\xe0A\x03R\x06status\x12>\n" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
@@ -614,41 +471,31 @@ const file_admiral_api_user_v1_user_proto_rawDesc = "" +
 	"\r_display_nameB\r\n" +
 	"\v_given_nameB\x0e\n" +
 	"\f_family_nameB\r\n" +
-	"\v_avatar_url\"\x0e\n" +
-	"\fGetMeRequest\">\n" +
-	"\rGetMeResponse\x12-\n" +
-	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"j\n" +
-	"\x0eGetUserRequest\x12X\n" +
-	"\rresource_name\x18\x01 \x01(\tB3\xe0A\x02\xfaA\x11\n" +
-	"\x0fadmiral.io/User\xbaH\x19r\x172\x15^users/usr-[0-9a-z]+$R\fresourceName\"@\n" +
+	"\v_avatar_urlJ\x04\b\n" +
+	"\x10\vR\x04role\"o\n" +
+	"\x0eGetUserRequest\x12]\n" +
+	"\rresource_name\x18\x01 \x01(\tB8\xe0A\x02\xfaA\x11\n" +
+	"\x0fadmiral.io/User\xbaH\x1er\x1c2\x1a^users/(usr-[0-9a-z]+|me)$R\fresourceName\"@\n" +
 	"\x0fGetUserResponse\x12-\n" +
-	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"{\n" +
+	"\x04user\x18\x01 \x01(\v2\x19.admiral.api.user.v1.UserR\x04user\"\xa0\x01\n" +
 	"\x10ListUsersRequest\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
-	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"l\n" +
+	"\x06filter\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\x12#\n" +
+	"\border_by\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderBy\"l\n" +
 	"\x11ListUsersResponse\x12/\n" +
 	"\x05users\x18\x01 \x03(\v2\x19.admiral.api.user.v1.UserR\x05users\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken*Z\n" +
-	"\bUserRole\x12\x19\n" +
-	"\x15USER_ROLE_UNSPECIFIED\x10\x00\x12\t\n" +
-	"\x05OWNER\x10\x01\x12\t\n" +
-	"\x05ADMIN\x10\x02\x12\n" +
-	"\n" +
-	"\x06MEMBER\x10\x03\"\x04\b\x04\x10\x04*\vAPP_CREATOR*D\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken*D\n" +
 	"\n" +
 	"UserStatus\x12\x1b\n" +
 	"\x17USER_STATUS_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\r\n" +
-	"\tSUSPENDED\x10\x022\xf6\x03\n" +
-	"\aUserAPI\x12\x8f\x01\n" +
-	"\x05GetMe\x12!.admiral.api.user.v1.GetMeRequest\x1a\".admiral.api.user.v1.GetMeResponse\"?\xbaG%\n" +
-	"\x04User\x12\x1dRetrieve current user profile\xa2\x97$\x00\x82\xd3\xe4\x93\x02\r\x12\v/v1/user/me\x12\xa2\x01\n" +
-	"\aGetUser\x12#.admiral.api.user.v1.GetUserRequest\x1a$.admiral.api.user.v1.GetUserResponse\"L\xbaG\x17\n" +
-	"\x04User\x12\x0fRetrieve a user\xa2\x97$\v\n" +
-	"\tuser:read\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{resource_name=users/*}\x12\xb3\x01\n" +
+	"\tSUSPENDED\x10\x022\xd9\x02\n" +
+	"\aUserAPI\x12\x97\x01\n" +
+	"\aGetUser\x12#.admiral.api.user.v1.GetUserRequest\x1a$.admiral.api.user.v1.GetUserResponse\"A\xbaG\x17\n" +
+	"\x04User\x12\x0fRetrieve a user\xa2\x97$\x00\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{resource_name=users/*}\x12\xb3\x01\n" +
 	"\tListUsers\x12%.admiral.api.user.v1.ListUsersRequest\x1a&.admiral.api.user.v1.ListUsersResponse\"W\xbaG4\n" +
 	"\x04User\x12,List the members of the current organization\xa2\x97$\v\n" +
 	"\tuser:read\x82\xd3\xe4\x93\x02\v\x12\t/v1/usersB\xc7\x01\n" +
@@ -666,39 +513,32 @@ func file_admiral_api_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_admiral_api_user_v1_user_proto_rawDescData
 }
 
-var file_admiral_api_user_v1_user_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_admiral_api_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_admiral_api_user_v1_user_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_admiral_api_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_admiral_api_user_v1_user_proto_goTypes = []any{
-	(UserRole)(0),                 // 0: admiral.api.user.v1.UserRole
-	(UserStatus)(0),               // 1: admiral.api.user.v1.UserStatus
-	(*User)(nil),                  // 2: admiral.api.user.v1.User
-	(*GetMeRequest)(nil),          // 3: admiral.api.user.v1.GetMeRequest
-	(*GetMeResponse)(nil),         // 4: admiral.api.user.v1.GetMeResponse
-	(*GetUserRequest)(nil),        // 5: admiral.api.user.v1.GetUserRequest
-	(*GetUserResponse)(nil),       // 6: admiral.api.user.v1.GetUserResponse
-	(*ListUsersRequest)(nil),      // 7: admiral.api.user.v1.ListUsersRequest
-	(*ListUsersResponse)(nil),     // 8: admiral.api.user.v1.ListUsersResponse
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(UserStatus)(0),               // 0: admiral.api.user.v1.UserStatus
+	(*User)(nil),                  // 1: admiral.api.user.v1.User
+	(*GetUserRequest)(nil),        // 2: admiral.api.user.v1.GetUserRequest
+	(*GetUserResponse)(nil),       // 3: admiral.api.user.v1.GetUserResponse
+	(*ListUsersRequest)(nil),      // 4: admiral.api.user.v1.ListUsersRequest
+	(*ListUsersResponse)(nil),     // 5: admiral.api.user.v1.ListUsersResponse
+	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
 }
 var file_admiral_api_user_v1_user_proto_depIdxs = []int32{
-	0,  // 0: admiral.api.user.v1.User.role:type_name -> admiral.api.user.v1.UserRole
-	1,  // 1: admiral.api.user.v1.User.status:type_name -> admiral.api.user.v1.UserStatus
-	9,  // 2: admiral.api.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 3: admiral.api.user.v1.User.updated_at:type_name -> google.protobuf.Timestamp
-	2,  // 4: admiral.api.user.v1.GetMeResponse.user:type_name -> admiral.api.user.v1.User
-	2,  // 5: admiral.api.user.v1.GetUserResponse.user:type_name -> admiral.api.user.v1.User
-	2,  // 6: admiral.api.user.v1.ListUsersResponse.users:type_name -> admiral.api.user.v1.User
-	3,  // 7: admiral.api.user.v1.UserAPI.GetMe:input_type -> admiral.api.user.v1.GetMeRequest
-	5,  // 8: admiral.api.user.v1.UserAPI.GetUser:input_type -> admiral.api.user.v1.GetUserRequest
-	7,  // 9: admiral.api.user.v1.UserAPI.ListUsers:input_type -> admiral.api.user.v1.ListUsersRequest
-	4,  // 10: admiral.api.user.v1.UserAPI.GetMe:output_type -> admiral.api.user.v1.GetMeResponse
-	6,  // 11: admiral.api.user.v1.UserAPI.GetUser:output_type -> admiral.api.user.v1.GetUserResponse
-	8,  // 12: admiral.api.user.v1.UserAPI.ListUsers:output_type -> admiral.api.user.v1.ListUsersResponse
-	10, // [10:13] is the sub-list for method output_type
-	7,  // [7:10] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	0, // 0: admiral.api.user.v1.User.status:type_name -> admiral.api.user.v1.UserStatus
+	6, // 1: admiral.api.user.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	6, // 2: admiral.api.user.v1.User.updated_at:type_name -> google.protobuf.Timestamp
+	1, // 3: admiral.api.user.v1.GetUserResponse.user:type_name -> admiral.api.user.v1.User
+	1, // 4: admiral.api.user.v1.ListUsersResponse.users:type_name -> admiral.api.user.v1.User
+	2, // 5: admiral.api.user.v1.UserAPI.GetUser:input_type -> admiral.api.user.v1.GetUserRequest
+	4, // 6: admiral.api.user.v1.UserAPI.ListUsers:input_type -> admiral.api.user.v1.ListUsersRequest
+	3, // 7: admiral.api.user.v1.UserAPI.GetUser:output_type -> admiral.api.user.v1.GetUserResponse
+	5, // 8: admiral.api.user.v1.UserAPI.ListUsers:output_type -> admiral.api.user.v1.ListUsersResponse
+	7, // [7:9] is the sub-list for method output_type
+	5, // [5:7] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_user_v1_user_proto_init() }
@@ -712,8 +552,8 @@ func file_admiral_api_user_v1_user_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_user_v1_user_proto_rawDesc), len(file_admiral_api_user_v1_user_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   7,
+			NumEnums:      1,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

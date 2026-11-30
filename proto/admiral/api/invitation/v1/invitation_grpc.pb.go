@@ -42,17 +42,21 @@ const (
 //
 // Every request acts on the caller's own organization; none names one.
 //
+// Everyone who accepts an invitation joins as a member. An invitation never
+// makes anyone an owner; an owner does that with
+// OrganizationAPI.AddOrganizationOwner once the person has joined.
+//
 // An invitation's resource name is `invitations/{invitation}`, where the segment is
-// the invitation's `uid`, such as `invitations/inv-01jm4c7v2x9q`.
+// the invitation's `id`, such as `invitations/inv-01jm4c7v2x9q`.
 type InvitationAPIClient interface {
-	// CreateInvitation invites an address into the caller's organization for a role and
-	// sends the mail. Returns the invitation; the link is only ever in the mail.
+	// CreateInvitation invites an address into the caller's organization as a
+	// member and sends the mail. Returns the invitation; the link is only ever in
+	// the mail.
 	//
 	// A live invitation for the same address is retired and replaced, so a retry
 	// or a "send it again" is this same call.
 	//
 	//   - ALREADY_EXISTS when the address is already a member.
-	//   - INVALID_ARGUMENT for OWNER. An organization has exactly one owner.
 	//
 	// Scope: `user:write`
 	CreateInvitation(ctx context.Context, in *CreateInvitationRequest, opts ...grpc.CallOption) (*CreateInvitationResponse, error)
@@ -131,17 +135,21 @@ func (c *invitationAPIClient) RevokeInvitation(ctx context.Context, in *RevokeIn
 //
 // Every request acts on the caller's own organization; none names one.
 //
+// Everyone who accepts an invitation joins as a member. An invitation never
+// makes anyone an owner; an owner does that with
+// OrganizationAPI.AddOrganizationOwner once the person has joined.
+//
 // An invitation's resource name is `invitations/{invitation}`, where the segment is
-// the invitation's `uid`, such as `invitations/inv-01jm4c7v2x9q`.
+// the invitation's `id`, such as `invitations/inv-01jm4c7v2x9q`.
 type InvitationAPIServer interface {
-	// CreateInvitation invites an address into the caller's organization for a role and
-	// sends the mail. Returns the invitation; the link is only ever in the mail.
+	// CreateInvitation invites an address into the caller's organization as a
+	// member and sends the mail. Returns the invitation; the link is only ever in
+	// the mail.
 	//
 	// A live invitation for the same address is retired and replaced, so a retry
 	// or a "send it again" is this same call.
 	//
 	//   - ALREADY_EXISTS when the address is already a member.
-	//   - INVALID_ARGUMENT for OWNER. An organization has exactly one owner.
 	//
 	// Scope: `user:write`
 	CreateInvitation(context.Context, *CreateInvitationRequest) (*CreateInvitationResponse, error)

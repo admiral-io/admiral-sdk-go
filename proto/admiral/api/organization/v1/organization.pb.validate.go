@@ -57,7 +57,7 @@ func (m *Organization) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for Name
 
@@ -229,6 +229,8 @@ func (m *GetOrganizationRequest) validate(all bool) error {
 	}
 
 	var errors []error
+
+	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
 		return GetOrganizationRequestMultiError(errors)
@@ -731,3 +733,481 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = UpdateOrganizationResponseValidationError{}
+
+// Validate checks the field values on AddOrganizationOwnerRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *AddOrganizationOwnerRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AddOrganizationOwnerRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// AddOrganizationOwnerRequestMultiError, or nil if none found.
+func (m *AddOrganizationOwnerRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AddOrganizationOwnerRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for ResourceName
+
+	// no validation rules for UserId
+
+	if len(errors) > 0 {
+		return AddOrganizationOwnerRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// AddOrganizationOwnerRequestMultiError is an error wrapping multiple
+// validation errors returned by AddOrganizationOwnerRequest.ValidateAll() if
+// the designated constraints aren't met.
+type AddOrganizationOwnerRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AddOrganizationOwnerRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AddOrganizationOwnerRequestMultiError) AllErrors() []error { return m }
+
+// AddOrganizationOwnerRequestValidationError is the validation error returned
+// by AddOrganizationOwnerRequest.Validate if the designated constraints
+// aren't met.
+type AddOrganizationOwnerRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AddOrganizationOwnerRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AddOrganizationOwnerRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AddOrganizationOwnerRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AddOrganizationOwnerRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AddOrganizationOwnerRequestValidationError) ErrorName() string {
+	return "AddOrganizationOwnerRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e AddOrganizationOwnerRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAddOrganizationOwnerRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AddOrganizationOwnerRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AddOrganizationOwnerRequestValidationError{}
+
+// Validate checks the field values on AddOrganizationOwnerResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *AddOrganizationOwnerResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AddOrganizationOwnerResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// AddOrganizationOwnerResponseMultiError, or nil if none found.
+func (m *AddOrganizationOwnerResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AddOrganizationOwnerResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetOrganization()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, AddOrganizationOwnerResponseValidationError{
+					field:  "Organization",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, AddOrganizationOwnerResponseValidationError{
+					field:  "Organization",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetOrganization()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return AddOrganizationOwnerResponseValidationError{
+				field:  "Organization",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return AddOrganizationOwnerResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// AddOrganizationOwnerResponseMultiError is an error wrapping multiple
+// validation errors returned by AddOrganizationOwnerResponse.ValidateAll() if
+// the designated constraints aren't met.
+type AddOrganizationOwnerResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AddOrganizationOwnerResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AddOrganizationOwnerResponseMultiError) AllErrors() []error { return m }
+
+// AddOrganizationOwnerResponseValidationError is the validation error returned
+// by AddOrganizationOwnerResponse.Validate if the designated constraints
+// aren't met.
+type AddOrganizationOwnerResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AddOrganizationOwnerResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AddOrganizationOwnerResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AddOrganizationOwnerResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AddOrganizationOwnerResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AddOrganizationOwnerResponseValidationError) ErrorName() string {
+	return "AddOrganizationOwnerResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e AddOrganizationOwnerResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAddOrganizationOwnerResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AddOrganizationOwnerResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AddOrganizationOwnerResponseValidationError{}
+
+// Validate checks the field values on RemoveOrganizationOwnerRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RemoveOrganizationOwnerRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RemoveOrganizationOwnerRequest with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// RemoveOrganizationOwnerRequestMultiError, or nil if none found.
+func (m *RemoveOrganizationOwnerRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RemoveOrganizationOwnerRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for ResourceName
+
+	// no validation rules for UserId
+
+	if len(errors) > 0 {
+		return RemoveOrganizationOwnerRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RemoveOrganizationOwnerRequestMultiError is an error wrapping multiple
+// validation errors returned by RemoveOrganizationOwnerRequest.ValidateAll()
+// if the designated constraints aren't met.
+type RemoveOrganizationOwnerRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RemoveOrganizationOwnerRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RemoveOrganizationOwnerRequestMultiError) AllErrors() []error { return m }
+
+// RemoveOrganizationOwnerRequestValidationError is the validation error
+// returned by RemoveOrganizationOwnerRequest.Validate if the designated
+// constraints aren't met.
+type RemoveOrganizationOwnerRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RemoveOrganizationOwnerRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RemoveOrganizationOwnerRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RemoveOrganizationOwnerRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RemoveOrganizationOwnerRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RemoveOrganizationOwnerRequestValidationError) ErrorName() string {
+	return "RemoveOrganizationOwnerRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RemoveOrganizationOwnerRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRemoveOrganizationOwnerRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RemoveOrganizationOwnerRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RemoveOrganizationOwnerRequestValidationError{}
+
+// Validate checks the field values on RemoveOrganizationOwnerResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RemoveOrganizationOwnerResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RemoveOrganizationOwnerResponse with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// RemoveOrganizationOwnerResponseMultiError, or nil if none found.
+func (m *RemoveOrganizationOwnerResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RemoveOrganizationOwnerResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetOrganization()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RemoveOrganizationOwnerResponseValidationError{
+					field:  "Organization",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RemoveOrganizationOwnerResponseValidationError{
+					field:  "Organization",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetOrganization()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RemoveOrganizationOwnerResponseValidationError{
+				field:  "Organization",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return RemoveOrganizationOwnerResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// RemoveOrganizationOwnerResponseMultiError is an error wrapping multiple
+// validation errors returned by RemoveOrganizationOwnerResponse.ValidateAll()
+// if the designated constraints aren't met.
+type RemoveOrganizationOwnerResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RemoveOrganizationOwnerResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RemoveOrganizationOwnerResponseMultiError) AllErrors() []error { return m }
+
+// RemoveOrganizationOwnerResponseValidationError is the validation error
+// returned by RemoveOrganizationOwnerResponse.Validate if the designated
+// constraints aren't met.
+type RemoveOrganizationOwnerResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RemoveOrganizationOwnerResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RemoveOrganizationOwnerResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RemoveOrganizationOwnerResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RemoveOrganizationOwnerResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RemoveOrganizationOwnerResponseValidationError) ErrorName() string {
+	return "RemoveOrganizationOwnerResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RemoveOrganizationOwnerResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRemoveOrganizationOwnerResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RemoveOrganizationOwnerResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RemoveOrganizationOwnerResponseValidationError{}

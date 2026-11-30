@@ -87,7 +87,7 @@ func (Organization_Status) EnumDescriptor() ([]byte, []int) {
 type Organization struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// `org-` and twelve base36 characters. Never changes and is never reused.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The name, such as `acme`. Unique across Admiral and fixed when the
 	// organization is registered.
 	Name string `protobuf:"bytes,12,opt,name=name,proto3" json:"name,omitempty"`
@@ -102,6 +102,10 @@ type Organization struct {
 	AvatarUrl *string `protobuf:"bytes,8,opt,name=avatar_url,json=avatarUrl,proto3,oneof" json:"avatar_url,omitempty"`
 	// Lifecycle state.
 	Status Organization_Status `protobuf:"varint,4,opt,name=status,proto3,enum=admiral.api.organization.v1.Organization_Status" json:"status,omitempty"`
+	// The `usr-` ids of the organization's owners. Owners are people, never a
+	// service account, and there is always at least one. Changed with
+	// AddOrganizationOwner and RemoveOrganizationOwner.
+	OwnerIds []string `protobuf:"bytes,13,rep,name=owner_ids,json=ownerIds,proto3" json:"owner_ids,omitempty"`
 	// Changes whenever the organization does. Send it back on update to refuse
 	// the change if someone else changed the organization first.
 	Etag          string                 `protobuf:"bytes,11,opt,name=etag,proto3" json:"etag,omitempty"`
@@ -141,9 +145,9 @@ func (*Organization) Descriptor() ([]byte, []int) {
 	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Organization) GetUid() string {
+func (x *Organization) GetId() string {
 	if x != nil {
-		return x.Uid
+		return x.Id
 	}
 	return ""
 }
@@ -183,6 +187,13 @@ func (x *Organization) GetStatus() Organization_Status {
 	return Organization_STATUS_UNSPECIFIED
 }
 
+func (x *Organization) GetOwnerIds() []string {
+	if x != nil {
+		return x.OwnerIds
+	}
+	return nil
+}
+
 func (x *Organization) GetEtag() string {
 	if x != nil {
 		return x.Etag
@@ -204,9 +215,12 @@ func (x *Organization) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-// GetOrganizationRequest names nothing: the organization is the caller's own.
+// GetOrganizationRequest names the caller's own organization.
 type GetOrganizationRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The organization's resource name, `organizations/{organization}`, or
+	// `organizations/me` for the caller's own without knowing its name.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -239,6 +253,13 @@ func (x *GetOrganizationRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use GetOrganizationRequest.ProtoReflect.Descriptor instead.
 func (*GetOrganizationRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *GetOrganizationRequest) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
 }
 
 type GetOrganizationResponse struct {
@@ -387,19 +408,222 @@ func (x *UpdateOrganizationResponse) GetOrganization() *Organization {
 	return nil
 }
 
+// AddOrganizationOwnerRequest names a member to make an owner.
+type AddOrganizationOwnerRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The organization's resource name, `organizations/{organization}`, or
+	// `organizations/me`.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The `usr-` id of the member to make an owner.
+	UserId        string `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddOrganizationOwnerRequest) Reset() {
+	*x = AddOrganizationOwnerRequest{}
+	mi := &file_admiral_api_organization_v1_organization_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddOrganizationOwnerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddOrganizationOwnerRequest) ProtoMessage() {}
+
+func (x *AddOrganizationOwnerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_organization_v1_organization_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddOrganizationOwnerRequest.ProtoReflect.Descriptor instead.
+func (*AddOrganizationOwnerRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AddOrganizationOwnerRequest) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
+}
+
+func (x *AddOrganizationOwnerRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+// AddOrganizationOwnerResponse carries the organization with its owners.
+type AddOrganizationOwnerResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Organization  *Organization          `protobuf:"bytes,1,opt,name=organization,proto3" json:"organization,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddOrganizationOwnerResponse) Reset() {
+	*x = AddOrganizationOwnerResponse{}
+	mi := &file_admiral_api_organization_v1_organization_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddOrganizationOwnerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddOrganizationOwnerResponse) ProtoMessage() {}
+
+func (x *AddOrganizationOwnerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_organization_v1_organization_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddOrganizationOwnerResponse.ProtoReflect.Descriptor instead.
+func (*AddOrganizationOwnerResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *AddOrganizationOwnerResponse) GetOrganization() *Organization {
+	if x != nil {
+		return x.Organization
+	}
+	return nil
+}
+
+// RemoveOrganizationOwnerRequest names an owner to make a member again.
+type RemoveOrganizationOwnerRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The organization's resource name, `organizations/{organization}`, or
+	// `organizations/me`.
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The `usr-` id of the owner to remove.
+	UserId        string `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveOrganizationOwnerRequest) Reset() {
+	*x = RemoveOrganizationOwnerRequest{}
+	mi := &file_admiral_api_organization_v1_organization_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveOrganizationOwnerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveOrganizationOwnerRequest) ProtoMessage() {}
+
+func (x *RemoveOrganizationOwnerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_organization_v1_organization_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveOrganizationOwnerRequest.ProtoReflect.Descriptor instead.
+func (*RemoveOrganizationOwnerRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *RemoveOrganizationOwnerRequest) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
+}
+
+func (x *RemoveOrganizationOwnerRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+// RemoveOrganizationOwnerResponse carries the organization with its owners.
+type RemoveOrganizationOwnerResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Organization  *Organization          `protobuf:"bytes,1,opt,name=organization,proto3" json:"organization,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveOrganizationOwnerResponse) Reset() {
+	*x = RemoveOrganizationOwnerResponse{}
+	mi := &file_admiral_api_organization_v1_organization_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveOrganizationOwnerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveOrganizationOwnerResponse) ProtoMessage() {}
+
+func (x *RemoveOrganizationOwnerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_organization_v1_organization_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveOrganizationOwnerResponse.ProtoReflect.Descriptor instead.
+func (*RemoveOrganizationOwnerResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_organization_v1_organization_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *RemoveOrganizationOwnerResponse) GetOrganization() *Organization {
+	if x != nil {
+		return x.Organization
+	}
+	return nil
+}
+
 var File_admiral_api_organization_v1_organization_proto protoreflect.FileDescriptor
 
 const file_admiral_api_organization_v1_organization_proto_rawDesc = "" +
 	"\n" +
-	".admiral/api/organization/v1/organization.proto\x12\x1badmiral.api.organization.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\x06\n" +
-	"\fOrganization\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^org-[0-9a-z]+$R\x03uid\x12B\n" +
+	".admiral/api/organization/v1/organization.proto\x12\x1badmiral.api.organization.v1\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf1\x06\n" +
+	"\fOrganization\x12,\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^org-[0-9a-z]+$R\x02id\x12B\n" +
 	"\x04name\x18\f \x01(\tB.\xe0A\x03\xbaH(\xd8\x01\x01r#2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12+\n" +
 	"\fdisplay_name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vdisplayName\x12a\n" +
 	"\rresource_name\x18\x02 \x01(\tB<\xe0A\b\xbaH6\xd8\x01\x01r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12'\n" +
 	"\n" +
 	"avatar_url\x18\b \x01(\tB\x03\xe0A\x03H\x00R\tavatarUrl\x88\x01\x01\x12M\n" +
-	"\x06status\x18\x04 \x01(\x0e20.admiral.api.organization.v1.Organization.StatusB\x03\xe0A\x03R\x06status\x12\x17\n" +
+	"\x06status\x18\x04 \x01(\x0e20.admiral.api.organization.v1.Organization.StatusB\x03\xe0A\x03R\x06status\x12>\n" +
+	"\towner_ids\x18\r \x03(\tB!\xe0A\x03\xbaH\x1b\xd8\x01\x01\x92\x01\x15\"\x13r\x112\x0f^usr-[0-9a-z]+$R\bownerIds\x12\x17\n" +
 	"\x04etag\x18\v \x01(\tB\x03\xe0A\x03R\x04etag\x12>\n" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
@@ -413,8 +637,10 @@ const file_admiral_api_organization_v1_organization_proto_rawDesc = "" +
 	"\x17admiral.io/Organization\x12\x1corganizations/{organization}\x1a\rresource_name*\rorganizations2\forganizationB\r\n" +
 	"\v_avatar_urlJ\x04\b\x05\x10\x06J\x04\b\t\x10\n" +
 	"J\x04\b\n" +
-	"\x10\vR\x06labelsR\x16source_creation_policyR\x19component_creation_policy\"\x18\n" +
-	"\x16GetOrganizationRequest\"h\n" +
+	"\x10\vR\x06labelsR\x16source_creation_policyR\x19component_creation_policy\"\x94\x01\n" +
+	"\x16GetOrganizationRequest\x12z\n" +
+	"\rresource_name\x18\x01 \x01(\tBU\xe0A\x02\xfaA\x19\n" +
+	"\x17admiral.io/Organization\xbaH3r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\"h\n" +
 	"\x17GetOrganizationResponse\x12M\n" +
 	"\forganization\x18\x01 \x01(\v2).admiral.api.organization.v1.OrganizationR\forganization\"\xd4\x01\n" +
 	"\x19UpdateOrganizationRequest\x12X\n" +
@@ -422,14 +648,32 @@ const file_admiral_api_organization_v1_organization_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\fdisplay_nameR\x06labels\"k\n" +
 	"\x1aUpdateOrganizationResponse\x12M\n" +
-	"\forganization\x18\x01 \x01(\v2).admiral.api.organization.v1.OrganizationR\forganization2\xea\x03\n" +
-	"\x0fOrganizationAPI\x12\xdc\x01\n" +
-	"\x0fGetOrganization\x123.admiral.api.organization.v1.GetOrganizationRequest\x1a4.admiral.api.organization.v1.GetOrganizationResponse\"^\xbaG,\n" +
+	"\forganization\x18\x01 \x01(\v2).admiral.api.organization.v1.OrganizationR\forganization\"\xcd\x01\n" +
+	"\x1bAddOrganizationOwnerRequest\x12z\n" +
+	"\rresource_name\x18\x01 \x01(\tBU\xe0A\x02\xfaA\x19\n" +
+	"\x17admiral.io/Organization\xbaH3r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x122\n" +
+	"\auser_id\x18\x02 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^usr-[0-9a-z]+$R\x06userId\"m\n" +
+	"\x1cAddOrganizationOwnerResponse\x12M\n" +
+	"\forganization\x18\x01 \x01(\v2).admiral.api.organization.v1.OrganizationR\forganization\"\xd0\x01\n" +
+	"\x1eRemoveOrganizationOwnerRequest\x12z\n" +
+	"\rresource_name\x18\x01 \x01(\tBU\xe0A\x02\xfaA\x19\n" +
+	"\x17admiral.io/Organization\xbaH3r12/^organizations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x122\n" +
+	"\auser_id\x18\x02 \x01(\tB\x19\xe0A\x02\xbaH\x13r\x112\x0f^usr-[0-9a-z]+$R\x06userId\"p\n" +
+	"\x1fRemoveOrganizationOwnerResponse\x12M\n" +
+	"\forganization\x18\x01 \x01(\v2).admiral.api.organization.v1.OrganizationR\forganization2\xc6\b\n" +
+	"\x0fOrganizationAPI\x12\xef\x01\n" +
+	"\x0fGetOrganization\x123.admiral.api.organization.v1.GetOrganizationRequest\x1a4.admiral.api.organization.v1.GetOrganizationResponse\"q\xbaG,\n" +
 	"\fOrganization\x12\x1cGet the current organization\xa2\x97$\x13\n" +
-	"\x11organization:read\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/organization\x12\xf7\x01\n" +
+	"\x11organization:read\x82\xd3\xe4\x93\x02%\x12#/v1/{resource_name=organizations/*}\x12\xf7\x01\n" +
 	"\x12UpdateOrganization\x126.admiral.api.organization.v1.UpdateOrganizationRequest\x1a7.admiral.api.organization.v1.UpdateOrganizationResponse\"p\xbaG/\n" +
 	"\fOrganization\x12\x1fUpdate the current organization\xa2\x97$\x14\n" +
-	"\x12organization:write\x82\xd3\xe4\x93\x02 :\forganization2\x10/v1/organizationB\x87\x02\n" +
+	"\x12organization:write\x82\xd3\xe4\x93\x02 :\forganization2\x10/v1/organization\x12\x99\x02\n" +
+	"\x14AddOrganizationOwner\x128.admiral.api.organization.v1.AddOrganizationOwnerRequest\x1a9.admiral.api.organization.v1.AddOrganizationOwnerResponse\"\x8b\x01\xbaG8\n" +
+	"\fOrganization\x12(Add an owner to the current organization\xa2\x97$\x14\n" +
+	"\x12organization:write\x82\xd3\xe4\x93\x022:\x01*\"-/v1/{resource_name=organizations/*}/add-owner\x12\xaa\x02\n" +
+	"\x17RemoveOrganizationOwner\x12;.admiral.api.organization.v1.RemoveOrganizationOwnerRequest\x1a<.admiral.api.organization.v1.RemoveOrganizationOwnerResponse\"\x93\x01\xbaG=\n" +
+	"\fOrganization\x12-Remove an owner from the current organization\xa2\x97$\x14\n" +
+	"\x12organization:write\x82\xd3\xe4\x93\x025:\x01*\"0/v1/{resource_name=organizations/*}/remove-ownerB\x87\x02\n" +
 	"\x1fcom.admiral.api.organization.v1B\x11OrganizationProtoP\x01ZBgo.admiral.io/sdk/proto/admiral/api/organization/v1;organizationv1\xa2\x02\x03AAO\xaa\x02\x1bAdmiral.Api.Organization.V1\xca\x02\x1bAdmiral\\Api\\Organization\\V1\xe2\x02'Admiral\\Api\\Organization\\V1\\GPBMetadata\xea\x02\x1eAdmiral::Api::Organization::V1b\x06proto3"
 
 var (
@@ -445,34 +689,44 @@ func file_admiral_api_organization_v1_organization_proto_rawDescGZIP() []byte {
 }
 
 var file_admiral_api_organization_v1_organization_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_admiral_api_organization_v1_organization_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_admiral_api_organization_v1_organization_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_admiral_api_organization_v1_organization_proto_goTypes = []any{
-	(Organization_Status)(0),           // 0: admiral.api.organization.v1.Organization.Status
-	(*Organization)(nil),               // 1: admiral.api.organization.v1.Organization
-	(*GetOrganizationRequest)(nil),     // 2: admiral.api.organization.v1.GetOrganizationRequest
-	(*GetOrganizationResponse)(nil),    // 3: admiral.api.organization.v1.GetOrganizationResponse
-	(*UpdateOrganizationRequest)(nil),  // 4: admiral.api.organization.v1.UpdateOrganizationRequest
-	(*UpdateOrganizationResponse)(nil), // 5: admiral.api.organization.v1.UpdateOrganizationResponse
-	(*timestamppb.Timestamp)(nil),      // 6: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),      // 7: google.protobuf.FieldMask
+	(Organization_Status)(0),                // 0: admiral.api.organization.v1.Organization.Status
+	(*Organization)(nil),                    // 1: admiral.api.organization.v1.Organization
+	(*GetOrganizationRequest)(nil),          // 2: admiral.api.organization.v1.GetOrganizationRequest
+	(*GetOrganizationResponse)(nil),         // 3: admiral.api.organization.v1.GetOrganizationResponse
+	(*UpdateOrganizationRequest)(nil),       // 4: admiral.api.organization.v1.UpdateOrganizationRequest
+	(*UpdateOrganizationResponse)(nil),      // 5: admiral.api.organization.v1.UpdateOrganizationResponse
+	(*AddOrganizationOwnerRequest)(nil),     // 6: admiral.api.organization.v1.AddOrganizationOwnerRequest
+	(*AddOrganizationOwnerResponse)(nil),    // 7: admiral.api.organization.v1.AddOrganizationOwnerResponse
+	(*RemoveOrganizationOwnerRequest)(nil),  // 8: admiral.api.organization.v1.RemoveOrganizationOwnerRequest
+	(*RemoveOrganizationOwnerResponse)(nil), // 9: admiral.api.organization.v1.RemoveOrganizationOwnerResponse
+	(*timestamppb.Timestamp)(nil),           // 10: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),           // 11: google.protobuf.FieldMask
 }
 var file_admiral_api_organization_v1_organization_proto_depIdxs = []int32{
-	0, // 0: admiral.api.organization.v1.Organization.status:type_name -> admiral.api.organization.v1.Organization.Status
-	6, // 1: admiral.api.organization.v1.Organization.created_at:type_name -> google.protobuf.Timestamp
-	6, // 2: admiral.api.organization.v1.Organization.updated_at:type_name -> google.protobuf.Timestamp
-	1, // 3: admiral.api.organization.v1.GetOrganizationResponse.organization:type_name -> admiral.api.organization.v1.Organization
-	1, // 4: admiral.api.organization.v1.UpdateOrganizationRequest.organization:type_name -> admiral.api.organization.v1.Organization
-	7, // 5: admiral.api.organization.v1.UpdateOrganizationRequest.update_mask:type_name -> google.protobuf.FieldMask
-	1, // 6: admiral.api.organization.v1.UpdateOrganizationResponse.organization:type_name -> admiral.api.organization.v1.Organization
-	2, // 7: admiral.api.organization.v1.OrganizationAPI.GetOrganization:input_type -> admiral.api.organization.v1.GetOrganizationRequest
-	4, // 8: admiral.api.organization.v1.OrganizationAPI.UpdateOrganization:input_type -> admiral.api.organization.v1.UpdateOrganizationRequest
-	3, // 9: admiral.api.organization.v1.OrganizationAPI.GetOrganization:output_type -> admiral.api.organization.v1.GetOrganizationResponse
-	5, // 10: admiral.api.organization.v1.OrganizationAPI.UpdateOrganization:output_type -> admiral.api.organization.v1.UpdateOrganizationResponse
-	9, // [9:11] is the sub-list for method output_type
-	7, // [7:9] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	0,  // 0: admiral.api.organization.v1.Organization.status:type_name -> admiral.api.organization.v1.Organization.Status
+	10, // 1: admiral.api.organization.v1.Organization.created_at:type_name -> google.protobuf.Timestamp
+	10, // 2: admiral.api.organization.v1.Organization.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 3: admiral.api.organization.v1.GetOrganizationResponse.organization:type_name -> admiral.api.organization.v1.Organization
+	1,  // 4: admiral.api.organization.v1.UpdateOrganizationRequest.organization:type_name -> admiral.api.organization.v1.Organization
+	11, // 5: admiral.api.organization.v1.UpdateOrganizationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	1,  // 6: admiral.api.organization.v1.UpdateOrganizationResponse.organization:type_name -> admiral.api.organization.v1.Organization
+	1,  // 7: admiral.api.organization.v1.AddOrganizationOwnerResponse.organization:type_name -> admiral.api.organization.v1.Organization
+	1,  // 8: admiral.api.organization.v1.RemoveOrganizationOwnerResponse.organization:type_name -> admiral.api.organization.v1.Organization
+	2,  // 9: admiral.api.organization.v1.OrganizationAPI.GetOrganization:input_type -> admiral.api.organization.v1.GetOrganizationRequest
+	4,  // 10: admiral.api.organization.v1.OrganizationAPI.UpdateOrganization:input_type -> admiral.api.organization.v1.UpdateOrganizationRequest
+	6,  // 11: admiral.api.organization.v1.OrganizationAPI.AddOrganizationOwner:input_type -> admiral.api.organization.v1.AddOrganizationOwnerRequest
+	8,  // 12: admiral.api.organization.v1.OrganizationAPI.RemoveOrganizationOwner:input_type -> admiral.api.organization.v1.RemoveOrganizationOwnerRequest
+	3,  // 13: admiral.api.organization.v1.OrganizationAPI.GetOrganization:output_type -> admiral.api.organization.v1.GetOrganizationResponse
+	5,  // 14: admiral.api.organization.v1.OrganizationAPI.UpdateOrganization:output_type -> admiral.api.organization.v1.UpdateOrganizationResponse
+	7,  // 15: admiral.api.organization.v1.OrganizationAPI.AddOrganizationOwner:output_type -> admiral.api.organization.v1.AddOrganizationOwnerResponse
+	9,  // 16: admiral.api.organization.v1.OrganizationAPI.RemoveOrganizationOwner:output_type -> admiral.api.organization.v1.RemoveOrganizationOwnerResponse
+	13, // [13:17] is the sub-list for method output_type
+	9,  // [9:13] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_organization_v1_organization_proto_init() }
@@ -487,7 +741,7 @@ func file_admiral_api_organization_v1_organization_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_organization_v1_organization_proto_rawDesc), len(file_admiral_api_organization_v1_organization_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   5,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -17,8 +17,6 @@ import (
 	"unicode/utf8"
 
 	"google.golang.org/protobuf/types/known/anypb"
-
-	userv1 "go.admiral.io/sdk/proto/admiral/api/user/v1"
 )
 
 // ensure the imports are used
@@ -35,8 +33,6 @@ var (
 	_ = (*mail.Address)(nil)
 	_ = anypb.Any{}
 	_ = sort.Sort
-
-	_ = userv1.UserRole(0)
 )
 
 // Validate checks the field values on Invitation with the rules defined in the
@@ -61,13 +57,11 @@ func (m *Invitation) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for ResourceName
 
 	// no validation rules for Email
-
-	// no validation rules for Role
 
 	// no validation rules for Status
 
@@ -130,11 +124,11 @@ func (m *Invitation) validate(all bool) error {
 	}
 
 	if all {
-		switch v := interface{}(m.GetInvitedBy()).(type) {
+		switch v := interface{}(m.GetCreatedBy()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
 				errors = append(errors, InvitationValidationError{
-					field:  "InvitedBy",
+					field:  "CreatedBy",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
@@ -142,16 +136,16 @@ func (m *Invitation) validate(all bool) error {
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
 				errors = append(errors, InvitationValidationError{
-					field:  "InvitedBy",
+					field:  "CreatedBy",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
 			}
 		}
-	} else if v, ok := interface{}(m.GetInvitedBy()).(interface{ Validate() error }); ok {
+	} else if v, ok := interface{}(m.GetCreatedBy()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
 			return InvitationValidationError{
-				field:  "InvitedBy",
+				field:  "CreatedBy",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -621,6 +615,8 @@ func (m *ListInvitationsRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListInvitationsRequestMultiError(errors)

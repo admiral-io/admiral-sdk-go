@@ -57,7 +57,7 @@ func (m *Component) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for Name
 
@@ -165,7 +165,7 @@ func (m *Component) validate(all bool) error {
 		}
 	}
 
-	// no validation rules for SuccessorComponentId
+	// no validation rules for SuccessorId
 
 	// no validation rules for Etag
 
@@ -748,7 +748,7 @@ func (m *Version) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for ResourceName
 
@@ -791,7 +791,34 @@ func (m *Version) validate(all bool) error {
 
 	// no validation rules for BaselineValuesJson
 
-	// no validation rules for RequiredVersion
+	if all {
+		switch v := interface{}(m.GetRequirements()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, VersionValidationError{
+					field:  "Requirements",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, VersionValidationError{
+					field:  "Requirements",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetRequirements()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return VersionValidationError{
+				field:  "Requirements",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
 
 	if all {
 		switch v := interface{}(m.GetProvenance()).(type) {
@@ -1023,6 +1050,400 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = VersionValidationError{}
+
+// Validate checks the field values on Requirements with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *Requirements) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on Requirements with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in RequirementsMultiError, or
+// nil if none found.
+func (m *Requirements) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *Requirements) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	switch v := m.Kind.(type) {
+	case *Requirements_Kubernetes:
+		if v == nil {
+			err := RequirementsValidationError{
+				field:  "Kind",
+				reason: "oneof value cannot be a typed-nil",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+		if all {
+			switch v := interface{}(m.GetKubernetes()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, RequirementsValidationError{
+						field:  "Kubernetes",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, RequirementsValidationError{
+						field:  "Kubernetes",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetKubernetes()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return RequirementsValidationError{
+					field:  "Kubernetes",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	case *Requirements_Infra:
+		if v == nil {
+			err := RequirementsValidationError{
+				field:  "Kind",
+				reason: "oneof value cannot be a typed-nil",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+		if all {
+			switch v := interface{}(m.GetInfra()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, RequirementsValidationError{
+						field:  "Infra",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, RequirementsValidationError{
+						field:  "Infra",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetInfra()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return RequirementsValidationError{
+					field:  "Infra",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	default:
+		_ = v // ensures v is used
+	}
+
+	if len(errors) > 0 {
+		return RequirementsMultiError(errors)
+	}
+
+	return nil
+}
+
+// RequirementsMultiError is an error wrapping multiple validation errors
+// returned by Requirements.ValidateAll() if the designated constraints aren't met.
+type RequirementsMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RequirementsMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RequirementsMultiError) AllErrors() []error { return m }
+
+// RequirementsValidationError is the validation error returned by
+// Requirements.Validate if the designated constraints aren't met.
+type RequirementsValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RequirementsValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RequirementsValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RequirementsValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RequirementsValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RequirementsValidationError) ErrorName() string { return "RequirementsValidationError" }
+
+// Error satisfies the builtin error interface
+func (e RequirementsValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRequirements.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RequirementsValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RequirementsValidationError{}
+
+// Validate checks the field values on KubernetesRequirements with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *KubernetesRequirements) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on KubernetesRequirements with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// KubernetesRequirementsMultiError, or nil if none found.
+func (m *KubernetesRequirements) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *KubernetesRequirements) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for KubeVersion
+
+	if len(errors) > 0 {
+		return KubernetesRequirementsMultiError(errors)
+	}
+
+	return nil
+}
+
+// KubernetesRequirementsMultiError is an error wrapping multiple validation
+// errors returned by KubernetesRequirements.ValidateAll() if the designated
+// constraints aren't met.
+type KubernetesRequirementsMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m KubernetesRequirementsMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m KubernetesRequirementsMultiError) AllErrors() []error { return m }
+
+// KubernetesRequirementsValidationError is the validation error returned by
+// KubernetesRequirements.Validate if the designated constraints aren't met.
+type KubernetesRequirementsValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e KubernetesRequirementsValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e KubernetesRequirementsValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e KubernetesRequirementsValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e KubernetesRequirementsValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e KubernetesRequirementsValidationError) ErrorName() string {
+	return "KubernetesRequirementsValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e KubernetesRequirementsValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sKubernetesRequirements.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = KubernetesRequirementsValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = KubernetesRequirementsValidationError{}
+
+// Validate checks the field values on InfraRequirements with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *InfraRequirements) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on InfraRequirements with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// InfraRequirementsMultiError, or nil if none found.
+func (m *InfraRequirements) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *InfraRequirements) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for RequiredVersion
+
+	if len(errors) > 0 {
+		return InfraRequirementsMultiError(errors)
+	}
+
+	return nil
+}
+
+// InfraRequirementsMultiError is an error wrapping multiple validation errors
+// returned by InfraRequirements.ValidateAll() if the designated constraints
+// aren't met.
+type InfraRequirementsMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m InfraRequirementsMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m InfraRequirementsMultiError) AllErrors() []error { return m }
+
+// InfraRequirementsValidationError is the validation error returned by
+// InfraRequirements.Validate if the designated constraints aren't met.
+type InfraRequirementsValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e InfraRequirementsValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e InfraRequirementsValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e InfraRequirementsValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e InfraRequirementsValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e InfraRequirementsValidationError) ErrorName() string {
+	return "InfraRequirementsValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e InfraRequirementsValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sInfraRequirements.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = InfraRequirementsValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = InfraRequirementsValidationError{}
 
 // Validate checks the field values on InfraEngineVersion with the rules
 // defined in the proto definition for this message. If any rules are
@@ -2998,6 +3419,8 @@ func (m *ListComponentsRequest) validate(all bool) error {
 
 	// no validation rules for Filter
 
+	// no validation rules for OrderBy
+
 	if len(errors) > 0 {
 		return ListComponentsRequestMultiError(errors)
 	}
@@ -3770,7 +4193,7 @@ func (m *SetComponentStatusRequest) validate(all bool) error {
 
 	// no validation rules for Reason
 
-	// no validation rules for SuccessorComponentId
+	// no validation rules for SuccessorId
 
 	if len(errors) > 0 {
 		return SetComponentStatusRequestMultiError(errors)
@@ -4484,6 +4907,8 @@ func (m *ListVersionsRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListVersionsRequestMultiError(errors)

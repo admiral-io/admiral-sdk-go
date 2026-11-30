@@ -19,7 +19,6 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserAPI_GetMe_FullMethodName     = "/admiral.api.user.v1.UserAPI/GetMe"
 	UserAPI_GetUser_FullMethodName   = "/admiral.api.user.v1.UserAPI/GetUser"
 	UserAPI_ListUsers_FullMethodName = "/admiral.api.user.v1.UserAPI/ListUsers"
 )
@@ -29,25 +28,25 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
 // UserAPI provides user profile retrieval and the list of an organization's members.
-// The caller's own API keys are managed through ApiKeyAPI.
+// Everyone in an organization is a member; the organization lists which of them
+// own it. The caller's own API keys are managed through ApiKeyAPI.
 //
-// A user's resource name is `users/{user}`, where the segment is the user's `uid`,
+// A user's resource name is `users/{user}`, where the segment is the user's `id`,
 // such as `users/usr-01j9t5b6c3h1`. The segment is never the email address,
-// which can change.
+// which can change. `users/me` names the caller.
 type UserAPIClient interface {
-	// GetMe retrieves the profile of the currently authenticated user.
-	// The user is identified by the authentication token provided in the request.
-	//
-	// Scope: any authenticated key (no specific scope required).
-	GetMe(ctx context.Context, in *GetMeRequest, opts ...grpc.CallOption) (*GetMeResponse, error)
-	// GetUser returns a user's profile by resource name.
+	// GetUser returns a user's profile by resource name. `users/me` returns the
+	// caller's own, with any key: a key needs no scope to read itself. Reading
+	// another member needs the `user:read` scope.
 	//
 	//   - NOT_FOUND when no member of the caller's organization has that resource name.
+	//   - PERMISSION_DENIED for `users/me` when the caller is not a person, such
+	//     as a service account, and for another member without `user:read`.
 	//
-	// Scope: `user:read`
+	// Scope: none for `users/me`, `user:read` for anyone else.
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*GetUserResponse, error)
 	// ListUsers returns a page of the caller's organization's members: everyone who
-	// has joined, whatever their role or status. People who have been invited but
+	// has joined, whatever their status. People who have been invited but
 	// have not joined are not users yet; they are listed by InvitationAPI.
 	// Oldest first.
 	//
@@ -61,16 +60,6 @@ type userAPIClient struct {
 
 func NewUserAPIClient(cc grpc.ClientConnInterface) UserAPIClient {
 	return &userAPIClient{cc}
-}
-
-func (c *userAPIClient) GetMe(ctx context.Context, in *GetMeRequest, opts ...grpc.CallOption) (*GetMeResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetMeResponse)
-	err := c.cc.Invoke(ctx, UserAPI_GetMe_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *userAPIClient) GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*GetUserResponse, error) {
@@ -98,25 +87,25 @@ func (c *userAPIClient) ListUsers(ctx context.Context, in *ListUsersRequest, opt
 // for forward compatibility.
 //
 // UserAPI provides user profile retrieval and the list of an organization's members.
-// The caller's own API keys are managed through ApiKeyAPI.
+// Everyone in an organization is a member; the organization lists which of them
+// own it. The caller's own API keys are managed through ApiKeyAPI.
 //
-// A user's resource name is `users/{user}`, where the segment is the user's `uid`,
+// A user's resource name is `users/{user}`, where the segment is the user's `id`,
 // such as `users/usr-01j9t5b6c3h1`. The segment is never the email address,
-// which can change.
+// which can change. `users/me` names the caller.
 type UserAPIServer interface {
-	// GetMe retrieves the profile of the currently authenticated user.
-	// The user is identified by the authentication token provided in the request.
-	//
-	// Scope: any authenticated key (no specific scope required).
-	GetMe(context.Context, *GetMeRequest) (*GetMeResponse, error)
-	// GetUser returns a user's profile by resource name.
+	// GetUser returns a user's profile by resource name. `users/me` returns the
+	// caller's own, with any key: a key needs no scope to read itself. Reading
+	// another member needs the `user:read` scope.
 	//
 	//   - NOT_FOUND when no member of the caller's organization has that resource name.
+	//   - PERMISSION_DENIED for `users/me` when the caller is not a person, such
+	//     as a service account, and for another member without `user:read`.
 	//
-	// Scope: `user:read`
+	// Scope: none for `users/me`, `user:read` for anyone else.
 	GetUser(context.Context, *GetUserRequest) (*GetUserResponse, error)
 	// ListUsers returns a page of the caller's organization's members: everyone who
-	// has joined, whatever their role or status. People who have been invited but
+	// has joined, whatever their status. People who have been invited but
 	// have not joined are not users yet; they are listed by InvitationAPI.
 	// Oldest first.
 	//
@@ -131,9 +120,6 @@ type UserAPIServer interface {
 // pointer dereference when methods are called.
 type UnimplementedUserAPIServer struct{}
 
-func (UnimplementedUserAPIServer) GetMe(context.Context, *GetMeRequest) (*GetMeResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetMe not implemented")
-}
 func (UnimplementedUserAPIServer) GetUser(context.Context, *GetUserRequest) (*GetUserResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetUser not implemented")
 }
@@ -158,24 +144,6 @@ func RegisterUserAPIServer(s grpc.ServiceRegistrar, srv UserAPIServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&UserAPI_ServiceDesc, srv)
-}
-
-func _UserAPI_GetMe_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetMeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(UserAPIServer).GetMe(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: UserAPI_GetMe_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UserAPIServer).GetMe(ctx, req.(*GetMeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _UserAPI_GetUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -221,10 +189,6 @@ var UserAPI_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "admiral.api.user.v1.UserAPI",
 	HandlerType: (*UserAPIServer)(nil),
 	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "GetMe",
-			Handler:    _UserAPI_GetMe_Handler,
-		},
 		{
 			MethodName: "GetUser",
 			Handler:    _UserAPI_GetUser_Handler,

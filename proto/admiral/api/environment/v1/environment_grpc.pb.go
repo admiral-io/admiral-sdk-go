@@ -42,9 +42,9 @@ const (
 // An environment's resource name is
 // `projects/{project}/environments/{environment}`. The last segment is the
 // environment's name, such as `projects/payments-api/environments/dev`, and
-// its `uid` addresses it too, as `projects/-/environments/env-01je3n6r1k8w`.
+// its `id` addresses it too, as `projects/-/environments/env-01je3n6r1k8w`.
 // A name can be changed with RenameEnvironment. A client that keeps a reference to an environment keeps
-// its `uid`, which never changes.
+// its `id`, which never changes.
 type EnvironmentAPIClient interface {
 	// CreateEnvironment creates an environment in a project, with the name
 	// given in `environment.name`.
@@ -75,13 +75,13 @@ type EnvironmentAPIClient interface {
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(ctx context.Context, in *UpdateEnvironmentRequest, opts ...grpc.CallOption) (*UpdateEnvironmentResponse, error)
-	// RenameEnvironment gives an environment a new name. Its `uid`, what it
+	// RenameEnvironment gives an environment a new name. Its `id`, what it
 	// runs and its change sets stay the same. Afterwards the old resource name
 	// is not found, and a new environment in the project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment id>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
 	//   - ALREADY_EXISTS when another environment in the project has the new
@@ -238,9 +238,9 @@ func (c *environmentAPIClient) GetEnvironmentComponentValues(ctx context.Context
 // An environment's resource name is
 // `projects/{project}/environments/{environment}`. The last segment is the
 // environment's name, such as `projects/payments-api/environments/dev`, and
-// its `uid` addresses it too, as `projects/-/environments/env-01je3n6r1k8w`.
+// its `id` addresses it too, as `projects/-/environments/env-01je3n6r1k8w`.
 // A name can be changed with RenameEnvironment. A client that keeps a reference to an environment keeps
-// its `uid`, which never changes.
+// its `id`, which never changes.
 type EnvironmentAPIServer interface {
 	// CreateEnvironment creates an environment in a project, with the name
 	// given in `environment.name`.
@@ -271,13 +271,13 @@ type EnvironmentAPIServer interface {
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(context.Context, *UpdateEnvironmentRequest) (*UpdateEnvironmentResponse, error)
-	// RenameEnvironment gives an environment a new name. Its `uid`, what it
+	// RenameEnvironment gives an environment a new name. Its `id`, what it
 	// runs and its change sets stay the same. Afterwards the old resource name
 	// is not found, and a new environment in the project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment id>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
 	//   - ALREADY_EXISTS when another environment in the project has the new

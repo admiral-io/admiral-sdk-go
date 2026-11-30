@@ -24,8 +24,6 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// UserAPIGetMeProcedure is the procedure name of the UserAPI's GetMe RPC.
-	UserAPIGetMeProcedure = "/admiral.api.user.v1.UserAPI/GetMe"
 	// UserAPIGetUserProcedure is the procedure name of the UserAPI's GetUser RPC.
 	UserAPIGetUserProcedure = "/admiral.api.user.v1.UserAPI/GetUser"
 	// UserAPIListUsersProcedure is the procedure name of the UserAPI's ListUsers RPC.
@@ -33,13 +31,6 @@ const (
 )
 
 var (
-	userAPIGetMeSpec = sync.OnceValue(func() connect.Spec {
-		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_admiral_api_user_v1_user_proto.Services().ByName("UserAPI").Methods().ByName("GetMe"),
-			Procedure:  UserAPIGetMeProcedure,
-		}
-	})
 	userAPIGetUserSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -58,19 +49,18 @@ var (
 
 // UserAPIClient is a client for the admiral.api.user.v1.UserAPI service.
 type UserAPIClient interface {
-	// GetMe retrieves the profile of the currently authenticated user.
-	// The user is identified by the authentication token provided in the request.
-	//
-	// Scope: any authenticated key (no specific scope required).
-	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
-	// GetUser returns a user's profile by resource name.
+	// GetUser returns a user's profile by resource name. `users/me` returns the
+	// caller's own, with any key: a key needs no scope to read itself. Reading
+	// another member needs the `user:read` scope.
 	//
 	//   - NOT_FOUND when no member of the caller's organization has that resource name.
+	//   - PERMISSION_DENIED for `users/me` when the caller is not a person, such
+	//     as a service account, and for another member without `user:read`.
 	//
-	// Scope: `user:read`
+	// Scope: none for `users/me`, `user:read` for anyone else.
 	GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error)
 	// ListUsers returns a page of the caller's organization's members: everyone who
-	// has joined, whatever their role or status. People who have been invited but
+	// has joined, whatever their status. People who have been invited but
 	// have not joined are not users yet; they are listed by InvitationAPI.
 	// Oldest first.
 	//
@@ -86,19 +76,18 @@ func NewUserAPIClient(client *connect.Client) UserAPIClient {
 
 // UserAPIHandler is an implementation of the admiral.api.user.v1.UserAPI service.
 type UserAPIHandler interface {
-	// GetMe retrieves the profile of the currently authenticated user.
-	// The user is identified by the authentication token provided in the request.
-	//
-	// Scope: any authenticated key (no specific scope required).
-	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
-	// GetUser returns a user's profile by resource name.
+	// GetUser returns a user's profile by resource name. `users/me` returns the
+	// caller's own, with any key: a key needs no scope to read itself. Reading
+	// another member needs the `user:read` scope.
 	//
 	//   - NOT_FOUND when no member of the caller's organization has that resource name.
+	//   - PERMISSION_DENIED for `users/me` when the caller is not a person, such
+	//     as a service account, and for another member without `user:read`.
 	//
-	// Scope: `user:read`
+	// Scope: none for `users/me`, `user:read` for anyone else.
 	GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error)
 	// ListUsers returns a page of the caller's organization's members: everyone who
-	// has joined, whatever their role or status. People who have been invited but
+	// has joined, whatever their status. People who have been invited but
 	// have not joined are not users yet; they are listed by InvitationAPI.
 	// Oldest first.
 	//
@@ -110,7 +99,6 @@ type UserAPIHandler interface {
 func RegisterUserAPIHandler(server *connect.Server, svc UserAPIHandler) {
 	adapter := userAPIHandler{svc: svc}
 	server.Register(
-		connect.Method{Spec: userAPIGetMeSpec(), Handler: adapter.getMe},
 		connect.Method{Spec: userAPIGetUserSpec(), Handler: adapter.getUser},
 		connect.Method{Spec: userAPIListUsersSpec(), Handler: adapter.listUsers},
 	)
@@ -118,10 +106,6 @@ func RegisterUserAPIHandler(server *connect.Server, svc UserAPIHandler) {
 
 // UnimplementedUserAPIHandler returns CodeUnimplemented from all methods.
 type UnimplementedUserAPIHandler struct{}
-
-func (UnimplementedUserAPIHandler) GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.user.v1.UserAPI.GetMe is not implemented")
-}
 
 func (UnimplementedUserAPIHandler) GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.user.v1.UserAPI.GetUser is not implemented")
@@ -133,14 +117,6 @@ func (UnimplementedUserAPIHandler) ListUsers(context.Context, *v1.ListUsersReque
 
 type userAPIClient struct {
 	client *connect.Client
-}
-
-func (c *userAPIClient) GetMe(ctx context.Context, req *v1.GetMeRequest) (*v1.GetMeResponse, error) {
-	var res v1.GetMeResponse
-	if err := c.client.CallUnary(ctx, userAPIGetMeSpec(), req, &res); err != nil {
-		return nil, err
-	}
-	return &res, nil
 }
 
 func (c *userAPIClient) GetUser(ctx context.Context, req *v1.GetUserRequest) (*v1.GetUserResponse, error) {
@@ -160,18 +136,6 @@ func (c *userAPIClient) ListUsers(ctx context.Context, req *v1.ListUsersRequest)
 }
 
 type userAPIHandler struct{ svc UserAPIHandler }
-
-func (h userAPIHandler) getMe(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
-	var req v1.GetMeRequest
-	if err := stream.Receive(&req); err != nil {
-		return err
-	}
-	res, err := h.svc.GetMe(ctx, &req)
-	if err != nil {
-		return err
-	}
-	return stream.Send(res)
-}
 
 func (h userAPIHandler) getUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
 	var req v1.GetUserRequest

@@ -61,14 +61,14 @@ var (
 
 // InvitationAPIClient is a client for the admiral.api.invitation.v1.InvitationAPI service.
 type InvitationAPIClient interface {
-	// CreateInvitation invites an address into the caller's organization for a role and
-	// sends the mail. Returns the invitation; the link is only ever in the mail.
+	// CreateInvitation invites an address into the caller's organization as a
+	// member and sends the mail. Returns the invitation; the link is only ever in
+	// the mail.
 	//
 	// A live invitation for the same address is retired and replaced, so a retry
 	// or a "send it again" is this same call.
 	//
 	//   - ALREADY_EXISTS when the address is already a member.
-	//   - INVALID_ARGUMENT for OWNER. An organization has exactly one owner.
 	//
 	// Scope: `user:write`
 	CreateInvitation(context.Context, *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error)
@@ -99,14 +99,14 @@ func NewInvitationAPIClient(client *connect.Client) InvitationAPIClient {
 
 // InvitationAPIHandler is an implementation of the admiral.api.invitation.v1.InvitationAPI service.
 type InvitationAPIHandler interface {
-	// CreateInvitation invites an address into the caller's organization for a role and
-	// sends the mail. Returns the invitation; the link is only ever in the mail.
+	// CreateInvitation invites an address into the caller's organization as a
+	// member and sends the mail. Returns the invitation; the link is only ever in
+	// the mail.
 	//
 	// A live invitation for the same address is retired and replaced, so a retry
 	// or a "send it again" is this same call.
 	//
 	//   - ALREADY_EXISTS when the address is already a member.
-	//   - INVALID_ARGUMENT for OWNER. An organization has exactly one owner.
 	//
 	// Scope: `user:write`
 	CreateInvitation(context.Context, *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error)

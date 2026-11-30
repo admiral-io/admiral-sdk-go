@@ -61,7 +61,7 @@ const (
 // while what already runs it keeps running.
 //
 // A component's resource name is `components/{component}`, such as
-// `components/cloud-sql`, and its `uid` addresses it too, as
+// `components/cloud-sql`, and its `id` addresses it too, as
 // `components/cmp-7q2k9m4x8p1c`. A component's name never changes. A
 // version's resource name is `components/{component}/versions/{digest}`, and
 // a tag's is `components/{component}/tags/{tag}`.
@@ -182,7 +182,7 @@ type RegistryAPIClient interface {
 	SetComponentOrigin(ctx context.Context, in *SetComponentOriginRequest, opts ...grpc.CallOption) (*SetComponentOriginResponse, error)
 	// DeleteComponent removes a component. The changesets and runs that used
 	// it still read its versions. The name is then free: a later publish under
-	// it creates a new component with a new uid.
+	// it creates a new component with a new id.
 	//
 	//   - FAILED_PRECONDITION while any environment runs one of its versions
 	//     or an open changeset uses it. The message names them.
@@ -200,7 +200,7 @@ type RegistryAPIClient interface {
 	// digest,
 	// `components/cloud-sql/versions/sha256:<hex>`, and the last segment also
 	// takes a tag (`components/cloud-sql/versions/v1.2.0`) or the version's
-	// uid (`components/-/versions/ver-<uid>`).
+	// id (`components/-/versions/ver-<id>`).
 	//
 	//   - NOT_FOUND when no version has that resource name.
 	//
@@ -402,7 +402,7 @@ func (c *registryAPIClient) DeleteTag(ctx context.Context, in *DeleteTagRequest,
 // while what already runs it keeps running.
 //
 // A component's resource name is `components/{component}`, such as
-// `components/cloud-sql`, and its `uid` addresses it too, as
+// `components/cloud-sql`, and its `id` addresses it too, as
 // `components/cmp-7q2k9m4x8p1c`. A component's name never changes. A
 // version's resource name is `components/{component}/versions/{digest}`, and
 // a tag's is `components/{component}/tags/{tag}`.
@@ -523,7 +523,7 @@ type RegistryAPIServer interface {
 	SetComponentOrigin(context.Context, *SetComponentOriginRequest) (*SetComponentOriginResponse, error)
 	// DeleteComponent removes a component. The changesets and runs that used
 	// it still read its versions. The name is then free: a later publish under
-	// it creates a new component with a new uid.
+	// it creates a new component with a new id.
 	//
 	//   - FAILED_PRECONDITION while any environment runs one of its versions
 	//     or an open changeset uses it. The message names them.
@@ -541,7 +541,7 @@ type RegistryAPIServer interface {
 	// digest,
 	// `components/cloud-sql/versions/sha256:<hex>`, and the last segment also
 	// takes a tag (`components/cloud-sql/versions/v1.2.0`) or the version's
-	// uid (`components/-/versions/ver-<uid>`).
+	// id (`components/-/versions/ver-<id>`).
 	//
 	//   - NOT_FOUND when no version has that resource name.
 	//

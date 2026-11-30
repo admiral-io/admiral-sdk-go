@@ -70,18 +70,18 @@ const (
 	// AgentRuntimeAPIAppendJobLogProcedure is the procedure name of the AgentRuntimeAPI's AppendJobLog
 	// RPC.
 	AgentRuntimeAPIAppendJobLogProcedure = "/admiral.api.agent.v1.AgentRuntimeAPI/AppendJobLog"
-	// AgentRuntimeAPIGetJobArtifactProcedure is the procedure name of the AgentRuntimeAPI's
-	// GetJobArtifact RPC.
-	AgentRuntimeAPIGetJobArtifactProcedure = "/admiral.api.agent.v1.AgentRuntimeAPI/GetJobArtifact"
+	// AgentRuntimeAPIReadJobArtifactProcedure is the procedure name of the AgentRuntimeAPI's
+	// ReadJobArtifact RPC.
+	AgentRuntimeAPIReadJobArtifactProcedure = "/admiral.api.agent.v1.AgentRuntimeAPI/ReadJobArtifact"
 	// AgentRuntimeAPIUploadJobPlanDiffProcedure is the procedure name of the AgentRuntimeAPI's
 	// UploadJobPlanDiff RPC.
 	AgentRuntimeAPIUploadJobPlanDiffProcedure = "/admiral.api.agent.v1.AgentRuntimeAPI/UploadJobPlanDiff"
 	// AgentRuntimeAPIUploadJobPlanFileProcedure is the procedure name of the AgentRuntimeAPI's
 	// UploadJobPlanFile RPC.
 	AgentRuntimeAPIUploadJobPlanFileProcedure = "/admiral.api.agent.v1.AgentRuntimeAPI/UploadJobPlanFile"
-	// AgentRuntimeAPIGetJobPlanFileProcedure is the procedure name of the AgentRuntimeAPI's
-	// GetJobPlanFile RPC.
-	AgentRuntimeAPIGetJobPlanFileProcedure = "/admiral.api.agent.v1.AgentRuntimeAPI/GetJobPlanFile"
+	// AgentRuntimeAPIReadJobPlanFileProcedure is the procedure name of the AgentRuntimeAPI's
+	// ReadJobPlanFile RPC.
+	AgentRuntimeAPIReadJobPlanFileProcedure = "/admiral.api.agent.v1.AgentRuntimeAPI/ReadJobPlanFile"
 	// AgentRuntimeAPICheckJobPlanProcedure is the procedure name of the AgentRuntimeAPI's CheckJobPlan
 	// RPC.
 	AgentRuntimeAPICheckJobPlanProcedure = "/admiral.api.agent.v1.AgentRuntimeAPI/CheckJobPlan"
@@ -199,7 +199,7 @@ type AgentAPIClient interface {
 	//
 	// Scope: `agent:write`
 	UpdateAgent(context.Context, *v1.UpdateAgentRequest) (*v1.UpdateAgentResponse, error)
-	// RenameAgent gives an agent a new name. Its `uid`, its service account, its
+	// RenameAgent gives an agent a new name. Its `id`, its service account, its
 	// grants and its assignments stay the same. Afterwards the old resource name
 	// is not found, and a new agent may take the old name.
 	//
@@ -297,7 +297,7 @@ type AgentAPIHandler interface {
 	//
 	// Scope: `agent:write`
 	UpdateAgent(context.Context, *v1.UpdateAgentRequest) (*v1.UpdateAgentResponse, error)
-	// RenameAgent gives an agent a new name. Its `uid`, its service account, its
+	// RenameAgent gives an agent a new name. Its `id`, its service account, its
 	// grants and its assignments stay the same. Afterwards the old resource name
 	// is not found, and a new agent may take the old name.
 	//
@@ -883,11 +883,11 @@ var (
 			Procedure:  AgentRuntimeAPIAppendJobLogProcedure,
 		}
 	})
-	agentRuntimeAPIGetJobArtifactSpec = sync.OnceValue(func() connect.Spec {
+	agentRuntimeAPIReadJobArtifactSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentRuntimeAPI").Methods().ByName("GetJobArtifact"),
-			Procedure:  AgentRuntimeAPIGetJobArtifactProcedure,
+			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentRuntimeAPI").Methods().ByName("ReadJobArtifact"),
+			Procedure:  AgentRuntimeAPIReadJobArtifactProcedure,
 		}
 	})
 	agentRuntimeAPIUploadJobPlanDiffSpec = sync.OnceValue(func() connect.Spec {
@@ -904,11 +904,11 @@ var (
 			Procedure:  AgentRuntimeAPIUploadJobPlanFileProcedure,
 		}
 	})
-	agentRuntimeAPIGetJobPlanFileSpec = sync.OnceValue(func() connect.Spec {
+	agentRuntimeAPIReadJobPlanFileSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentRuntimeAPI").Methods().ByName("GetJobPlanFile"),
-			Procedure:  AgentRuntimeAPIGetJobPlanFileProcedure,
+			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentRuntimeAPI").Methods().ByName("ReadJobPlanFile"),
+			Procedure:  AgentRuntimeAPIReadJobPlanFileProcedure,
 		}
 	})
 	agentRuntimeAPICheckJobPlanSpec = sync.OnceValue(func() connect.Spec {
@@ -941,7 +941,7 @@ type AgentRuntimeAPIClient interface {
 	Enroll(context.Context, *v1.EnrollRequest) (*v1.EnrollResponse, error)
 	// Heartbeat is the agent checking in about itself, not about what it
 	// deployed: its version, what it runs against (for Kubernetes, the version
-	// and API groups prepare renders against, and what its RBAC allows), and
+	// and API groups Admiral renders against, and what its RBAC allows), and
 	// where it runs, the engines it can run, the credentials it found around
 	// it, and its issuer's current keys. Keys that differ from the trusted ones are
 	// recorded for an admin, never applied. The response says when to check in
@@ -982,11 +982,11 @@ type AgentRuntimeAPIClient interface {
 	//
 	// Scope: `agent:exec`
 	AppendJobLog(context.Context, *v1.AppendJobLogRequest) (*v1.AppendJobLogResponse, error)
-	// GetJobArtifact returns the job's artifact, unmasked, to the attempt
+	// ReadJobArtifact returns the job's artifact, unmasked, to the attempt
 	// holding the lease.
 	//
 	// Scope: `agent:exec`
-	GetJobArtifact(context.Context, *v1.GetJobArtifactRequest) (*v1.GetJobArtifactResponse, error)
+	ReadJobArtifact(context.Context, *v1.ReadJobArtifactRequest) (*v1.ReadJobArtifactResponse, error)
 	// UploadJobPlanDiff stores a PLAN attempt's full diffs, to the attempt
 	// holding the lease, and returns their digest for FinishJob's result to name.
 	//
@@ -1005,12 +1005,12 @@ type AgentRuntimeAPIClient interface {
 	//
 	// Scope: `agent:exec`
 	UploadJobPlanFile(context.Context, *v1.UploadJobPlanFileRequest) (*v1.UploadJobPlanFileResponse, error)
-	// GetJobPlanFile returns a chunk of the plan file an APPLY attempt applies,
+	// ReadJobPlanFile returns a chunk of the plan file an APPLY attempt applies,
 	// for one component, to the attempt holding the lease. The agent checks the
 	// whole file against the plan's digest before it applies it.
 	//
 	// Scope: `agent:exec`
-	GetJobPlanFile(context.Context, *v1.GetJobPlanFileRequest) (*v1.GetJobPlanFileResponse, error)
+	ReadJobPlanFile(context.Context, *v1.ReadJobPlanFileRequest) (*v1.ReadJobPlanFileResponse, error)
 	// CheckJobPlan compares an APPLY attempt's fresh plan with the plan it
 	// applies. `proceed` false means the target changed since that plan: stop
 	// before changing anything and report FAILED.
@@ -1047,7 +1047,7 @@ type AgentRuntimeAPIHandler interface {
 	Enroll(context.Context, *v1.EnrollRequest) (*v1.EnrollResponse, error)
 	// Heartbeat is the agent checking in about itself, not about what it
 	// deployed: its version, what it runs against (for Kubernetes, the version
-	// and API groups prepare renders against, and what its RBAC allows), and
+	// and API groups Admiral renders against, and what its RBAC allows), and
 	// where it runs, the engines it can run, the credentials it found around
 	// it, and its issuer's current keys. Keys that differ from the trusted ones are
 	// recorded for an admin, never applied. The response says when to check in
@@ -1088,11 +1088,11 @@ type AgentRuntimeAPIHandler interface {
 	//
 	// Scope: `agent:exec`
 	AppendJobLog(context.Context, *v1.AppendJobLogRequest) (*v1.AppendJobLogResponse, error)
-	// GetJobArtifact returns the job's artifact, unmasked, to the attempt
+	// ReadJobArtifact returns the job's artifact, unmasked, to the attempt
 	// holding the lease.
 	//
 	// Scope: `agent:exec`
-	GetJobArtifact(context.Context, *v1.GetJobArtifactRequest) (*v1.GetJobArtifactResponse, error)
+	ReadJobArtifact(context.Context, *v1.ReadJobArtifactRequest) (*v1.ReadJobArtifactResponse, error)
 	// UploadJobPlanDiff stores a PLAN attempt's full diffs, to the attempt
 	// holding the lease, and returns their digest for FinishJob's result to name.
 	//
@@ -1111,12 +1111,12 @@ type AgentRuntimeAPIHandler interface {
 	//
 	// Scope: `agent:exec`
 	UploadJobPlanFile(context.Context, *v1.UploadJobPlanFileRequest) (*v1.UploadJobPlanFileResponse, error)
-	// GetJobPlanFile returns a chunk of the plan file an APPLY attempt applies,
+	// ReadJobPlanFile returns a chunk of the plan file an APPLY attempt applies,
 	// for one component, to the attempt holding the lease. The agent checks the
 	// whole file against the plan's digest before it applies it.
 	//
 	// Scope: `agent:exec`
-	GetJobPlanFile(context.Context, *v1.GetJobPlanFileRequest) (*v1.GetJobPlanFileResponse, error)
+	ReadJobPlanFile(context.Context, *v1.ReadJobPlanFileRequest) (*v1.ReadJobPlanFileResponse, error)
 	// CheckJobPlan compares an APPLY attempt's fresh plan with the plan it
 	// applies. `proceed` false means the target changed since that plan: stop
 	// before changing anything and report FAILED.
@@ -1144,10 +1144,10 @@ func RegisterAgentRuntimeAPIHandler(server *connect.Server, svc AgentRuntimeAPIH
 		connect.Method{Spec: agentRuntimeAPIStartJobSpec(), Handler: adapter.startJob},
 		connect.Method{Spec: agentRuntimeAPIRenewJobSpec(), Handler: adapter.renewJob},
 		connect.Method{Spec: agentRuntimeAPIAppendJobLogSpec(), Handler: adapter.appendJobLog},
-		connect.Method{Spec: agentRuntimeAPIGetJobArtifactSpec(), Handler: adapter.getJobArtifact},
+		connect.Method{Spec: agentRuntimeAPIReadJobArtifactSpec(), Handler: adapter.readJobArtifact},
 		connect.Method{Spec: agentRuntimeAPIUploadJobPlanDiffSpec(), Handler: adapter.uploadJobPlanDiff},
 		connect.Method{Spec: agentRuntimeAPIUploadJobPlanFileSpec(), Handler: adapter.uploadJobPlanFile},
-		connect.Method{Spec: agentRuntimeAPIGetJobPlanFileSpec(), Handler: adapter.getJobPlanFile},
+		connect.Method{Spec: agentRuntimeAPIReadJobPlanFileSpec(), Handler: adapter.readJobPlanFile},
 		connect.Method{Spec: agentRuntimeAPICheckJobPlanSpec(), Handler: adapter.checkJobPlan},
 		connect.Method{Spec: agentRuntimeAPIFinishJobSpec(), Handler: adapter.finishJob},
 	)
@@ -1180,8 +1180,8 @@ func (UnimplementedAgentRuntimeAPIHandler) AppendJobLog(context.Context, *v1.App
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog is not implemented")
 }
 
-func (UnimplementedAgentRuntimeAPIHandler) GetJobArtifact(context.Context, *v1.GetJobArtifactRequest) (*v1.GetJobArtifactResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentRuntimeAPI.GetJobArtifact is not implemented")
+func (UnimplementedAgentRuntimeAPIHandler) ReadJobArtifact(context.Context, *v1.ReadJobArtifactRequest) (*v1.ReadJobArtifactResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact is not implemented")
 }
 
 func (UnimplementedAgentRuntimeAPIHandler) UploadJobPlanDiff(context.Context, *v1.UploadJobPlanDiffRequest) (*v1.UploadJobPlanDiffResponse, error) {
@@ -1192,8 +1192,8 @@ func (UnimplementedAgentRuntimeAPIHandler) UploadJobPlanFile(context.Context, *v
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile is not implemented")
 }
 
-func (UnimplementedAgentRuntimeAPIHandler) GetJobPlanFile(context.Context, *v1.GetJobPlanFileRequest) (*v1.GetJobPlanFileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentRuntimeAPI.GetJobPlanFile is not implemented")
+func (UnimplementedAgentRuntimeAPIHandler) ReadJobPlanFile(context.Context, *v1.ReadJobPlanFileRequest) (*v1.ReadJobPlanFileResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile is not implemented")
 }
 
 func (UnimplementedAgentRuntimeAPIHandler) CheckJobPlan(context.Context, *v1.CheckJobPlanRequest) (*v1.CheckJobPlanResponse, error) {
@@ -1256,9 +1256,9 @@ func (c *agentRuntimeAPIClient) AppendJobLog(ctx context.Context, req *v1.Append
 	return &res, nil
 }
 
-func (c *agentRuntimeAPIClient) GetJobArtifact(ctx context.Context, req *v1.GetJobArtifactRequest) (*v1.GetJobArtifactResponse, error) {
-	var res v1.GetJobArtifactResponse
-	if err := c.client.CallUnary(ctx, agentRuntimeAPIGetJobArtifactSpec(), req, &res); err != nil {
+func (c *agentRuntimeAPIClient) ReadJobArtifact(ctx context.Context, req *v1.ReadJobArtifactRequest) (*v1.ReadJobArtifactResponse, error) {
+	var res v1.ReadJobArtifactResponse
+	if err := c.client.CallUnary(ctx, agentRuntimeAPIReadJobArtifactSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1280,9 +1280,9 @@ func (c *agentRuntimeAPIClient) UploadJobPlanFile(ctx context.Context, req *v1.U
 	return &res, nil
 }
 
-func (c *agentRuntimeAPIClient) GetJobPlanFile(ctx context.Context, req *v1.GetJobPlanFileRequest) (*v1.GetJobPlanFileResponse, error) {
-	var res v1.GetJobPlanFileResponse
-	if err := c.client.CallUnary(ctx, agentRuntimeAPIGetJobPlanFileSpec(), req, &res); err != nil {
+func (c *agentRuntimeAPIClient) ReadJobPlanFile(ctx context.Context, req *v1.ReadJobPlanFileRequest) (*v1.ReadJobPlanFileResponse, error) {
+	var res v1.ReadJobPlanFileResponse
+	if err := c.client.CallUnary(ctx, agentRuntimeAPIReadJobPlanFileSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1378,12 +1378,12 @@ func (h agentRuntimeAPIHandler) appendJobLog(ctx context.Context, _ connect.Spec
 	return stream.Send(res)
 }
 
-func (h agentRuntimeAPIHandler) getJobArtifact(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
-	var req v1.GetJobArtifactRequest
+func (h agentRuntimeAPIHandler) readJobArtifact(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReadJobArtifactRequest
 	if err := stream.Receive(&req); err != nil {
 		return err
 	}
-	res, err := h.svc.GetJobArtifact(ctx, &req)
+	res, err := h.svc.ReadJobArtifact(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -1414,12 +1414,12 @@ func (h agentRuntimeAPIHandler) uploadJobPlanFile(ctx context.Context, _ connect
 	return stream.Send(res)
 }
 
-func (h agentRuntimeAPIHandler) getJobPlanFile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
-	var req v1.GetJobPlanFileRequest
+func (h agentRuntimeAPIHandler) readJobPlanFile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReadJobPlanFileRequest
 	if err := stream.Receive(&req); err != nil {
 		return err
 	}
-	res, err := h.svc.GetJobPlanFile(ctx, &req)
+	res, err := h.svc.ReadJobPlanFile(ctx, &req)
 	if err != nil {
 		return err
 	}

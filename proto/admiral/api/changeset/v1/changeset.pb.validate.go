@@ -17,6 +17,8 @@ import (
 	"unicode/utf8"
 
 	"google.golang.org/protobuf/types/known/anypb"
+
+	commonv1 "buf.build/gen/go/admiral/common/protocolbuffers/go/admiral/common/v1"
 )
 
 // ensure the imports are used
@@ -33,6 +35,8 @@ var (
 	_ = (*mail.Address)(nil)
 	_ = anypb.Any{}
 	_ = sort.Sort
+
+	_ = commonv1.AgentKind(0)
 )
 
 // Validate checks the field values on ChangeSet with the rules defined in the
@@ -57,29 +61,27 @@ func (m *ChangeSet) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
+
+	// no validation rules for Title
 
 	// no validation rules for ResourceName
 
 	// no validation rules for Description
 
-	// no validation rules for ProjectId
-
 	// no validation rules for EnvironmentId
 
-	// no validation rules for Title
+	// no validation rules for OriginalId
 
-	// no validation rules for RevertsChangeSetId
+	// no validation rules for RevertId
 
-	// no validation rules for RevertedByChangeSetId
+	// no validation rules for LatestRevisionId
 
 	// no validation rules for LatestRunId
 
 	// no validation rules for Status
 
 	// no validation rules for Behind
-
-	// no validation rules for HeadRevision
 
 	// no validation rules for Etag
 
@@ -269,7 +271,7 @@ func (m *Revision) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for ResourceName
 
@@ -277,9 +279,9 @@ func (m *Revision) validate(all bool) error {
 
 	// no validation rules for Number
 
-	// no validation rules for Cause
+	// no validation rules for Trigger
 
-	// no validation rules for BaseGeneration
+	// no validation rules for EnvironmentGeneration
 
 	for idx, item := range m.GetEntries() {
 		_, _ = idx, item
@@ -710,7 +712,7 @@ func (m *VersionRef) validate(all bool) error {
 
 	// no validation rules for Digest
 
-	// no validation rules for Reference
+	// no validation rules for Requested
 
 	if len(errors) > 0 {
 		return VersionRefMultiError(errors)
@@ -810,38 +812,33 @@ func (m *ValueOp) validate(all bool) error {
 
 	var errors []error
 
-	for idx, item := range m.GetPathSegments() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, ValueOpValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, ValueOpValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return ValueOpValidationError{
-					field:  fmt.Sprintf("PathSegments[%v]", idx),
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ValueOpValidationError{
+					field:  "Path",
 					reason: "embedded message failed validation",
 					cause:  err,
-				}
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ValueOpValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
 			}
 		}
-
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ValueOpValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
 	}
 
 	// no validation rules for Op
@@ -951,38 +948,33 @@ func (m *ValueSource) validate(all bool) error {
 
 	var errors []error
 
-	for idx, item := range m.GetPathSegments() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, ValueSourceValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, ValueSourceValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return ValueSourceValidationError{
-					field:  fmt.Sprintf("PathSegments[%v]", idx),
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ValueSourceValidationError{
+					field:  "Path",
 					reason: "embedded message failed validation",
 					cause:  err,
-				}
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ValueSourceValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
 			}
 		}
-
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ValueSourceValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
 	}
 
 	// no validation rules for Origin
@@ -1063,6 +1055,141 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = ValueSourceValidationError{}
+
+// Validate checks the field values on ValuePath with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *ValuePath) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ValuePath with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in ValuePathMultiError, or nil
+// if none found.
+func (m *ValuePath) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ValuePath) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetSegments() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ValuePathValidationError{
+						field:  fmt.Sprintf("Segments[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ValuePathValidationError{
+						field:  fmt.Sprintf("Segments[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ValuePathValidationError{
+					field:  fmt.Sprintf("Segments[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for Display
+
+	if len(errors) > 0 {
+		return ValuePathMultiError(errors)
+	}
+
+	return nil
+}
+
+// ValuePathMultiError is an error wrapping multiple validation errors returned
+// by ValuePath.ValidateAll() if the designated constraints aren't met.
+type ValuePathMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ValuePathMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ValuePathMultiError) AllErrors() []error { return m }
+
+// ValuePathValidationError is the validation error returned by
+// ValuePath.Validate if the designated constraints aren't met.
+type ValuePathValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ValuePathValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ValuePathValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ValuePathValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ValuePathValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ValuePathValidationError) ErrorName() string { return "ValuePathValidationError" }
+
+// Error satisfies the builtin error interface
+func (e ValuePathValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sValuePath.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ValuePathValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ValuePathValidationError{}
 
 // Validate checks the field values on PathSegment with the rules defined in
 // the proto definition for this message. If any rules are violated, the first
@@ -1206,38 +1333,33 @@ func (m *Conflict) validate(all bool) error {
 
 	// no validation rules for Kind
 
-	for idx, item := range m.GetPathSegments() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, ConflictValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, ConflictValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return ConflictValidationError{
-					field:  fmt.Sprintf("PathSegments[%v]", idx),
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ConflictValidationError{
+					field:  "Path",
 					reason: "embedded message failed validation",
 					cause:  err,
-				}
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ConflictValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
 			}
 		}
-
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ConflictValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
 	}
 
 	// no validation rules for ChangeSetValueJson
@@ -1407,38 +1529,33 @@ func (m *Resolution) validate(all bool) error {
 
 	// no validation rules for Kind
 
-	for idx, item := range m.GetPathSegments() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, ResolutionValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, ResolutionValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return ResolutionValidationError{
-					field:  fmt.Sprintf("PathSegments[%v]", idx),
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ResolutionValidationError{
+					field:  "Path",
 					reason: "embedded message failed validation",
 					cause:  err,
-				}
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ResolutionValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
 			}
 		}
-
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ResolutionValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
 	}
 
 	// no validation rules for Keep
@@ -1544,7 +1661,34 @@ func (m *Violation) validate(all bool) error {
 
 	// no validation rules for Component
 
-	// no validation rules for Path
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ViolationValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ViolationValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ViolationValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
 
 	// no validation rules for Message
 
@@ -1649,11 +1793,13 @@ func (m *ComponentSettings) validate(all bool) error {
 
 	// no validation rules for AssignmentId
 
-	switch v := m.Kind.(type) {
+	// no validation rules for Kind
+
+	switch v := m.Settings.(type) {
 	case *ComponentSettings_Kubernetes:
 		if v == nil {
 			err := ComponentSettingsValidationError{
-				field:  "Kind",
+				field:  "Settings",
 				reason: "oneof value cannot be a typed-nil",
 			}
 			if !all {
@@ -1691,10 +1837,10 @@ func (m *ComponentSettings) validate(all bool) error {
 			}
 		}
 
-	case *ComponentSettings_Terraform:
+	case *ComponentSettings_Infra:
 		if v == nil {
 			err := ComponentSettingsValidationError{
-				field:  "Kind",
+				field:  "Settings",
 				reason: "oneof value cannot be a typed-nil",
 			}
 			if !all {
@@ -1704,11 +1850,11 @@ func (m *ComponentSettings) validate(all bool) error {
 		}
 
 		if all {
-			switch v := interface{}(m.GetTerraform()).(type) {
+			switch v := interface{}(m.GetInfra()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, ComponentSettingsValidationError{
-						field:  "Terraform",
+						field:  "Infra",
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -1716,16 +1862,16 @@ func (m *ComponentSettings) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, ComponentSettingsValidationError{
-						field:  "Terraform",
+						field:  "Infra",
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
 				}
 			}
-		} else if v, ok := interface{}(m.GetTerraform()).(interface{ Validate() error }); ok {
+		} else if v, ok := interface{}(m.GetInfra()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return ComponentSettingsValidationError{
-					field:  "Terraform",
+					field:  "Infra",
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -1816,22 +1962,22 @@ var _ interface {
 	ErrorName() string
 } = ComponentSettingsValidationError{}
 
-// Validate checks the field values on TerraformComponentSettings with the
-// rules defined in the proto definition for this message. If any rules are
+// Validate checks the field values on InfraComponentSettings with the rules
+// defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *TerraformComponentSettings) Validate() error {
+func (m *InfraComponentSettings) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on TerraformComponentSettings with the
-// rules defined in the proto definition for this message. If any rules are
+// ValidateAll checks the field values on InfraComponentSettings with the rules
+// defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// TerraformComponentSettingsMultiError, or nil if none found.
-func (m *TerraformComponentSettings) ValidateAll() error {
+// InfraComponentSettingsMultiError, or nil if none found.
+func (m *InfraComponentSettings) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *TerraformComponentSettings) validate(all bool) error {
+func (m *InfraComponentSettings) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -1842,7 +1988,7 @@ func (m *TerraformComponentSettings) validate(all bool) error {
 		switch v := interface{}(m.GetBackend()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, TerraformComponentSettingsValidationError{
+				errors = append(errors, InfraComponentSettingsValidationError{
 					field:  "Backend",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -1850,7 +1996,7 @@ func (m *TerraformComponentSettings) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, TerraformComponentSettingsValidationError{
+				errors = append(errors, InfraComponentSettingsValidationError{
 					field:  "Backend",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -1859,7 +2005,7 @@ func (m *TerraformComponentSettings) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetBackend()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return TerraformComponentSettingsValidationError{
+			return InfraComponentSettingsValidationError{
 				field:  "Backend",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -1867,20 +2013,49 @@ func (m *TerraformComponentSettings) validate(all bool) error {
 		}
 	}
 
+	if all {
+		switch v := interface{}(m.GetEngine()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, InfraComponentSettingsValidationError{
+					field:  "Engine",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, InfraComponentSettingsValidationError{
+					field:  "Engine",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetEngine()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return InfraComponentSettingsValidationError{
+				field:  "Engine",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	if len(errors) > 0 {
-		return TerraformComponentSettingsMultiError(errors)
+		return InfraComponentSettingsMultiError(errors)
 	}
 
 	return nil
 }
 
-// TerraformComponentSettingsMultiError is an error wrapping multiple
-// validation errors returned by TerraformComponentSettings.ValidateAll() if
-// the designated constraints aren't met.
-type TerraformComponentSettingsMultiError []error
+// InfraComponentSettingsMultiError is an error wrapping multiple validation
+// errors returned by InfraComponentSettings.ValidateAll() if the designated
+// constraints aren't met.
+type InfraComponentSettingsMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m TerraformComponentSettingsMultiError) Error() string {
+func (m InfraComponentSettingsMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -1889,11 +2064,11 @@ func (m TerraformComponentSettingsMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m TerraformComponentSettingsMultiError) AllErrors() []error { return m }
+func (m InfraComponentSettingsMultiError) AllErrors() []error { return m }
 
-// TerraformComponentSettingsValidationError is the validation error returned
-// by TerraformComponentSettings.Validate if the designated constraints aren't met.
-type TerraformComponentSettingsValidationError struct {
+// InfraComponentSettingsValidationError is the validation error returned by
+// InfraComponentSettings.Validate if the designated constraints aren't met.
+type InfraComponentSettingsValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -1901,24 +2076,24 @@ type TerraformComponentSettingsValidationError struct {
 }
 
 // Field function returns field value.
-func (e TerraformComponentSettingsValidationError) Field() string { return e.field }
+func (e InfraComponentSettingsValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e TerraformComponentSettingsValidationError) Reason() string { return e.reason }
+func (e InfraComponentSettingsValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e TerraformComponentSettingsValidationError) Cause() error { return e.cause }
+func (e InfraComponentSettingsValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e TerraformComponentSettingsValidationError) Key() bool { return e.key }
+func (e InfraComponentSettingsValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e TerraformComponentSettingsValidationError) ErrorName() string {
-	return "TerraformComponentSettingsValidationError"
+func (e InfraComponentSettingsValidationError) ErrorName() string {
+	return "InfraComponentSettingsValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e TerraformComponentSettingsValidationError) Error() string {
+func (e InfraComponentSettingsValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -1930,14 +2105,14 @@ func (e TerraformComponentSettingsValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sTerraformComponentSettings.%s: %s%s",
+		"invalid %sInfraComponentSettings.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = TerraformComponentSettingsValidationError{}
+var _ error = InfraComponentSettingsValidationError{}
 
 var _ interface {
 	Field() string
@@ -1945,7 +2120,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = TerraformComponentSettingsValidationError{}
+} = InfraComponentSettingsValidationError{}
 
 // Validate checks the field values on InfraBackend with the rules defined in
 // the proto definition for this message. If any rules are violated, the first
@@ -2182,21 +2357,21 @@ var _ interface {
 	ErrorName() string
 } = KubernetesComponentSettingsValidationError{}
 
-// Validate checks the field values on Prepare with the rules defined in the
+// Validate checks the field values on Render with the rules defined in the
 // proto definition for this message. If any rules are violated, the first
 // error encountered is returned, or nil if there are no violations.
-func (m *Prepare) Validate() error {
+func (m *Render) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on Prepare with the rules defined in the
+// ValidateAll checks the field values on Render with the rules defined in the
 // proto definition for this message. If any rules are violated, the result is
-// a list of violation errors wrapped in PrepareMultiError, or nil if none found.
-func (m *Prepare) ValidateAll() error {
+// a list of violation errors wrapped in RenderMultiError, or nil if none found.
+func (m *Render) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *Prepare) validate(all bool) error {
+func (m *Render) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -2205,31 +2380,29 @@ func (m *Prepare) validate(all bool) error {
 
 	// no validation rules for ResourceName
 
-	// no validation rules for Revision
-
 	// no validation rules for RevisionId
 
 	// no validation rules for Status
 
 	// no validation rules for ArtifactDigest
 
-	for idx, item := range m.GetFindings() {
+	for idx, item := range m.GetWarnings() {
 		_, _ = idx, item
 
 		if all {
 			switch v := interface{}(item).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, PrepareValidationError{
-						field:  fmt.Sprintf("Findings[%v]", idx),
+					errors = append(errors, RenderValidationError{
+						field:  fmt.Sprintf("Warnings[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, PrepareValidationError{
-						field:  fmt.Sprintf("Findings[%v]", idx),
+					errors = append(errors, RenderValidationError{
+						field:  fmt.Sprintf("Warnings[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -2237,8 +2410,8 @@ func (m *Prepare) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return PrepareValidationError{
-					field:  fmt.Sprintf("Findings[%v]", idx),
+				return RenderValidationError{
+					field:  fmt.Sprintf("Warnings[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -2251,7 +2424,7 @@ func (m *Prepare) validate(all bool) error {
 		switch v := interface{}(m.GetError()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, PrepareValidationError{
+				errors = append(errors, RenderValidationError{
 					field:  "Error",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2259,7 +2432,7 @@ func (m *Prepare) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, PrepareValidationError{
+				errors = append(errors, RenderValidationError{
 					field:  "Error",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2268,7 +2441,7 @@ func (m *Prepare) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetError()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return PrepareValidationError{
+			return RenderValidationError{
 				field:  "Error",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -2280,7 +2453,7 @@ func (m *Prepare) validate(all bool) error {
 		switch v := interface{}(m.GetRequestedBy()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, PrepareValidationError{
+				errors = append(errors, RenderValidationError{
 					field:  "RequestedBy",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2288,7 +2461,7 @@ func (m *Prepare) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, PrepareValidationError{
+				errors = append(errors, RenderValidationError{
 					field:  "RequestedBy",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2297,7 +2470,7 @@ func (m *Prepare) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetRequestedBy()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return PrepareValidationError{
+			return RenderValidationError{
 				field:  "RequestedBy",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -2309,7 +2482,7 @@ func (m *Prepare) validate(all bool) error {
 		switch v := interface{}(m.GetRequestedAt()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, PrepareValidationError{
+				errors = append(errors, RenderValidationError{
 					field:  "RequestedAt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2317,7 +2490,7 @@ func (m *Prepare) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, PrepareValidationError{
+				errors = append(errors, RenderValidationError{
 					field:  "RequestedAt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2326,7 +2499,7 @@ func (m *Prepare) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetRequestedAt()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return PrepareValidationError{
+			return RenderValidationError{
 				field:  "RequestedAt",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -2338,7 +2511,7 @@ func (m *Prepare) validate(all bool) error {
 		switch v := interface{}(m.GetFinishedAt()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, PrepareValidationError{
+				errors = append(errors, RenderValidationError{
 					field:  "FinishedAt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2346,7 +2519,7 @@ func (m *Prepare) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, PrepareValidationError{
+				errors = append(errors, RenderValidationError{
 					field:  "FinishedAt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2355,7 +2528,7 @@ func (m *Prepare) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetFinishedAt()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return PrepareValidationError{
+			return RenderValidationError{
 				field:  "FinishedAt",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -2363,21 +2536,19 @@ func (m *Prepare) validate(all bool) error {
 		}
 	}
 
-	// no validation rules for Attempts
-
 	if len(errors) > 0 {
-		return PrepareMultiError(errors)
+		return RenderMultiError(errors)
 	}
 
 	return nil
 }
 
-// PrepareMultiError is an error wrapping multiple validation errors returned
-// by Prepare.ValidateAll() if the designated constraints aren't met.
-type PrepareMultiError []error
+// RenderMultiError is an error wrapping multiple validation errors returned by
+// Render.ValidateAll() if the designated constraints aren't met.
+type RenderMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m PrepareMultiError) Error() string {
+func (m RenderMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -2386,11 +2557,11 @@ func (m PrepareMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m PrepareMultiError) AllErrors() []error { return m }
+func (m RenderMultiError) AllErrors() []error { return m }
 
-// PrepareValidationError is the validation error returned by Prepare.Validate
-// if the designated constraints aren't met.
-type PrepareValidationError struct {
+// RenderValidationError is the validation error returned by Render.Validate if
+// the designated constraints aren't met.
+type RenderValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -2398,22 +2569,22 @@ type PrepareValidationError struct {
 }
 
 // Field function returns field value.
-func (e PrepareValidationError) Field() string { return e.field }
+func (e RenderValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e PrepareValidationError) Reason() string { return e.reason }
+func (e RenderValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e PrepareValidationError) Cause() error { return e.cause }
+func (e RenderValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e PrepareValidationError) Key() bool { return e.key }
+func (e RenderValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e PrepareValidationError) ErrorName() string { return "PrepareValidationError" }
+func (e RenderValidationError) ErrorName() string { return "RenderValidationError" }
 
 // Error satisfies the builtin error interface
-func (e PrepareValidationError) Error() string {
+func (e RenderValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -2425,14 +2596,14 @@ func (e PrepareValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sPrepare.%s: %s%s",
+		"invalid %sRender.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = PrepareValidationError{}
+var _ error = RenderValidationError{}
 
 var _ interface {
 	Field() string
@@ -2440,23 +2611,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = PrepareValidationError{}
+} = RenderValidationError{}
 
-// Validate checks the field values on Finding with the rules defined in the
-// proto definition for this message. If any rules are violated, the first
+// Validate checks the field values on RenderWarning with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
 // error encountered is returned, or nil if there are no violations.
-func (m *Finding) Validate() error {
+func (m *RenderWarning) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on Finding with the rules defined in the
-// proto definition for this message. If any rules are violated, the result is
-// a list of violation errors wrapped in FindingMultiError, or nil if none found.
-func (m *Finding) ValidateAll() error {
+// ValidateAll checks the field values on RenderWarning with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in RenderWarningMultiError, or
+// nil if none found.
+func (m *RenderWarning) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *Finding) validate(all bool) error {
+func (m *RenderWarning) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -2470,18 +2642,19 @@ func (m *Finding) validate(all bool) error {
 	// no validation rules for Message
 
 	if len(errors) > 0 {
-		return FindingMultiError(errors)
+		return RenderWarningMultiError(errors)
 	}
 
 	return nil
 }
 
-// FindingMultiError is an error wrapping multiple validation errors returned
-// by Finding.ValidateAll() if the designated constraints aren't met.
-type FindingMultiError []error
+// RenderWarningMultiError is an error wrapping multiple validation errors
+// returned by RenderWarning.ValidateAll() if the designated constraints
+// aren't met.
+type RenderWarningMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m FindingMultiError) Error() string {
+func (m RenderWarningMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -2490,11 +2663,11 @@ func (m FindingMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m FindingMultiError) AllErrors() []error { return m }
+func (m RenderWarningMultiError) AllErrors() []error { return m }
 
-// FindingValidationError is the validation error returned by Finding.Validate
-// if the designated constraints aren't met.
-type FindingValidationError struct {
+// RenderWarningValidationError is the validation error returned by
+// RenderWarning.Validate if the designated constraints aren't met.
+type RenderWarningValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -2502,22 +2675,22 @@ type FindingValidationError struct {
 }
 
 // Field function returns field value.
-func (e FindingValidationError) Field() string { return e.field }
+func (e RenderWarningValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e FindingValidationError) Reason() string { return e.reason }
+func (e RenderWarningValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e FindingValidationError) Cause() error { return e.cause }
+func (e RenderWarningValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e FindingValidationError) Key() bool { return e.key }
+func (e RenderWarningValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e FindingValidationError) ErrorName() string { return "FindingValidationError" }
+func (e RenderWarningValidationError) ErrorName() string { return "RenderWarningValidationError" }
 
 // Error satisfies the builtin error interface
-func (e FindingValidationError) Error() string {
+func (e RenderWarningValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -2529,14 +2702,14 @@ func (e FindingValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sFinding.%s: %s%s",
+		"invalid %sRenderWarning.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = FindingValidationError{}
+var _ error = RenderWarningValidationError{}
 
 var _ interface {
 	Field() string
@@ -2544,24 +2717,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = FindingValidationError{}
+} = RenderWarningValidationError{}
 
-// Validate checks the field values on PrepareError with the rules defined in
+// Validate checks the field values on RenderError with the rules defined in
 // the proto definition for this message. If any rules are violated, the first
 // error encountered is returned, or nil if there are no violations.
-func (m *PrepareError) Validate() error {
+func (m *RenderError) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on PrepareError with the rules defined
-// in the proto definition for this message. If any rules are violated, the
-// result is a list of violation errors wrapped in PrepareErrorMultiError, or
+// ValidateAll checks the field values on RenderError with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in RenderErrorMultiError, or
 // nil if none found.
-func (m *PrepareError) ValidateAll() error {
+func (m *RenderError) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *PrepareError) validate(all bool) error {
+func (m *RenderError) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -2575,18 +2748,18 @@ func (m *PrepareError) validate(all bool) error {
 	// no validation rules for Message
 
 	if len(errors) > 0 {
-		return PrepareErrorMultiError(errors)
+		return RenderErrorMultiError(errors)
 	}
 
 	return nil
 }
 
-// PrepareErrorMultiError is an error wrapping multiple validation errors
-// returned by PrepareError.ValidateAll() if the designated constraints aren't met.
-type PrepareErrorMultiError []error
+// RenderErrorMultiError is an error wrapping multiple validation errors
+// returned by RenderError.ValidateAll() if the designated constraints aren't met.
+type RenderErrorMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m PrepareErrorMultiError) Error() string {
+func (m RenderErrorMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -2595,11 +2768,11 @@ func (m PrepareErrorMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m PrepareErrorMultiError) AllErrors() []error { return m }
+func (m RenderErrorMultiError) AllErrors() []error { return m }
 
-// PrepareErrorValidationError is the validation error returned by
-// PrepareError.Validate if the designated constraints aren't met.
-type PrepareErrorValidationError struct {
+// RenderErrorValidationError is the validation error returned by
+// RenderError.Validate if the designated constraints aren't met.
+type RenderErrorValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -2607,22 +2780,22 @@ type PrepareErrorValidationError struct {
 }
 
 // Field function returns field value.
-func (e PrepareErrorValidationError) Field() string { return e.field }
+func (e RenderErrorValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e PrepareErrorValidationError) Reason() string { return e.reason }
+func (e RenderErrorValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e PrepareErrorValidationError) Cause() error { return e.cause }
+func (e RenderErrorValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e PrepareErrorValidationError) Key() bool { return e.key }
+func (e RenderErrorValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e PrepareErrorValidationError) ErrorName() string { return "PrepareErrorValidationError" }
+func (e RenderErrorValidationError) ErrorName() string { return "RenderErrorValidationError" }
 
 // Error satisfies the builtin error interface
-func (e PrepareErrorValidationError) Error() string {
+func (e RenderErrorValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -2634,14 +2807,14 @@ func (e PrepareErrorValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sPrepareError.%s: %s%s",
+		"invalid %sRenderError.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = PrepareErrorValidationError{}
+var _ error = RenderErrorValidationError{}
 
 var _ interface {
 	Field() string
@@ -2649,7 +2822,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = PrepareErrorValidationError{}
+} = RenderErrorValidationError{}
 
 // Validate checks the field values on Edit with the rules defined in the proto
 // definition for this message. If any rules are violated, the first error
@@ -3483,38 +3656,33 @@ func (m *SetValue) validate(all bool) error {
 
 	// no validation rules for Component
 
-	for idx, item := range m.GetPathSegments() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, SetValueValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, SetValueValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return SetValueValidationError{
-					field:  fmt.Sprintf("PathSegments[%v]", idx),
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, SetValueValidationError{
+					field:  "Path",
 					reason: "embedded message failed validation",
 					cause:  err,
-				}
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, SetValueValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
 			}
 		}
-
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return SetValueValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
 	}
 
 	// no validation rules for ValueJson
@@ -3620,38 +3788,33 @@ func (m *UnsetValue) validate(all bool) error {
 
 	// no validation rules for Component
 
-	for idx, item := range m.GetPathSegments() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, UnsetValueValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, UnsetValueValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return UnsetValueValidationError{
-					field:  fmt.Sprintf("PathSegments[%v]", idx),
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, UnsetValueValidationError{
+					field:  "Path",
 					reason: "embedded message failed validation",
 					cause:  err,
-				}
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, UnsetValueValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
 			}
 		}
-
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return UnsetValueValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
 	}
 
 	if len(errors) > 0 {
@@ -5652,11 +5815,11 @@ func (m *GetChangeSetResponse) validate(all bool) error {
 	}
 
 	if all {
-		switch v := interface{}(m.GetHead()).(type) {
+		switch v := interface{}(m.GetLatestRevision()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
 				errors = append(errors, GetChangeSetResponseValidationError{
-					field:  "Head",
+					field:  "LatestRevision",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
@@ -5664,16 +5827,16 @@ func (m *GetChangeSetResponse) validate(all bool) error {
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
 				errors = append(errors, GetChangeSetResponseValidationError{
-					field:  "Head",
+					field:  "LatestRevision",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
 			}
 		}
-	} else if v, ok := interface{}(m.GetHead()).(interface{ Validate() error }); ok {
+	} else if v, ok := interface{}(m.GetLatestRevision()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
 			return GetChangeSetResponseValidationError{
-				field:  "Head",
+				field:  "LatestRevision",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -5823,6 +5986,8 @@ func (m *ListChangeSetsRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListChangeSetsRequestMultiError(errors)
@@ -6411,7 +6576,7 @@ func (m *GetComponentValuesResponse) validate(all bool) error {
 
 	// no validation rules for ResultDigest
 
-	// no validation rules for HeadRevision
+	// no validation rules for LatestRevisionNumber
 
 	for idx, item := range m.GetSources() {
 		_, _ = idx, item
@@ -6653,7 +6818,7 @@ func (m *DiffChangeSetResponse) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Revision
+	// no validation rules for RevisionId
 
 	for idx, item := range m.GetComponents() {
 		_, _ = idx, item
@@ -7021,41 +7186,34 @@ func (m *PathDiff) validate(all bool) error {
 
 	var errors []error
 
-	for idx, item := range m.GetPathSegments() {
-		_, _ = idx, item
-
-		if all {
-			switch v := interface{}(item).(type) {
-			case interface{ ValidateAll() error }:
-				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, PathDiffValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			case interface{ Validate() error }:
-				if err := v.Validate(); err != nil {
-					errors = append(errors, PathDiffValidationError{
-						field:  fmt.Sprintf("PathSegments[%v]", idx),
-						reason: "embedded message failed validation",
-						cause:  err,
-					})
-				}
-			}
-		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
-			if err := v.Validate(); err != nil {
-				return PathDiffValidationError{
-					field:  fmt.Sprintf("PathSegments[%v]", idx),
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, PathDiffValidationError{
+					field:  "Path",
 					reason: "embedded message failed validation",
 					cause:  err,
-				}
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, PathDiffValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
 			}
 		}
-
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return PathDiffValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
 	}
-
-	// no validation rules for DisplayPath
 
 	// no validation rules for BeforePresent
 
@@ -7405,6 +7563,8 @@ func (m *ListRevisionsRequest) validate(all bool) error {
 
 	// no validation rules for PageToken
 
+	// no validation rules for OrderBy
+
 	if len(errors) > 0 {
 		return ListRevisionsRequestMultiError(errors)
 	}
@@ -7623,22 +7783,22 @@ var _ interface {
 	ErrorName() string
 } = ListRevisionsResponseValidationError{}
 
-// Validate checks the field values on GetPrepareRequest with the rules defined
+// Validate checks the field values on GetRenderRequest with the rules defined
 // in the proto definition for this message. If any rules are violated, the
 // first error encountered is returned, or nil if there are no violations.
-func (m *GetPrepareRequest) Validate() error {
+func (m *GetRenderRequest) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GetPrepareRequest with the rules
+// ValidateAll checks the field values on GetRenderRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GetPrepareRequestMultiError, or nil if none found.
-func (m *GetPrepareRequest) ValidateAll() error {
+// GetRenderRequestMultiError, or nil if none found.
+func (m *GetRenderRequest) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GetPrepareRequest) validate(all bool) error {
+func (m *GetRenderRequest) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -7648,19 +7808,19 @@ func (m *GetPrepareRequest) validate(all bool) error {
 	// no validation rules for ResourceName
 
 	if len(errors) > 0 {
-		return GetPrepareRequestMultiError(errors)
+		return GetRenderRequestMultiError(errors)
 	}
 
 	return nil
 }
 
-// GetPrepareRequestMultiError is an error wrapping multiple validation errors
-// returned by GetPrepareRequest.ValidateAll() if the designated constraints
+// GetRenderRequestMultiError is an error wrapping multiple validation errors
+// returned by GetRenderRequest.ValidateAll() if the designated constraints
 // aren't met.
-type GetPrepareRequestMultiError []error
+type GetRenderRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GetPrepareRequestMultiError) Error() string {
+func (m GetRenderRequestMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -7669,11 +7829,11 @@ func (m GetPrepareRequestMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GetPrepareRequestMultiError) AllErrors() []error { return m }
+func (m GetRenderRequestMultiError) AllErrors() []error { return m }
 
-// GetPrepareRequestValidationError is the validation error returned by
-// GetPrepareRequest.Validate if the designated constraints aren't met.
-type GetPrepareRequestValidationError struct {
+// GetRenderRequestValidationError is the validation error returned by
+// GetRenderRequest.Validate if the designated constraints aren't met.
+type GetRenderRequestValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -7681,24 +7841,22 @@ type GetPrepareRequestValidationError struct {
 }
 
 // Field function returns field value.
-func (e GetPrepareRequestValidationError) Field() string { return e.field }
+func (e GetRenderRequestValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GetPrepareRequestValidationError) Reason() string { return e.reason }
+func (e GetRenderRequestValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GetPrepareRequestValidationError) Cause() error { return e.cause }
+func (e GetRenderRequestValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GetPrepareRequestValidationError) Key() bool { return e.key }
+func (e GetRenderRequestValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GetPrepareRequestValidationError) ErrorName() string {
-	return "GetPrepareRequestValidationError"
-}
+func (e GetRenderRequestValidationError) ErrorName() string { return "GetRenderRequestValidationError" }
 
 // Error satisfies the builtin error interface
-func (e GetPrepareRequestValidationError) Error() string {
+func (e GetRenderRequestValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -7710,14 +7868,14 @@ func (e GetPrepareRequestValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGetPrepareRequest.%s: %s%s",
+		"invalid %sGetRenderRequest.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GetPrepareRequestValidationError{}
+var _ error = GetRenderRequestValidationError{}
 
 var _ interface {
 	Field() string
@@ -7725,24 +7883,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GetPrepareRequestValidationError{}
+} = GetRenderRequestValidationError{}
 
-// Validate checks the field values on GetPrepareResponse with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GetPrepareResponse) Validate() error {
+// Validate checks the field values on GetRenderResponse with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *GetRenderResponse) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GetPrepareResponse with the rules
+// ValidateAll checks the field values on GetRenderResponse with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GetPrepareResponseMultiError, or nil if none found.
-func (m *GetPrepareResponse) ValidateAll() error {
+// GetRenderResponseMultiError, or nil if none found.
+func (m *GetRenderResponse) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GetPrepareResponse) validate(all bool) error {
+func (m *GetRenderResponse) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -7750,28 +7908,28 @@ func (m *GetPrepareResponse) validate(all bool) error {
 	var errors []error
 
 	if all {
-		switch v := interface{}(m.GetPrepare()).(type) {
+		switch v := interface{}(m.GetRender()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, GetPrepareResponseValidationError{
-					field:  "Prepare",
+				errors = append(errors, GetRenderResponseValidationError{
+					field:  "Render",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, GetPrepareResponseValidationError{
-					field:  "Prepare",
+				errors = append(errors, GetRenderResponseValidationError{
+					field:  "Render",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
 			}
 		}
-	} else if v, ok := interface{}(m.GetPrepare()).(interface{ Validate() error }); ok {
+	} else if v, ok := interface{}(m.GetRender()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return GetPrepareResponseValidationError{
-				field:  "Prepare",
+			return GetRenderResponseValidationError{
+				field:  "Render",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -7779,19 +7937,19 @@ func (m *GetPrepareResponse) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GetPrepareResponseMultiError(errors)
+		return GetRenderResponseMultiError(errors)
 	}
 
 	return nil
 }
 
-// GetPrepareResponseMultiError is an error wrapping multiple validation errors
-// returned by GetPrepareResponse.ValidateAll() if the designated constraints
+// GetRenderResponseMultiError is an error wrapping multiple validation errors
+// returned by GetRenderResponse.ValidateAll() if the designated constraints
 // aren't met.
-type GetPrepareResponseMultiError []error
+type GetRenderResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GetPrepareResponseMultiError) Error() string {
+func (m GetRenderResponseMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -7800,11 +7958,11 @@ func (m GetPrepareResponseMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GetPrepareResponseMultiError) AllErrors() []error { return m }
+func (m GetRenderResponseMultiError) AllErrors() []error { return m }
 
-// GetPrepareResponseValidationError is the validation error returned by
-// GetPrepareResponse.Validate if the designated constraints aren't met.
-type GetPrepareResponseValidationError struct {
+// GetRenderResponseValidationError is the validation error returned by
+// GetRenderResponse.Validate if the designated constraints aren't met.
+type GetRenderResponseValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -7812,24 +7970,24 @@ type GetPrepareResponseValidationError struct {
 }
 
 // Field function returns field value.
-func (e GetPrepareResponseValidationError) Field() string { return e.field }
+func (e GetRenderResponseValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GetPrepareResponseValidationError) Reason() string { return e.reason }
+func (e GetRenderResponseValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GetPrepareResponseValidationError) Cause() error { return e.cause }
+func (e GetRenderResponseValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GetPrepareResponseValidationError) Key() bool { return e.key }
+func (e GetRenderResponseValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GetPrepareResponseValidationError) ErrorName() string {
-	return "GetPrepareResponseValidationError"
+func (e GetRenderResponseValidationError) ErrorName() string {
+	return "GetRenderResponseValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GetPrepareResponseValidationError) Error() string {
+func (e GetRenderResponseValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -7841,14 +7999,14 @@ func (e GetPrepareResponseValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGetPrepareResponse.%s: %s%s",
+		"invalid %sGetRenderResponse.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GetPrepareResponseValidationError{}
+var _ error = GetRenderResponseValidationError{}
 
 var _ interface {
 	Field() string
@@ -7856,7 +8014,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GetPrepareResponseValidationError{}
+} = GetRenderResponseValidationError{}
 
 // Validate checks the field values on GetArtifactRequest with the rules
 // defined in the proto definition for this message. If any rules are

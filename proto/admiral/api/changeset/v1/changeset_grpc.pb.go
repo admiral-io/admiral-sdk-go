@@ -30,7 +30,7 @@ const (
 	ChangeSetAPI_DiffChangeSet_FullMethodName      = "/admiral.api.changeset.v1.ChangeSetAPI/DiffChangeSet"
 	ChangeSetAPI_GetRevision_FullMethodName        = "/admiral.api.changeset.v1.ChangeSetAPI/GetRevision"
 	ChangeSetAPI_ListRevisions_FullMethodName      = "/admiral.api.changeset.v1.ChangeSetAPI/ListRevisions"
-	ChangeSetAPI_GetPrepare_FullMethodName         = "/admiral.api.changeset.v1.ChangeSetAPI/GetPrepare"
+	ChangeSetAPI_GetRender_FullMethodName          = "/admiral.api.changeset.v1.ChangeSetAPI/GetRender"
 	ChangeSetAPI_GetArtifact_FullMethodName        = "/admiral.api.changeset.v1.ChangeSetAPI/GetArtifact"
 	ChangeSetAPI_RevertChangeSet_FullMethodName    = "/admiral.api.changeset.v1.ChangeSetAPI/RevertChangeSet"
 )
@@ -46,8 +46,8 @@ const (
 //
 // A change set's resource name is
 // `projects/{project}/environments/{environment}/changesets/{changeset}`.
-// Admiral picks the last segment, the change set's `uid`: `cs-` and twelve
-// base36 characters. A client that has only the uid reads the change set as
+// Admiral picks the last segment, the change set's `id`: `cs-` and twelve
+// base36 characters. A client that has only the id reads the change set as
 // `projects/-/environments/-/changesets/cs-01jg7m3k2x9q`.
 //
 // Values are JSON text in `*_json` fields, so an integer above 2^53 keeps
@@ -56,7 +56,7 @@ const (
 // of that shape is written with `$$ref`.
 type ChangeSetAPIClient interface {
 	// CreateChangeSet opens a change set against an environment. Admiral picks
-	// its uid. Edits given here cut revision 1 in the same request; with none,
+	// its id. Edits given here cut revision 1 in the same request; with none,
 	// it has no revision until its first edit. The whole request is the REST
 	// body, because `edits` describe the act, not the change set.
 	//
@@ -81,8 +81,8 @@ type ChangeSetAPIClient interface {
 	// A contract violation is accepted: it is stored on the revision and
 	// returned.
 	//
-	//   - FAILED_PRECONDITION when `if_revision` is not the head (the message
-	//     names the head), when the change set is not open or its apply is
+	//   - FAILED_PRECONDITION when `if_revision` is not the latest revision's
+	//     number (the message names the latest), when the change set is not open or its apply is
 	//     running or holding the environment, when a version is revoked (the
 	//     message carries the recorded reason), and when a component would
 	//     land on no agent assignment that may run it and serves its providers
@@ -93,7 +93,7 @@ type ChangeSetAPIClient interface {
 	// Scope: `changeset:write`
 	EditChangeSet(ctx context.Context, in *EditChangeSetRequest, opts ...grpc.CallOption) (*EditChangeSetResponse, error)
 	// RebaseChangeSet re-applies the change set onto its environment as it is
-	// now and cuts one revision with cause REBASE. A change set falls behind
+	// now and cuts one revision with trigger REBASE. A change set falls behind
 	// whenever its environment moves, and cannot apply until it is rebased.
 	//
 	// Every conflict needs a resolution, and resolving any dismisses every
@@ -101,13 +101,13 @@ type ChangeSetAPIClient interface {
 	// its plan does the same thing to every resource, as ApproveRun says.
 	//
 	//   - FAILED_PRECONDITION when it is not behind, when `if_revision` is not
-	//     the head, when the change set is not open or its apply is running,
+	//     the latest revision's number, when the change set is not open or its apply is running,
 	//     and when a conflict has no resolution or a resolution matches no
 	//     conflict (the message names each).
 	//
 	// Scope: `changeset:write`
 	RebaseChangeSet(ctx context.Context, in *RebaseChangeSetRequest, opts ...grpc.CallOption) (*RebaseChangeSetResponse, error)
-	// GetChangeSet returns a change set and its head revision with entries.
+	// GetChangeSet returns a change set and its latest revision with entries.
 	//
 	//   - NOT_FOUND when no change set has that resource name.
 	//
@@ -125,8 +125,8 @@ type ChangeSetAPIClient interface {
 	//
 	// Scope: `changeset:write`
 	DiscardChangeSet(ctx context.Context, in *DiscardChangeSetRequest, opts ...grpc.CallOption) (*DiscardChangeSetResponse, error)
-	// GetComponentValues returns one component's values as the head revision
-	// leaves them, with the head's number, which an upload sends back as
+	// GetComponentValues returns one component's values as the latest revision
+	// leaves them, with that revision's number, which an upload sends back as
 	// `if_revision`. By default only the values set on it, which is what review
 	// and diff show; with `effective`, the whole tree the component will
 	// receive, each value labelled with where it came from.
@@ -135,7 +135,7 @@ type ChangeSetAPIClient interface {
 	//
 	// Scope: `changeset:read`
 	GetComponentValues(ctx context.Context, in *GetComponentValuesRequest, opts ...grpc.CallOption) (*GetComponentValuesResponse, error)
-	// DiffChangeSet returns, per component the head revision touches, the
+	// DiffChangeSet returns, per component the latest revision touches, the
 	// action, the version before and after, each changed path before and after,
 	// and the component's violations.
 	//
@@ -152,20 +152,20 @@ type ChangeSetAPIClient interface {
 	//
 	// Scope: `changeset:read`
 	ListRevisions(ctx context.Context, in *ListRevisionsRequest, opts ...grpc.CallOption) (*ListRevisionsResponse, error)
-	// GetPrepare returns the prepare of one revision: its status, findings,
+	// GetRender returns the render of one revision: its status, warnings,
 	// error and artifact digest.
 	//
-	//   - NOT_FOUND when that revision was never prepared.
+	//   - NOT_FOUND when that revision was never rendered.
 	//
 	// Scope: `changeset:read`
-	GetPrepare(ctx context.Context, in *GetPrepareRequest, opts ...grpc.CallOption) (*GetPrepareResponse, error)
-	// GetArtifact returns a prepared revision's artifact, with every value the
+	GetRender(ctx context.Context, in *GetRenderRequest, opts ...grpc.CallOption) (*GetRenderResponse, error)
+	// GetArtifact returns a rendered revision's artifact, with every value the
 	// component marks sensitive replaced by `sha256:` and the first twelve hex
 	// characters of its digest, so a change stays visible and the value does
 	// not: a Kubernetes Secret's `data` and `stringData`, and a Terraform
 	// variable declared `sensitive`.
 	//
-	//   - FAILED_PRECONDITION when the revision is not prepared.
+	//   - FAILED_PRECONDITION when the revision is not rendered.
 	//
 	// Scope: `changeset:read`
 	GetArtifact(ctx context.Context, in *GetArtifactRequest, opts ...grpc.CallOption) (*GetArtifactResponse, error)
@@ -175,9 +175,10 @@ type ChangeSetAPIClient interface {
 	//
 	// A change set that holds its environment is reverted in place: a new
 	// revision of the same change set, for the components named or every one it
-	// touched. When every component is back, it reads REVERTED; when some are
-	// kept, it reads APPLIED with what it kept. A change set that has closed is
-	// reverted by a new change set, for the components named or every one it
+	// touched, with trigger REVERT. When every component is back, it reads
+	// REVERTED; when some are kept, it reads APPLIED with what it kept. A
+	// change set that has closed is reverted by a new change set whose
+	// `original_id` names it, for the components named or every one it
 	// touched, which may apply only while the environment has not moved past
 	// it.
 	//
@@ -303,10 +304,10 @@ func (c *changeSetAPIClient) ListRevisions(ctx context.Context, in *ListRevision
 	return out, nil
 }
 
-func (c *changeSetAPIClient) GetPrepare(ctx context.Context, in *GetPrepareRequest, opts ...grpc.CallOption) (*GetPrepareResponse, error) {
+func (c *changeSetAPIClient) GetRender(ctx context.Context, in *GetRenderRequest, opts ...grpc.CallOption) (*GetRenderResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetPrepareResponse)
-	err := c.cc.Invoke(ctx, ChangeSetAPI_GetPrepare_FullMethodName, in, out, cOpts...)
+	out := new(GetRenderResponse)
+	err := c.cc.Invoke(ctx, ChangeSetAPI_GetRender_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -344,8 +345,8 @@ func (c *changeSetAPIClient) RevertChangeSet(ctx context.Context, in *RevertChan
 //
 // A change set's resource name is
 // `projects/{project}/environments/{environment}/changesets/{changeset}`.
-// Admiral picks the last segment, the change set's `uid`: `cs-` and twelve
-// base36 characters. A client that has only the uid reads the change set as
+// Admiral picks the last segment, the change set's `id`: `cs-` and twelve
+// base36 characters. A client that has only the id reads the change set as
 // `projects/-/environments/-/changesets/cs-01jg7m3k2x9q`.
 //
 // Values are JSON text in `*_json` fields, so an integer above 2^53 keeps
@@ -354,7 +355,7 @@ func (c *changeSetAPIClient) RevertChangeSet(ctx context.Context, in *RevertChan
 // of that shape is written with `$$ref`.
 type ChangeSetAPIServer interface {
 	// CreateChangeSet opens a change set against an environment. Admiral picks
-	// its uid. Edits given here cut revision 1 in the same request; with none,
+	// its id. Edits given here cut revision 1 in the same request; with none,
 	// it has no revision until its first edit. The whole request is the REST
 	// body, because `edits` describe the act, not the change set.
 	//
@@ -379,8 +380,8 @@ type ChangeSetAPIServer interface {
 	// A contract violation is accepted: it is stored on the revision and
 	// returned.
 	//
-	//   - FAILED_PRECONDITION when `if_revision` is not the head (the message
-	//     names the head), when the change set is not open or its apply is
+	//   - FAILED_PRECONDITION when `if_revision` is not the latest revision's
+	//     number (the message names the latest), when the change set is not open or its apply is
 	//     running or holding the environment, when a version is revoked (the
 	//     message carries the recorded reason), and when a component would
 	//     land on no agent assignment that may run it and serves its providers
@@ -391,7 +392,7 @@ type ChangeSetAPIServer interface {
 	// Scope: `changeset:write`
 	EditChangeSet(context.Context, *EditChangeSetRequest) (*EditChangeSetResponse, error)
 	// RebaseChangeSet re-applies the change set onto its environment as it is
-	// now and cuts one revision with cause REBASE. A change set falls behind
+	// now and cuts one revision with trigger REBASE. A change set falls behind
 	// whenever its environment moves, and cannot apply until it is rebased.
 	//
 	// Every conflict needs a resolution, and resolving any dismisses every
@@ -399,13 +400,13 @@ type ChangeSetAPIServer interface {
 	// its plan does the same thing to every resource, as ApproveRun says.
 	//
 	//   - FAILED_PRECONDITION when it is not behind, when `if_revision` is not
-	//     the head, when the change set is not open or its apply is running,
+	//     the latest revision's number, when the change set is not open or its apply is running,
 	//     and when a conflict has no resolution or a resolution matches no
 	//     conflict (the message names each).
 	//
 	// Scope: `changeset:write`
 	RebaseChangeSet(context.Context, *RebaseChangeSetRequest) (*RebaseChangeSetResponse, error)
-	// GetChangeSet returns a change set and its head revision with entries.
+	// GetChangeSet returns a change set and its latest revision with entries.
 	//
 	//   - NOT_FOUND when no change set has that resource name.
 	//
@@ -423,8 +424,8 @@ type ChangeSetAPIServer interface {
 	//
 	// Scope: `changeset:write`
 	DiscardChangeSet(context.Context, *DiscardChangeSetRequest) (*DiscardChangeSetResponse, error)
-	// GetComponentValues returns one component's values as the head revision
-	// leaves them, with the head's number, which an upload sends back as
+	// GetComponentValues returns one component's values as the latest revision
+	// leaves them, with that revision's number, which an upload sends back as
 	// `if_revision`. By default only the values set on it, which is what review
 	// and diff show; with `effective`, the whole tree the component will
 	// receive, each value labelled with where it came from.
@@ -433,7 +434,7 @@ type ChangeSetAPIServer interface {
 	//
 	// Scope: `changeset:read`
 	GetComponentValues(context.Context, *GetComponentValuesRequest) (*GetComponentValuesResponse, error)
-	// DiffChangeSet returns, per component the head revision touches, the
+	// DiffChangeSet returns, per component the latest revision touches, the
 	// action, the version before and after, each changed path before and after,
 	// and the component's violations.
 	//
@@ -450,20 +451,20 @@ type ChangeSetAPIServer interface {
 	//
 	// Scope: `changeset:read`
 	ListRevisions(context.Context, *ListRevisionsRequest) (*ListRevisionsResponse, error)
-	// GetPrepare returns the prepare of one revision: its status, findings,
+	// GetRender returns the render of one revision: its status, warnings,
 	// error and artifact digest.
 	//
-	//   - NOT_FOUND when that revision was never prepared.
+	//   - NOT_FOUND when that revision was never rendered.
 	//
 	// Scope: `changeset:read`
-	GetPrepare(context.Context, *GetPrepareRequest) (*GetPrepareResponse, error)
-	// GetArtifact returns a prepared revision's artifact, with every value the
+	GetRender(context.Context, *GetRenderRequest) (*GetRenderResponse, error)
+	// GetArtifact returns a rendered revision's artifact, with every value the
 	// component marks sensitive replaced by `sha256:` and the first twelve hex
 	// characters of its digest, so a change stays visible and the value does
 	// not: a Kubernetes Secret's `data` and `stringData`, and a Terraform
 	// variable declared `sensitive`.
 	//
-	//   - FAILED_PRECONDITION when the revision is not prepared.
+	//   - FAILED_PRECONDITION when the revision is not rendered.
 	//
 	// Scope: `changeset:read`
 	GetArtifact(context.Context, *GetArtifactRequest) (*GetArtifactResponse, error)
@@ -473,9 +474,10 @@ type ChangeSetAPIServer interface {
 	//
 	// A change set that holds its environment is reverted in place: a new
 	// revision of the same change set, for the components named or every one it
-	// touched. When every component is back, it reads REVERTED; when some are
-	// kept, it reads APPLIED with what it kept. A change set that has closed is
-	// reverted by a new change set, for the components named or every one it
+	// touched, with trigger REVERT. When every component is back, it reads
+	// REVERTED; when some are kept, it reads APPLIED with what it kept. A
+	// change set that has closed is reverted by a new change set whose
+	// `original_id` names it, for the components named or every one it
 	// touched, which may apply only while the environment has not moved past
 	// it.
 	//
@@ -523,8 +525,8 @@ func (UnimplementedChangeSetAPIServer) GetRevision(context.Context, *GetRevision
 func (UnimplementedChangeSetAPIServer) ListRevisions(context.Context, *ListRevisionsRequest) (*ListRevisionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListRevisions not implemented")
 }
-func (UnimplementedChangeSetAPIServer) GetPrepare(context.Context, *GetPrepareRequest) (*GetPrepareResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetPrepare not implemented")
+func (UnimplementedChangeSetAPIServer) GetRender(context.Context, *GetRenderRequest) (*GetRenderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetRender not implemented")
 }
 func (UnimplementedChangeSetAPIServer) GetArtifact(context.Context, *GetArtifactRequest) (*GetArtifactResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetArtifact not implemented")
@@ -750,20 +752,20 @@ func _ChangeSetAPI_ListRevisions_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ChangeSetAPI_GetPrepare_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetPrepareRequest)
+func _ChangeSetAPI_GetRender_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetRenderRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ChangeSetAPIServer).GetPrepare(ctx, in)
+		return srv.(ChangeSetAPIServer).GetRender(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ChangeSetAPI_GetPrepare_FullMethodName,
+		FullMethod: ChangeSetAPI_GetRender_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ChangeSetAPIServer).GetPrepare(ctx, req.(*GetPrepareRequest))
+		return srv.(ChangeSetAPIServer).GetRender(ctx, req.(*GetRenderRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -856,8 +858,8 @@ var ChangeSetAPI_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ChangeSetAPI_ListRevisions_Handler,
 		},
 		{
-			MethodName: "GetPrepare",
-			Handler:    _ChangeSetAPI_GetPrepare_Handler,
+			MethodName: "GetRender",
+			Handler:    _ChangeSetAPI_GetRender_Handler,
 		},
 		{
 			MethodName: "GetArtifact",

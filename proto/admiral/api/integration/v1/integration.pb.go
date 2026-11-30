@@ -265,21 +265,21 @@ func (x *Integration) GetDescription() string {
 // integration's service.
 type Connection struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// `int-` and twelve base36 characters. Never changes and is never reused,
+	// `con-` and twelve base36 characters. Never changes and is never reused,
 	// so it is what a reference to the connection holds.
-	Uid string `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The name, such as `acme`. Unique among the organization's connections to
 	// the integration, set when the connection is made and changed only by
 	// RenameConnection. It defaults to the vendor account's login, lowercased,
 	// so it may start with a digit. Lowercase letters, digits and hyphens,
 	// starting and ending with a letter or digit, 1 to 63 characters. It may
-	// not have the shape of a uid (`int-` and twelve characters).
+	// not have the shape of an id (`con-` and twelve characters).
 	Name string `protobuf:"bytes,23,opt,name=name,proto3" json:"name,omitempty"`
 	// The resource name,
 	// `integrations/{integration}/connections/{connection}`, such as
 	// `integrations/github/connections/acme`. Built from the names of the
 	// connection and its integration, so it changes when the connection is
-	// renamed; refer to it by `uid` to keep a reference stable.
+	// renamed; refer to it by `id` to keep a reference stable.
 	ResourceName string `protobuf:"bytes,3,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The block for the integration. Exactly one variant is populated.
 	Settings *ConnectionSettings `protobuf:"bytes,7,opt,name=settings,proto3" json:"settings,omitempty"`
@@ -327,9 +327,9 @@ func (*Connection) Descriptor() ([]byte, []int) {
 	return file_admiral_api_integration_v1_integration_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *Connection) GetUid() string {
+func (x *Connection) GetId() string {
 	if x != nil {
-		return x.Uid
+		return x.Id
 	}
 	return ""
 }
@@ -574,7 +574,11 @@ type ListIntegrationsRequest struct {
 	// omitted or 0; must not exceed 100.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
-	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Fields to order by, in AIP-132 syntax such as `created_at desc`. Accepted
+	// fields: `name`. Left empty, the list keeps the order stated above. An
+	// unknown field is INVALID_ARGUMENT.
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -619,6 +623,13 @@ func (x *ListIntegrationsRequest) GetPageSize() int32 {
 func (x *ListIntegrationsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListIntegrationsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
 	}
 	return ""
 }
@@ -784,9 +795,13 @@ type ListConnectionsRequest struct {
 	//
 	// Example: `status = NEEDS_ATTENTION AND name = "acme"`
 	//
-	// `uid` is filterable too: `uid = "a" OR uid = "b"` reads up to 100 of
-	// them by uid in one call.
-	Filter        string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	// `id` is filterable too: `id = "a" OR id = "b"` reads up to 100 of
+	// them by id in one call.
+	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Fields to order by, in AIP-132 syntax such as `created_at desc`. Accepted
+	// fields: `created_at`, `name`, `updated_at`. Left empty, the list keeps the
+	// order stated above. An unknown field is INVALID_ARGUMENT.
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -849,6 +864,13 @@ func (x *ListConnectionsRequest) GetFilter() string {
 	return ""
 }
 
+func (x *ListConnectionsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
 // ListConnectionsResponse contains a page of connections.
 type ListConnectionsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -905,8 +927,8 @@ func (x *ListConnectionsResponse) GetNextPageToken() string {
 // GetConnectionRequest identifies a connection to retrieve.
 type GetConnectionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The connection's resource name, by its name or its uid. The integration
-	// may be `-` when the last segment is a uid.
+	// The connection's resource name, by its name or its id. The integration
+	// may be `-` when the last segment is an id.
 	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -997,7 +1019,7 @@ func (x *GetConnectionResponse) GetConnection() *Connection {
 // RenameConnectionRequest gives a connection a new name.
 type RenameConnectionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The connection's current resource name, by its name or its uid.
+	// The connection's current resource name, by its name or its id.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The new name, under the same rules as the connection's `name`.
 	NewName string `protobuf:"bytes,2,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
@@ -1108,7 +1130,7 @@ func (x *RenameConnectionResponse) GetConnection() *Connection {
 // DeleteConnectionRequest identifies a connection to delete.
 type DeleteConnectionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The connection's resource name, by its name or its uid.
+	// The connection's resource name, by its name or its id.
 	ResourceName string `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// When set, the delete is refused unless it matches the connection's
 	// current etag.
@@ -1347,7 +1369,7 @@ type ConnectIntegrationRequest struct {
 	// The new connection's name, the last segment of its resource name.
 	// Optional; it defaults to the vendor account's login, lowercased. Lowercase letters,
 	// digits and hyphens, starting and ending with a letter or digit, 1 to 63
-	// characters. It may not have the shape of a uid (`int-` and twelve
+	// characters. It may not have the shape of an id (`con-` and twelve
 	// characters).
 	ConnectionName string `protobuf:"bytes,6,opt,name=connection_name,json=connectionName,proto3" json:"connection_name,omitempty"`
 	// `state` from the callback query, as InstallIntegration issued it.
@@ -1519,12 +1541,12 @@ const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x03R\vdisplayName\x12`\n" +
 	"\rresource_name\x18\x01 \x01(\tB;\xe0A\b\xbaH5\xd8\x01\x01r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12%\n" +
 	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x03R\vdescription:a\xeaA^\n" +
-	"\x16admiral.io/Integration\x12\x1aintegrations/{integration}\x1a\rresource_name*\fintegrations2\vintegration\"\xa6\b\n" +
+	"\x16admiral.io/Integration\x12\x1aintegrations/{integration}\x1a\rresource_name*\fintegrations2\vintegration\"\xa4\b\n" +
 	"\n" +
-	"Connection\x12.\n" +
-	"\x03uid\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^int-[0-9a-z]+$R\x03uid\x12\xb7\x01\n" +
+	"Connection\x12,\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^con-[0-9a-z]+$R\x02id\x12\xb7\x01\n" +
 	"\x04name\x18\x17 \x01(\tB\xa2\x01\xe0A\x01\xe0A\x05\xbaH\x98\x01\xba\x01f\n" +
-	"\fname.not_uid\x121a connection name may not have the shape of a uid\x1a#!this.matches('^int-[0-9a-z]{12}$')\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x8f\x01\n" +
+	"\fname.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x8f\x01\n" +
 	"\rresource_name\x18\x03 \x01(\tBj\xe0A\b\xbaHd\xd8\x01\x01r_2]^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12J\n" +
 	"\bsettings\x18\a \x01(\v2..admiral.api.integration.v1.ConnectionSettingsR\bsettings\x12J\n" +
 	"\x06status\x18\x05 \x01(\x0e2-.admiral.api.integration.v1.Connection.StatusB\x03\xe0A\x03R\x06status\x12(\n" +
@@ -1561,11 +1583,12 @@ const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\x13RepositorySelection\x12$\n" +
 	" REPOSITORY_SELECTION_UNSPECIFIED\x10\x00\x12\a\n" +
 	"\x03ALL\x10\x01\x12\f\n" +
-	"\bSELECTED\x10\x02\"\x7f\n" +
+	"\bSELECTED\x10\x02\"\xa4\x01\n" +
 	"\x17ListIntegrationsRequest\x12&\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageTokenJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\ttenant_idR\x06filter\"\x8f\x01\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\x12#\n" +
+	"\border_by\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderByJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\ttenant_idR\x06filter\"\x8f\x01\n" +
 	"\x18ListIntegrationsResponse\x12K\n" +
 	"\fintegrations\x18\x01 \x03(\v2'.admiral.api.integration.v1.IntegrationR\fintegrations\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa2\x01\n" +
@@ -1573,13 +1596,14 @@ const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\rresource_name\x18\x02 \x01(\tBS\xe0A\x02\xfaA\x18\n" +
 	"\x16admiral.io/Integration\xbaH2r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceNameJ\x04\b\x01\x10\x02R\ttenant_id\"c\n" +
 	"\x16GetIntegrationResponse\x12I\n" +
-	"\vintegration\x18\x01 \x01(\v2'.admiral.api.integration.v1.IntegrationR\vintegration\"\xf1\x01\n" +
+	"\vintegration\x18\x01 \x01(\v2'.admiral.api.integration.v1.IntegrationR\vintegration\"\x96\x02\n" +
 	"\x16ListConnectionsRequest\x12n\n" +
 	"\x06parent\x18\x01 \x01(\tBV\xe0A\x02\xfaA\x17\x12\x15admiral.io/Connection\xbaH6r422^integrations/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)$R\x06parent\x12&\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x04 \x01(\tR\tpageToken\x12 \n" +
-	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\"\x8b\x01\n" +
+	"\x06filter\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\x12#\n" +
+	"\border_by\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderBy\"\x8b\x01\n" +
 	"\x17ListConnectionsResponse\x12H\n" +
 	"\vconnections\x18\x01 \x03(\v2&.admiral.api.integration.v1.ConnectionR\vconnections\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc4\x01\n" +
@@ -1594,7 +1618,7 @@ const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\rresource_name\x18\x01 \x01(\tB\x85\x01\xe0A\x02\xfaA\x17\n" +
 	"\x15admiral.io/Connection\xbaHerc2a^integrations/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xbc\x01\n" +
 	"\bnew_name\x18\x02 \x01(\tB\xa0\x01\xe0A\x02\xbaH\x99\x01\xba\x01j\n" +
-	"\x10new_name.not_uid\x121a connection name may not have the shape of a uid\x1a#!this.matches('^int-[0-9a-z]{12}$')r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x10new_name.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"b\n" +
 	"\x18RenameConnectionResponse\x12F\n" +
 	"\n" +
@@ -1617,7 +1641,7 @@ const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\x06parent\x18\x05 \x01(\tBS\xe0A\x02\xfaA\x18\n" +
 	"\x16admiral.io/Integration\xbaH2r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x06parent\x12\xd1\x01\n" +
 	"\x0fconnection_name\x18\x06 \x01(\tB\xa7\x01\xbaH\xa3\x01\xba\x01q\n" +
-	"\x17connection_name.not_uid\x121a connection name may not have the shape of a uid\x1a#!this.matches('^int-[0-9a-z]{12}$')\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x0econnectionName\x12#\n" +
+	"\x17connection_name.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x0econnectionName\x12#\n" +
 	"\x05state\x18\x03 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\x10R\x05state\x12!\n" +
 	"\x04code\x18\x04 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\x02R\x04code\x12K\n" +
 	"\x06github\x18\n" +

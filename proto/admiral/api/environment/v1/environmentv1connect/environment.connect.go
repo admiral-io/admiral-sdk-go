@@ -150,13 +150,13 @@ type EnvironmentAPIClient interface {
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(context.Context, *v1.UpdateEnvironmentRequest) (*v1.UpdateEnvironmentResponse, error)
-	// RenameEnvironment gives an environment a new name. Its `uid`, what it
+	// RenameEnvironment gives an environment a new name. Its `id`, what it
 	// runs and its change sets stay the same. Afterwards the old resource name
 	// is not found, and a new environment in the project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment id>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
 	//   - ALREADY_EXISTS when another environment in the project has the new
@@ -241,13 +241,13 @@ type EnvironmentAPIHandler interface {
 	//
 	// Scope: `env:write`
 	UpdateEnvironment(context.Context, *v1.UpdateEnvironmentRequest) (*v1.UpdateEnvironmentResponse, error)
-	// RenameEnvironment gives an environment a new name. Its `uid`, what it
+	// RenameEnvironment gives an environment a new name. Its `id`, what it
 	// runs and its change sets stay the same. Afterwards the old resource name
 	// is not found, and a new environment in the project may take the old name.
 	//
 	// A Terraform workspace on Admiral's hosted state is named
 	// `<project>_<environment>_<component>`, so a `cloud` block that names the
-	// old name stops resolving too. Name the workspace `<environment uid>_<component>`,
+	// old name stops resolving too. Name the workspace `<environment id>_<component>`,
 	// such as `env-01je3n6r1k8w_web`, to keep it working across renames.
 	//
 	//   - ALREADY_EXISTS when another environment in the project has the new

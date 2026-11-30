@@ -18,6 +18,8 @@ import (
 
 	"google.golang.org/protobuf/types/known/anypb"
 
+	commonv1 "buf.build/gen/go/admiral/common/protocolbuffers/go/admiral/common/v1"
+
 	registryv1 "go.admiral.io/sdk/proto/admiral/api/registry/v1"
 )
 
@@ -35,6 +37,8 @@ var (
 	_ = (*mail.Address)(nil)
 	_ = anypb.Any{}
 	_ = sort.Sort
+
+	_ = commonv1.AgentKind(0)
 
 	_ = registryv1.InfraEngineVersion_Engine(0)
 )
@@ -60,7 +64,7 @@ func (m *Agent) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for Name
 
@@ -213,6 +217,35 @@ func (m *Agent) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return AgentValidationError{
 				field:  "CreatedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetUpdatedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, AgentValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, AgentValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetUpdatedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return AgentValidationError{
+				field:  "UpdatedAt",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
@@ -2186,7 +2219,7 @@ func (m *Job) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Uid
+	// no validation rules for Id
 
 	// no validation rules for ResourceName
 
@@ -3668,7 +3701,34 @@ func (m *PendingInput) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Path
+	if all {
+		switch v := interface{}(m.GetPath()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, PendingInputValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, PendingInputValidationError{
+					field:  "Path",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetPath()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return PendingInputValidationError{
+				field:  "Path",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
 
 	// no validation rules for Component
 
@@ -7202,6 +7262,8 @@ func (m *ListAgentsRequest) validate(all bool) error {
 
 	// no validation rules for Filter
 
+	// no validation rules for OrderBy
+
 	if len(errors) > 0 {
 		return ListAgentsRequestMultiError(errors)
 	}
@@ -9370,6 +9432,8 @@ func (m *ListJobsRequest) validate(all bool) error {
 	// no validation rules for PageToken
 
 	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListJobsRequestMultiError(errors)
@@ -11729,22 +11793,22 @@ var _ interface {
 	ErrorName() string
 } = RenewJobResponseValidationError{}
 
-// Validate checks the field values on GetJobArtifactRequest with the rules
+// Validate checks the field values on ReadJobArtifactRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GetJobArtifactRequest) Validate() error {
+func (m *ReadJobArtifactRequest) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GetJobArtifactRequest with the rules
+// ValidateAll checks the field values on ReadJobArtifactRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GetJobArtifactRequestMultiError, or nil if none found.
-func (m *GetJobArtifactRequest) ValidateAll() error {
+// ReadJobArtifactRequestMultiError, or nil if none found.
+func (m *ReadJobArtifactRequest) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GetJobArtifactRequest) validate(all bool) error {
+func (m *ReadJobArtifactRequest) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -11755,7 +11819,7 @@ func (m *GetJobArtifactRequest) validate(all bool) error {
 		switch v := interface{}(m.GetAttempt()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, GetJobArtifactRequestValidationError{
+				errors = append(errors, ReadJobArtifactRequestValidationError{
 					field:  "Attempt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -11763,7 +11827,7 @@ func (m *GetJobArtifactRequest) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, GetJobArtifactRequestValidationError{
+				errors = append(errors, ReadJobArtifactRequestValidationError{
 					field:  "Attempt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -11772,7 +11836,7 @@ func (m *GetJobArtifactRequest) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetAttempt()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return GetJobArtifactRequestValidationError{
+			return ReadJobArtifactRequestValidationError{
 				field:  "Attempt",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -11781,19 +11845,19 @@ func (m *GetJobArtifactRequest) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GetJobArtifactRequestMultiError(errors)
+		return ReadJobArtifactRequestMultiError(errors)
 	}
 
 	return nil
 }
 
-// GetJobArtifactRequestMultiError is an error wrapping multiple validation
-// errors returned by GetJobArtifactRequest.ValidateAll() if the designated
+// ReadJobArtifactRequestMultiError is an error wrapping multiple validation
+// errors returned by ReadJobArtifactRequest.ValidateAll() if the designated
 // constraints aren't met.
-type GetJobArtifactRequestMultiError []error
+type ReadJobArtifactRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GetJobArtifactRequestMultiError) Error() string {
+func (m ReadJobArtifactRequestMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -11802,11 +11866,11 @@ func (m GetJobArtifactRequestMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GetJobArtifactRequestMultiError) AllErrors() []error { return m }
+func (m ReadJobArtifactRequestMultiError) AllErrors() []error { return m }
 
-// GetJobArtifactRequestValidationError is the validation error returned by
-// GetJobArtifactRequest.Validate if the designated constraints aren't met.
-type GetJobArtifactRequestValidationError struct {
+// ReadJobArtifactRequestValidationError is the validation error returned by
+// ReadJobArtifactRequest.Validate if the designated constraints aren't met.
+type ReadJobArtifactRequestValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -11814,24 +11878,24 @@ type GetJobArtifactRequestValidationError struct {
 }
 
 // Field function returns field value.
-func (e GetJobArtifactRequestValidationError) Field() string { return e.field }
+func (e ReadJobArtifactRequestValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GetJobArtifactRequestValidationError) Reason() string { return e.reason }
+func (e ReadJobArtifactRequestValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GetJobArtifactRequestValidationError) Cause() error { return e.cause }
+func (e ReadJobArtifactRequestValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GetJobArtifactRequestValidationError) Key() bool { return e.key }
+func (e ReadJobArtifactRequestValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GetJobArtifactRequestValidationError) ErrorName() string {
-	return "GetJobArtifactRequestValidationError"
+func (e ReadJobArtifactRequestValidationError) ErrorName() string {
+	return "ReadJobArtifactRequestValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GetJobArtifactRequestValidationError) Error() string {
+func (e ReadJobArtifactRequestValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -11843,14 +11907,14 @@ func (e GetJobArtifactRequestValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGetJobArtifactRequest.%s: %s%s",
+		"invalid %sReadJobArtifactRequest.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GetJobArtifactRequestValidationError{}
+var _ error = ReadJobArtifactRequestValidationError{}
 
 var _ interface {
 	Field() string
@@ -11858,24 +11922,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GetJobArtifactRequestValidationError{}
+} = ReadJobArtifactRequestValidationError{}
 
-// Validate checks the field values on GetJobArtifactResponse with the rules
+// Validate checks the field values on ReadJobArtifactResponse with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GetJobArtifactResponse) Validate() error {
+func (m *ReadJobArtifactResponse) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GetJobArtifactResponse with the rules
-// defined in the proto definition for this message. If any rules are
+// ValidateAll checks the field values on ReadJobArtifactResponse with the
+// rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GetJobArtifactResponseMultiError, or nil if none found.
-func (m *GetJobArtifactResponse) ValidateAll() error {
+// ReadJobArtifactResponseMultiError, or nil if none found.
+func (m *ReadJobArtifactResponse) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GetJobArtifactResponse) validate(all bool) error {
+func (m *ReadJobArtifactResponse) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -11893,7 +11957,7 @@ func (m *GetJobArtifactResponse) validate(all bool) error {
 			switch v := interface{}(item).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, GetJobArtifactResponseValidationError{
+					errors = append(errors, ReadJobArtifactResponseValidationError{
 						field:  fmt.Sprintf("PreviousInventories[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -11901,7 +11965,7 @@ func (m *GetJobArtifactResponse) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, GetJobArtifactResponseValidationError{
+					errors = append(errors, ReadJobArtifactResponseValidationError{
 						field:  fmt.Sprintf("PreviousInventories[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -11910,7 +11974,7 @@ func (m *GetJobArtifactResponse) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return GetJobArtifactResponseValidationError{
+				return ReadJobArtifactResponseValidationError{
 					field:  fmt.Sprintf("PreviousInventories[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -11921,19 +11985,19 @@ func (m *GetJobArtifactResponse) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GetJobArtifactResponseMultiError(errors)
+		return ReadJobArtifactResponseMultiError(errors)
 	}
 
 	return nil
 }
 
-// GetJobArtifactResponseMultiError is an error wrapping multiple validation
-// errors returned by GetJobArtifactResponse.ValidateAll() if the designated
+// ReadJobArtifactResponseMultiError is an error wrapping multiple validation
+// errors returned by ReadJobArtifactResponse.ValidateAll() if the designated
 // constraints aren't met.
-type GetJobArtifactResponseMultiError []error
+type ReadJobArtifactResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GetJobArtifactResponseMultiError) Error() string {
+func (m ReadJobArtifactResponseMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -11942,11 +12006,11 @@ func (m GetJobArtifactResponseMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GetJobArtifactResponseMultiError) AllErrors() []error { return m }
+func (m ReadJobArtifactResponseMultiError) AllErrors() []error { return m }
 
-// GetJobArtifactResponseValidationError is the validation error returned by
-// GetJobArtifactResponse.Validate if the designated constraints aren't met.
-type GetJobArtifactResponseValidationError struct {
+// ReadJobArtifactResponseValidationError is the validation error returned by
+// ReadJobArtifactResponse.Validate if the designated constraints aren't met.
+type ReadJobArtifactResponseValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -11954,24 +12018,24 @@ type GetJobArtifactResponseValidationError struct {
 }
 
 // Field function returns field value.
-func (e GetJobArtifactResponseValidationError) Field() string { return e.field }
+func (e ReadJobArtifactResponseValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GetJobArtifactResponseValidationError) Reason() string { return e.reason }
+func (e ReadJobArtifactResponseValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GetJobArtifactResponseValidationError) Cause() error { return e.cause }
+func (e ReadJobArtifactResponseValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GetJobArtifactResponseValidationError) Key() bool { return e.key }
+func (e ReadJobArtifactResponseValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GetJobArtifactResponseValidationError) ErrorName() string {
-	return "GetJobArtifactResponseValidationError"
+func (e ReadJobArtifactResponseValidationError) ErrorName() string {
+	return "ReadJobArtifactResponseValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GetJobArtifactResponseValidationError) Error() string {
+func (e ReadJobArtifactResponseValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -11983,14 +12047,14 @@ func (e GetJobArtifactResponseValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGetJobArtifactResponse.%s: %s%s",
+		"invalid %sReadJobArtifactResponse.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GetJobArtifactResponseValidationError{}
+var _ error = ReadJobArtifactResponseValidationError{}
 
 var _ interface {
 	Field() string
@@ -11998,7 +12062,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GetJobArtifactResponseValidationError{}
+} = ReadJobArtifactResponseValidationError{}
 
 // Validate checks the field values on UploadJobPlanDiffRequest with the rules
 // defined in the proto definition for this message. If any rules are
@@ -12509,22 +12573,22 @@ var _ interface {
 	ErrorName() string
 } = UploadJobPlanFileResponseValidationError{}
 
-// Validate checks the field values on GetJobPlanFileRequest with the rules
+// Validate checks the field values on ReadJobPlanFileRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GetJobPlanFileRequest) Validate() error {
+func (m *ReadJobPlanFileRequest) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GetJobPlanFileRequest with the rules
+// ValidateAll checks the field values on ReadJobPlanFileRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GetJobPlanFileRequestMultiError, or nil if none found.
-func (m *GetJobPlanFileRequest) ValidateAll() error {
+// ReadJobPlanFileRequestMultiError, or nil if none found.
+func (m *ReadJobPlanFileRequest) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GetJobPlanFileRequest) validate(all bool) error {
+func (m *ReadJobPlanFileRequest) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -12535,7 +12599,7 @@ func (m *GetJobPlanFileRequest) validate(all bool) error {
 		switch v := interface{}(m.GetAttempt()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, GetJobPlanFileRequestValidationError{
+				errors = append(errors, ReadJobPlanFileRequestValidationError{
 					field:  "Attempt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -12543,7 +12607,7 @@ func (m *GetJobPlanFileRequest) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, GetJobPlanFileRequestValidationError{
+				errors = append(errors, ReadJobPlanFileRequestValidationError{
 					field:  "Attempt",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -12552,7 +12616,7 @@ func (m *GetJobPlanFileRequest) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetAttempt()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return GetJobPlanFileRequestValidationError{
+			return ReadJobPlanFileRequestValidationError{
 				field:  "Attempt",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -12565,19 +12629,19 @@ func (m *GetJobPlanFileRequest) validate(all bool) error {
 	// no validation rules for Offset
 
 	if len(errors) > 0 {
-		return GetJobPlanFileRequestMultiError(errors)
+		return ReadJobPlanFileRequestMultiError(errors)
 	}
 
 	return nil
 }
 
-// GetJobPlanFileRequestMultiError is an error wrapping multiple validation
-// errors returned by GetJobPlanFileRequest.ValidateAll() if the designated
+// ReadJobPlanFileRequestMultiError is an error wrapping multiple validation
+// errors returned by ReadJobPlanFileRequest.ValidateAll() if the designated
 // constraints aren't met.
-type GetJobPlanFileRequestMultiError []error
+type ReadJobPlanFileRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GetJobPlanFileRequestMultiError) Error() string {
+func (m ReadJobPlanFileRequestMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -12586,11 +12650,11 @@ func (m GetJobPlanFileRequestMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GetJobPlanFileRequestMultiError) AllErrors() []error { return m }
+func (m ReadJobPlanFileRequestMultiError) AllErrors() []error { return m }
 
-// GetJobPlanFileRequestValidationError is the validation error returned by
-// GetJobPlanFileRequest.Validate if the designated constraints aren't met.
-type GetJobPlanFileRequestValidationError struct {
+// ReadJobPlanFileRequestValidationError is the validation error returned by
+// ReadJobPlanFileRequest.Validate if the designated constraints aren't met.
+type ReadJobPlanFileRequestValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -12598,24 +12662,24 @@ type GetJobPlanFileRequestValidationError struct {
 }
 
 // Field function returns field value.
-func (e GetJobPlanFileRequestValidationError) Field() string { return e.field }
+func (e ReadJobPlanFileRequestValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GetJobPlanFileRequestValidationError) Reason() string { return e.reason }
+func (e ReadJobPlanFileRequestValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GetJobPlanFileRequestValidationError) Cause() error { return e.cause }
+func (e ReadJobPlanFileRequestValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GetJobPlanFileRequestValidationError) Key() bool { return e.key }
+func (e ReadJobPlanFileRequestValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GetJobPlanFileRequestValidationError) ErrorName() string {
-	return "GetJobPlanFileRequestValidationError"
+func (e ReadJobPlanFileRequestValidationError) ErrorName() string {
+	return "ReadJobPlanFileRequestValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GetJobPlanFileRequestValidationError) Error() string {
+func (e ReadJobPlanFileRequestValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -12627,14 +12691,14 @@ func (e GetJobPlanFileRequestValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGetJobPlanFileRequest.%s: %s%s",
+		"invalid %sReadJobPlanFileRequest.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GetJobPlanFileRequestValidationError{}
+var _ error = ReadJobPlanFileRequestValidationError{}
 
 var _ interface {
 	Field() string
@@ -12642,24 +12706,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GetJobPlanFileRequestValidationError{}
+} = ReadJobPlanFileRequestValidationError{}
 
-// Validate checks the field values on GetJobPlanFileResponse with the rules
+// Validate checks the field values on ReadJobPlanFileResponse with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GetJobPlanFileResponse) Validate() error {
+func (m *ReadJobPlanFileResponse) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GetJobPlanFileResponse with the rules
-// defined in the proto definition for this message. If any rules are
+// ValidateAll checks the field values on ReadJobPlanFileResponse with the
+// rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GetJobPlanFileResponseMultiError, or nil if none found.
-func (m *GetJobPlanFileResponse) ValidateAll() error {
+// ReadJobPlanFileResponseMultiError, or nil if none found.
+func (m *ReadJobPlanFileResponse) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GetJobPlanFileResponse) validate(all bool) error {
+func (m *ReadJobPlanFileResponse) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -12675,19 +12739,19 @@ func (m *GetJobPlanFileResponse) validate(all bool) error {
 	// no validation rules for PlanFileDigest
 
 	if len(errors) > 0 {
-		return GetJobPlanFileResponseMultiError(errors)
+		return ReadJobPlanFileResponseMultiError(errors)
 	}
 
 	return nil
 }
 
-// GetJobPlanFileResponseMultiError is an error wrapping multiple validation
-// errors returned by GetJobPlanFileResponse.ValidateAll() if the designated
+// ReadJobPlanFileResponseMultiError is an error wrapping multiple validation
+// errors returned by ReadJobPlanFileResponse.ValidateAll() if the designated
 // constraints aren't met.
-type GetJobPlanFileResponseMultiError []error
+type ReadJobPlanFileResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GetJobPlanFileResponseMultiError) Error() string {
+func (m ReadJobPlanFileResponseMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -12696,11 +12760,11 @@ func (m GetJobPlanFileResponseMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GetJobPlanFileResponseMultiError) AllErrors() []error { return m }
+func (m ReadJobPlanFileResponseMultiError) AllErrors() []error { return m }
 
-// GetJobPlanFileResponseValidationError is the validation error returned by
-// GetJobPlanFileResponse.Validate if the designated constraints aren't met.
-type GetJobPlanFileResponseValidationError struct {
+// ReadJobPlanFileResponseValidationError is the validation error returned by
+// ReadJobPlanFileResponse.Validate if the designated constraints aren't met.
+type ReadJobPlanFileResponseValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -12708,24 +12772,24 @@ type GetJobPlanFileResponseValidationError struct {
 }
 
 // Field function returns field value.
-func (e GetJobPlanFileResponseValidationError) Field() string { return e.field }
+func (e ReadJobPlanFileResponseValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GetJobPlanFileResponseValidationError) Reason() string { return e.reason }
+func (e ReadJobPlanFileResponseValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GetJobPlanFileResponseValidationError) Cause() error { return e.cause }
+func (e ReadJobPlanFileResponseValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GetJobPlanFileResponseValidationError) Key() bool { return e.key }
+func (e ReadJobPlanFileResponseValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GetJobPlanFileResponseValidationError) ErrorName() string {
-	return "GetJobPlanFileResponseValidationError"
+func (e ReadJobPlanFileResponseValidationError) ErrorName() string {
+	return "ReadJobPlanFileResponseValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GetJobPlanFileResponseValidationError) Error() string {
+func (e ReadJobPlanFileResponseValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -12737,14 +12801,14 @@ func (e GetJobPlanFileResponseValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGetJobPlanFileResponse.%s: %s%s",
+		"invalid %sReadJobPlanFileResponse.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GetJobPlanFileResponseValidationError{}
+var _ error = ReadJobPlanFileResponseValidationError{}
 
 var _ interface {
 	Field() string
@@ -12752,7 +12816,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GetJobPlanFileResponseValidationError{}
+} = ReadJobPlanFileResponseValidationError{}
 
 // Validate checks the field values on FinishJobRequest with the rules defined
 // in the proto definition for this message. If any rules are violated, the

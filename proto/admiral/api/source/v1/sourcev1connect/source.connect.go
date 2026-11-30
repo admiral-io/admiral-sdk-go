@@ -169,7 +169,7 @@ type SourceAPIClient interface {
 	//
 	// Scope: `source:write`
 	UpdateSource(context.Context, *v1.UpdateSourceRequest) (*v1.UpdateSourceResponse, error)
-	// RenameSource gives a source a new name. Its `uid`, its location and
+	// RenameSource gives a source a new name. Its `id`, its location and
 	// everything that came through it stay the same. Afterwards the old
 	// resource name is not found, and a new source may take the old name.
 	//
@@ -298,7 +298,7 @@ type SourceAPIHandler interface {
 	//
 	// Scope: `source:write`
 	UpdateSource(context.Context, *v1.UpdateSourceRequest) (*v1.UpdateSourceResponse, error)
-	// RenameSource gives a source a new name. Its `uid`, its location and
+	// RenameSource gives a source a new name. Its `id`, its location and
 	// everything that came through it stay the same. Afterwards the old
 	// resource name is not found, and a new source may take the old name.
 	//

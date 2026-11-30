@@ -134,7 +134,7 @@ type IntegrationAPIClient interface {
 	//
 	// Scope: `integration:read`
 	GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error)
-	// RenameConnection gives a connection a new name. Its `uid` stays the
+	// RenameConnection gives a connection a new name. Its `id` stays the
 	// same, so every source that names it keeps working. Afterwards the old
 	// resource name is not found, and a new connection may take the old name.
 	//
@@ -227,7 +227,7 @@ type IntegrationAPIHandler interface {
 	//
 	// Scope: `integration:read`
 	GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error)
-	// RenameConnection gives a connection a new name. Its `uid` stays the
+	// RenameConnection gives a connection a new name. Its `id` stays the
 	// same, so every source that names it keeps working. Afterwards the old
 	// resource name is not found, and a new connection may take the old name.
 	//

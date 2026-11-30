@@ -271,7 +271,7 @@ type RegistryAPIClient interface {
 	SetComponentOrigin(context.Context, *v1.SetComponentOriginRequest) (*v1.SetComponentOriginResponse, error)
 	// DeleteComponent removes a component. The changesets and runs that used
 	// it still read its versions. The name is then free: a later publish under
-	// it creates a new component with a new uid.
+	// it creates a new component with a new id.
 	//
 	//   - FAILED_PRECONDITION while any environment runs one of its versions
 	//     or an open changeset uses it. The message names them.
@@ -289,7 +289,7 @@ type RegistryAPIClient interface {
 	// digest,
 	// `components/cloud-sql/versions/sha256:<hex>`, and the last segment also
 	// takes a tag (`components/cloud-sql/versions/v1.2.0`) or the version's
-	// uid (`components/-/versions/ver-<uid>`).
+	// id (`components/-/versions/ver-<id>`).
 	//
 	//   - NOT_FOUND when no version has that resource name.
 	//
@@ -450,7 +450,7 @@ type RegistryAPIHandler interface {
 	SetComponentOrigin(context.Context, *v1.SetComponentOriginRequest) (*v1.SetComponentOriginResponse, error)
 	// DeleteComponent removes a component. The changesets and runs that used
 	// it still read its versions. The name is then free: a later publish under
-	// it creates a new component with a new uid.
+	// it creates a new component with a new id.
 	//
 	//   - FAILED_PRECONDITION while any environment runs one of its versions
 	//     or an open changeset uses it. The message names them.
@@ -468,7 +468,7 @@ type RegistryAPIHandler interface {
 	// digest,
 	// `components/cloud-sql/versions/sha256:<hex>`, and the last segment also
 	// takes a tag (`components/cloud-sql/versions/v1.2.0`) or the version's
-	// uid (`components/-/versions/ver-<uid>`).
+	// id (`components/-/versions/ver-<id>`).
 	//
 	//   - NOT_FOUND when no version has that resource name.
 	//

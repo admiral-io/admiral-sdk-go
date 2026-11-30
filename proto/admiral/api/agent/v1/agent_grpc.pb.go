@@ -44,9 +44,9 @@ const (
 // environment itself.
 //
 // An agent's resource name is `agents/{agent}`. The segment is the agent's
-// name, such as `agents/k8s-prod`, and its `uid` addresses it too, as
+// name, such as `agents/k8s-prod`, and its `id` addresses it too, as
 // `agents/agt-01jb2f9h6t0c`. A name can be changed with RenameAgent. A client
-// that keeps a reference to an agent keeps its `uid`, which never changes.
+// that keeps a reference to an agent keeps its `id`, which never changes.
 type AgentAPIClient interface {
 	// CreateAgent records an agent and the service account it runs as, with the
 	// name given in `agent.name`, and returns the single-use key it enrolls with.
@@ -83,7 +83,7 @@ type AgentAPIClient interface {
 	//
 	// Scope: `agent:write`
 	UpdateAgent(ctx context.Context, in *UpdateAgentRequest, opts ...grpc.CallOption) (*UpdateAgentResponse, error)
-	// RenameAgent gives an agent a new name. Its `uid`, its service account, its
+	// RenameAgent gives an agent a new name. Its `id`, its service account, its
 	// grants and its assignments stay the same. Afterwards the old resource name
 	// is not found, and a new agent may take the old name.
 	//
@@ -259,9 +259,9 @@ func (c *agentAPIClient) ListAgentGrants(ctx context.Context, in *ListAgentGrant
 // environment itself.
 //
 // An agent's resource name is `agents/{agent}`. The segment is the agent's
-// name, such as `agents/k8s-prod`, and its `uid` addresses it too, as
+// name, such as `agents/k8s-prod`, and its `id` addresses it too, as
 // `agents/agt-01jb2f9h6t0c`. A name can be changed with RenameAgent. A client
-// that keeps a reference to an agent keeps its `uid`, which never changes.
+// that keeps a reference to an agent keeps its `id`, which never changes.
 type AgentAPIServer interface {
 	// CreateAgent records an agent and the service account it runs as, with the
 	// name given in `agent.name`, and returns the single-use key it enrolls with.
@@ -298,7 +298,7 @@ type AgentAPIServer interface {
 	//
 	// Scope: `agent:write`
 	UpdateAgent(context.Context, *UpdateAgentRequest) (*UpdateAgentResponse, error)
-	// RenameAgent gives an agent a new name. Its `uid`, its service account, its
+	// RenameAgent gives an agent a new name. Its `id`, its service account, its
 	// grants and its assignments stay the same. Afterwards the old resource name
 	// is not found, and a new agent may take the old name.
 	//
@@ -659,7 +659,7 @@ const (
 // `projects/{project}/environments/{environment}/runs/{run}/jobs/{job}`. A
 // probe has no run and its resource name is under its agent,
 // `agents/{agent}/jobs/{job}`.
-// The job segment is always the job's `uid`. Because a `uid` is unique, `-`
+// The job segment is always the job's `id`. Because an `id` is unique, `-`
 // stands in for any parent segment, so
 // `projects/-/environments/-/runs/-/jobs/job-01jk4w0d7s2e` reads a job without
 // knowing its run.
@@ -754,7 +754,7 @@ func (c *jobAPIClient) CancelJob(ctx context.Context, in *CancelJobRequest, opts
 // `projects/{project}/environments/{environment}/runs/{run}/jobs/{job}`. A
 // probe has no run and its resource name is under its agent,
 // `agents/{agent}/jobs/{job}`.
-// The job segment is always the job's `uid`. Because a `uid` is unique, `-`
+// The job segment is always the job's `id`. Because an `id` is unique, `-`
 // stands in for any parent segment, so
 // `projects/-/environments/-/runs/-/jobs/job-01jk4w0d7s2e` reads a job without
 // knowing its run.
@@ -937,10 +937,10 @@ const (
 	AgentRuntimeAPI_StartJob_FullMethodName          = "/admiral.api.agent.v1.AgentRuntimeAPI/StartJob"
 	AgentRuntimeAPI_RenewJob_FullMethodName          = "/admiral.api.agent.v1.AgentRuntimeAPI/RenewJob"
 	AgentRuntimeAPI_AppendJobLog_FullMethodName      = "/admiral.api.agent.v1.AgentRuntimeAPI/AppendJobLog"
-	AgentRuntimeAPI_GetJobArtifact_FullMethodName    = "/admiral.api.agent.v1.AgentRuntimeAPI/GetJobArtifact"
+	AgentRuntimeAPI_ReadJobArtifact_FullMethodName   = "/admiral.api.agent.v1.AgentRuntimeAPI/ReadJobArtifact"
 	AgentRuntimeAPI_UploadJobPlanDiff_FullMethodName = "/admiral.api.agent.v1.AgentRuntimeAPI/UploadJobPlanDiff"
 	AgentRuntimeAPI_UploadJobPlanFile_FullMethodName = "/admiral.api.agent.v1.AgentRuntimeAPI/UploadJobPlanFile"
-	AgentRuntimeAPI_GetJobPlanFile_FullMethodName    = "/admiral.api.agent.v1.AgentRuntimeAPI/GetJobPlanFile"
+	AgentRuntimeAPI_ReadJobPlanFile_FullMethodName   = "/admiral.api.agent.v1.AgentRuntimeAPI/ReadJobPlanFile"
 	AgentRuntimeAPI_CheckJobPlan_FullMethodName      = "/admiral.api.agent.v1.AgentRuntimeAPI/CheckJobPlan"
 	AgentRuntimeAPI_FinishJob_FullMethodName         = "/admiral.api.agent.v1.AgentRuntimeAPI/FinishJob"
 )
@@ -971,7 +971,7 @@ type AgentRuntimeAPIClient interface {
 	Enroll(ctx context.Context, in *EnrollRequest, opts ...grpc.CallOption) (*EnrollResponse, error)
 	// Heartbeat is the agent checking in about itself, not about what it
 	// deployed: its version, what it runs against (for Kubernetes, the version
-	// and API groups prepare renders against, and what its RBAC allows), and
+	// and API groups Admiral renders against, and what its RBAC allows), and
 	// where it runs, the engines it can run, the credentials it found around
 	// it, and its issuer's current keys. Keys that differ from the trusted ones are
 	// recorded for an admin, never applied. The response says when to check in
@@ -1012,11 +1012,11 @@ type AgentRuntimeAPIClient interface {
 	//
 	// Scope: `agent:exec`
 	AppendJobLog(ctx context.Context, in *AppendJobLogRequest, opts ...grpc.CallOption) (*AppendJobLogResponse, error)
-	// GetJobArtifact returns the job's artifact, unmasked, to the attempt
+	// ReadJobArtifact returns the job's artifact, unmasked, to the attempt
 	// holding the lease.
 	//
 	// Scope: `agent:exec`
-	GetJobArtifact(ctx context.Context, in *GetJobArtifactRequest, opts ...grpc.CallOption) (*GetJobArtifactResponse, error)
+	ReadJobArtifact(ctx context.Context, in *ReadJobArtifactRequest, opts ...grpc.CallOption) (*ReadJobArtifactResponse, error)
 	// UploadJobPlanDiff stores a PLAN attempt's full diffs, to the attempt
 	// holding the lease, and returns their digest for FinishJob's result to name.
 	//
@@ -1035,12 +1035,12 @@ type AgentRuntimeAPIClient interface {
 	//
 	// Scope: `agent:exec`
 	UploadJobPlanFile(ctx context.Context, in *UploadJobPlanFileRequest, opts ...grpc.CallOption) (*UploadJobPlanFileResponse, error)
-	// GetJobPlanFile returns a chunk of the plan file an APPLY attempt applies,
+	// ReadJobPlanFile returns a chunk of the plan file an APPLY attempt applies,
 	// for one component, to the attempt holding the lease. The agent checks the
 	// whole file against the plan's digest before it applies it.
 	//
 	// Scope: `agent:exec`
-	GetJobPlanFile(ctx context.Context, in *GetJobPlanFileRequest, opts ...grpc.CallOption) (*GetJobPlanFileResponse, error)
+	ReadJobPlanFile(ctx context.Context, in *ReadJobPlanFileRequest, opts ...grpc.CallOption) (*ReadJobPlanFileResponse, error)
 	// CheckJobPlan compares an APPLY attempt's fresh plan with the plan it
 	// applies. `proceed` false means the target changed since that plan: stop
 	// before changing anything and report FAILED.
@@ -1125,10 +1125,10 @@ func (c *agentRuntimeAPIClient) AppendJobLog(ctx context.Context, in *AppendJobL
 	return out, nil
 }
 
-func (c *agentRuntimeAPIClient) GetJobArtifact(ctx context.Context, in *GetJobArtifactRequest, opts ...grpc.CallOption) (*GetJobArtifactResponse, error) {
+func (c *agentRuntimeAPIClient) ReadJobArtifact(ctx context.Context, in *ReadJobArtifactRequest, opts ...grpc.CallOption) (*ReadJobArtifactResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetJobArtifactResponse)
-	err := c.cc.Invoke(ctx, AgentRuntimeAPI_GetJobArtifact_FullMethodName, in, out, cOpts...)
+	out := new(ReadJobArtifactResponse)
+	err := c.cc.Invoke(ctx, AgentRuntimeAPI_ReadJobArtifact_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1155,10 +1155,10 @@ func (c *agentRuntimeAPIClient) UploadJobPlanFile(ctx context.Context, in *Uploa
 	return out, nil
 }
 
-func (c *agentRuntimeAPIClient) GetJobPlanFile(ctx context.Context, in *GetJobPlanFileRequest, opts ...grpc.CallOption) (*GetJobPlanFileResponse, error) {
+func (c *agentRuntimeAPIClient) ReadJobPlanFile(ctx context.Context, in *ReadJobPlanFileRequest, opts ...grpc.CallOption) (*ReadJobPlanFileResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetJobPlanFileResponse)
-	err := c.cc.Invoke(ctx, AgentRuntimeAPI_GetJobPlanFile_FullMethodName, in, out, cOpts...)
+	out := new(ReadJobPlanFileResponse)
+	err := c.cc.Invoke(ctx, AgentRuntimeAPI_ReadJobPlanFile_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1211,7 +1211,7 @@ type AgentRuntimeAPIServer interface {
 	Enroll(context.Context, *EnrollRequest) (*EnrollResponse, error)
 	// Heartbeat is the agent checking in about itself, not about what it
 	// deployed: its version, what it runs against (for Kubernetes, the version
-	// and API groups prepare renders against, and what its RBAC allows), and
+	// and API groups Admiral renders against, and what its RBAC allows), and
 	// where it runs, the engines it can run, the credentials it found around
 	// it, and its issuer's current keys. Keys that differ from the trusted ones are
 	// recorded for an admin, never applied. The response says when to check in
@@ -1252,11 +1252,11 @@ type AgentRuntimeAPIServer interface {
 	//
 	// Scope: `agent:exec`
 	AppendJobLog(context.Context, *AppendJobLogRequest) (*AppendJobLogResponse, error)
-	// GetJobArtifact returns the job's artifact, unmasked, to the attempt
+	// ReadJobArtifact returns the job's artifact, unmasked, to the attempt
 	// holding the lease.
 	//
 	// Scope: `agent:exec`
-	GetJobArtifact(context.Context, *GetJobArtifactRequest) (*GetJobArtifactResponse, error)
+	ReadJobArtifact(context.Context, *ReadJobArtifactRequest) (*ReadJobArtifactResponse, error)
 	// UploadJobPlanDiff stores a PLAN attempt's full diffs, to the attempt
 	// holding the lease, and returns their digest for FinishJob's result to name.
 	//
@@ -1275,12 +1275,12 @@ type AgentRuntimeAPIServer interface {
 	//
 	// Scope: `agent:exec`
 	UploadJobPlanFile(context.Context, *UploadJobPlanFileRequest) (*UploadJobPlanFileResponse, error)
-	// GetJobPlanFile returns a chunk of the plan file an APPLY attempt applies,
+	// ReadJobPlanFile returns a chunk of the plan file an APPLY attempt applies,
 	// for one component, to the attempt holding the lease. The agent checks the
 	// whole file against the plan's digest before it applies it.
 	//
 	// Scope: `agent:exec`
-	GetJobPlanFile(context.Context, *GetJobPlanFileRequest) (*GetJobPlanFileResponse, error)
+	ReadJobPlanFile(context.Context, *ReadJobPlanFileRequest) (*ReadJobPlanFileResponse, error)
 	// CheckJobPlan compares an APPLY attempt's fresh plan with the plan it
 	// applies. `proceed` false means the target changed since that plan: stop
 	// before changing anything and report FAILED.
@@ -1322,8 +1322,8 @@ func (UnimplementedAgentRuntimeAPIServer) RenewJob(context.Context, *RenewJobReq
 func (UnimplementedAgentRuntimeAPIServer) AppendJobLog(context.Context, *AppendJobLogRequest) (*AppendJobLogResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendJobLog not implemented")
 }
-func (UnimplementedAgentRuntimeAPIServer) GetJobArtifact(context.Context, *GetJobArtifactRequest) (*GetJobArtifactResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetJobArtifact not implemented")
+func (UnimplementedAgentRuntimeAPIServer) ReadJobArtifact(context.Context, *ReadJobArtifactRequest) (*ReadJobArtifactResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadJobArtifact not implemented")
 }
 func (UnimplementedAgentRuntimeAPIServer) UploadJobPlanDiff(context.Context, *UploadJobPlanDiffRequest) (*UploadJobPlanDiffResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UploadJobPlanDiff not implemented")
@@ -1331,8 +1331,8 @@ func (UnimplementedAgentRuntimeAPIServer) UploadJobPlanDiff(context.Context, *Up
 func (UnimplementedAgentRuntimeAPIServer) UploadJobPlanFile(context.Context, *UploadJobPlanFileRequest) (*UploadJobPlanFileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UploadJobPlanFile not implemented")
 }
-func (UnimplementedAgentRuntimeAPIServer) GetJobPlanFile(context.Context, *GetJobPlanFileRequest) (*GetJobPlanFileResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetJobPlanFile not implemented")
+func (UnimplementedAgentRuntimeAPIServer) ReadJobPlanFile(context.Context, *ReadJobPlanFileRequest) (*ReadJobPlanFileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadJobPlanFile not implemented")
 }
 func (UnimplementedAgentRuntimeAPIServer) CheckJobPlan(context.Context, *CheckJobPlanRequest) (*CheckJobPlanResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckJobPlan not implemented")
@@ -1468,20 +1468,20 @@ func _AgentRuntimeAPI_AppendJobLog_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentRuntimeAPI_GetJobArtifact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetJobArtifactRequest)
+func _AgentRuntimeAPI_ReadJobArtifact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReadJobArtifactRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentRuntimeAPIServer).GetJobArtifact(ctx, in)
+		return srv.(AgentRuntimeAPIServer).ReadJobArtifact(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentRuntimeAPI_GetJobArtifact_FullMethodName,
+		FullMethod: AgentRuntimeAPI_ReadJobArtifact_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentRuntimeAPIServer).GetJobArtifact(ctx, req.(*GetJobArtifactRequest))
+		return srv.(AgentRuntimeAPIServer).ReadJobArtifact(ctx, req.(*ReadJobArtifactRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1522,20 +1522,20 @@ func _AgentRuntimeAPI_UploadJobPlanFile_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentRuntimeAPI_GetJobPlanFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetJobPlanFileRequest)
+func _AgentRuntimeAPI_ReadJobPlanFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReadJobPlanFileRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentRuntimeAPIServer).GetJobPlanFile(ctx, in)
+		return srv.(AgentRuntimeAPIServer).ReadJobPlanFile(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentRuntimeAPI_GetJobPlanFile_FullMethodName,
+		FullMethod: AgentRuntimeAPI_ReadJobPlanFile_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentRuntimeAPIServer).GetJobPlanFile(ctx, req.(*GetJobPlanFileRequest))
+		return srv.(AgentRuntimeAPIServer).ReadJobPlanFile(ctx, req.(*ReadJobPlanFileRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1608,8 +1608,8 @@ var AgentRuntimeAPI_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AgentRuntimeAPI_AppendJobLog_Handler,
 		},
 		{
-			MethodName: "GetJobArtifact",
-			Handler:    _AgentRuntimeAPI_GetJobArtifact_Handler,
+			MethodName: "ReadJobArtifact",
+			Handler:    _AgentRuntimeAPI_ReadJobArtifact_Handler,
 		},
 		{
 			MethodName: "UploadJobPlanDiff",
@@ -1620,8 +1620,8 @@ var AgentRuntimeAPI_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AgentRuntimeAPI_UploadJobPlanFile_Handler,
 		},
 		{
-			MethodName: "GetJobPlanFile",
-			Handler:    _AgentRuntimeAPI_GetJobPlanFile_Handler,
+			MethodName: "ReadJobPlanFile",
+			Handler:    _AgentRuntimeAPI_ReadJobPlanFile_Handler,
 		},
 		{
 			MethodName: "CheckJobPlan",
