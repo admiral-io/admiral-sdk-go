@@ -642,6 +642,7 @@ type Agent struct {
 	// the same name. Lowercase letters, digits and hyphens, starting with a
 	// letter and ending with a letter or digit, 1 to 63 characters. It may not
 	// have the shape of an id (`agt-` and twelve characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,19,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "Production cluster". Optional; clients show
 	// the name when it is unset.
@@ -4097,10 +4098,12 @@ type ListAgentsRequest struct {
 	PageSize  int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	PageToken string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// An AIP-160 filter expression. Filterable fields are `resource_name`,
-	// `name`, `display_name`, `kind`, and `assignable_to`, the agents a project's
-	// environments may be assigned (a project id).
+	// `name`, `display_name`, `kind`, `service_account_id`, the agent that runs
+	// as a service account (an `sa-` id), and `assignable_to`, the agents a
+	// project's environments may be assigned (a project id).
 	//
-	// Example: `kind = KUBERNETES AND assignable_to = "prj-4m8q2x7k1p9c"`
+	// Example: `kind = KUBERNETES AND assignable_to = "prj-4m8q2x7k1p9c"`, or
+	// `service_account_id = "sa-9d3k1x7m2p4q"`
 	//
 	// `resource_name` takes the full resource name and `name` the short name,
 	// as in `name = "k8s-prod"`.
@@ -7098,12 +7101,12 @@ var File_admiral_api_agent_v1_agent_proto protoreflect.FileDescriptor
 
 const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	" admiral/api/agent/v1/agent.proto\x12\x14admiral.api.agent.v1\x1a(admiral/api/changeset/v1/changeset.proto\x1a,admiral/api/environment/v1/environment.proto\x1a&admiral/api/registry/v1/registry.proto\x1a2admiral/api/serviceaccount/v1/serviceaccount.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a\"admiral/common/v1/agent_kind.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x95\n" +
-	"\n" +
+	" admiral/api/agent/v1/agent.proto\x12\x14admiral.api.agent.v1\x1a(admiral/api/changeset/v1/changeset.proto\x1a,admiral/api/environment/v1/environment.proto\x1a&admiral/api/registry/v1/registry.proto\x1a2admiral/api/serviceaccount/v1/serviceaccount.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a\"admiral/common/v1/agent_kind.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaa\v\n" +
 	"\x05Agent\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\x02id\x12\xb0\x01\n" +
-	"\x04name\x18\x13 \x01(\tB\x9b\x01\xe0A\x02\xe0A\x05\xbaH\x91\x01\xba\x01b\n" +
-	"\fname.not_uid\x12-an agent name may not have the shape of an id\x1a#!this.matches('^agt-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\x02id\x12\xc5\x02\n" +
+	"\x04name\x18\x13 \x01(\tB\xb0\x02\xe0A\x02\xe0A\x05\xbaH\xa6\x02\xba\x01b\n" +
+	"\fname.not_uid\x12-an agent name may not have the shape of an id\x1a#!this.matches('^agt-[0-9a-z]{12}$')\xba\x01\x91\x01\n" +
+	"\x11name.not_reserved\x12?an agent name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\x11 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12Z\n" +
 	"\rresource_name\x18\x03 \x01(\tB5\xe0A\b\xbaH/\xd8\x01\x01r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12?\n" +
 	"\x04kind\x18\v \x01(\x0e2\x1c.admiral.common.v1.AgentKindB\r\xe0A\x05\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x12?\n" +
@@ -7433,12 +7436,13 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\bagent_idR\x04nameR\aceiling\"H\n" +
 	"\x13UpdateAgentResponse\x121\n" +
-	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\"\xce\x02\n" +
+	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\"\xe7\x03\n" +
 	"\x12RenameAgentRequest\x12l\n" +
 	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb5\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\x99\x01\xe0A\x02\xbaH\x92\x01\xba\x01f\n" +
-	"\x10new_name.not_uid\x12-an agent name may not have the shape of an id\x1a#!this.matches('^agt-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xce\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xb2\x02\xe0A\x02\xbaH\xab\x02\xba\x01f\n" +
+	"\x10new_name.not_uid\x12-an agent name may not have the shape of an id\x1a#!this.matches('^agt-[0-9a-z]{12}$')\xba\x01\x95\x01\n" +
+	"\x15new_name.not_reserved\x12?an agent name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"H\n" +
 	"\x13RenameAgentResponse\x121\n" +
 	"\x05agent\x18\x01 \x01(\v2\x1b.admiral.api.agent.v1.AgentR\x05agent\"\x96\x01\n" +

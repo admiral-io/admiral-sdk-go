@@ -265,6 +265,7 @@ type Source struct {
 	// and hyphens, starting with a letter and ending with a letter or digit, 1 to
 	// 63 characters. It may not have the shape of an id (`src-` and twelve
 	// characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,23,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "Bitnami charts". Optional; clients show the
 	// name when it is unset.
@@ -1734,11 +1735,12 @@ var File_admiral_api_source_v1_source_proto protoreflect.FileDescriptor
 
 const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\n" +
-	"\"admiral/api/source/v1/source.proto\x12\x15admiral.api.source.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc0\x12\n" +
+	"\"admiral/api/source/v1/source.proto\x12\x15admiral.api.source.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd5\x13\n" +
 	"\x06Source\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\x02id\x12\xb0\x01\n" +
-	"\x04name\x18\x17 \x01(\tB\x9b\x01\xe0A\x02\xe0A\x05\xbaH\x91\x01\xba\x01b\n" +
-	"\fname.not_uid\x12-a source name may not have the shape of an id\x1a#!this.matches('^src-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\x02id\x12\xc5\x02\n" +
+	"\x04name\x18\x17 \x01(\tB\xb0\x02\xe0A\x02\xe0A\x05\xbaH\xa6\x02\xba\x01b\n" +
+	"\fname.not_uid\x12-a source name may not have the shape of an id\x1a#!this.matches('^src-[0-9a-z]{12}$')\xba\x01\x91\x01\n" +
+	"\x11name.not_reserved\x12?a source name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x01R\vdisplayName\x88\x01\x01\x12[\n" +
 	"\rresource_name\x18\x03 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12E\n" +
@@ -1831,12 +1833,13 @@ const file_admiral_api_source_v1_source_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMaskJ\x04\b\x01\x10\x02R\ttenant_id\"M\n" +
 	"\x14UpdateSourceResponse\x125\n" +
-	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xd1\x02\n" +
+	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xea\x03\n" +
 	"\x13RenameSourceRequest\x12n\n" +
 	"\rresource_name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
-	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb5\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\x99\x01\xe0A\x02\xbaH\x92\x01\xba\x01f\n" +
-	"\x10new_name.not_uid\x12-a source name may not have the shape of an id\x1a#!this.matches('^src-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x11admiral.io/Source\xbaH-r+2)^sources/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xce\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xb2\x02\xe0A\x02\xbaH\xab\x02\xba\x01f\n" +
+	"\x10new_name.not_uid\x12-a source name may not have the shape of an id\x1a#!this.matches('^src-[0-9a-z]{12}$')\xba\x01\x95\x01\n" +
+	"\x15new_name.not_reserved\x12?a source name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"M\n" +
 	"\x14RenameSourceResponse\x125\n" +
 	"\x06source\x18\x01 \x01(\v2\x1d.admiral.api.source.v1.SourceR\x06source\"\xaa\x01\n" +

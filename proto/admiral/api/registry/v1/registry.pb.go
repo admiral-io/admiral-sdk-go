@@ -1957,6 +1957,7 @@ type PublishComponentRequest struct {
 	// lowercase letters, digits and hyphens, starting with a letter and ending
 	// with a letter or digit, 1 to 63 characters, and may not start with
 	// `cmp-`, which marks an id.
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The kind, when the caller knows better than inspection. KIND_UNSPECIFIED
 	// means detect.
@@ -2125,8 +2126,8 @@ func (x *PublishComponentResponse) GetUnchanged() bool {
 type ImportComponentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The component to create or bump, `components/{component}`. Required on
-	// every import. The last segment may not start with `cmp-`, which marks a
-	// id.
+	// every import. The last segment may not start with `cmp-`, which marks an
+	// id. It may not be `new`, `create`, `import`, `publish` or `search`.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	// The source to import through, `src-`. Required when the import creates
 	// the component. Optional on a bump, where the component's origin names
@@ -3706,11 +3707,12 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x12\n" +
 	"\x04code\x18\x03 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12\x12\n" +
-	"\x04path\x18\x05 \x01(\tR\x04path\"\xf2\x06\n" +
-	"\x17PublishComponentRequest\x12\xfd\x01\n" +
-	"\rresource_name\x18\x01 \x01(\tB\xd7\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/Component\xbaH\xb7\x01\xba\x01\x83\x01\n" +
-	" publish_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks an id\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12;\n" +
+	"\x04path\x18\x05 \x01(\tR\x04path\"\xa1\b\n" +
+	"\x17PublishComponentRequest\x12\xac\x03\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x86\x03\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/Component\xbaH\xe6\x02\xba\x01\x83\x01\n" +
+	" publish_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks an id\x1a#!this.startsWith('components/cmp-')\xba\x01\xab\x01\n" +
+	"#publish_component.name_not_reserved\x12Ba component name may not be new, create, import, publish or search\x1a@!this.matches('^components/(new|create|import|publish|search)$')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12;\n" +
 	"\x04kind\x18\x02 \x01(\x0e2'.admiral.api.registry.v1.Component.KindR\x04kind\x12E\n" +
 	"\x04tags\x18\x03 \x03(\tB1\xbaH.\x92\x01+\x10\x10\"'r%2#^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$R\x04tags\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12m\n" +
@@ -3726,11 +3728,12 @@ const file_admiral_api_registry_v1_registry_proto_rawDesc = "" +
 	"\x18PublishComponentResponse\x12@\n" +
 	"\tcomponent\x18\x01 \x01(\v2\".admiral.api.registry.v1.ComponentR\tcomponent\x12:\n" +
 	"\aversion\x18\x02 \x01(\v2 .admiral.api.registry.v1.VersionR\aversion\x12\x1c\n" +
-	"\tunchanged\x18\x03 \x01(\bR\tunchanged\"\xe3\a\n" +
-	"\x16ImportComponentRequest\x12\xfc\x01\n" +
-	"\rresource_name\x18\x01 \x01(\tB\xd6\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/Component\xbaH\xb6\x01\xba\x01\x82\x01\n" +
-	"\x1fimport_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks an id\x1a#!this.startsWith('components/cmp-')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x126\n" +
+	"\tunchanged\x18\x03 \x01(\bR\tunchanged\"\x91\t\n" +
+	"\x16ImportComponentRequest\x12\xaa\x03\n" +
+	"\rresource_name\x18\x01 \x01(\tB\x84\x03\xe0A\x02\xfaA\x16\n" +
+	"\x14admiral.io/Component\xbaH\xe4\x02\xba\x01\x82\x01\n" +
+	"\x1fimport_component.name_not_a_uid\x12:a component name cannot start with cmp-, which marks an id\x1a#!this.startsWith('components/cmp-')\xba\x01\xaa\x01\n" +
+	"\"import_component.name_not_reserved\x12Ba component name may not be new, create, import, publish or search\x1a@!this.matches('^components/(new|create|import|publish|search)$')r.2,^components/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x126\n" +
 	"\tsource_id\x18\b \x01(\tB\x19\xbaH\x16\xd8\x01\x01r\x112\x0f^src-[0-9a-z]+$R\bsourceId\x12)\n" +
 	"\bartifact\x18\t \x01(\tB\r\xbaH\n" +
 	"r\b\x18\x80\x02\xba\x01\x02..R\bartifact\x12Z\n" +

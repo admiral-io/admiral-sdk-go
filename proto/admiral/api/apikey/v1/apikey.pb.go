@@ -39,6 +39,7 @@ type ApiKey struct {
 	// Lowercase letters, digits and hyphens, starting with a letter and ending
 	// with a letter or digit, 1 to 63 characters. It may not have the shape of an
 	// id (`key-` and twelve characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,13,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "CI deploy". Optional; clients show the
 	// name when it is unset.
@@ -867,11 +868,12 @@ var File_admiral_api_apikey_v1_apikey_proto protoreflect.FileDescriptor
 
 const file_admiral_api_apikey_v1_apikey_proto_rawDesc = "" +
 	"\n" +
-	"\"admiral/api/apikey/v1/apikey.proto\x12\x15admiral.api.apikey.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1eadmiral/common/v1/apikey.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcc\b\n" +
+	"\"admiral/api/apikey/v1/apikey.proto\x12\x15admiral.api.apikey.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1eadmiral/common/v1/apikey.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe3\t\n" +
 	"\x06ApiKey\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^key-[0-9a-z]+$R\x02id\x12\xb2\x01\n" +
-	"\x04name\x18\r \x01(\tB\x9d\x01\xe0A\x02\xe0A\x05\xbaH\x93\x01\xba\x01d\n" +
-	"\fname.not_uid\x12/an API key name may not have the shape of an id\x1a#!this.matches('^key-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^key-[0-9a-z]+$R\x02id\x12\xc9\x02\n" +
+	"\x04name\x18\r \x01(\tB\xb4\x02\xe0A\x02\xe0A\x05\xbaH\xaa\x02\xba\x01d\n" +
+	"\fname.not_uid\x12/an API key name may not have the shape of an id\x1a#!this.matches('^key-[0-9a-z]{12}$')\xba\x01\x93\x01\n" +
+	"\x11name.not_reserved\x12Aan API key name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12s\n" +
 	"\rresource_name\x18\x02 \x01(\tBN\xe0A\b\xbaHH\xd8\x01\x01rC2A^users/(usr-[0-9a-z]+|-)/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x127\n" +
 	"\bowner_id\x18\x0e \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^usr-[0-9a-z]+$R\aownerId\x12)\n" +
@@ -925,12 +927,13 @@ const file_admiral_api_apikey_v1_apikey_proto_rawDesc = "" +
 	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\n" +
 	"api_key_idR\x04nameR\x06scopes\"N\n" +
 	"\x14UpdateApiKeyResponse\x126\n" +
-	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey\"\xec\x02\n" +
+	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey\"\x87\x04\n" +
 	"\x13RenameApiKeyRequest\x12\x86\x01\n" +
 	"\rresource_name\x18\x01 \x01(\tBa\xe0A\x02\xfaA\x13\n" +
-	"\x11admiral.io/ApiKey\xbaHErC2A^users/(usr-[0-9a-z]+|-)/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb7\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\x9b\x01\xe0A\x02\xbaH\x94\x01\xba\x01h\n" +
-	"\x10new_name.not_uid\x12/an API key name may not have the shape of an id\x1a#!this.matches('^key-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x11admiral.io/ApiKey\xbaHErC2A^users/(usr-[0-9a-z]+|-)/apiKeys/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xd2\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xb6\x02\xe0A\x02\xbaH\xaf\x02\xba\x01h\n" +
+	"\x10new_name.not_uid\x12/an API key name may not have the shape of an id\x1a#!this.matches('^key-[0-9a-z]{12}$')\xba\x01\x97\x01\n" +
+	"\x15new_name.not_reserved\x12Aan API key name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"N\n" +
 	"\x14RenameApiKeyResponse\x126\n" +
 	"\aapi_key\x18\x01 \x01(\v2\x1d.admiral.api.apikey.v1.ApiKeyR\x06apiKey\"\x9e\x01\n" +

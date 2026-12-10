@@ -148,6 +148,7 @@ type Environment struct {
 	// RenameEnvironment. Lowercase letters, digits and hyphens, starting with
 	// a letter and ending with a letter or digit, 1 to 63 characters. It may
 	// not have the shape of an id (`env-` and twelve characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,27,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "Production". Optional; clients show the
 	// name when it is unset.
@@ -1061,12 +1062,15 @@ type ListEnvironmentsRequest struct {
 	// Opaque pagination token from a previous response.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// An AIP-160 filter expression. Filterable fields are `resource_name`,
-	// `name`, `display_name`, `description` and `labels.<key>`.
-	// `resource_name` takes the full resource name, with `-` for the project,
-	// and `name` the short name.
+	// `name`, `display_name`, `description`, `labels.<key>` and `agent_id`, the
+	// environments an agent is assigned to (an `agt-` id). `resource_name`
+	// takes the full resource name, with `-` for the project, and `name` the
+	// short name. With parent `projects/-`, `agent_id` finds an agent's
+	// environments across every project.
 	//
-	// Example: `labels.region = "us-east-1" AND name = "prod"`, or
-	// `resource_name = "projects/-/environments/prod"`
+	// Example: `labels.region = "us-east-1" AND name = "prod"`,
+	// `resource_name = "projects/-/environments/prod"`, or
+	// `agent_id = "agt-3k9x2m7qpl0a"`
 	//
 	// `id` is filterable too: `id = "a" OR id = "b"` reads up to 100 of
 	// them by id in one call.
@@ -2396,11 +2400,12 @@ var File_admiral_api_environment_v1_environment_proto protoreflect.FileDescripto
 
 const file_admiral_api_environment_v1_environment_proto_rawDesc = "" +
 	"\n" +
-	",admiral/api/environment/v1/environment.proto\x12\x1aadmiral.api.environment.v1\x1a(admiral/api/changeset/v1/changeset.proto\x1a&admiral/api/registry/v1/registry.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a\"admiral/common/v1/agent_kind.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x98\f\n" +
+	",admiral/api/environment/v1/environment.proto\x12\x1aadmiral.api.environment.v1\x1a(admiral/api/changeset/v1/changeset.proto\x1a&admiral/api/registry/v1/registry.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a\"admiral/common/v1/agent_kind.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\r\n" +
 	"\vEnvironment\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\x02id\x12\xb6\x01\n" +
-	"\x04name\x18\x1b \x01(\tB\xa1\x01\xe0A\x02\xe0A\x05\xbaH\x97\x01\xba\x01h\n" +
-	"\fname.not_uid\x123an environment name may not have the shape of an id\x1a#!this.matches('^env-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^env-[0-9a-z]+$R\x02id\x12\xd1\x02\n" +
+	"\x04name\x18\x1b \x01(\tB\xbc\x02\xe0A\x02\xe0A\x05\xbaH\xb2\x02\xba\x01h\n" +
+	"\fname.not_uid\x123an environment name may not have the shape of an id\x1a#!this.matches('^env-[0-9a-z]{12}$')\xba\x01\x97\x01\n" +
+	"\x11name.not_reserved\x12Ean environment name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\x19 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12\x8d\x01\n" +
 	"\rresource_name\x18\x03 \x01(\tBh\xe0A\b\xbaHb\xd8\x01\x01r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12;\n" +
@@ -2498,12 +2503,13 @@ const file_admiral_api_environment_v1_environment_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\"f\n" +
 	"\x19UpdateEnvironmentResponse\x12I\n" +
-	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"\x95\x03\n" +
+	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"\xb4\x04\n" +
 	"\x18RenameEnvironmentRequest\x12\xa6\x01\n" +
 	"\rresource_name\x18\x01 \x01(\tB\x80\x01\xe0A\x02\xfaA\x18\n" +
-	"\x16admiral.io/Environment\xbaH_r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xbb\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\x9f\x01\xe0A\x02\xbaH\x98\x01\xba\x01l\n" +
-	"\x10new_name.not_uid\x123an environment name may not have the shape of an id\x1a#!this.matches('^env-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x16admiral.io/Environment\xbaH_r]2[^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xda\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xbe\x02\xe0A\x02\xbaH\xb7\x02\xba\x01l\n" +
+	"\x10new_name.not_uid\x123an environment name may not have the shape of an id\x1a#!this.matches('^env-[0-9a-z]{12}$')\xba\x01\x9b\x01\n" +
+	"\x15new_name.not_reserved\x12Ean environment name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"f\n" +
 	"\x19RenameEnvironmentResponse\x12I\n" +
 	"\venvironment\x18\x01 \x01(\v2'.admiral.api.environment.v1.EnvironmentR\venvironment\"\xe4\x01\n" +

@@ -274,6 +274,7 @@ type Connection struct {
 	// so it may start with a digit. Lowercase letters, digits and hyphens,
 	// starting and ending with a letter or digit, 1 to 63 characters. It may
 	// not have the shape of an id (`con-` and twelve characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,23,opt,name=name,proto3" json:"name,omitempty"`
 	// The resource name,
 	// `integrations/{integration}/connections/{connection}`, such as
@@ -1371,6 +1372,7 @@ type ConnectIntegrationRequest struct {
 	// digits and hyphens, starting and ending with a letter or digit, 1 to 63
 	// characters. It may not have the shape of an id (`con-` and twelve
 	// characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	ConnectionName string `protobuf:"bytes,6,opt,name=connection_name,json=connectionName,proto3" json:"connection_name,omitempty"`
 	// `state` from the callback query, as InstallIntegration issued it.
 	State string `protobuf:"bytes,3,opt,name=state,proto3" json:"state,omitempty"`
@@ -1541,12 +1543,13 @@ const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x03R\vdisplayName\x12`\n" +
 	"\rresource_name\x18\x01 \x01(\tB;\xe0A\b\xbaH5\xd8\x01\x01r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12%\n" +
 	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x03R\vdescription:a\xeaA^\n" +
-	"\x16admiral.io/Integration\x12\x1aintegrations/{integration}\x1a\rresource_name*\fintegrations2\vintegration\"\xa4\b\n" +
+	"\x16admiral.io/Integration\x12\x1aintegrations/{integration}\x1a\rresource_name*\fintegrations2\vintegration\"\xbd\t\n" +
 	"\n" +
 	"Connection\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^con-[0-9a-z]+$R\x02id\x12\xb7\x01\n" +
-	"\x04name\x18\x17 \x01(\tB\xa2\x01\xe0A\x01\xe0A\x05\xbaH\x98\x01\xba\x01f\n" +
-	"\fname.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x8f\x01\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^con-[0-9a-z]+$R\x02id\x12\xd0\x02\n" +
+	"\x04name\x18\x17 \x01(\tB\xbb\x02\xe0A\x01\xe0A\x05\xbaH\xb1\x02\xba\x01f\n" +
+	"\fname.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')\xba\x01\x95\x01\n" +
+	"\x11name.not_reserved\x12Ca connection name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x12\x8f\x01\n" +
 	"\rresource_name\x18\x03 \x01(\tBj\xe0A\b\xbaHd\xd8\x01\x01r_2]^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12J\n" +
 	"\bsettings\x18\a \x01(\v2..admiral.api.integration.v1.ConnectionSettingsR\bsettings\x12J\n" +
 	"\x06status\x18\x05 \x01(\x0e2-.admiral.api.integration.v1.Connection.StatusB\x03\xe0A\x03R\x06status\x12(\n" +
@@ -1613,12 +1616,13 @@ const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\x15GetConnectionResponse\x12F\n" +
 	"\n" +
 	"connection\x18\x01 \x01(\v2&.admiral.api.integration.v1.ConnectionR\n" +
-	"connection\"\x9a\x03\n" +
+	"connection\"\xb7\x04\n" +
 	"\x17RenameConnectionRequest\x12\xab\x01\n" +
 	"\rresource_name\x18\x01 \x01(\tB\x85\x01\xe0A\x02\xfaA\x17\n" +
-	"\x15admiral.io/Connection\xbaHerc2a^integrations/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xbc\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\xa0\x01\xe0A\x02\xbaH\x99\x01\xba\x01j\n" +
-	"\x10new_name.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x15admiral.io/Connection\xbaHerc2a^integrations/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/connections/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xd9\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xbd\x02\xe0A\x02\xbaH\xb6\x02\xba\x01j\n" +
+	"\x10new_name.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')\xba\x01\x99\x01\n" +
+	"\x15new_name.not_reserved\x12Ca connection name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"b\n" +
 	"\x18RenameConnectionResponse\x12F\n" +
 	"\n" +
@@ -1636,12 +1640,13 @@ const file_admiral_api_integration_v1_integration_proto_rawDesc = "" +
 	"\x03url\x18\x01 \x01(\tR\x03url\"L\n" +
 	"\x15GitHubInstallCallback\x123\n" +
 	"\x0finstallation_id\x18\x01 \x01(\x03B\n" +
-	"\xe0A\x02\xbaH\x04\"\x02 \x00R\x0einstallationId\"\xc7\x06\n" +
+	"\xe0A\x02\xbaH\x04\"\x02 \x00R\x0einstallationId\"\xeb\a\n" +
 	"\x19ConnectIntegrationRequest\x12k\n" +
 	"\x06parent\x18\x05 \x01(\tBS\xe0A\x02\xfaA\x18\n" +
-	"\x16admiral.io/Integration\xbaH2r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x06parent\x12\xd1\x01\n" +
-	"\x0fconnection_name\x18\x06 \x01(\tB\xa7\x01\xbaH\xa3\x01\xba\x01q\n" +
-	"\x17connection_name.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x0econnectionName\x12#\n" +
+	"\x16admiral.io/Integration\xbaH2r02.^integrations/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x06parent\x12\xf5\x02\n" +
+	"\x0fconnection_name\x18\x06 \x01(\tB\xcb\x02\xbaH\xc7\x02\xba\x01q\n" +
+	"\x17connection_name.not_uid\x121a connection name may not have the shape of an id\x1a#!this.matches('^con-[0-9a-z]{12}$')\xba\x01\xa0\x01\n" +
+	"\x1cconnection_name.not_reserved\x12Ca connection name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r*\x10\x01\x18?2$^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$R\x0econnectionName\x12#\n" +
 	"\x05state\x18\x03 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\x10R\x05state\x12!\n" +
 	"\x04code\x18\x04 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\x02R\x04code\x12K\n" +
 	"\x06github\x18\n" +

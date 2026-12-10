@@ -453,8 +453,9 @@ type Credential struct {
 	// The name, such as `ghcr-read`. Unique among the organization's
 	// credentials, set on create and changed only by RenameCredential.
 	// Lowercase letters, digits and hyphens, starting with a letter and ending
-	// with a letter or digit, 1 to 63 characters. It may not have the shape of a
+	// with a letter or digit, 1 to 63 characters. It may not have the shape of an
 	// id (`cred-` and twelve characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,14,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "GHCR read". Optional; clients show the
 	// name when it is unset.
@@ -1296,13 +1297,13 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"\fbearer_token\x18\x03 \x01(\v2*.admiral.api.credential.v1.BearerTokenAuthH\x00R\vbearerToken\x12I\n" +
 	"\n" +
 	"github_app\x18\x04 \x01(\v2(.admiral.api.credential.v1.GitHubAppAuthH\x00R\tgithubAppB\t\n" +
-	"\avariant\"\xe0\n" +
-	"\n" +
+	"\avariant\"\xf9\v\n" +
 	"\n" +
 	"Credential\x12-\n" +
-	"\x02id\x18\x01 \x01(\tB\x1d\xe0A\x03\xbaH\x17\xd8\x01\x01r\x122\x10^cred-[0-9a-z]+$R\x02id\x12\xb5\x01\n" +
-	"\x04name\x18\x0e \x01(\tB\xa0\x01\xe0A\x02\xe0A\x05\xbaH\x96\x01\xba\x01g\n" +
-	"\fname.not_uid\x121a credential name may not have the shape of an id\x1a$!this.matches('^cred-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\x02id\x18\x01 \x01(\tB\x1d\xe0A\x03\xbaH\x17\xd8\x01\x01r\x122\x10^cred-[0-9a-z]+$R\x02id\x12\xce\x02\n" +
+	"\x04name\x18\x0e \x01(\tB\xb9\x02\xe0A\x02\xe0A\x05\xbaH\xaf\x02\xba\x01g\n" +
+	"\fname.not_uid\x121a credential name may not have the shape of an id\x1a$!this.matches('^cred-[0-9a-z]{12}$')\xba\x01\x95\x01\n" +
+	"\x11name.not_reserved\x12Ca credential name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12_\n" +
 	"\rresource_name\x18\x02 \x01(\tB:\xe0A\b\xbaH4\xd8\x01\x01r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12b\n" +
@@ -1372,12 +1373,13 @@ const file_admiral_api_credential_v1_credential_proto_rawDesc = "" +
 	"\x18UpdateCredentialResponse\x12E\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2%.admiral.api.credential.v1.CredentialR\n" +
-	"credential\"\xe2\x02\n" +
+	"credential\"\xff\x03\n" +
 	"\x17RenameCredentialRequest\x12v\n" +
 	"\rresource_name\x18\x01 \x01(\tBQ\xe0A\x02\xfaA\x17\n" +
-	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xba\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\x9e\x01\xe0A\x02\xbaH\x97\x01\xba\x01k\n" +
-	"\x10new_name.not_uid\x121a credential name may not have the shape of an id\x1a$!this.matches('^cred-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x15admiral.io/Credential\xbaH1r/2-^credentials/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xd7\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xbb\x02\xe0A\x02\xbaH\xb4\x02\xba\x01k\n" +
+	"\x10new_name.not_uid\x121a credential name may not have the shape of an id\x1a$!this.matches('^cred-[0-9a-z]{12}$')\xba\x01\x99\x01\n" +
+	"\x15new_name.not_reserved\x12Ca credential name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"a\n" +
 	"\x18RenameCredentialResponse\x12E\n" +
 	"\n" +

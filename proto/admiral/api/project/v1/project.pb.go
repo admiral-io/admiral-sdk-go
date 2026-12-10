@@ -39,6 +39,7 @@ type Project struct {
 	// letters, digits and hyphens, starting with a letter and ending with a
 	// letter or digit, 1 to 63 characters. It may not have the shape of an id
 	// (`prj-` and twelve characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,10,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "Payments API". Optional; clients show the
 	// name when it is unset.
@@ -817,12 +818,13 @@ var File_admiral_api_project_v1_project_proto protoreflect.FileDescriptor
 
 const file_admiral_api_project_v1_project_proto_rawDesc = "" +
 	"\n" +
-	"$admiral/api/project/v1/project.proto\x12\x16admiral.api.project.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfa\x06\n" +
+	"$admiral/api/project/v1/project.proto\x12\x16admiral.api.project.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x90\b\n" +
 	"\aProject\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\x02id\x12\xb1\x01\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^prj-[0-9a-z]+$R\x02id\x12\xc7\x02\n" +
 	"\x04name\x18\n" +
-	" \x01(\tB\x9c\x01\xe0A\x02\xe0A\x05\xbaH\x92\x01\xba\x01c\n" +
-	"\fname.not_uid\x12.a project name may not have the shape of an id\x1a#!this.matches('^prj-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	" \x01(\tB\xb2\x02\xe0A\x02\xe0A\x05\xbaH\xa8\x02\xba\x01c\n" +
+	"\fname.not_uid\x12.a project name may not have the shape of an id\x1a#!this.matches('^prj-[0-9a-z]{12}$')\xba\x01\x92\x01\n" +
+	"\x11name.not_reserved\x12@a project name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\b \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12\\\n" +
 	"\rresource_name\x18\x02 \x01(\tB7\xe0A\b\xbaH1\xd8\x01\x01r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12\\\n" +
@@ -867,12 +869,13 @@ const file_admiral_api_project_v1_project_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\"R\n" +
 	"\x15UpdateProjectResponse\x129\n" +
-	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"\xd5\x02\n" +
+	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"\xef\x03\n" +
 	"\x14RenameProjectRequest\x12p\n" +
 	"\rresource_name\x18\x01 \x01(\tBK\xe0A\x02\xfaA\x14\n" +
-	"\x12admiral.io/Project\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb6\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\x9a\x01\xe0A\x02\xbaH\x93\x01\xba\x01g\n" +
-	"\x10new_name.not_uid\x12.a project name may not have the shape of an id\x1a#!this.matches('^prj-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x12admiral.io/Project\xbaH.r,2*^projects/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xd0\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xb4\x02\xe0A\x02\xbaH\xad\x02\xba\x01g\n" +
+	"\x10new_name.not_uid\x12.a project name may not have the shape of an id\x1a#!this.matches('^prj-[0-9a-z]{12}$')\xba\x01\x96\x01\n" +
+	"\x15new_name.not_reserved\x12@a project name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"R\n" +
 	"\x15RenameProjectResponse\x129\n" +
 	"\aproject\x18\x01 \x01(\v2\x1f.admiral.api.project.v1.ProjectR\aproject\"\xa9\x01\n" +

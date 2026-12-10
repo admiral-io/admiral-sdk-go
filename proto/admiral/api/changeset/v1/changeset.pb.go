@@ -2389,7 +2389,10 @@ func (x *SetDependsOn) GetDependencies() []string {
 // is removed from it.
 type AddComponent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Lowercase letters, digits and hyphens, starting with a letter and ending
+	// with a letter or digit, 1 to 53 characters. It may not be `new`, `create`,
+	// `import`, `publish` or `search`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The registry component and the tag or digest to run.
 	Version *RegistryRef `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
 	// A JSON object. Empty means no values.
@@ -4867,9 +4870,10 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x04edit\x12\x05\xbaH\x02\b\x01J\x04\b\x03\x10\x04R\bset_null\"\xb0\x01\n" +
 	"\fSetDependsOn\x12I\n" +
 	"\tcomponent\x18\x01 \x01(\tB+\xe0A\x02\xbaH%r#2!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\x12U\n" +
-	"\fdependencies\x18\x02 \x03(\tB1\xbaH.\x92\x01+\x10 \x18\x01\"%r#2!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\fdependencies\"\xcb\x01\n" +
-	"\fAddComponent\x12C\n" +
-	"\x04name\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\x12J\n" +
+	"\fdependencies\x18\x02 \x03(\tB1\xbaH.\x92\x01+\x10 \x18\x01\"%r#2!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\fdependencies\"\xe6\x02\n" +
+	"\fAddComponent\x12\xdd\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\xc8\x01\xe0A\x02\xbaH\xc1\x01\xba\x01\x94\x01\n" +
+	"\x11name.not_reserved\x12Ba component name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\x04name\x12J\n" +
 	"\aversion\x18\x02 \x01(\v2%.admiral.api.changeset.v1.RegistryRefB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\aversion\x12*\n" +
 	"\vvalues_json\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x18\x80\x80@R\n" +
 	"valuesJson\"\x80\x02\n" +

@@ -95,6 +95,7 @@ type ServiceAccount struct {
 	// and hyphens, starting with a letter and ending with a letter or digit, 1 to
 	// 63 characters. It may not have the shape of an id (`sa-` and twelve
 	// characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,11,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "CI deployer". Optional; clients show the
 	// name when it is unset.
@@ -273,6 +274,7 @@ type Issuer struct {
 	// digits and hyphens, starting with a letter and ending with a letter or
 	// digit, 1 to 63 characters. It may not have the shape of an id (`iss-` and
 	// twelve characters).
+	// It may not be `new`, `create`, `import`, `publish` or `search`.
 	Name string `protobuf:"bytes,13,opt,name=name,proto3" json:"name,omitempty"`
 	// A label for people, such as "GitHub Actions". Optional; clients show the
 	// name when it is unset.
@@ -1802,11 +1804,13 @@ var File_admiral_api_serviceaccount_v1_serviceaccount_proto protoreflect.FileDes
 
 const file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc = "" +
 	"\n" +
-	"2admiral/api/serviceaccount/v1/serviceaccount.proto\x12\x1dadmiral.api.serviceaccount.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x98\t\n" +
+	"2admiral/api/serviceaccount/v1/serviceaccount.proto\x12\x1dadmiral.api.serviceaccount.v1\x1a\x1dadmiral/common/v1/actor.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb6\n" +
+	"\n" +
 	"\x0eServiceAccount\x12+\n" +
-	"\x02id\x18\x01 \x01(\tB\x1b\xe0A\x03\xbaH\x15\xd8\x01\x01r\x102\x0e^sa-[0-9a-z]+$R\x02id\x12\xb8\x01\n" +
-	"\x04name\x18\v \x01(\tB\xa3\x01\xe0A\x02\xe0A\x05\xbaH\x99\x01\xba\x01j\n" +
-	"\fname.not_uid\x126a service account name may not have the shape of an id\x1a\"!this.matches('^sa-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\x02id\x18\x01 \x01(\tB\x1b\xe0A\x03\xbaH\x15\xd8\x01\x01r\x102\x0e^sa-[0-9a-z]+$R\x02id\x12\xd6\x02\n" +
+	"\x04name\x18\v \x01(\tB\xc1\x02\xe0A\x02\xe0A\x05\xbaH\xb7\x02\xba\x01j\n" +
+	"\fname.not_uid\x126a service account name may not have the shape of an id\x1a\"!this.matches('^sa-[0-9a-z]{12}$')\xba\x01\x9a\x01\n" +
+	"\x11name.not_reserved\x12Ha service account name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\t \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12,\n" +
 	"\n" +
 	"avatar_url\x18\x0e \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10H\x01R\tavatarUrl\x88\x01\x01\x12c\n" +
@@ -1832,11 +1836,12 @@ const file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc = "" +
 	"\tSUSPENDED\x10\x02:q\xeaAn\n" +
 	"\x19admiral.io/ServiceAccount\x12!serviceAccounts/{service_account}\x1a\rresource_name*\x0fserviceAccounts2\x0eserviceAccountB\x0f\n" +
 	"\r_display_nameB\r\n" +
-	"\v_avatar_urlJ\x04\b\x02\x10\x03R\bagent_id\"\xf3\a\n" +
+	"\v_avatar_urlJ\x04\b\x02\x10\x03R\bagent_id\"\x89\t\n" +
 	"\x06Issuer\x12,\n" +
-	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\x02id\x12\xb1\x01\n" +
-	"\x04name\x18\r \x01(\tB\x9c\x01\xe0A\x02\xe0A\x05\xbaH\x92\x01\xba\x01c\n" +
-	"\fname.not_uid\x12.an issuer name may not have the shape of an id\x1a#!this.matches('^iss-[0-9a-z]{12}$')\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
+	"\x02id\x18\x01 \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^iss-[0-9a-z]+$R\x02id\x12\xc7\x02\n" +
+	"\x04name\x18\r \x01(\tB\xb2\x02\xe0A\x02\xe0A\x05\xbaH\xa8\x02\xba\x01c\n" +
+	"\fname.not_uid\x12.an issuer name may not have the shape of an id\x1a#!this.matches('^iss-[0-9a-z]{12}$')\xba\x01\x92\x01\n" +
+	"\x11name.not_reserved\x12@an issuer name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])\xd8\x01\x01r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x04name\x120\n" +
 	"\fdisplay_name\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01H\x00R\vdisplayName\x88\x01\x01\x12[\n" +
 	"\rresource_name\x18\x02 \x01(\tB6\xe0A\b\xbaH0\xd8\x01\x01r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\x1f\n" +
 	"\x03iss\x18\x03 \x01(\tB\r\xe0A\x05\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03iss\x12E\n" +
@@ -1885,12 +1890,13 @@ const file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc = "" +
 	"\border_by\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderBy\"\x9f\x01\n" +
 	"\x1bListServiceAccountsResponse\x12X\n" +
 	"\x10service_accounts\x18\x01 \x03(\v2-.admiral.api.serviceaccount.v1.ServiceAccountR\x0fserviceAccounts\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xf1\x02\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x93\x04\n" +
 	"\x1bRenameServiceAccountRequest\x12~\n" +
 	"\rresource_name\x18\x01 \x01(\tBY\xe0A\x02\xfaA\x1b\n" +
-	"\x19admiral.io/ServiceAccount\xbaH5r321^serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xbd\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\xa1\x01\xe0A\x02\xbaH\x9a\x01\xba\x01n\n" +
-	"\x10new_name.not_uid\x126a service account name may not have the shape of an id\x1a\"!this.matches('^sa-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x19admiral.io/ServiceAccount\xbaH5r321^serviceAccounts/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xdf\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xc3\x02\xe0A\x02\xbaH\xbc\x02\xba\x01n\n" +
+	"\x10new_name.not_uid\x126a service account name may not have the shape of an id\x1a\"!this.matches('^sa-[0-9a-z]{12}$')\xba\x01\x9e\x01\n" +
+	"\x15new_name.not_reserved\x12Ha service account name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"v\n" +
 	"\x1cRenameServiceAccountResponse\x12V\n" +
 	"\x0fservice_account\x18\x01 \x01(\v2-.admiral.api.serviceaccount.v1.ServiceAccountR\x0eserviceAccount\"\xb1\x01\n" +
@@ -1930,12 +1936,13 @@ const file_admiral_api_serviceaccount_v1_serviceaccount_proto_rawDesc = "" +
 	"\rAcceptPendingB\x0f\n" +
 	"\x06change\x12\x05\xbaH\x02\b\x01\"V\n" +
 	"\x15SetIssuerKeysResponse\x12=\n" +
-	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"\xd2\x02\n" +
+	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"\xec\x03\n" +
 	"\x13RenameIssuerRequest\x12n\n" +
 	"\rresource_name\x18\x01 \x01(\tBI\xe0A\x02\xfaA\x13\n" +
-	"\x11admiral.io/Issuer\xbaH-r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xb6\x01\n" +
-	"\bnew_name\x18\x02 \x01(\tB\x9a\x01\xe0A\x02\xbaH\x93\x01\xba\x01g\n" +
-	"\x10new_name.not_uid\x12.an issuer name may not have the shape of an id\x1a#!this.matches('^iss-[0-9a-z]{12}$')r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
+	"\x11admiral.io/Issuer\xbaH-r+2)^issuers/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12\xd0\x02\n" +
+	"\bnew_name\x18\x02 \x01(\tB\xb4\x02\xe0A\x02\xbaH\xad\x02\xba\x01g\n" +
+	"\x10new_name.not_uid\x12.an issuer name may not have the shape of an id\x1a#!this.matches('^iss-[0-9a-z]{12}$')\xba\x01\x96\x01\n" +
+	"\x15new_name.not_reserved\x12@an issuer name may not be new, create, import, publish or search\x1a;!(this in ['new', 'create', 'import', 'publish', 'search'])r'\x10\x01\x18?2!^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\anewName\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"U\n" +
 	"\x14RenameIssuerResponse\x12=\n" +
 	"\x06issuer\x18\x01 \x01(\v2%.admiral.api.serviceaccount.v1.IssuerR\x06issuer\"\x99\x01\n" +
