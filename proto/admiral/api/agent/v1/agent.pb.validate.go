@@ -2039,6 +2039,70 @@ func (m *AgentGrant) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for Id
+
+	// no validation rules for ResourceName
+
+	// no validation rules for AgentId
+
+	if all {
+		switch v := interface{}(m.GetCreatedBy()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, AgentGrantValidationError{
+					field:  "CreatedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, AgentGrantValidationError{
+					field:  "CreatedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCreatedBy()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return AgentGrantValidationError{
+				field:  "CreatedBy",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetCreatedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, AgentGrantValidationError{
+					field:  "CreatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, AgentGrantValidationError{
+					field:  "CreatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCreatedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return AgentGrantValidationError{
+				field:  "CreatedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	switch v := m.Target.(type) {
 	case *AgentGrant_Organization_:
 		if v == nil {
@@ -8456,35 +8520,35 @@ var _ interface {
 	ErrorName() string
 } = CreateEnrollmentKeyResponseValidationError{}
 
-// Validate checks the field values on GrantAgentUseRequest with the rules
+// Validate checks the field values on CreateAgentGrantRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GrantAgentUseRequest) Validate() error {
+func (m *CreateAgentGrantRequest) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GrantAgentUseRequest with the rules
-// defined in the proto definition for this message. If any rules are
+// ValidateAll checks the field values on CreateAgentGrantRequest with the
+// rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GrantAgentUseRequestMultiError, or nil if none found.
-func (m *GrantAgentUseRequest) ValidateAll() error {
+// CreateAgentGrantRequestMultiError, or nil if none found.
+func (m *CreateAgentGrantRequest) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GrantAgentUseRequest) validate(all bool) error {
+func (m *CreateAgentGrantRequest) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
 
 	var errors []error
 
-	// no validation rules for ResourceName
+	// no validation rules for Parent
 
 	if all {
 		switch v := interface{}(m.GetGrant()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, GrantAgentUseRequestValidationError{
+				errors = append(errors, CreateAgentGrantRequestValidationError{
 					field:  "Grant",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -8492,7 +8556,7 @@ func (m *GrantAgentUseRequest) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, GrantAgentUseRequestValidationError{
+				errors = append(errors, CreateAgentGrantRequestValidationError{
 					field:  "Grant",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -8501,7 +8565,7 @@ func (m *GrantAgentUseRequest) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetGrant()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return GrantAgentUseRequestValidationError{
+			return CreateAgentGrantRequestValidationError{
 				field:  "Grant",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -8510,19 +8574,19 @@ func (m *GrantAgentUseRequest) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GrantAgentUseRequestMultiError(errors)
+		return CreateAgentGrantRequestMultiError(errors)
 	}
 
 	return nil
 }
 
-// GrantAgentUseRequestMultiError is an error wrapping multiple validation
-// errors returned by GrantAgentUseRequest.ValidateAll() if the designated
+// CreateAgentGrantRequestMultiError is an error wrapping multiple validation
+// errors returned by CreateAgentGrantRequest.ValidateAll() if the designated
 // constraints aren't met.
-type GrantAgentUseRequestMultiError []error
+type CreateAgentGrantRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GrantAgentUseRequestMultiError) Error() string {
+func (m CreateAgentGrantRequestMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -8531,11 +8595,11 @@ func (m GrantAgentUseRequestMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GrantAgentUseRequestMultiError) AllErrors() []error { return m }
+func (m CreateAgentGrantRequestMultiError) AllErrors() []error { return m }
 
-// GrantAgentUseRequestValidationError is the validation error returned by
-// GrantAgentUseRequest.Validate if the designated constraints aren't met.
-type GrantAgentUseRequestValidationError struct {
+// CreateAgentGrantRequestValidationError is the validation error returned by
+// CreateAgentGrantRequest.Validate if the designated constraints aren't met.
+type CreateAgentGrantRequestValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -8543,24 +8607,24 @@ type GrantAgentUseRequestValidationError struct {
 }
 
 // Field function returns field value.
-func (e GrantAgentUseRequestValidationError) Field() string { return e.field }
+func (e CreateAgentGrantRequestValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GrantAgentUseRequestValidationError) Reason() string { return e.reason }
+func (e CreateAgentGrantRequestValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GrantAgentUseRequestValidationError) Cause() error { return e.cause }
+func (e CreateAgentGrantRequestValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GrantAgentUseRequestValidationError) Key() bool { return e.key }
+func (e CreateAgentGrantRequestValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GrantAgentUseRequestValidationError) ErrorName() string {
-	return "GrantAgentUseRequestValidationError"
+func (e CreateAgentGrantRequestValidationError) ErrorName() string {
+	return "CreateAgentGrantRequestValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GrantAgentUseRequestValidationError) Error() string {
+func (e CreateAgentGrantRequestValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -8572,14 +8636,14 @@ func (e GrantAgentUseRequestValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGrantAgentUseRequest.%s: %s%s",
+		"invalid %sCreateAgentGrantRequest.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GrantAgentUseRequestValidationError{}
+var _ error = CreateAgentGrantRequestValidationError{}
 
 var _ interface {
 	Field() string
@@ -8587,139 +8651,35 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GrantAgentUseRequestValidationError{}
+} = CreateAgentGrantRequestValidationError{}
 
-// Validate checks the field values on GrantAgentUseResponse with the rules
+// Validate checks the field values on CreateAgentGrantResponse with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GrantAgentUseResponse) Validate() error {
+func (m *CreateAgentGrantResponse) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GrantAgentUseResponse with the rules
-// defined in the proto definition for this message. If any rules are
+// ValidateAll checks the field values on CreateAgentGrantResponse with the
+// rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GrantAgentUseResponseMultiError, or nil if none found.
-func (m *GrantAgentUseResponse) ValidateAll() error {
+// CreateAgentGrantResponseMultiError, or nil if none found.
+func (m *CreateAgentGrantResponse) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GrantAgentUseResponse) validate(all bool) error {
+func (m *CreateAgentGrantResponse) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
 
 	var errors []error
-
-	if len(errors) > 0 {
-		return GrantAgentUseResponseMultiError(errors)
-	}
-
-	return nil
-}
-
-// GrantAgentUseResponseMultiError is an error wrapping multiple validation
-// errors returned by GrantAgentUseResponse.ValidateAll() if the designated
-// constraints aren't met.
-type GrantAgentUseResponseMultiError []error
-
-// Error returns a concatenation of all the error messages it wraps.
-func (m GrantAgentUseResponseMultiError) Error() string {
-	msgs := make([]string, 0, len(m))
-	for _, err := range m {
-		msgs = append(msgs, err.Error())
-	}
-	return strings.Join(msgs, "; ")
-}
-
-// AllErrors returns a list of validation violation errors.
-func (m GrantAgentUseResponseMultiError) AllErrors() []error { return m }
-
-// GrantAgentUseResponseValidationError is the validation error returned by
-// GrantAgentUseResponse.Validate if the designated constraints aren't met.
-type GrantAgentUseResponseValidationError struct {
-	field  string
-	reason string
-	cause  error
-	key    bool
-}
-
-// Field function returns field value.
-func (e GrantAgentUseResponseValidationError) Field() string { return e.field }
-
-// Reason function returns reason value.
-func (e GrantAgentUseResponseValidationError) Reason() string { return e.reason }
-
-// Cause function returns cause value.
-func (e GrantAgentUseResponseValidationError) Cause() error { return e.cause }
-
-// Key function returns key value.
-func (e GrantAgentUseResponseValidationError) Key() bool { return e.key }
-
-// ErrorName returns error name.
-func (e GrantAgentUseResponseValidationError) ErrorName() string {
-	return "GrantAgentUseResponseValidationError"
-}
-
-// Error satisfies the builtin error interface
-func (e GrantAgentUseResponseValidationError) Error() string {
-	cause := ""
-	if e.cause != nil {
-		cause = fmt.Sprintf(" | caused by: %v", e.cause)
-	}
-
-	key := ""
-	if e.key {
-		key = "key for "
-	}
-
-	return fmt.Sprintf(
-		"invalid %sGrantAgentUseResponse.%s: %s%s",
-		key,
-		e.field,
-		e.reason,
-		cause)
-}
-
-var _ error = GrantAgentUseResponseValidationError{}
-
-var _ interface {
-	Field() string
-	Reason() string
-	Key() bool
-	Cause() error
-	ErrorName() string
-} = GrantAgentUseResponseValidationError{}
-
-// Validate checks the field values on RevokeAgentUseRequest with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *RevokeAgentUseRequest) Validate() error {
-	return m.validate(false)
-}
-
-// ValidateAll checks the field values on RevokeAgentUseRequest with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the result is a list of violation errors wrapped in
-// RevokeAgentUseRequestMultiError, or nil if none found.
-func (m *RevokeAgentUseRequest) ValidateAll() error {
-	return m.validate(true)
-}
-
-func (m *RevokeAgentUseRequest) validate(all bool) error {
-	if m == nil {
-		return nil
-	}
-
-	var errors []error
-
-	// no validation rules for ResourceName
 
 	if all {
 		switch v := interface{}(m.GetGrant()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, RevokeAgentUseRequestValidationError{
+				errors = append(errors, CreateAgentGrantResponseValidationError{
 					field:  "Grant",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -8727,7 +8687,7 @@ func (m *RevokeAgentUseRequest) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, RevokeAgentUseRequestValidationError{
+				errors = append(errors, CreateAgentGrantResponseValidationError{
 					field:  "Grant",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -8736,7 +8696,7 @@ func (m *RevokeAgentUseRequest) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetGrant()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return RevokeAgentUseRequestValidationError{
+			return CreateAgentGrantResponseValidationError{
 				field:  "Grant",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -8745,19 +8705,19 @@ func (m *RevokeAgentUseRequest) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return RevokeAgentUseRequestMultiError(errors)
+		return CreateAgentGrantResponseMultiError(errors)
 	}
 
 	return nil
 }
 
-// RevokeAgentUseRequestMultiError is an error wrapping multiple validation
-// errors returned by RevokeAgentUseRequest.ValidateAll() if the designated
+// CreateAgentGrantResponseMultiError is an error wrapping multiple validation
+// errors returned by CreateAgentGrantResponse.ValidateAll() if the designated
 // constraints aren't met.
-type RevokeAgentUseRequestMultiError []error
+type CreateAgentGrantResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m RevokeAgentUseRequestMultiError) Error() string {
+func (m CreateAgentGrantResponseMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -8766,11 +8726,11 @@ func (m RevokeAgentUseRequestMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m RevokeAgentUseRequestMultiError) AllErrors() []error { return m }
+func (m CreateAgentGrantResponseMultiError) AllErrors() []error { return m }
 
-// RevokeAgentUseRequestValidationError is the validation error returned by
-// RevokeAgentUseRequest.Validate if the designated constraints aren't met.
-type RevokeAgentUseRequestValidationError struct {
+// CreateAgentGrantResponseValidationError is the validation error returned by
+// CreateAgentGrantResponse.Validate if the designated constraints aren't met.
+type CreateAgentGrantResponseValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -8778,24 +8738,24 @@ type RevokeAgentUseRequestValidationError struct {
 }
 
 // Field function returns field value.
-func (e RevokeAgentUseRequestValidationError) Field() string { return e.field }
+func (e CreateAgentGrantResponseValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e RevokeAgentUseRequestValidationError) Reason() string { return e.reason }
+func (e CreateAgentGrantResponseValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e RevokeAgentUseRequestValidationError) Cause() error { return e.cause }
+func (e CreateAgentGrantResponseValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e RevokeAgentUseRequestValidationError) Key() bool { return e.key }
+func (e CreateAgentGrantResponseValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e RevokeAgentUseRequestValidationError) ErrorName() string {
-	return "RevokeAgentUseRequestValidationError"
+func (e CreateAgentGrantResponseValidationError) ErrorName() string {
+	return "CreateAgentGrantResponseValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e RevokeAgentUseRequestValidationError) Error() string {
+func (e CreateAgentGrantResponseValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -8807,14 +8767,14 @@ func (e RevokeAgentUseRequestValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sRevokeAgentUseRequest.%s: %s%s",
+		"invalid %sCreateAgentGrantResponse.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = RevokeAgentUseRequestValidationError{}
+var _ error = CreateAgentGrantResponseValidationError{}
 
 var _ interface {
 	Field() string
@@ -8822,24 +8782,363 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = RevokeAgentUseRequestValidationError{}
+} = CreateAgentGrantResponseValidationError{}
 
-// Validate checks the field values on RevokeAgentUseResponse with the rules
+// Validate checks the field values on GetAgentGrantRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *RevokeAgentUseResponse) Validate() error {
+func (m *GetAgentGrantRequest) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on RevokeAgentUseResponse with the rules
+// ValidateAll checks the field values on GetAgentGrantRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// RevokeAgentUseResponseMultiError, or nil if none found.
-func (m *RevokeAgentUseResponse) ValidateAll() error {
+// GetAgentGrantRequestMultiError, or nil if none found.
+func (m *GetAgentGrantRequest) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *RevokeAgentUseResponse) validate(all bool) error {
+func (m *GetAgentGrantRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for ResourceName
+
+	if len(errors) > 0 {
+		return GetAgentGrantRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetAgentGrantRequestMultiError is an error wrapping multiple validation
+// errors returned by GetAgentGrantRequest.ValidateAll() if the designated
+// constraints aren't met.
+type GetAgentGrantRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetAgentGrantRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetAgentGrantRequestMultiError) AllErrors() []error { return m }
+
+// GetAgentGrantRequestValidationError is the validation error returned by
+// GetAgentGrantRequest.Validate if the designated constraints aren't met.
+type GetAgentGrantRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetAgentGrantRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetAgentGrantRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetAgentGrantRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetAgentGrantRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetAgentGrantRequestValidationError) ErrorName() string {
+	return "GetAgentGrantRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetAgentGrantRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetAgentGrantRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetAgentGrantRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetAgentGrantRequestValidationError{}
+
+// Validate checks the field values on GetAgentGrantResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GetAgentGrantResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GetAgentGrantResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GetAgentGrantResponseMultiError, or nil if none found.
+func (m *GetAgentGrantResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GetAgentGrantResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetGrant()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, GetAgentGrantResponseValidationError{
+					field:  "Grant",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, GetAgentGrantResponseValidationError{
+					field:  "Grant",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetGrant()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return GetAgentGrantResponseValidationError{
+				field:  "Grant",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return GetAgentGrantResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetAgentGrantResponseMultiError is an error wrapping multiple validation
+// errors returned by GetAgentGrantResponse.ValidateAll() if the designated
+// constraints aren't met.
+type GetAgentGrantResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetAgentGrantResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetAgentGrantResponseMultiError) AllErrors() []error { return m }
+
+// GetAgentGrantResponseValidationError is the validation error returned by
+// GetAgentGrantResponse.Validate if the designated constraints aren't met.
+type GetAgentGrantResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetAgentGrantResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetAgentGrantResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetAgentGrantResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetAgentGrantResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetAgentGrantResponseValidationError) ErrorName() string {
+	return "GetAgentGrantResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetAgentGrantResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetAgentGrantResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetAgentGrantResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetAgentGrantResponseValidationError{}
+
+// Validate checks the field values on DeleteAgentGrantRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *DeleteAgentGrantRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on DeleteAgentGrantRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// DeleteAgentGrantRequestMultiError, or nil if none found.
+func (m *DeleteAgentGrantRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *DeleteAgentGrantRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for ResourceName
+
+	if len(errors) > 0 {
+		return DeleteAgentGrantRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// DeleteAgentGrantRequestMultiError is an error wrapping multiple validation
+// errors returned by DeleteAgentGrantRequest.ValidateAll() if the designated
+// constraints aren't met.
+type DeleteAgentGrantRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m DeleteAgentGrantRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m DeleteAgentGrantRequestMultiError) AllErrors() []error { return m }
+
+// DeleteAgentGrantRequestValidationError is the validation error returned by
+// DeleteAgentGrantRequest.Validate if the designated constraints aren't met.
+type DeleteAgentGrantRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e DeleteAgentGrantRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e DeleteAgentGrantRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e DeleteAgentGrantRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e DeleteAgentGrantRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e DeleteAgentGrantRequestValidationError) ErrorName() string {
+	return "DeleteAgentGrantRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e DeleteAgentGrantRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sDeleteAgentGrantRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = DeleteAgentGrantRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = DeleteAgentGrantRequestValidationError{}
+
+// Validate checks the field values on DeleteAgentGrantResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *DeleteAgentGrantResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on DeleteAgentGrantResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// DeleteAgentGrantResponseMultiError, or nil if none found.
+func (m *DeleteAgentGrantResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *DeleteAgentGrantResponse) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -8847,19 +9146,19 @@ func (m *RevokeAgentUseResponse) validate(all bool) error {
 	var errors []error
 
 	if len(errors) > 0 {
-		return RevokeAgentUseResponseMultiError(errors)
+		return DeleteAgentGrantResponseMultiError(errors)
 	}
 
 	return nil
 }
 
-// RevokeAgentUseResponseMultiError is an error wrapping multiple validation
-// errors returned by RevokeAgentUseResponse.ValidateAll() if the designated
+// DeleteAgentGrantResponseMultiError is an error wrapping multiple validation
+// errors returned by DeleteAgentGrantResponse.ValidateAll() if the designated
 // constraints aren't met.
-type RevokeAgentUseResponseMultiError []error
+type DeleteAgentGrantResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m RevokeAgentUseResponseMultiError) Error() string {
+func (m DeleteAgentGrantResponseMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -8868,11 +9167,11 @@ func (m RevokeAgentUseResponseMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m RevokeAgentUseResponseMultiError) AllErrors() []error { return m }
+func (m DeleteAgentGrantResponseMultiError) AllErrors() []error { return m }
 
-// RevokeAgentUseResponseValidationError is the validation error returned by
-// RevokeAgentUseResponse.Validate if the designated constraints aren't met.
-type RevokeAgentUseResponseValidationError struct {
+// DeleteAgentGrantResponseValidationError is the validation error returned by
+// DeleteAgentGrantResponse.Validate if the designated constraints aren't met.
+type DeleteAgentGrantResponseValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -8880,24 +9179,24 @@ type RevokeAgentUseResponseValidationError struct {
 }
 
 // Field function returns field value.
-func (e RevokeAgentUseResponseValidationError) Field() string { return e.field }
+func (e DeleteAgentGrantResponseValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e RevokeAgentUseResponseValidationError) Reason() string { return e.reason }
+func (e DeleteAgentGrantResponseValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e RevokeAgentUseResponseValidationError) Cause() error { return e.cause }
+func (e DeleteAgentGrantResponseValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e RevokeAgentUseResponseValidationError) Key() bool { return e.key }
+func (e DeleteAgentGrantResponseValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e RevokeAgentUseResponseValidationError) ErrorName() string {
-	return "RevokeAgentUseResponseValidationError"
+func (e DeleteAgentGrantResponseValidationError) ErrorName() string {
+	return "DeleteAgentGrantResponseValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e RevokeAgentUseResponseValidationError) Error() string {
+func (e DeleteAgentGrantResponseValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -8909,14 +9208,14 @@ func (e RevokeAgentUseResponseValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sRevokeAgentUseResponse.%s: %s%s",
+		"invalid %sDeleteAgentGrantResponse.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = RevokeAgentUseResponseValidationError{}
+var _ error = DeleteAgentGrantResponseValidationError{}
 
 var _ interface {
 	Field() string
@@ -8924,7 +9223,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = RevokeAgentUseResponseValidationError{}
+} = DeleteAgentGrantResponseValidationError{}
 
 // Validate checks the field values on ListAgentGrantsRequest with the rules
 // defined in the proto definition for this message. If any rules are
@@ -8948,11 +9247,15 @@ func (m *ListAgentGrantsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ResourceName
+	// no validation rules for Parent
 
 	// no validation rules for PageSize
 
 	// no validation rules for PageToken
+
+	// no validation rules for Filter
+
+	// no validation rules for OrderBy
 
 	if len(errors) > 0 {
 		return ListAgentGrantsRequestMultiError(errors)

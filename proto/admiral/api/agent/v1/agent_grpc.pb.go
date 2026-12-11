@@ -26,9 +26,10 @@ const (
 	AgentAPI_RenameAgent_FullMethodName         = "/admiral.api.agent.v1.AgentAPI/RenameAgent"
 	AgentAPI_DeleteAgent_FullMethodName         = "/admiral.api.agent.v1.AgentAPI/DeleteAgent"
 	AgentAPI_CreateEnrollmentKey_FullMethodName = "/admiral.api.agent.v1.AgentAPI/CreateEnrollmentKey"
-	AgentAPI_GrantAgentUse_FullMethodName       = "/admiral.api.agent.v1.AgentAPI/GrantAgentUse"
-	AgentAPI_RevokeAgentUse_FullMethodName      = "/admiral.api.agent.v1.AgentAPI/RevokeAgentUse"
+	AgentAPI_CreateAgentGrant_FullMethodName    = "/admiral.api.agent.v1.AgentAPI/CreateAgentGrant"
+	AgentAPI_GetAgentGrant_FullMethodName       = "/admiral.api.agent.v1.AgentAPI/GetAgentGrant"
 	AgentAPI_ListAgentGrants_FullMethodName     = "/admiral.api.agent.v1.AgentAPI/ListAgentGrants"
+	AgentAPI_DeleteAgentGrant_FullMethodName    = "/admiral.api.agent.v1.AgentAPI/DeleteAgentGrant"
 )
 
 // AgentAPIClient is the client API for AgentAPI service.
@@ -69,7 +70,7 @@ type AgentAPIClient interface {
 	// Scope: `agent:read`
 	GetAgent(ctx context.Context, in *GetAgentRequest, opts ...grpc.CallOption) (*GetAgentResponse, error)
 	// ListAgents pages through the organization's agents, ordered by name.
-	// Narrow it with `filter`, by kind or by what an agent may be assigned to.
+	// Narrow it with `filter`, by kind or by the service account it runs as.
 	//
 	// Scope: `agent:read`
 	ListAgents(ctx context.Context, in *ListAgentsRequest, opts ...grpc.CallOption) (*ListAgentsResponse, error)
@@ -109,33 +110,48 @@ type AgentAPIClient interface {
 	//
 	// Scope: `agent:write`
 	CreateEnrollmentKey(ctx context.Context, in *CreateEnrollmentKeyRequest, opts ...grpc.CallOption) (*CreateEnrollmentKeyResponse, error)
-	// GrantAgentUse lets the organization, a team, a project's
-	// environments, or one environment be assigned an agent. Only the agent's owner
-	// or an organization admin may.
+	// CreateAgentGrant lets the organization, a group, a project's
+	// environments, or one environment be assigned an agent. Only the agent's
+	// owner or an organization admin may.
 	//
-	//   - NOT_FOUND when no agent has that resource name.
+	// A grant's resource name is `agents/{agent}/grants/{grant}`. The grant
+	// segment is its `id`, so `-` may stand for the agent, as in
+	// `agents/-/grants/agg-5t8w2k6n3q1z`.
+	//
+	//   - NOT_FOUND when no agent has that resource name, or the project or
+	//     environment named as the target does not exist.
+	//   - ALREADY_EXISTS when the agent already holds a grant to that target.
 	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
 	//     organization admin.
 	//
 	// Scope: `agent:write`
-	GrantAgentUse(ctx context.Context, in *GrantAgentUseRequest, opts ...grpc.CallOption) (*GrantAgentUseResponse, error)
-	// RevokeAgentUse withdraws the grant to a target. Environments assigned the
-	// agent under it keep the assignment until they change it, and their new
-	// jobs wait with the reason AGENT_NOT_GRANTED.
+	CreateAgentGrant(ctx context.Context, in *CreateAgentGrantRequest, opts ...grpc.CallOption) (*CreateAgentGrantResponse, error)
+	// GetAgentGrant returns one grant.
 	//
-	//   - NOT_FOUND when no agent has that resource name.
+	//   - NOT_FOUND when no grant has that resource name.
 	//
-	// Scope: `agent:write`
-	RevokeAgentUse(ctx context.Context, in *RevokeAgentUseRequest, opts ...grpc.CallOption) (*RevokeAgentUseResponse, error)
-	// ListAgentGrants lists who may use an agent.
-	//
-	// It takes the agent's `resource_name`, not a `parent`, because a grant is not a
-	// resource of its own.
+	// Scope: `agent:read`
+	GetAgentGrant(ctx context.Context, in *GetAgentGrantRequest, opts ...grpc.CallOption) (*GetAgentGrantResponse, error)
+	// ListAgentGrants pages through who may use an agent, oldest first. Under
+	// `agents/-` it lists the grants of every agent in the organization. To
+	// find the agents a project's environments may be assigned, filter it to
+	// the organization, the project and the project's environments, then read
+	// the agents named by `agent_id` with ListAgents.
 	//
 	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:read`
 	ListAgentGrants(ctx context.Context, in *ListAgentGrantsRequest, opts ...grpc.CallOption) (*ListAgentGrantsResponse, error)
+	// DeleteAgentGrant withdraws a grant. Environments assigned the agent
+	// under it keep the assignment until they change it, and their new jobs
+	// wait with the reason AGENT_NOT_GRANTED.
+	//
+	//   - NOT_FOUND when no grant has that resource name.
+	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
+	//     organization admin.
+	//
+	// Scope: `agent:write`
+	DeleteAgentGrant(ctx context.Context, in *DeleteAgentGrantRequest, opts ...grpc.CallOption) (*DeleteAgentGrantResponse, error)
 }
 
 type agentAPIClient struct {
@@ -216,20 +232,20 @@ func (c *agentAPIClient) CreateEnrollmentKey(ctx context.Context, in *CreateEnro
 	return out, nil
 }
 
-func (c *agentAPIClient) GrantAgentUse(ctx context.Context, in *GrantAgentUseRequest, opts ...grpc.CallOption) (*GrantAgentUseResponse, error) {
+func (c *agentAPIClient) CreateAgentGrant(ctx context.Context, in *CreateAgentGrantRequest, opts ...grpc.CallOption) (*CreateAgentGrantResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GrantAgentUseResponse)
-	err := c.cc.Invoke(ctx, AgentAPI_GrantAgentUse_FullMethodName, in, out, cOpts...)
+	out := new(CreateAgentGrantResponse)
+	err := c.cc.Invoke(ctx, AgentAPI_CreateAgentGrant_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentAPIClient) RevokeAgentUse(ctx context.Context, in *RevokeAgentUseRequest, opts ...grpc.CallOption) (*RevokeAgentUseResponse, error) {
+func (c *agentAPIClient) GetAgentGrant(ctx context.Context, in *GetAgentGrantRequest, opts ...grpc.CallOption) (*GetAgentGrantResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RevokeAgentUseResponse)
-	err := c.cc.Invoke(ctx, AgentAPI_RevokeAgentUse_FullMethodName, in, out, cOpts...)
+	out := new(GetAgentGrantResponse)
+	err := c.cc.Invoke(ctx, AgentAPI_GetAgentGrant_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -240,6 +256,16 @@ func (c *agentAPIClient) ListAgentGrants(ctx context.Context, in *ListAgentGrant
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListAgentGrantsResponse)
 	err := c.cc.Invoke(ctx, AgentAPI_ListAgentGrants_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentAPIClient) DeleteAgentGrant(ctx context.Context, in *DeleteAgentGrantRequest, opts ...grpc.CallOption) (*DeleteAgentGrantResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteAgentGrantResponse)
+	err := c.cc.Invoke(ctx, AgentAPI_DeleteAgentGrant_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -284,7 +310,7 @@ type AgentAPIServer interface {
 	// Scope: `agent:read`
 	GetAgent(context.Context, *GetAgentRequest) (*GetAgentResponse, error)
 	// ListAgents pages through the organization's agents, ordered by name.
-	// Narrow it with `filter`, by kind or by what an agent may be assigned to.
+	// Narrow it with `filter`, by kind or by the service account it runs as.
 	//
 	// Scope: `agent:read`
 	ListAgents(context.Context, *ListAgentsRequest) (*ListAgentsResponse, error)
@@ -324,33 +350,48 @@ type AgentAPIServer interface {
 	//
 	// Scope: `agent:write`
 	CreateEnrollmentKey(context.Context, *CreateEnrollmentKeyRequest) (*CreateEnrollmentKeyResponse, error)
-	// GrantAgentUse lets the organization, a team, a project's
-	// environments, or one environment be assigned an agent. Only the agent's owner
-	// or an organization admin may.
+	// CreateAgentGrant lets the organization, a group, a project's
+	// environments, or one environment be assigned an agent. Only the agent's
+	// owner or an organization admin may.
 	//
-	//   - NOT_FOUND when no agent has that resource name.
+	// A grant's resource name is `agents/{agent}/grants/{grant}`. The grant
+	// segment is its `id`, so `-` may stand for the agent, as in
+	// `agents/-/grants/agg-5t8w2k6n3q1z`.
+	//
+	//   - NOT_FOUND when no agent has that resource name, or the project or
+	//     environment named as the target does not exist.
+	//   - ALREADY_EXISTS when the agent already holds a grant to that target.
 	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
 	//     organization admin.
 	//
 	// Scope: `agent:write`
-	GrantAgentUse(context.Context, *GrantAgentUseRequest) (*GrantAgentUseResponse, error)
-	// RevokeAgentUse withdraws the grant to a target. Environments assigned the
-	// agent under it keep the assignment until they change it, and their new
-	// jobs wait with the reason AGENT_NOT_GRANTED.
+	CreateAgentGrant(context.Context, *CreateAgentGrantRequest) (*CreateAgentGrantResponse, error)
+	// GetAgentGrant returns one grant.
 	//
-	//   - NOT_FOUND when no agent has that resource name.
+	//   - NOT_FOUND when no grant has that resource name.
 	//
-	// Scope: `agent:write`
-	RevokeAgentUse(context.Context, *RevokeAgentUseRequest) (*RevokeAgentUseResponse, error)
-	// ListAgentGrants lists who may use an agent.
-	//
-	// It takes the agent's `resource_name`, not a `parent`, because a grant is not a
-	// resource of its own.
+	// Scope: `agent:read`
+	GetAgentGrant(context.Context, *GetAgentGrantRequest) (*GetAgentGrantResponse, error)
+	// ListAgentGrants pages through who may use an agent, oldest first. Under
+	// `agents/-` it lists the grants of every agent in the organization. To
+	// find the agents a project's environments may be assigned, filter it to
+	// the organization, the project and the project's environments, then read
+	// the agents named by `agent_id` with ListAgents.
 	//
 	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:read`
 	ListAgentGrants(context.Context, *ListAgentGrantsRequest) (*ListAgentGrantsResponse, error)
+	// DeleteAgentGrant withdraws a grant. Environments assigned the agent
+	// under it keep the assignment until they change it, and their new jobs
+	// wait with the reason AGENT_NOT_GRANTED.
+	//
+	//   - NOT_FOUND when no grant has that resource name.
+	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
+	//     organization admin.
+	//
+	// Scope: `agent:write`
+	DeleteAgentGrant(context.Context, *DeleteAgentGrantRequest) (*DeleteAgentGrantResponse, error)
 }
 
 // UnimplementedAgentAPIServer should be embedded to have
@@ -381,14 +422,17 @@ func (UnimplementedAgentAPIServer) DeleteAgent(context.Context, *DeleteAgentRequ
 func (UnimplementedAgentAPIServer) CreateEnrollmentKey(context.Context, *CreateEnrollmentKeyRequest) (*CreateEnrollmentKeyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateEnrollmentKey not implemented")
 }
-func (UnimplementedAgentAPIServer) GrantAgentUse(context.Context, *GrantAgentUseRequest) (*GrantAgentUseResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GrantAgentUse not implemented")
+func (UnimplementedAgentAPIServer) CreateAgentGrant(context.Context, *CreateAgentGrantRequest) (*CreateAgentGrantResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAgentGrant not implemented")
 }
-func (UnimplementedAgentAPIServer) RevokeAgentUse(context.Context, *RevokeAgentUseRequest) (*RevokeAgentUseResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RevokeAgentUse not implemented")
+func (UnimplementedAgentAPIServer) GetAgentGrant(context.Context, *GetAgentGrantRequest) (*GetAgentGrantResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgentGrant not implemented")
 }
 func (UnimplementedAgentAPIServer) ListAgentGrants(context.Context, *ListAgentGrantsRequest) (*ListAgentGrantsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAgentGrants not implemented")
+}
+func (UnimplementedAgentAPIServer) DeleteAgentGrant(context.Context, *DeleteAgentGrantRequest) (*DeleteAgentGrantResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteAgentGrant not implemented")
 }
 func (UnimplementedAgentAPIServer) testEmbeddedByValue() {}
 
@@ -536,38 +580,38 @@ func _AgentAPI_CreateEnrollmentKey_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentAPI_GrantAgentUse_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GrantAgentUseRequest)
+func _AgentAPI_CreateAgentGrant_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAgentGrantRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentAPIServer).GrantAgentUse(ctx, in)
+		return srv.(AgentAPIServer).CreateAgentGrant(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentAPI_GrantAgentUse_FullMethodName,
+		FullMethod: AgentAPI_CreateAgentGrant_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentAPIServer).GrantAgentUse(ctx, req.(*GrantAgentUseRequest))
+		return srv.(AgentAPIServer).CreateAgentGrant(ctx, req.(*CreateAgentGrantRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentAPI_RevokeAgentUse_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RevokeAgentUseRequest)
+func _AgentAPI_GetAgentGrant_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAgentGrantRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentAPIServer).RevokeAgentUse(ctx, in)
+		return srv.(AgentAPIServer).GetAgentGrant(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentAPI_RevokeAgentUse_FullMethodName,
+		FullMethod: AgentAPI_GetAgentGrant_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentAPIServer).RevokeAgentUse(ctx, req.(*RevokeAgentUseRequest))
+		return srv.(AgentAPIServer).GetAgentGrant(ctx, req.(*GetAgentGrantRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -586,6 +630,24 @@ func _AgentAPI_ListAgentGrants_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AgentAPIServer).ListAgentGrants(ctx, req.(*ListAgentGrantsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentAPI_DeleteAgentGrant_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteAgentGrantRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentAPIServer).DeleteAgentGrant(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentAPI_DeleteAgentGrant_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentAPIServer).DeleteAgentGrant(ctx, req.(*DeleteAgentGrantRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -626,16 +688,20 @@ var AgentAPI_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AgentAPI_CreateEnrollmentKey_Handler,
 		},
 		{
-			MethodName: "GrantAgentUse",
-			Handler:    _AgentAPI_GrantAgentUse_Handler,
+			MethodName: "CreateAgentGrant",
+			Handler:    _AgentAPI_CreateAgentGrant_Handler,
 		},
 		{
-			MethodName: "RevokeAgentUse",
-			Handler:    _AgentAPI_RevokeAgentUse_Handler,
+			MethodName: "GetAgentGrant",
+			Handler:    _AgentAPI_GetAgentGrant_Handler,
 		},
 		{
 			MethodName: "ListAgentGrants",
 			Handler:    _AgentAPI_ListAgentGrants_Handler,
+		},
+		{
+			MethodName: "DeleteAgentGrant",
+			Handler:    _AgentAPI_DeleteAgentGrant_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

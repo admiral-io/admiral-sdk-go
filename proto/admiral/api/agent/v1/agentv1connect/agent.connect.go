@@ -43,12 +43,14 @@ const (
 	// AgentAPICreateEnrollmentKeyProcedure is the procedure name of the AgentAPI's CreateEnrollmentKey
 	// RPC.
 	AgentAPICreateEnrollmentKeyProcedure = "/admiral.api.agent.v1.AgentAPI/CreateEnrollmentKey"
-	// AgentAPIGrantAgentUseProcedure is the procedure name of the AgentAPI's GrantAgentUse RPC.
-	AgentAPIGrantAgentUseProcedure = "/admiral.api.agent.v1.AgentAPI/GrantAgentUse"
-	// AgentAPIRevokeAgentUseProcedure is the procedure name of the AgentAPI's RevokeAgentUse RPC.
-	AgentAPIRevokeAgentUseProcedure = "/admiral.api.agent.v1.AgentAPI/RevokeAgentUse"
+	// AgentAPICreateAgentGrantProcedure is the procedure name of the AgentAPI's CreateAgentGrant RPC.
+	AgentAPICreateAgentGrantProcedure = "/admiral.api.agent.v1.AgentAPI/CreateAgentGrant"
+	// AgentAPIGetAgentGrantProcedure is the procedure name of the AgentAPI's GetAgentGrant RPC.
+	AgentAPIGetAgentGrantProcedure = "/admiral.api.agent.v1.AgentAPI/GetAgentGrant"
 	// AgentAPIListAgentGrantsProcedure is the procedure name of the AgentAPI's ListAgentGrants RPC.
 	AgentAPIListAgentGrantsProcedure = "/admiral.api.agent.v1.AgentAPI/ListAgentGrants"
+	// AgentAPIDeleteAgentGrantProcedure is the procedure name of the AgentAPI's DeleteAgentGrant RPC.
+	AgentAPIDeleteAgentGrantProcedure = "/admiral.api.agent.v1.AgentAPI/DeleteAgentGrant"
 	// JobAPIGetJobProcedure is the procedure name of the JobAPI's GetJob RPC.
 	JobAPIGetJobProcedure = "/admiral.api.agent.v1.JobAPI/GetJob"
 	// JobAPIGetJobLogProcedure is the procedure name of the JobAPI's GetJobLog RPC.
@@ -139,18 +141,18 @@ var (
 			Procedure:  AgentAPICreateEnrollmentKeyProcedure,
 		}
 	})
-	agentAPIGrantAgentUseSpec = sync.OnceValue(func() connect.Spec {
+	agentAPICreateAgentGrantSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentAPI").Methods().ByName("GrantAgentUse"),
-			Procedure:  AgentAPIGrantAgentUseProcedure,
+			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentAPI").Methods().ByName("CreateAgentGrant"),
+			Procedure:  AgentAPICreateAgentGrantProcedure,
 		}
 	})
-	agentAPIRevokeAgentUseSpec = sync.OnceValue(func() connect.Spec {
+	agentAPIGetAgentGrantSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentAPI").Methods().ByName("RevokeAgentUse"),
-			Procedure:  AgentAPIRevokeAgentUseProcedure,
+			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentAPI").Methods().ByName("GetAgentGrant"),
+			Procedure:  AgentAPIGetAgentGrantProcedure,
 		}
 	})
 	agentAPIListAgentGrantsSpec = sync.OnceValue(func() connect.Spec {
@@ -158,6 +160,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentAPI").Methods().ByName("ListAgentGrants"),
 			Procedure:  AgentAPIListAgentGrantsProcedure,
+		}
+	})
+	agentAPIDeleteAgentGrantSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admiral_api_agent_v1_agent_proto.Services().ByName("AgentAPI").Methods().ByName("DeleteAgentGrant"),
+			Procedure:  AgentAPIDeleteAgentGrantProcedure,
 		}
 	})
 )
@@ -185,7 +194,7 @@ type AgentAPIClient interface {
 	// Scope: `agent:read`
 	GetAgent(context.Context, *v1.GetAgentRequest) (*v1.GetAgentResponse, error)
 	// ListAgents pages through the organization's agents, ordered by name.
-	// Narrow it with `filter`, by kind or by what an agent may be assigned to.
+	// Narrow it with `filter`, by kind or by the service account it runs as.
 	//
 	// Scope: `agent:read`
 	ListAgents(context.Context, *v1.ListAgentsRequest) (*v1.ListAgentsResponse, error)
@@ -225,33 +234,48 @@ type AgentAPIClient interface {
 	//
 	// Scope: `agent:write`
 	CreateEnrollmentKey(context.Context, *v1.CreateEnrollmentKeyRequest) (*v1.CreateEnrollmentKeyResponse, error)
-	// GrantAgentUse lets the organization, a team, a project's
-	// environments, or one environment be assigned an agent. Only the agent's owner
-	// or an organization admin may.
+	// CreateAgentGrant lets the organization, a group, a project's
+	// environments, or one environment be assigned an agent. Only the agent's
+	// owner or an organization admin may.
 	//
-	//   - NOT_FOUND when no agent has that resource name.
+	// A grant's resource name is `agents/{agent}/grants/{grant}`. The grant
+	// segment is its `id`, so `-` may stand for the agent, as in
+	// `agents/-/grants/agg-5t8w2k6n3q1z`.
+	//
+	//   - NOT_FOUND when no agent has that resource name, or the project or
+	//     environment named as the target does not exist.
+	//   - ALREADY_EXISTS when the agent already holds a grant to that target.
 	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
 	//     organization admin.
 	//
 	// Scope: `agent:write`
-	GrantAgentUse(context.Context, *v1.GrantAgentUseRequest) (*v1.GrantAgentUseResponse, error)
-	// RevokeAgentUse withdraws the grant to a target. Environments assigned the
-	// agent under it keep the assignment until they change it, and their new
-	// jobs wait with the reason AGENT_NOT_GRANTED.
+	CreateAgentGrant(context.Context, *v1.CreateAgentGrantRequest) (*v1.CreateAgentGrantResponse, error)
+	// GetAgentGrant returns one grant.
 	//
-	//   - NOT_FOUND when no agent has that resource name.
+	//   - NOT_FOUND when no grant has that resource name.
 	//
-	// Scope: `agent:write`
-	RevokeAgentUse(context.Context, *v1.RevokeAgentUseRequest) (*v1.RevokeAgentUseResponse, error)
-	// ListAgentGrants lists who may use an agent.
-	//
-	// It takes the agent's `resource_name`, not a `parent`, because a grant is not a
-	// resource of its own.
+	// Scope: `agent:read`
+	GetAgentGrant(context.Context, *v1.GetAgentGrantRequest) (*v1.GetAgentGrantResponse, error)
+	// ListAgentGrants pages through who may use an agent, oldest first. Under
+	// `agents/-` it lists the grants of every agent in the organization. To
+	// find the agents a project's environments may be assigned, filter it to
+	// the organization, the project and the project's environments, then read
+	// the agents named by `agent_id` with ListAgents.
 	//
 	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:read`
 	ListAgentGrants(context.Context, *v1.ListAgentGrantsRequest) (*v1.ListAgentGrantsResponse, error)
+	// DeleteAgentGrant withdraws a grant. Environments assigned the agent
+	// under it keep the assignment until they change it, and their new jobs
+	// wait with the reason AGENT_NOT_GRANTED.
+	//
+	//   - NOT_FOUND when no grant has that resource name.
+	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
+	//     organization admin.
+	//
+	// Scope: `agent:write`
+	DeleteAgentGrant(context.Context, *v1.DeleteAgentGrantRequest) (*v1.DeleteAgentGrantResponse, error)
 }
 
 // NewAgentAPIClient constructs a client for the admiral.api.agent.v1.AgentAPI service. Multiple
@@ -283,7 +307,7 @@ type AgentAPIHandler interface {
 	// Scope: `agent:read`
 	GetAgent(context.Context, *v1.GetAgentRequest) (*v1.GetAgentResponse, error)
 	// ListAgents pages through the organization's agents, ordered by name.
-	// Narrow it with `filter`, by kind or by what an agent may be assigned to.
+	// Narrow it with `filter`, by kind or by the service account it runs as.
 	//
 	// Scope: `agent:read`
 	ListAgents(context.Context, *v1.ListAgentsRequest) (*v1.ListAgentsResponse, error)
@@ -323,33 +347,48 @@ type AgentAPIHandler interface {
 	//
 	// Scope: `agent:write`
 	CreateEnrollmentKey(context.Context, *v1.CreateEnrollmentKeyRequest) (*v1.CreateEnrollmentKeyResponse, error)
-	// GrantAgentUse lets the organization, a team, a project's
-	// environments, or one environment be assigned an agent. Only the agent's owner
-	// or an organization admin may.
+	// CreateAgentGrant lets the organization, a group, a project's
+	// environments, or one environment be assigned an agent. Only the agent's
+	// owner or an organization admin may.
 	//
-	//   - NOT_FOUND when no agent has that resource name.
+	// A grant's resource name is `agents/{agent}/grants/{grant}`. The grant
+	// segment is its `id`, so `-` may stand for the agent, as in
+	// `agents/-/grants/agg-5t8w2k6n3q1z`.
+	//
+	//   - NOT_FOUND when no agent has that resource name, or the project or
+	//     environment named as the target does not exist.
+	//   - ALREADY_EXISTS when the agent already holds a grant to that target.
 	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
 	//     organization admin.
 	//
 	// Scope: `agent:write`
-	GrantAgentUse(context.Context, *v1.GrantAgentUseRequest) (*v1.GrantAgentUseResponse, error)
-	// RevokeAgentUse withdraws the grant to a target. Environments assigned the
-	// agent under it keep the assignment until they change it, and their new
-	// jobs wait with the reason AGENT_NOT_GRANTED.
+	CreateAgentGrant(context.Context, *v1.CreateAgentGrantRequest) (*v1.CreateAgentGrantResponse, error)
+	// GetAgentGrant returns one grant.
 	//
-	//   - NOT_FOUND when no agent has that resource name.
+	//   - NOT_FOUND when no grant has that resource name.
 	//
-	// Scope: `agent:write`
-	RevokeAgentUse(context.Context, *v1.RevokeAgentUseRequest) (*v1.RevokeAgentUseResponse, error)
-	// ListAgentGrants lists who may use an agent.
-	//
-	// It takes the agent's `resource_name`, not a `parent`, because a grant is not a
-	// resource of its own.
+	// Scope: `agent:read`
+	GetAgentGrant(context.Context, *v1.GetAgentGrantRequest) (*v1.GetAgentGrantResponse, error)
+	// ListAgentGrants pages through who may use an agent, oldest first. Under
+	// `agents/-` it lists the grants of every agent in the organization. To
+	// find the agents a project's environments may be assigned, filter it to
+	// the organization, the project and the project's environments, then read
+	// the agents named by `agent_id` with ListAgents.
 	//
 	//   - NOT_FOUND when no agent has that resource name.
 	//
 	// Scope: `agent:read`
 	ListAgentGrants(context.Context, *v1.ListAgentGrantsRequest) (*v1.ListAgentGrantsResponse, error)
+	// DeleteAgentGrant withdraws a grant. Environments assigned the agent
+	// under it keep the assignment until they change it, and their new jobs
+	// wait with the reason AGENT_NOT_GRANTED.
+	//
+	//   - NOT_FOUND when no grant has that resource name.
+	//   - PERMISSION_DENIED when the caller neither owns the agent nor is an
+	//     organization admin.
+	//
+	// Scope: `agent:write`
+	DeleteAgentGrant(context.Context, *v1.DeleteAgentGrantRequest) (*v1.DeleteAgentGrantResponse, error)
 }
 
 // RegisterAgentAPIHandler registers svc as the admiral.api.agent.v1.AgentAPI implementation on
@@ -364,9 +403,10 @@ func RegisterAgentAPIHandler(server *connect.Server, svc AgentAPIHandler) {
 		connect.Method{Spec: agentAPIRenameAgentSpec(), Handler: adapter.renameAgent},
 		connect.Method{Spec: agentAPIDeleteAgentSpec(), Handler: adapter.deleteAgent},
 		connect.Method{Spec: agentAPICreateEnrollmentKeySpec(), Handler: adapter.createEnrollmentKey},
-		connect.Method{Spec: agentAPIGrantAgentUseSpec(), Handler: adapter.grantAgentUse},
-		connect.Method{Spec: agentAPIRevokeAgentUseSpec(), Handler: adapter.revokeAgentUse},
+		connect.Method{Spec: agentAPICreateAgentGrantSpec(), Handler: adapter.createAgentGrant},
+		connect.Method{Spec: agentAPIGetAgentGrantSpec(), Handler: adapter.getAgentGrant},
 		connect.Method{Spec: agentAPIListAgentGrantsSpec(), Handler: adapter.listAgentGrants},
+		connect.Method{Spec: agentAPIDeleteAgentGrantSpec(), Handler: adapter.deleteAgentGrant},
 	)
 }
 
@@ -401,16 +441,20 @@ func (UnimplementedAgentAPIHandler) CreateEnrollmentKey(context.Context, *v1.Cre
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey is not implemented")
 }
 
-func (UnimplementedAgentAPIHandler) GrantAgentUse(context.Context, *v1.GrantAgentUseRequest) (*v1.GrantAgentUseResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.GrantAgentUse is not implemented")
+func (UnimplementedAgentAPIHandler) CreateAgentGrant(context.Context, *v1.CreateAgentGrantRequest) (*v1.CreateAgentGrantResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.CreateAgentGrant is not implemented")
 }
 
-func (UnimplementedAgentAPIHandler) RevokeAgentUse(context.Context, *v1.RevokeAgentUseRequest) (*v1.RevokeAgentUseResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.RevokeAgentUse is not implemented")
+func (UnimplementedAgentAPIHandler) GetAgentGrant(context.Context, *v1.GetAgentGrantRequest) (*v1.GetAgentGrantResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.GetAgentGrant is not implemented")
 }
 
 func (UnimplementedAgentAPIHandler) ListAgentGrants(context.Context, *v1.ListAgentGrantsRequest) (*v1.ListAgentGrantsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.ListAgentGrants is not implemented")
+}
+
+func (UnimplementedAgentAPIHandler) DeleteAgentGrant(context.Context, *v1.DeleteAgentGrantRequest) (*v1.DeleteAgentGrantResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admiral.api.agent.v1.AgentAPI.DeleteAgentGrant is not implemented")
 }
 
 type agentAPIClient struct {
@@ -473,17 +517,17 @@ func (c *agentAPIClient) CreateEnrollmentKey(ctx context.Context, req *v1.Create
 	return &res, nil
 }
 
-func (c *agentAPIClient) GrantAgentUse(ctx context.Context, req *v1.GrantAgentUseRequest) (*v1.GrantAgentUseResponse, error) {
-	var res v1.GrantAgentUseResponse
-	if err := c.client.CallUnary(ctx, agentAPIGrantAgentUseSpec(), req, &res); err != nil {
+func (c *agentAPIClient) CreateAgentGrant(ctx context.Context, req *v1.CreateAgentGrantRequest) (*v1.CreateAgentGrantResponse, error) {
+	var res v1.CreateAgentGrantResponse
+	if err := c.client.CallUnary(ctx, agentAPICreateAgentGrantSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
 }
 
-func (c *agentAPIClient) RevokeAgentUse(ctx context.Context, req *v1.RevokeAgentUseRequest) (*v1.RevokeAgentUseResponse, error) {
-	var res v1.RevokeAgentUseResponse
-	if err := c.client.CallUnary(ctx, agentAPIRevokeAgentUseSpec(), req, &res); err != nil {
+func (c *agentAPIClient) GetAgentGrant(ctx context.Context, req *v1.GetAgentGrantRequest) (*v1.GetAgentGrantResponse, error) {
+	var res v1.GetAgentGrantResponse
+	if err := c.client.CallUnary(ctx, agentAPIGetAgentGrantSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -492,6 +536,14 @@ func (c *agentAPIClient) RevokeAgentUse(ctx context.Context, req *v1.RevokeAgent
 func (c *agentAPIClient) ListAgentGrants(ctx context.Context, req *v1.ListAgentGrantsRequest) (*v1.ListAgentGrantsResponse, error) {
 	var res v1.ListAgentGrantsResponse
 	if err := c.client.CallUnary(ctx, agentAPIListAgentGrantsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentAPIClient) DeleteAgentGrant(ctx context.Context, req *v1.DeleteAgentGrantRequest) (*v1.DeleteAgentGrantResponse, error) {
+	var res v1.DeleteAgentGrantResponse
+	if err := c.client.CallUnary(ctx, agentAPIDeleteAgentGrantSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -583,24 +635,24 @@ func (h agentAPIHandler) createEnrollmentKey(ctx context.Context, _ connect.Spec
 	return stream.Send(res)
 }
 
-func (h agentAPIHandler) grantAgentUse(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
-	var req v1.GrantAgentUseRequest
+func (h agentAPIHandler) createAgentGrant(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateAgentGrantRequest
 	if err := stream.Receive(&req); err != nil {
 		return err
 	}
-	res, err := h.svc.GrantAgentUse(ctx, &req)
+	res, err := h.svc.CreateAgentGrant(ctx, &req)
 	if err != nil {
 		return err
 	}
 	return stream.Send(res)
 }
 
-func (h agentAPIHandler) revokeAgentUse(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
-	var req v1.RevokeAgentUseRequest
+func (h agentAPIHandler) getAgentGrant(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAgentGrantRequest
 	if err := stream.Receive(&req); err != nil {
 		return err
 	}
-	res, err := h.svc.RevokeAgentUse(ctx, &req)
+	res, err := h.svc.GetAgentGrant(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -613,6 +665,18 @@ func (h agentAPIHandler) listAgentGrants(ctx context.Context, _ connect.Spec, st
 		return err
 	}
 	res, err := h.svc.ListAgentGrants(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentAPIHandler) deleteAgentGrant(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAgentGrantRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAgentGrant(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -575,7 +575,7 @@ func (x HeartbeatResponse_Keys) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use HeartbeatResponse_Keys.Descriptor instead.
 func (HeartbeatResponse_Keys) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{74, 0}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{76, 0}
 }
 
 type FinishJobResponse_Outcome int32
@@ -629,7 +629,7 @@ func (x FinishJobResponse_Outcome) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FinishJobResponse_Outcome.Descriptor instead.
 func (FinishJobResponse_Outcome) EnumDescriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{92, 0}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{94, 0}
 }
 
 type Agent struct {
@@ -1610,17 +1610,31 @@ func (x *KubernetesCapabilities) GetCanWriteClusterScoped() bool {
 	return false
 }
 
-// AgentGrant lets environments be assigned an agent. Set exactly one target; an agent can hold several
-// grants, one per target.
+// AgentGrant lets environments be assigned an agent. Set exactly one target;
+// an agent can hold several grants, one per target.
 type AgentGrant struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// `agg-` and twelve base36 characters.
+	Id string `protobuf:"bytes,7,opt,name=id,proto3" json:"id,omitempty"`
+	// The grant's resource name, `agents/{agent}/grants/{grant}`, with the
+	// agent's name and the grant's `id`, such as
+	// `agents/k8s-prod/grants/agg-5t8w2k6n3q1z`.
+	ResourceName string `protobuf:"bytes,8,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The agent granted.
+	AgentId string `protobuf:"bytes,9,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	// Who may assign the agent. A grant's target never changes: a grant to
+	// another target is another grant.
+	//
 	// Types that are valid to be assigned to Target:
 	//
 	//	*AgentGrant_Organization_
 	//	*AgentGrant_GroupId
 	//	*AgentGrant_ProjectId
 	//	*AgentGrant_EnvironmentId
-	Target        isAgentGrant_Target `protobuf_oneof:"target"`
+	Target isAgentGrant_Target `protobuf_oneof:"target"`
+	// Who made the grant.
+	CreatedBy     *v1.ActorRef           `protobuf:"bytes,10,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1653,6 +1667,27 @@ func (x *AgentGrant) ProtoReflect() protoreflect.Message {
 // Deprecated: Use AgentGrant.ProtoReflect.Descriptor instead.
 func (*AgentGrant) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *AgentGrant) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentGrant) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
+}
+
+func (x *AgentGrant) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
 }
 
 func (x *AgentGrant) GetTarget() isAgentGrant_Target {
@@ -1696,6 +1731,20 @@ func (x *AgentGrant) GetEnvironmentId() string {
 		}
 	}
 	return ""
+}
+
+func (x *AgentGrant) GetCreatedBy() *v1.ActorRef {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return nil
+}
+
+func (x *AgentGrant) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
 }
 
 type isAgentGrant_Target interface {
@@ -4098,12 +4147,10 @@ type ListAgentsRequest struct {
 	PageSize  int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	PageToken string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// An AIP-160 filter expression. Filterable fields are `resource_name`,
-	// `name`, `display_name`, `kind`, `service_account_id`, the agent that runs
-	// as a service account (an `sa-` id), and `assignable_to`, the agents a
-	// project's environments may be assigned (a project id).
+	// `name`, `display_name`, `kind`, and `service_account_id`, the agent that
+	// runs as a service account (an `sa-` id).
 	//
-	// Example: `kind = KUBERNETES AND assignable_to = "prj-4m8q2x7k1p9c"`, or
-	// `service_account_id = "sa-9d3k1x7m2p4q"`
+	// Example: `kind = KUBERNETES`, or `service_account_id = "sa-9d3k1x7m2p4q"`
 	//
 	// `resource_name` takes the full resource name and `name` the short name,
 	// as in `name = "k8s-prod"`.
@@ -4622,29 +4669,30 @@ func (x *CreateEnrollmentKeyResponse) GetEnrollmentKey() *EnrollmentKey {
 	return nil
 }
 
-type GrantAgentUseRequest struct {
+type CreateAgentGrantRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's resource name, by its name or its id.
-	ResourceName  string      `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// The agent to grant, `agents/{agent}`, by its name or its id.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The grant to make: exactly one target. Output-only fields are ignored.
 	Grant         *AgentGrant `protobuf:"bytes,2,opt,name=grant,proto3" json:"grant,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GrantAgentUseRequest) Reset() {
-	*x = GrantAgentUseRequest{}
+func (x *CreateAgentGrantRequest) Reset() {
+	*x = CreateAgentGrantRequest{}
 	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GrantAgentUseRequest) String() string {
+func (x *CreateAgentGrantRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GrantAgentUseRequest) ProtoMessage() {}
+func (*CreateAgentGrantRequest) ProtoMessage() {}
 
-func (x *GrantAgentUseRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateAgentGrantRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4656,45 +4704,46 @@ func (x *GrantAgentUseRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GrantAgentUseRequest.ProtoReflect.Descriptor instead.
-func (*GrantAgentUseRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateAgentGrantRequest.ProtoReflect.Descriptor instead.
+func (*CreateAgentGrantRequest) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{57}
 }
 
-func (x *GrantAgentUseRequest) GetResourceName() string {
+func (x *CreateAgentGrantRequest) GetParent() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Parent
 	}
 	return ""
 }
 
-func (x *GrantAgentUseRequest) GetGrant() *AgentGrant {
+func (x *CreateAgentGrantRequest) GetGrant() *AgentGrant {
 	if x != nil {
 		return x.Grant
 	}
 	return nil
 }
 
-type GrantAgentUseResponse struct {
+type CreateAgentGrantResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Grant         *AgentGrant            `protobuf:"bytes,1,opt,name=grant,proto3" json:"grant,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GrantAgentUseResponse) Reset() {
-	*x = GrantAgentUseResponse{}
+func (x *CreateAgentGrantResponse) Reset() {
+	*x = CreateAgentGrantResponse{}
 	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GrantAgentUseResponse) String() string {
+func (x *CreateAgentGrantResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GrantAgentUseResponse) ProtoMessage() {}
+func (*CreateAgentGrantResponse) ProtoMessage() {}
 
-func (x *GrantAgentUseResponse) ProtoReflect() protoreflect.Message {
+func (x *CreateAgentGrantResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4706,84 +4755,85 @@ func (x *GrantAgentUseResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GrantAgentUseResponse.ProtoReflect.Descriptor instead.
-func (*GrantAgentUseResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateAgentGrantResponse.ProtoReflect.Descriptor instead.
+func (*CreateAgentGrantResponse) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{58}
 }
 
-type RevokeAgentUseRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's resource name, by its name or its id.
-	ResourceName  string      `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	Grant         *AgentGrant `protobuf:"bytes,2,opt,name=grant,proto3" json:"grant,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RevokeAgentUseRequest) Reset() {
-	*x = RevokeAgentUseRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[59]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RevokeAgentUseRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RevokeAgentUseRequest) ProtoMessage() {}
-
-func (x *RevokeAgentUseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[59]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RevokeAgentUseRequest.ProtoReflect.Descriptor instead.
-func (*RevokeAgentUseRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{59}
-}
-
-func (x *RevokeAgentUseRequest) GetResourceName() string {
-	if x != nil {
-		return x.ResourceName
-	}
-	return ""
-}
-
-func (x *RevokeAgentUseRequest) GetGrant() *AgentGrant {
+func (x *CreateAgentGrantResponse) GetGrant() *AgentGrant {
 	if x != nil {
 		return x.Grant
 	}
 	return nil
 }
 
-type RevokeAgentUseResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+type GetAgentGrantRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The grant's resource name, such as
+	// `agents/k8s-prod/grants/agg-5t8w2k6n3q1z`. `-` may stand for the agent.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *RevokeAgentUseResponse) Reset() {
-	*x = RevokeAgentUseResponse{}
+func (x *GetAgentGrantRequest) Reset() {
+	*x = GetAgentGrantRequest{}
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAgentGrantRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAgentGrantRequest) ProtoMessage() {}
+
+func (x *GetAgentGrantRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAgentGrantRequest.ProtoReflect.Descriptor instead.
+func (*GetAgentGrantRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *GetAgentGrantRequest) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
+}
+
+type GetAgentGrantResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Grant         *AgentGrant            `protobuf:"bytes,1,opt,name=grant,proto3" json:"grant,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAgentGrantResponse) Reset() {
+	*x = GetAgentGrantResponse{}
 	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RevokeAgentUseResponse) String() string {
+func (x *GetAgentGrantResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RevokeAgentUseResponse) ProtoMessage() {}
+func (*GetAgentGrantResponse) ProtoMessage() {}
 
-func (x *RevokeAgentUseResponse) ProtoReflect() protoreflect.Message {
+func (x *GetAgentGrantResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4795,24 +4845,130 @@ func (x *RevokeAgentUseResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RevokeAgentUseResponse.ProtoReflect.Descriptor instead.
-func (*RevokeAgentUseResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetAgentGrantResponse.ProtoReflect.Descriptor instead.
+func (*GetAgentGrantResponse) Descriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *GetAgentGrantResponse) GetGrant() *AgentGrant {
+	if x != nil {
+		return x.Grant
+	}
+	return nil
+}
+
+type DeleteAgentGrantRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The grant's resource name, such as
+	// `agents/k8s-prod/grants/agg-5t8w2k6n3q1z`. `-` may stand for the agent.
+	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAgentGrantRequest) Reset() {
+	*x = DeleteAgentGrantRequest{}
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAgentGrantRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAgentGrantRequest) ProtoMessage() {}
+
+func (x *DeleteAgentGrantRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAgentGrantRequest.ProtoReflect.Descriptor instead.
+func (*DeleteAgentGrantRequest) Descriptor() ([]byte, []int) {
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *DeleteAgentGrantRequest) GetResourceName() string {
+	if x != nil {
+		return x.ResourceName
+	}
+	return ""
+}
+
+type DeleteAgentGrantResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAgentGrantResponse) Reset() {
+	*x = DeleteAgentGrantResponse{}
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAgentGrantResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAgentGrantResponse) ProtoMessage() {}
+
+func (x *DeleteAgentGrantResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAgentGrantResponse.ProtoReflect.Descriptor instead.
+func (*DeleteAgentGrantResponse) Descriptor() ([]byte, []int) {
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{62}
 }
 
 type ListAgentGrantsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent's resource name, by its name or its id.
-	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// The agent whose grants to list, `agents/{agent}` by its name or its id,
+	// or `agents/-` for the grants of every agent.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Maximum number of grants to return per page; must not exceed 100.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Opaque pagination token from a previous response.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression. Filterable fields are `id`, `agent_id`,
+	// `group_id`, `project_id` and `environment_id`, and `organization:*`,
+	// which matches a grant to the whole organization. A target field matches
+	// only grants to that kind of target. Terms combine with `AND`, `OR`,
+	// `NOT` and parentheses.
+	//
+	// Example, the grants that let a project's environments be assigned an
+	// agent: `organization:* OR project_id = "prj-4m8q2x7k1p9c" OR
+	// environment_id = "env-7h2k9d4m1x3p"`
+	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Fields to order by, in AIP-132 syntax such as `created_at desc`. Accepted
+	// fields: `created_at`. Left empty, the list keeps the order stated above.
+	// An unknown field is INVALID_ARGUMENT.
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListAgentGrantsRequest) Reset() {
 	*x = ListAgentGrantsRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[61]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4824,7 +4980,7 @@ func (x *ListAgentGrantsRequest) String() string {
 func (*ListAgentGrantsRequest) ProtoMessage() {}
 
 func (x *ListAgentGrantsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[61]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4837,12 +4993,12 @@ func (x *ListAgentGrantsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAgentGrantsRequest.ProtoReflect.Descriptor instead.
 func (*ListAgentGrantsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{61}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{63}
 }
 
-func (x *ListAgentGrantsRequest) GetResourceName() string {
+func (x *ListAgentGrantsRequest) GetParent() string {
 	if x != nil {
-		return x.ResourceName
+		return x.Parent
 	}
 	return ""
 }
@@ -4861,6 +5017,20 @@ func (x *ListAgentGrantsRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListAgentGrantsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *ListAgentGrantsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
 type ListAgentGrantsResponse struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Grants []*AgentGrant          `protobuf:"bytes,1,rep,name=grants,proto3" json:"grants,omitempty"`
@@ -4872,7 +5042,7 @@ type ListAgentGrantsResponse struct {
 
 func (x *ListAgentGrantsResponse) Reset() {
 	*x = ListAgentGrantsResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[62]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4884,7 +5054,7 @@ func (x *ListAgentGrantsResponse) String() string {
 func (*ListAgentGrantsResponse) ProtoMessage() {}
 
 func (x *ListAgentGrantsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[62]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4897,7 +5067,7 @@ func (x *ListAgentGrantsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAgentGrantsResponse.ProtoReflect.Descriptor instead.
 func (*ListAgentGrantsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{62}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ListAgentGrantsResponse) GetGrants() []*AgentGrant {
@@ -4926,7 +5096,7 @@ type GetJobRequest struct {
 
 func (x *GetJobRequest) Reset() {
 	*x = GetJobRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[63]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4938,7 +5108,7 @@ func (x *GetJobRequest) String() string {
 func (*GetJobRequest) ProtoMessage() {}
 
 func (x *GetJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[63]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4951,7 +5121,7 @@ func (x *GetJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJobRequest.ProtoReflect.Descriptor instead.
 func (*GetJobRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{63}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *GetJobRequest) GetResourceName() string {
@@ -4970,7 +5140,7 @@ type GetJobResponse struct {
 
 func (x *GetJobResponse) Reset() {
 	*x = GetJobResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[64]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4982,7 +5152,7 @@ func (x *GetJobResponse) String() string {
 func (*GetJobResponse) ProtoMessage() {}
 
 func (x *GetJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[64]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4995,7 +5165,7 @@ func (x *GetJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJobResponse.ProtoReflect.Descriptor instead.
 func (*GetJobResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{64}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *GetJobResponse) GetJob() *Job {
@@ -5031,7 +5201,7 @@ type ListJobsRequest struct {
 
 func (x *ListJobsRequest) Reset() {
 	*x = ListJobsRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[65]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5043,7 +5213,7 @@ func (x *ListJobsRequest) String() string {
 func (*ListJobsRequest) ProtoMessage() {}
 
 func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[65]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5056,7 +5226,7 @@ func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsRequest.ProtoReflect.Descriptor instead.
 func (*ListJobsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{65}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ListJobsRequest) GetParent() string {
@@ -5104,7 +5274,7 @@ type ListJobsResponse struct {
 
 func (x *ListJobsResponse) Reset() {
 	*x = ListJobsResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[66]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5116,7 +5286,7 @@ func (x *ListJobsResponse) String() string {
 func (*ListJobsResponse) ProtoMessage() {}
 
 func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[66]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5129,7 +5299,7 @@ func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsResponse.ProtoReflect.Descriptor instead.
 func (*ListJobsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{66}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *ListJobsResponse) GetJobs() []*Job {
@@ -5158,7 +5328,7 @@ type CancelJobRequest struct {
 
 func (x *CancelJobRequest) Reset() {
 	*x = CancelJobRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[67]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5170,7 +5340,7 @@ func (x *CancelJobRequest) String() string {
 func (*CancelJobRequest) ProtoMessage() {}
 
 func (x *CancelJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[67]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5183,7 +5353,7 @@ func (x *CancelJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelJobRequest.ProtoReflect.Descriptor instead.
 func (*CancelJobRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{67}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *CancelJobRequest) GetResourceName() string {
@@ -5202,7 +5372,7 @@ type CancelJobResponse struct {
 
 func (x *CancelJobResponse) Reset() {
 	*x = CancelJobResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[68]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5214,7 +5384,7 @@ func (x *CancelJobResponse) String() string {
 func (*CancelJobResponse) ProtoMessage() {}
 
 func (x *CancelJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[68]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5227,7 +5397,7 @@ func (x *CancelJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelJobResponse.ProtoReflect.Descriptor instead.
 func (*CancelJobResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{68}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *CancelJobResponse) GetJob() *Job {
@@ -5249,7 +5419,7 @@ type Attempt struct {
 
 func (x *Attempt) Reset() {
 	*x = Attempt{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[69]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5261,7 +5431,7 @@ func (x *Attempt) String() string {
 func (*Attempt) ProtoMessage() {}
 
 func (x *Attempt) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[69]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5274,7 +5444,7 @@ func (x *Attempt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attempt.ProtoReflect.Descriptor instead.
 func (*Attempt) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{69}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *Attempt) GetJobId() string {
@@ -5320,7 +5490,7 @@ type EnrollRequest struct {
 
 func (x *EnrollRequest) Reset() {
 	*x = EnrollRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[70]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5332,7 +5502,7 @@ func (x *EnrollRequest) String() string {
 func (*EnrollRequest) ProtoMessage() {}
 
 func (x *EnrollRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[70]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5345,7 +5515,7 @@ func (x *EnrollRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrollRequest.ProtoReflect.Descriptor instead.
 func (*EnrollRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{70}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *EnrollRequest) GetJwks() string {
@@ -5399,7 +5569,7 @@ type KubernetesEnrollment struct {
 
 func (x *KubernetesEnrollment) Reset() {
 	*x = KubernetesEnrollment{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[71]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5411,7 +5581,7 @@ func (x *KubernetesEnrollment) String() string {
 func (*KubernetesEnrollment) ProtoMessage() {}
 
 func (x *KubernetesEnrollment) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[71]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5424,7 +5594,7 @@ func (x *KubernetesEnrollment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesEnrollment.ProtoReflect.Descriptor instead.
 func (*KubernetesEnrollment) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{71}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *KubernetesEnrollment) GetClusterUid() string {
@@ -5447,7 +5617,7 @@ type EnrollResponse struct {
 
 func (x *EnrollResponse) Reset() {
 	*x = EnrollResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[72]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5459,7 +5629,7 @@ func (x *EnrollResponse) String() string {
 func (*EnrollResponse) ProtoMessage() {}
 
 func (x *EnrollResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[72]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5472,7 +5642,7 @@ func (x *EnrollResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrollResponse.ProtoReflect.Descriptor instead.
 func (*EnrollResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{72}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *EnrollResponse) GetAgent() *Agent {
@@ -5523,7 +5693,7 @@ type HeartbeatRequest struct {
 
 func (x *HeartbeatRequest) Reset() {
 	*x = HeartbeatRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[73]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5535,7 +5705,7 @@ func (x *HeartbeatRequest) String() string {
 func (*HeartbeatRequest) ProtoMessage() {}
 
 func (x *HeartbeatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[73]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5548,7 +5718,7 @@ func (x *HeartbeatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartbeatRequest.ProtoReflect.Descriptor instead.
 func (*HeartbeatRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{73}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *HeartbeatRequest) GetAgentVersion() string {
@@ -5637,7 +5807,7 @@ type HeartbeatResponse struct {
 
 func (x *HeartbeatResponse) Reset() {
 	*x = HeartbeatResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[74]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5649,7 +5819,7 @@ func (x *HeartbeatResponse) String() string {
 func (*HeartbeatResponse) ProtoMessage() {}
 
 func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[74]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5662,7 +5832,7 @@ func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartbeatResponse.ProtoReflect.Descriptor instead.
 func (*HeartbeatResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{74}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *HeartbeatResponse) GetNextReportSeconds() int32 {
@@ -5693,7 +5863,7 @@ type Slots struct {
 
 func (x *Slots) Reset() {
 	*x = Slots{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[75]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5705,7 +5875,7 @@ func (x *Slots) String() string {
 func (*Slots) ProtoMessage() {}
 
 func (x *Slots) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[75]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5718,7 +5888,7 @@ func (x *Slots) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Slots.ProtoReflect.Descriptor instead.
 func (*Slots) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{75}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *Slots) GetKind() JobKind {
@@ -5760,7 +5930,7 @@ type ClaimJobRequest struct {
 
 func (x *ClaimJobRequest) Reset() {
 	*x = ClaimJobRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[76]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5772,7 +5942,7 @@ func (x *ClaimJobRequest) String() string {
 func (*ClaimJobRequest) ProtoMessage() {}
 
 func (x *ClaimJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[76]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5785,7 +5955,7 @@ func (x *ClaimJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimJobRequest.ProtoReflect.Descriptor instead.
 func (*ClaimJobRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{76}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ClaimJobRequest) GetClaimRequestId() string {
@@ -5833,7 +6003,7 @@ type ClaimJobResponse struct {
 
 func (x *ClaimJobResponse) Reset() {
 	*x = ClaimJobResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[77]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5845,7 +6015,7 @@ func (x *ClaimJobResponse) String() string {
 func (*ClaimJobResponse) ProtoMessage() {}
 
 func (x *ClaimJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[77]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5858,7 +6028,7 @@ func (x *ClaimJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimJobResponse.ProtoReflect.Descriptor instead.
 func (*ClaimJobResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{77}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ClaimJobResponse) GetOffer() *Offer {
@@ -5877,7 +6047,7 @@ type StartJobRequest struct {
 
 func (x *StartJobRequest) Reset() {
 	*x = StartJobRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[78]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5889,7 +6059,7 @@ func (x *StartJobRequest) String() string {
 func (*StartJobRequest) ProtoMessage() {}
 
 func (x *StartJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[78]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5902,7 +6072,7 @@ func (x *StartJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartJobRequest.ProtoReflect.Descriptor instead.
 func (*StartJobRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{78}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *StartJobRequest) GetAttempt() *Attempt {
@@ -5927,7 +6097,7 @@ type StartJobResponse struct {
 
 func (x *StartJobResponse) Reset() {
 	*x = StartJobResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[79]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5939,7 +6109,7 @@ func (x *StartJobResponse) String() string {
 func (*StartJobResponse) ProtoMessage() {}
 
 func (x *StartJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[79]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5952,7 +6122,7 @@ func (x *StartJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartJobResponse.ProtoReflect.Descriptor instead.
 func (*StartJobResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{79}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *StartJobResponse) GetLeaseTtlSeconds() int32 {
@@ -5987,7 +6157,7 @@ type Progress struct {
 
 func (x *Progress) Reset() {
 	*x = Progress{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[80]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5999,7 +6169,7 @@ func (x *Progress) String() string {
 func (*Progress) ProtoMessage() {}
 
 func (x *Progress) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[80]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6012,7 +6182,7 @@ func (x *Progress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Progress.ProtoReflect.Descriptor instead.
 func (*Progress) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{80}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *Progress) GetCompletedSteps() int32 {
@@ -6046,7 +6216,7 @@ type RenewJobRequest struct {
 
 func (x *RenewJobRequest) Reset() {
 	*x = RenewJobRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[81]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6058,7 +6228,7 @@ func (x *RenewJobRequest) String() string {
 func (*RenewJobRequest) ProtoMessage() {}
 
 func (x *RenewJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[81]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6071,7 +6241,7 @@ func (x *RenewJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewJobRequest.ProtoReflect.Descriptor instead.
 func (*RenewJobRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{81}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *RenewJobRequest) GetAttempt() *Attempt {
@@ -6099,7 +6269,7 @@ type RenewJobResponse struct {
 
 func (x *RenewJobResponse) Reset() {
 	*x = RenewJobResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[82]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6111,7 +6281,7 @@ func (x *RenewJobResponse) String() string {
 func (*RenewJobResponse) ProtoMessage() {}
 
 func (x *RenewJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[82]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6124,7 +6294,7 @@ func (x *RenewJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewJobResponse.ProtoReflect.Descriptor instead.
 func (*RenewJobResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{82}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *RenewJobResponse) GetLeaseTtlSeconds() int32 {
@@ -6150,7 +6320,7 @@ type ReadJobArtifactRequest struct {
 
 func (x *ReadJobArtifactRequest) Reset() {
 	*x = ReadJobArtifactRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[83]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6162,7 +6332,7 @@ func (x *ReadJobArtifactRequest) String() string {
 func (*ReadJobArtifactRequest) ProtoMessage() {}
 
 func (x *ReadJobArtifactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[83]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6175,7 +6345,7 @@ func (x *ReadJobArtifactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadJobArtifactRequest.ProtoReflect.Descriptor instead.
 func (*ReadJobArtifactRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{83}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *ReadJobArtifactRequest) GetAttempt() *Attempt {
@@ -6200,7 +6370,7 @@ type ReadJobArtifactResponse struct {
 
 func (x *ReadJobArtifactResponse) Reset() {
 	*x = ReadJobArtifactResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[84]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6212,7 +6382,7 @@ func (x *ReadJobArtifactResponse) String() string {
 func (*ReadJobArtifactResponse) ProtoMessage() {}
 
 func (x *ReadJobArtifactResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[84]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6225,7 +6395,7 @@ func (x *ReadJobArtifactResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadJobArtifactResponse.ProtoReflect.Descriptor instead.
 func (*ReadJobArtifactResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{84}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *ReadJobArtifactResponse) GetArtifactDigest() string {
@@ -6259,7 +6429,7 @@ type UploadJobPlanDiffRequest struct {
 
 func (x *UploadJobPlanDiffRequest) Reset() {
 	*x = UploadJobPlanDiffRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[85]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6271,7 +6441,7 @@ func (x *UploadJobPlanDiffRequest) String() string {
 func (*UploadJobPlanDiffRequest) ProtoMessage() {}
 
 func (x *UploadJobPlanDiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[85]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6284,7 +6454,7 @@ func (x *UploadJobPlanDiffRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadJobPlanDiffRequest.ProtoReflect.Descriptor instead.
 func (*UploadJobPlanDiffRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{85}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *UploadJobPlanDiffRequest) GetAttempt() *Attempt {
@@ -6311,7 +6481,7 @@ type UploadJobPlanDiffResponse struct {
 
 func (x *UploadJobPlanDiffResponse) Reset() {
 	*x = UploadJobPlanDiffResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[86]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6323,7 +6493,7 @@ func (x *UploadJobPlanDiffResponse) String() string {
 func (*UploadJobPlanDiffResponse) ProtoMessage() {}
 
 func (x *UploadJobPlanDiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[86]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6336,7 +6506,7 @@ func (x *UploadJobPlanDiffResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadJobPlanDiffResponse.ProtoReflect.Descriptor instead.
 func (*UploadJobPlanDiffResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{86}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *UploadJobPlanDiffResponse) GetDiffDigest() string {
@@ -6360,7 +6530,7 @@ type UploadJobPlanFileRequest struct {
 
 func (x *UploadJobPlanFileRequest) Reset() {
 	*x = UploadJobPlanFileRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[87]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6372,7 +6542,7 @@ func (x *UploadJobPlanFileRequest) String() string {
 func (*UploadJobPlanFileRequest) ProtoMessage() {}
 
 func (x *UploadJobPlanFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[87]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6385,7 +6555,7 @@ func (x *UploadJobPlanFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadJobPlanFileRequest.ProtoReflect.Descriptor instead.
 func (*UploadJobPlanFileRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{87}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *UploadJobPlanFileRequest) GetAttempt() *Attempt {
@@ -6434,7 +6604,7 @@ type UploadJobPlanFileResponse struct {
 
 func (x *UploadJobPlanFileResponse) Reset() {
 	*x = UploadJobPlanFileResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[88]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6446,7 +6616,7 @@ func (x *UploadJobPlanFileResponse) String() string {
 func (*UploadJobPlanFileResponse) ProtoMessage() {}
 
 func (x *UploadJobPlanFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[88]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6459,7 +6629,7 @@ func (x *UploadJobPlanFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadJobPlanFileResponse.ProtoReflect.Descriptor instead.
 func (*UploadJobPlanFileResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{88}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *UploadJobPlanFileResponse) GetNextOffset() int64 {
@@ -6487,7 +6657,7 @@ type ReadJobPlanFileRequest struct {
 
 func (x *ReadJobPlanFileRequest) Reset() {
 	*x = ReadJobPlanFileRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[89]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6499,7 +6669,7 @@ func (x *ReadJobPlanFileRequest) String() string {
 func (*ReadJobPlanFileRequest) ProtoMessage() {}
 
 func (x *ReadJobPlanFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[89]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6512,7 +6682,7 @@ func (x *ReadJobPlanFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadJobPlanFileRequest.ProtoReflect.Descriptor instead.
 func (*ReadJobPlanFileRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{89}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *ReadJobPlanFileRequest) GetAttempt() *Attempt {
@@ -6551,7 +6721,7 @@ type ReadJobPlanFileResponse struct {
 
 func (x *ReadJobPlanFileResponse) Reset() {
 	*x = ReadJobPlanFileResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[90]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6563,7 +6733,7 @@ func (x *ReadJobPlanFileResponse) String() string {
 func (*ReadJobPlanFileResponse) ProtoMessage() {}
 
 func (x *ReadJobPlanFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[90]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6576,7 +6746,7 @@ func (x *ReadJobPlanFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadJobPlanFileResponse.ProtoReflect.Descriptor instead.
 func (*ReadJobPlanFileResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{90}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *ReadJobPlanFileResponse) GetChunk() []byte {
@@ -6619,7 +6789,7 @@ type FinishJobRequest struct {
 
 func (x *FinishJobRequest) Reset() {
 	*x = FinishJobRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[91]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6631,7 +6801,7 @@ func (x *FinishJobRequest) String() string {
 func (*FinishJobRequest) ProtoMessage() {}
 
 func (x *FinishJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[91]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6644,7 +6814,7 @@ func (x *FinishJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FinishJobRequest.ProtoReflect.Descriptor instead.
 func (*FinishJobRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{91}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *FinishJobRequest) GetAttempt() *Attempt {
@@ -6677,7 +6847,7 @@ type FinishJobResponse struct {
 
 func (x *FinishJobResponse) Reset() {
 	*x = FinishJobResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[92]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6689,7 +6859,7 @@ func (x *FinishJobResponse) String() string {
 func (*FinishJobResponse) ProtoMessage() {}
 
 func (x *FinishJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[92]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6702,7 +6872,7 @@ func (x *FinishJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FinishJobResponse.ProtoReflect.Descriptor instead.
 func (*FinishJobResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{92}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *FinishJobResponse) GetOutcome() FinishJobResponse_Outcome {
@@ -6722,7 +6892,7 @@ type CheckJobPlanRequest struct {
 
 func (x *CheckJobPlanRequest) Reset() {
 	*x = CheckJobPlanRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[93]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6734,7 +6904,7 @@ func (x *CheckJobPlanRequest) String() string {
 func (*CheckJobPlanRequest) ProtoMessage() {}
 
 func (x *CheckJobPlanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[93]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6747,7 +6917,7 @@ func (x *CheckJobPlanRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckJobPlanRequest.ProtoReflect.Descriptor instead.
 func (*CheckJobPlanRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{93}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *CheckJobPlanRequest) GetAttempt() *Attempt {
@@ -6775,7 +6945,7 @@ type CheckJobPlanResponse struct {
 
 func (x *CheckJobPlanResponse) Reset() {
 	*x = CheckJobPlanResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[94]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6787,7 +6957,7 @@ func (x *CheckJobPlanResponse) String() string {
 func (*CheckJobPlanResponse) ProtoMessage() {}
 
 func (x *CheckJobPlanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[94]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6800,7 +6970,7 @@ func (x *CheckJobPlanResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckJobPlanResponse.ProtoReflect.Descriptor instead.
 func (*CheckJobPlanResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{94}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *CheckJobPlanResponse) GetProceed() bool {
@@ -6830,7 +7000,7 @@ type AppendJobLogRequest struct {
 
 func (x *AppendJobLogRequest) Reset() {
 	*x = AppendJobLogRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[95]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6842,7 +7012,7 @@ func (x *AppendJobLogRequest) String() string {
 func (*AppendJobLogRequest) ProtoMessage() {}
 
 func (x *AppendJobLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[95]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6855,7 +7025,7 @@ func (x *AppendJobLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppendJobLogRequest.ProtoReflect.Descriptor instead.
 func (*AppendJobLogRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{95}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *AppendJobLogRequest) GetAttempt() *Attempt {
@@ -6889,7 +7059,7 @@ type AppendJobLogResponse struct {
 
 func (x *AppendJobLogResponse) Reset() {
 	*x = AppendJobLogResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[96]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6901,7 +7071,7 @@ func (x *AppendJobLogResponse) String() string {
 func (*AppendJobLogResponse) ProtoMessage() {}
 
 func (x *AppendJobLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[96]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6914,7 +7084,7 @@ func (x *AppendJobLogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppendJobLogResponse.ProtoReflect.Descriptor instead.
 func (*AppendJobLogResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{96}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *AppendJobLogResponse) GetNextOffset() int64 {
@@ -6940,7 +7110,7 @@ type GetJobLogRequest struct {
 
 func (x *GetJobLogRequest) Reset() {
 	*x = GetJobLogRequest{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[97]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6952,7 +7122,7 @@ func (x *GetJobLogRequest) String() string {
 func (*GetJobLogRequest) ProtoMessage() {}
 
 func (x *GetJobLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[97]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6965,7 +7135,7 @@ func (x *GetJobLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJobLogRequest.ProtoReflect.Descriptor instead.
 func (*GetJobLogRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{97}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *GetJobLogRequest) GetResourceName() string {
@@ -7004,7 +7174,7 @@ type GetJobLogResponse struct {
 
 func (x *GetJobLogResponse) Reset() {
 	*x = GetJobLogResponse{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[98]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7016,7 +7186,7 @@ func (x *GetJobLogResponse) String() string {
 func (*GetJobLogResponse) ProtoMessage() {}
 
 func (x *GetJobLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[98]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7029,7 +7199,7 @@ func (x *GetJobLogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJobLogResponse.ProtoReflect.Descriptor instead.
 func (*GetJobLogResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{98}
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *GetJobLogResponse) GetChunk() []byte {
@@ -7069,7 +7239,7 @@ type AgentGrant_Organization struct {
 
 func (x *AgentGrant_Organization) Reset() {
 	*x = AgentGrant_Organization{}
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[99]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7081,7 +7251,7 @@ func (x *AgentGrant_Organization) String() string {
 func (*AgentGrant_Organization) ProtoMessage() {}
 
 func (x *AgentGrant_Organization) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[99]
+	mi := &file_admiral_api_agent_v1_agent_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7197,15 +7367,25 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\x15can_create_namespaces\x18\x01 \x01(\bR\x13canCreateNamespaces\x12/\n" +
 	"\x13writable_namespaces\x18\x02 \x03(\tR\x12writableNamespaces\x12%\n" +
 	"\x0eall_namespaces\x18\x03 \x01(\bR\rallNamespaces\x127\n" +
-	"\x18can_write_cluster_scoped\x18\x04 \x01(\bR\x15canWriteClusterScoped\"\xc7\x02\n" +
+	"\x18can_write_cluster_scoped\x18\x04 \x01(\bR\x15canWriteClusterScoped\"\x83\x06\n" +
 	"\n" +
-	"AgentGrant\x12S\n" +
+	"AgentGrant\x12,\n" +
+	"\x02id\x18\a \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agg-[0-9a-z]+$R\x02id\x12o\n" +
+	"\rresource_name\x18\b \x01(\tBJ\xe0A\b\xbaHD\xd8\x01\x01r?2=^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?/grants/agg-[0-9a-z]+$R\fresourceName\x127\n" +
+	"\bagent_id\x18\t \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^agt-[0-9a-z]+$R\aagentId\x12S\n" +
 	"\forganization\x18\x05 \x01(\v2-.admiral.api.agent.v1.AgentGrant.OrganizationH\x00R\forganization\x123\n" +
 	"\bgroup_id\x18\x02 \x01(\tB\x16\xbaH\x13r\x112\x0f^grp-[0-9a-z]+$H\x00R\agroupId\x127\n" +
 	"\n" +
 	"project_id\x18\x03 \x01(\tB\x16\xbaH\x13r\x112\x0f^prj-[0-9a-z]+$H\x00R\tprojectId\x12?\n" +
-	"\x0eenvironment_id\x18\x04 \x01(\tB\x16\xbaH\x13r\x112\x0f^env-[0-9a-z]+$H\x00R\renvironmentId\x1a\x0e\n" +
-	"\fOrganizationB\x0f\n" +
+	"\x0eenvironment_id\x18\x04 \x01(\tB\x16\xbaH\x13r\x112\x0f^env-[0-9a-z]+$H\x00R\renvironmentId\x12?\n" +
+	"\n" +
+	"created_by\x18\n" +
+	" \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\tcreatedBy\x12>\n" +
+	"\n" +
+	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x1a\x0e\n" +
+	"\fOrganization:a\xeaA^\n" +
+	"\x15admiral.io/AgentGrant\x12\x1dagents/{agent}/grants/{grant}\x1a\rresource_name*\vagentGrants2\n" +
+	"agentGrantB\x0f\n" +
 	"\x06target\x12\x05\xbaH\x02\b\x01J\x04\b\x01\x10\x02J\x04\b\x06\x10\aR\bprofiles\"\xaf\n" +
 	"\n" +
 	"\x03Job\x12,\n" +
@@ -7456,23 +7636,28 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceNameJ\x04\b\x02\x10\x03R\n" +
 	"request_id\"i\n" +
 	"\x1bCreateEnrollmentKeyResponse\x12J\n" +
-	"\x0eenrollment_key\x18\x01 \x01(\v2#.admiral.api.agent.v1.EnrollmentKeyR\renrollmentKey\"\xc7\x01\n" +
-	"\x14GrantAgentUseRequest\x12l\n" +
-	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12A\n" +
-	"\x05grant\x18\x02 \x01(\v2 .admiral.api.agent.v1.AgentGrantB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x05grant\"\x17\n" +
-	"\x15GrantAgentUseResponse\"\xc8\x01\n" +
-	"\x15RevokeAgentUseRequest\x12l\n" +
-	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12A\n" +
-	"\x05grant\x18\x02 \x01(\v2 .admiral.api.agent.v1.AgentGrantB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x05grant\"\x18\n" +
-	"\x16RevokeAgentUseResponse\"\xcd\x01\n" +
-	"\x16ListAgentGrantsRequest\x12l\n" +
-	"\rresource_name\x18\x01 \x01(\tBG\xe0A\x02\xfaA\x12\n" +
-	"\x10admiral.io/Agent\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\fresourceName\x12&\n" +
+	"\x0eenrollment_key\x18\x01 \x01(\v2#.admiral.api.agent.v1.EnrollmentKeyR\renrollmentKey\"\xc2\x01\n" +
+	"\x17CreateAgentGrantRequest\x12d\n" +
+	"\x06parent\x18\x01 \x01(\tBL\xe0A\x02\xfaA\x17\x12\x15admiral.io/AgentGrant\xbaH,r*2(^agents/[a-z]([a-z0-9-]{0,61}[a-z0-9])?$R\x06parent\x12A\n" +
+	"\x05grant\x18\x02 \x01(\v2 .admiral.api.agent.v1.AgentGrantB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\x05grant\"R\n" +
+	"\x18CreateAgentGrantResponse\x126\n" +
+	"\x05grant\x18\x01 \x01(\v2 .admiral.api.agent.v1.AgentGrantR\x05grant\"\xa3\x01\n" +
+	"\x14GetAgentGrantRequest\x12\x8a\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tBe\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/AgentGrant\xbaHErC2A^agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/grants/agg-[0-9a-z]+$R\fresourceName\"O\n" +
+	"\x15GetAgentGrantResponse\x126\n" +
+	"\x05grant\x18\x01 \x01(\v2 .admiral.api.agent.v1.AgentGrantR\x05grant\"\xa6\x01\n" +
+	"\x17DeleteAgentGrantRequest\x12\x8a\x01\n" +
+	"\rresource_name\x18\x01 \x01(\tBe\xe0A\x02\xfaA\x17\n" +
+	"\x15admiral.io/AgentGrant\xbaHErC2A^agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/grants/agg-[0-9a-z]+$R\fresourceName\"\x1a\n" +
+	"\x18DeleteAgentGrantResponse\"\x90\x02\n" +
+	"\x16ListAgentGrantsRequest\x12h\n" +
+	"\x06parent\x18\x01 \x01(\tBP\xe0A\x02\xfaA\x17\x12\x15admiral.io/AgentGrant\xbaH0r.2,^agents/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)$R\x06parent\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"{\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12 \n" +
+	"\x06filter\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\x06filter\x12#\n" +
+	"\border_by\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\aorderBy\"{\n" +
 	"\x17ListAgentGrantsResponse\x128\n" +
 	"\x06grants\x18\x01 \x03(\v2 .admiral.api.agent.v1.AgentGrantR\x06grants\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8e\x02\n" +
@@ -7663,7 +7848,7 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\x12AGENT_NOT_ENROLLED\x10\b\x12\x19\n" +
 	"\x15COMPONENT_NOT_ALLOWED\x10\n" +
 	"\x12\x12\n" +
-	"\x0eENGINE_MISSING\x10\v\"\x04\b\t\x10\t*\x0fPROFILE_MISSING2\xac\x0f\n" +
+	"\x0eENGINE_MISSING\x10\v\"\x04\b\t\x10\t*\x0fPROFILE_MISSING2\xf7\x10\n" +
 	"\bAgentAPI\x12\xa6\x01\n" +
 	"\vCreateAgent\x12(.admiral.api.agent.v1.CreateAgentRequest\x1a).admiral.api.agent.v1.CreateAgentResponse\"B\xbaG\x19\n" +
 	"\x06Agents\x12\x0fCreate an agent\xa2\x97$\r\n" +
@@ -7690,17 +7875,21 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\vagent:write\x82\xd3\xe4\x93\x02\x1e*\x1c/v1/{resource_name=agents/*}\x12\xee\x01\n" +
 	"\x13CreateEnrollmentKey\x120.admiral.api.agent.v1.CreateEnrollmentKeyRequest\x1a1.admiral.api.agent.v1.CreateEnrollmentKeyResponse\"r\xbaG!\n" +
 	"\x06Agents\x12\x17Issue an enrollment key\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x027:\x01*\"2/v1/{resource_name=agents/*}/create-enrollment-key\x12\xce\x01\n" +
-	"\rGrantAgentUse\x12*.admiral.api.agent.v1.GrantAgentUseRequest\x1a+.admiral.api.agent.v1.GrantAgentUseResponse\"d\xbaG\x1f\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x027:\x01*\"2/v1/{resource_name=agents/*}/create-enrollment-key\x12\xd1\x01\n" +
+	"\x10CreateAgentGrant\x12-.admiral.api.agent.v1.CreateAgentGrantRequest\x1a..admiral.api.agent.v1.CreateAgentGrantResponse\"^\xbaG\x1f\n" +
 	"\x06Agents\x12\x15Grant use of an agent\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/{resource_name=agents/*}/grant-use\x12\xd3\x01\n" +
-	"\x0eRevokeAgentUse\x12+.admiral.api.agent.v1.RevokeAgentUseRequest\x1a,.admiral.api.agent.v1.RevokeAgentUseResponse\"f\xbaG \n" +
-	"\x06Agents\x12\x16Revoke use of an agent\xa2\x97$\r\n" +
-	"\vagent:write\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/{resource_name=agents/*}/revoke-use\x12\xd1\x01\n" +
-	"\x0fListAgentGrants\x12,.admiral.api.agent.v1.ListAgentGrantsRequest\x1a-.admiral.api.agent.v1.ListAgentGrantsResponse\"a\xbaG#\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x02%:\x05grant\"\x1c/v1/{parent=agents/*}/grants\x12\xcb\x01\n" +
+	"\rGetAgentGrant\x12*.admiral.api.agent.v1.GetAgentGrantRequest\x1a+.admiral.api.agent.v1.GetAgentGrantResponse\"a\xbaG!\n" +
+	"\x06Agents\x12\x17Retrieve an agent grant\xa2\x97$\f\n" +
+	"\n" +
+	"agent:read\x82\xd3\xe4\x93\x02'\x12%/v1/{resource_name=agents/*/grants/*}\x12\xca\x01\n" +
+	"\x0fListAgentGrants\x12,.admiral.api.agent.v1.ListAgentGrantsRequest\x1a-.admiral.api.agent.v1.ListAgentGrantsResponse\"Z\xbaG#\n" +
 	"\x06Agents\x12\x19List who may use an agent\xa2\x97$\f\n" +
 	"\n" +
-	"agent:read\x82\xd3\xe4\x93\x02%\x12#/v1/{resource_name=agents/*}/grants2\xd5\a\n" +
+	"agent:read\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/{parent=agents/*}/grants\x12\xd4\x01\n" +
+	"\x10DeleteAgentGrant\x12-.admiral.api.agent.v1.DeleteAgentGrantRequest\x1a..admiral.api.agent.v1.DeleteAgentGrantResponse\"a\xbaG \n" +
+	"\x06Agents\x12\x16Revoke use of an agent\xa2\x97$\r\n" +
+	"\vagent:write\x82\xd3\xe4\x93\x02'*%/v1/{resource_name=agents/*/grants/*}2\xd5\a\n" +
 	"\x06JobAPI\x12\xe9\x01\n" +
 	"\x06GetJob\x12#.admiral.api.agent.v1.GetJobRequest\x1a$.admiral.api.agent.v1.GetJobResponse\"\x93\x01\xbaG\x16\n" +
 	"\x04Jobs\x12\x0eRetrieve a job\xa2\x97$\f\n" +
@@ -7780,7 +7969,7 @@ func file_admiral_api_agent_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_admiral_api_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_admiral_api_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 100)
+var file_admiral_api_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 102)
 var file_admiral_api_agent_v1_agent_proto_goTypes = []any{
 	(JobKind)(0),                        // 0: admiral.api.agent.v1.JobKind
 	(JobStatus)(0),                      // 1: admiral.api.agent.v1.JobStatus
@@ -7849,241 +8038,248 @@ var file_admiral_api_agent_v1_agent_proto_goTypes = []any{
 	(*DeleteAgentResponse)(nil),         // 64: admiral.api.agent.v1.DeleteAgentResponse
 	(*CreateEnrollmentKeyRequest)(nil),  // 65: admiral.api.agent.v1.CreateEnrollmentKeyRequest
 	(*CreateEnrollmentKeyResponse)(nil), // 66: admiral.api.agent.v1.CreateEnrollmentKeyResponse
-	(*GrantAgentUseRequest)(nil),        // 67: admiral.api.agent.v1.GrantAgentUseRequest
-	(*GrantAgentUseResponse)(nil),       // 68: admiral.api.agent.v1.GrantAgentUseResponse
-	(*RevokeAgentUseRequest)(nil),       // 69: admiral.api.agent.v1.RevokeAgentUseRequest
-	(*RevokeAgentUseResponse)(nil),      // 70: admiral.api.agent.v1.RevokeAgentUseResponse
-	(*ListAgentGrantsRequest)(nil),      // 71: admiral.api.agent.v1.ListAgentGrantsRequest
-	(*ListAgentGrantsResponse)(nil),     // 72: admiral.api.agent.v1.ListAgentGrantsResponse
-	(*GetJobRequest)(nil),               // 73: admiral.api.agent.v1.GetJobRequest
-	(*GetJobResponse)(nil),              // 74: admiral.api.agent.v1.GetJobResponse
-	(*ListJobsRequest)(nil),             // 75: admiral.api.agent.v1.ListJobsRequest
-	(*ListJobsResponse)(nil),            // 76: admiral.api.agent.v1.ListJobsResponse
-	(*CancelJobRequest)(nil),            // 77: admiral.api.agent.v1.CancelJobRequest
-	(*CancelJobResponse)(nil),           // 78: admiral.api.agent.v1.CancelJobResponse
-	(*Attempt)(nil),                     // 79: admiral.api.agent.v1.Attempt
-	(*EnrollRequest)(nil),               // 80: admiral.api.agent.v1.EnrollRequest
-	(*KubernetesEnrollment)(nil),        // 81: admiral.api.agent.v1.KubernetesEnrollment
-	(*EnrollResponse)(nil),              // 82: admiral.api.agent.v1.EnrollResponse
-	(*HeartbeatRequest)(nil),            // 83: admiral.api.agent.v1.HeartbeatRequest
-	(*HeartbeatResponse)(nil),           // 84: admiral.api.agent.v1.HeartbeatResponse
-	(*Slots)(nil),                       // 85: admiral.api.agent.v1.Slots
-	(*ClaimJobRequest)(nil),             // 86: admiral.api.agent.v1.ClaimJobRequest
-	(*ClaimJobResponse)(nil),            // 87: admiral.api.agent.v1.ClaimJobResponse
-	(*StartJobRequest)(nil),             // 88: admiral.api.agent.v1.StartJobRequest
-	(*StartJobResponse)(nil),            // 89: admiral.api.agent.v1.StartJobResponse
-	(*Progress)(nil),                    // 90: admiral.api.agent.v1.Progress
-	(*RenewJobRequest)(nil),             // 91: admiral.api.agent.v1.RenewJobRequest
-	(*RenewJobResponse)(nil),            // 92: admiral.api.agent.v1.RenewJobResponse
-	(*ReadJobArtifactRequest)(nil),      // 93: admiral.api.agent.v1.ReadJobArtifactRequest
-	(*ReadJobArtifactResponse)(nil),     // 94: admiral.api.agent.v1.ReadJobArtifactResponse
-	(*UploadJobPlanDiffRequest)(nil),    // 95: admiral.api.agent.v1.UploadJobPlanDiffRequest
-	(*UploadJobPlanDiffResponse)(nil),   // 96: admiral.api.agent.v1.UploadJobPlanDiffResponse
-	(*UploadJobPlanFileRequest)(nil),    // 97: admiral.api.agent.v1.UploadJobPlanFileRequest
-	(*UploadJobPlanFileResponse)(nil),   // 98: admiral.api.agent.v1.UploadJobPlanFileResponse
-	(*ReadJobPlanFileRequest)(nil),      // 99: admiral.api.agent.v1.ReadJobPlanFileRequest
-	(*ReadJobPlanFileResponse)(nil),     // 100: admiral.api.agent.v1.ReadJobPlanFileResponse
-	(*FinishJobRequest)(nil),            // 101: admiral.api.agent.v1.FinishJobRequest
-	(*FinishJobResponse)(nil),           // 102: admiral.api.agent.v1.FinishJobResponse
-	(*CheckJobPlanRequest)(nil),         // 103: admiral.api.agent.v1.CheckJobPlanRequest
-	(*CheckJobPlanResponse)(nil),        // 104: admiral.api.agent.v1.CheckJobPlanResponse
-	(*AppendJobLogRequest)(nil),         // 105: admiral.api.agent.v1.AppendJobLogRequest
-	(*AppendJobLogResponse)(nil),        // 106: admiral.api.agent.v1.AppendJobLogResponse
-	(*GetJobLogRequest)(nil),            // 107: admiral.api.agent.v1.GetJobLogRequest
-	(*GetJobLogResponse)(nil),           // 108: admiral.api.agent.v1.GetJobLogResponse
-	(*AgentGrant_Organization)(nil),     // 109: admiral.api.agent.v1.AgentGrant.Organization
-	(v1.AgentKind)(0),                   // 110: admiral.common.v1.AgentKind
-	(*v11.ApprovalRule)(nil),            // 111: admiral.api.environment.v1.ApprovalRule
-	(*v1.ActorRef)(nil),                 // 112: admiral.common.v1.ActorRef
-	(*timestamppb.Timestamp)(nil),       // 113: google.protobuf.Timestamp
-	(v12.InfraEngineVersion_Engine)(0),  // 114: admiral.api.registry.v1.InfraEngineVersion.Engine
-	(*v12.InfraEngineVersion)(nil),      // 115: admiral.api.registry.v1.InfraEngineVersion
-	(*v13.ValuePath)(nil),               // 116: admiral.api.changeset.v1.ValuePath
-	(*structpb.Value)(nil),              // 117: google.protobuf.Value
-	(*fieldmaskpb.FieldMask)(nil),       // 118: google.protobuf.FieldMask
-	(*v14.ServiceAccount)(nil),          // 119: admiral.api.serviceaccount.v1.ServiceAccount
-	(*v14.Issuer)(nil),                  // 120: admiral.api.serviceaccount.v1.Issuer
+	(*CreateAgentGrantRequest)(nil),     // 67: admiral.api.agent.v1.CreateAgentGrantRequest
+	(*CreateAgentGrantResponse)(nil),    // 68: admiral.api.agent.v1.CreateAgentGrantResponse
+	(*GetAgentGrantRequest)(nil),        // 69: admiral.api.agent.v1.GetAgentGrantRequest
+	(*GetAgentGrantResponse)(nil),       // 70: admiral.api.agent.v1.GetAgentGrantResponse
+	(*DeleteAgentGrantRequest)(nil),     // 71: admiral.api.agent.v1.DeleteAgentGrantRequest
+	(*DeleteAgentGrantResponse)(nil),    // 72: admiral.api.agent.v1.DeleteAgentGrantResponse
+	(*ListAgentGrantsRequest)(nil),      // 73: admiral.api.agent.v1.ListAgentGrantsRequest
+	(*ListAgentGrantsResponse)(nil),     // 74: admiral.api.agent.v1.ListAgentGrantsResponse
+	(*GetJobRequest)(nil),               // 75: admiral.api.agent.v1.GetJobRequest
+	(*GetJobResponse)(nil),              // 76: admiral.api.agent.v1.GetJobResponse
+	(*ListJobsRequest)(nil),             // 77: admiral.api.agent.v1.ListJobsRequest
+	(*ListJobsResponse)(nil),            // 78: admiral.api.agent.v1.ListJobsResponse
+	(*CancelJobRequest)(nil),            // 79: admiral.api.agent.v1.CancelJobRequest
+	(*CancelJobResponse)(nil),           // 80: admiral.api.agent.v1.CancelJobResponse
+	(*Attempt)(nil),                     // 81: admiral.api.agent.v1.Attempt
+	(*EnrollRequest)(nil),               // 82: admiral.api.agent.v1.EnrollRequest
+	(*KubernetesEnrollment)(nil),        // 83: admiral.api.agent.v1.KubernetesEnrollment
+	(*EnrollResponse)(nil),              // 84: admiral.api.agent.v1.EnrollResponse
+	(*HeartbeatRequest)(nil),            // 85: admiral.api.agent.v1.HeartbeatRequest
+	(*HeartbeatResponse)(nil),           // 86: admiral.api.agent.v1.HeartbeatResponse
+	(*Slots)(nil),                       // 87: admiral.api.agent.v1.Slots
+	(*ClaimJobRequest)(nil),             // 88: admiral.api.agent.v1.ClaimJobRequest
+	(*ClaimJobResponse)(nil),            // 89: admiral.api.agent.v1.ClaimJobResponse
+	(*StartJobRequest)(nil),             // 90: admiral.api.agent.v1.StartJobRequest
+	(*StartJobResponse)(nil),            // 91: admiral.api.agent.v1.StartJobResponse
+	(*Progress)(nil),                    // 92: admiral.api.agent.v1.Progress
+	(*RenewJobRequest)(nil),             // 93: admiral.api.agent.v1.RenewJobRequest
+	(*RenewJobResponse)(nil),            // 94: admiral.api.agent.v1.RenewJobResponse
+	(*ReadJobArtifactRequest)(nil),      // 95: admiral.api.agent.v1.ReadJobArtifactRequest
+	(*ReadJobArtifactResponse)(nil),     // 96: admiral.api.agent.v1.ReadJobArtifactResponse
+	(*UploadJobPlanDiffRequest)(nil),    // 97: admiral.api.agent.v1.UploadJobPlanDiffRequest
+	(*UploadJobPlanDiffResponse)(nil),   // 98: admiral.api.agent.v1.UploadJobPlanDiffResponse
+	(*UploadJobPlanFileRequest)(nil),    // 99: admiral.api.agent.v1.UploadJobPlanFileRequest
+	(*UploadJobPlanFileResponse)(nil),   // 100: admiral.api.agent.v1.UploadJobPlanFileResponse
+	(*ReadJobPlanFileRequest)(nil),      // 101: admiral.api.agent.v1.ReadJobPlanFileRequest
+	(*ReadJobPlanFileResponse)(nil),     // 102: admiral.api.agent.v1.ReadJobPlanFileResponse
+	(*FinishJobRequest)(nil),            // 103: admiral.api.agent.v1.FinishJobRequest
+	(*FinishJobResponse)(nil),           // 104: admiral.api.agent.v1.FinishJobResponse
+	(*CheckJobPlanRequest)(nil),         // 105: admiral.api.agent.v1.CheckJobPlanRequest
+	(*CheckJobPlanResponse)(nil),        // 106: admiral.api.agent.v1.CheckJobPlanResponse
+	(*AppendJobLogRequest)(nil),         // 107: admiral.api.agent.v1.AppendJobLogRequest
+	(*AppendJobLogResponse)(nil),        // 108: admiral.api.agent.v1.AppendJobLogResponse
+	(*GetJobLogRequest)(nil),            // 109: admiral.api.agent.v1.GetJobLogRequest
+	(*GetJobLogResponse)(nil),           // 110: admiral.api.agent.v1.GetJobLogResponse
+	(*AgentGrant_Organization)(nil),     // 111: admiral.api.agent.v1.AgentGrant.Organization
+	(v1.AgentKind)(0),                   // 112: admiral.common.v1.AgentKind
+	(*v11.ApprovalRule)(nil),            // 113: admiral.api.environment.v1.ApprovalRule
+	(*v1.ActorRef)(nil),                 // 114: admiral.common.v1.ActorRef
+	(*timestamppb.Timestamp)(nil),       // 115: google.protobuf.Timestamp
+	(v12.InfraEngineVersion_Engine)(0),  // 116: admiral.api.registry.v1.InfraEngineVersion.Engine
+	(*v12.InfraEngineVersion)(nil),      // 117: admiral.api.registry.v1.InfraEngineVersion
+	(*v13.ValuePath)(nil),               // 118: admiral.api.changeset.v1.ValuePath
+	(*structpb.Value)(nil),              // 119: google.protobuf.Value
+	(*fieldmaskpb.FieldMask)(nil),       // 120: google.protobuf.FieldMask
+	(*v14.ServiceAccount)(nil),          // 121: admiral.api.serviceaccount.v1.ServiceAccount
+	(*v14.Issuer)(nil),                  // 122: admiral.api.serviceaccount.v1.Issuer
 }
 var file_admiral_api_agent_v1_agent_proto_depIdxs = []int32{
-	110, // 0: admiral.api.agent.v1.Agent.kind:type_name -> admiral.common.v1.AgentKind
+	112, // 0: admiral.api.agent.v1.Agent.kind:type_name -> admiral.common.v1.AgentKind
 	11,  // 1: admiral.api.agent.v1.Agent.settings:type_name -> admiral.api.agent.v1.AgentSettings
-	111, // 2: admiral.api.agent.v1.Agent.approval:type_name -> admiral.api.environment.v1.ApprovalRule
+	113, // 2: admiral.api.agent.v1.Agent.approval:type_name -> admiral.api.environment.v1.ApprovalRule
 	3,   // 3: admiral.api.agent.v1.Agent.health:type_name -> admiral.api.agent.v1.Agent.Health
 	16,  // 4: admiral.api.agent.v1.Agent.report:type_name -> admiral.api.agent.v1.AgentReport
-	112, // 5: admiral.api.agent.v1.Agent.created_by:type_name -> admiral.common.v1.ActorRef
-	113, // 6: admiral.api.agent.v1.Agent.created_at:type_name -> google.protobuf.Timestamp
-	113, // 7: admiral.api.agent.v1.Agent.updated_at:type_name -> google.protobuf.Timestamp
+	114, // 5: admiral.api.agent.v1.Agent.created_by:type_name -> admiral.common.v1.ActorRef
+	115, // 6: admiral.api.agent.v1.Agent.created_at:type_name -> google.protobuf.Timestamp
+	115, // 7: admiral.api.agent.v1.Agent.updated_at:type_name -> google.protobuf.Timestamp
 	12,  // 8: admiral.api.agent.v1.AgentSettings.kubernetes:type_name -> admiral.api.agent.v1.KubernetesAgentSettings
 	13,  // 9: admiral.api.agent.v1.AgentSettings.infra:type_name -> admiral.api.agent.v1.InfraAgentSettings
 	14,  // 10: admiral.api.agent.v1.InfraAgentSettings.engines:type_name -> admiral.api.agent.v1.EngineSupport
-	114, // 11: admiral.api.agent.v1.EngineSupport.engine:type_name -> admiral.api.registry.v1.InfraEngineVersion.Engine
+	116, // 11: admiral.api.agent.v1.EngineSupport.engine:type_name -> admiral.api.registry.v1.InfraEngineVersion.Engine
 	22,  // 12: admiral.api.agent.v1.KubernetesReport.capabilities:type_name -> admiral.api.agent.v1.KubernetesCapabilities
 	18,  // 13: admiral.api.agent.v1.AgentReport.runtime:type_name -> admiral.api.agent.v1.Runtime
 	15,  // 14: admiral.api.agent.v1.AgentReport.kubernetes:type_name -> admiral.api.agent.v1.KubernetesReport
 	17,  // 15: admiral.api.agent.v1.AgentReport.infra:type_name -> admiral.api.agent.v1.InfraReport
 	21,  // 16: admiral.api.agent.v1.AgentReport.ambient_credentials:type_name -> admiral.api.agent.v1.AmbientCredential
-	113, // 17: admiral.api.agent.v1.AgentReport.reported_at:type_name -> google.protobuf.Timestamp
-	115, // 18: admiral.api.agent.v1.InfraReport.engines:type_name -> admiral.api.registry.v1.InfraEngineVersion
+	115, // 17: admiral.api.agent.v1.AgentReport.reported_at:type_name -> google.protobuf.Timestamp
+	117, // 18: admiral.api.agent.v1.InfraReport.engines:type_name -> admiral.api.registry.v1.InfraEngineVersion
 	19,  // 19: admiral.api.agent.v1.Runtime.kubernetes:type_name -> admiral.api.agent.v1.KubernetesRuntime
 	20,  // 20: admiral.api.agent.v1.Runtime.machine:type_name -> admiral.api.agent.v1.MachineRuntime
 	4,   // 21: admiral.api.agent.v1.AmbientCredential.source:type_name -> admiral.api.agent.v1.AmbientCredential.Source
-	109, // 22: admiral.api.agent.v1.AgentGrant.organization:type_name -> admiral.api.agent.v1.AgentGrant.Organization
-	0,   // 23: admiral.api.agent.v1.Job.kind:type_name -> admiral.api.agent.v1.JobKind
-	1,   // 24: admiral.api.agent.v1.Job.status:type_name -> admiral.api.agent.v1.JobStatus
-	2,   // 25: admiral.api.agent.v1.Job.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
-	25,  // 26: admiral.api.agent.v1.Job.result:type_name -> admiral.api.agent.v1.JobResult
-	113, // 27: admiral.api.agent.v1.Job.started_at:type_name -> google.protobuf.Timestamp
-	113, // 28: admiral.api.agent.v1.Job.finished_at:type_name -> google.protobuf.Timestamp
-	113, // 29: admiral.api.agent.v1.Job.created_at:type_name -> google.protobuf.Timestamp
-	1,   // 30: admiral.api.agent.v1.JobResult.status:type_name -> admiral.api.agent.v1.JobStatus
-	50,  // 31: admiral.api.agent.v1.JobResult.steps:type_name -> admiral.api.agent.v1.Step
-	30,  // 32: admiral.api.agent.v1.JobResult.plan:type_name -> admiral.api.agent.v1.PlanResult
-	29,  // 33: admiral.api.agent.v1.JobResult.inventories:type_name -> admiral.api.agent.v1.ComponentInventory
-	47,  // 34: admiral.api.agent.v1.JobResult.outputs:type_name -> admiral.api.agent.v1.ComponentOutputs
-	45,  // 35: admiral.api.agent.v1.JobResult.hooks:type_name -> admiral.api.agent.v1.HookRun
-	27,  // 36: admiral.api.agent.v1.ResourceRef.kubernetes:type_name -> admiral.api.agent.v1.KubernetesResourceRef
-	28,  // 37: admiral.api.agent.v1.ResourceRef.terraform:type_name -> admiral.api.agent.v1.TerraformResourceRef
-	26,  // 38: admiral.api.agent.v1.ComponentInventory.resources:type_name -> admiral.api.agent.v1.ResourceRef
-	31,  // 39: admiral.api.agent.v1.PlanResult.components:type_name -> admiral.api.agent.v1.ComponentPlan
-	34,  // 40: admiral.api.agent.v1.ComponentPlan.changes:type_name -> admiral.api.agent.v1.ResourceChange
-	32,  // 41: admiral.api.agent.v1.ComponentPlan.deferred:type_name -> admiral.api.agent.v1.DeferredPlan
-	33,  // 42: admiral.api.agent.v1.DeferredPlan.pending_inputs:type_name -> admiral.api.agent.v1.PendingInput
-	116, // 43: admiral.api.agent.v1.PendingInput.path:type_name -> admiral.api.changeset.v1.ValuePath
-	26,  // 44: admiral.api.agent.v1.ResourceChange.resource:type_name -> admiral.api.agent.v1.ResourceRef
-	5,   // 45: admiral.api.agent.v1.ResourceChange.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
-	36,  // 46: admiral.api.agent.v1.PlanDiff.resources:type_name -> admiral.api.agent.v1.ResourceDiff
-	43,  // 47: admiral.api.agent.v1.PlanDiff.outputs:type_name -> admiral.api.agent.v1.OutputChange
-	36,  // 48: admiral.api.agent.v1.PlanDiff.drifted_resources:type_name -> admiral.api.agent.v1.ResourceDiff
-	44,  // 49: admiral.api.agent.v1.PlanDiff.errors:type_name -> admiral.api.agent.v1.PlanError
-	26,  // 50: admiral.api.agent.v1.ResourceDiff.resource:type_name -> admiral.api.agent.v1.ResourceRef
-	5,   // 51: admiral.api.agent.v1.ResourceDiff.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
-	117, // 52: admiral.api.agent.v1.ResourceDiff.before:type_name -> google.protobuf.Value
-	117, // 53: admiral.api.agent.v1.ResourceDiff.after:type_name -> google.protobuf.Value
-	39,  // 54: admiral.api.agent.v1.ResourceDiff.sensitive_paths:type_name -> admiral.api.agent.v1.SensitivePath
-	37,  // 55: admiral.api.agent.v1.ResourceDiff.unknown_paths:type_name -> admiral.api.agent.v1.DiffPath
-	37,  // 56: admiral.api.agent.v1.ResourceDiff.replace_paths:type_name -> admiral.api.agent.v1.DiffPath
-	42,  // 57: admiral.api.agent.v1.ResourceDiff.terraform:type_name -> admiral.api.agent.v1.TerraformChange
-	40,  // 58: admiral.api.agent.v1.ResourceDiff.kubernetes:type_name -> admiral.api.agent.v1.KubernetesChange
-	38,  // 59: admiral.api.agent.v1.DiffPath.segments:type_name -> admiral.api.agent.v1.DiffPathSegment
-	37,  // 60: admiral.api.agent.v1.SensitivePath.path:type_name -> admiral.api.agent.v1.DiffPath
-	41,  // 61: admiral.api.agent.v1.KubernetesChange.taken_fields:type_name -> admiral.api.agent.v1.TakenField
-	37,  // 62: admiral.api.agent.v1.TakenField.path:type_name -> admiral.api.agent.v1.DiffPath
-	5,   // 63: admiral.api.agent.v1.OutputChange.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
-	117, // 64: admiral.api.agent.v1.OutputChange.before:type_name -> google.protobuf.Value
-	117, // 65: admiral.api.agent.v1.OutputChange.after:type_name -> google.protobuf.Value
-	26,  // 66: admiral.api.agent.v1.PlanError.resource:type_name -> admiral.api.agent.v1.ResourceRef
-	6,   // 67: admiral.api.agent.v1.HookRun.phase:type_name -> admiral.api.agent.v1.HookRun.Phase
-	46,  // 68: admiral.api.agent.v1.HookRun.findings:type_name -> admiral.api.agent.v1.HookFinding
-	48,  // 69: admiral.api.agent.v1.ComponentOutputs.outputs:type_name -> admiral.api.agent.v1.ComponentOutput
-	117, // 70: admiral.api.agent.v1.ComponentOutput.value:type_name -> google.protobuf.Value
-	113, // 71: admiral.api.agent.v1.StateAccess.expires_at:type_name -> google.protobuf.Timestamp
-	1,   // 72: admiral.api.agent.v1.Step.status:type_name -> admiral.api.agent.v1.JobStatus
-	7,   // 73: admiral.api.agent.v1.Step.failure:type_name -> admiral.api.agent.v1.Step.Failure
-	24,  // 74: admiral.api.agent.v1.Offer.job:type_name -> admiral.api.agent.v1.Job
-	10,  // 75: admiral.api.agent.v1.CreateAgentRequest.agent:type_name -> admiral.api.agent.v1.Agent
-	23,  // 76: admiral.api.agent.v1.CreateAgentRequest.grants:type_name -> admiral.api.agent.v1.AgentGrant
-	10,  // 77: admiral.api.agent.v1.CreateAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	23,  // 78: admiral.api.agent.v1.CreateAgentResponse.grants:type_name -> admiral.api.agent.v1.AgentGrant
-	54,  // 79: admiral.api.agent.v1.CreateAgentResponse.enrollment_key:type_name -> admiral.api.agent.v1.EnrollmentKey
-	113, // 80: admiral.api.agent.v1.EnrollmentKey.expires_at:type_name -> google.protobuf.Timestamp
-	10,  // 81: admiral.api.agent.v1.GetAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	10,  // 82: admiral.api.agent.v1.ListAgentsResponse.agents:type_name -> admiral.api.agent.v1.Agent
-	10,  // 83: admiral.api.agent.v1.UpdateAgentRequest.agent:type_name -> admiral.api.agent.v1.Agent
-	118, // 84: admiral.api.agent.v1.UpdateAgentRequest.update_mask:type_name -> google.protobuf.FieldMask
-	10,  // 85: admiral.api.agent.v1.UpdateAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	10,  // 86: admiral.api.agent.v1.RenameAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	54,  // 87: admiral.api.agent.v1.CreateEnrollmentKeyResponse.enrollment_key:type_name -> admiral.api.agent.v1.EnrollmentKey
-	23,  // 88: admiral.api.agent.v1.GrantAgentUseRequest.grant:type_name -> admiral.api.agent.v1.AgentGrant
-	23,  // 89: admiral.api.agent.v1.RevokeAgentUseRequest.grant:type_name -> admiral.api.agent.v1.AgentGrant
-	23,  // 90: admiral.api.agent.v1.ListAgentGrantsResponse.grants:type_name -> admiral.api.agent.v1.AgentGrant
-	24,  // 91: admiral.api.agent.v1.GetJobResponse.job:type_name -> admiral.api.agent.v1.Job
-	24,  // 92: admiral.api.agent.v1.ListJobsResponse.jobs:type_name -> admiral.api.agent.v1.Job
-	24,  // 93: admiral.api.agent.v1.CancelJobResponse.job:type_name -> admiral.api.agent.v1.Job
-	81,  // 94: admiral.api.agent.v1.EnrollRequest.kubernetes:type_name -> admiral.api.agent.v1.KubernetesEnrollment
-	10,  // 95: admiral.api.agent.v1.EnrollResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	119, // 96: admiral.api.agent.v1.EnrollResponse.service_account:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
-	120, // 97: admiral.api.agent.v1.EnrollResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
-	18,  // 98: admiral.api.agent.v1.HeartbeatRequest.runtime:type_name -> admiral.api.agent.v1.Runtime
-	15,  // 99: admiral.api.agent.v1.HeartbeatRequest.kubernetes:type_name -> admiral.api.agent.v1.KubernetesReport
-	17,  // 100: admiral.api.agent.v1.HeartbeatRequest.infra:type_name -> admiral.api.agent.v1.InfraReport
-	21,  // 101: admiral.api.agent.v1.HeartbeatRequest.ambient_credentials:type_name -> admiral.api.agent.v1.AmbientCredential
-	8,   // 102: admiral.api.agent.v1.HeartbeatResponse.keys:type_name -> admiral.api.agent.v1.HeartbeatResponse.Keys
-	0,   // 103: admiral.api.agent.v1.Slots.kind:type_name -> admiral.api.agent.v1.JobKind
-	85,  // 104: admiral.api.agent.v1.ClaimJobRequest.slots:type_name -> admiral.api.agent.v1.Slots
-	51,  // 105: admiral.api.agent.v1.ClaimJobResponse.offer:type_name -> admiral.api.agent.v1.Offer
-	79,  // 106: admiral.api.agent.v1.StartJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	49,  // 107: admiral.api.agent.v1.StartJobResponse.state_access:type_name -> admiral.api.agent.v1.StateAccess
-	79,  // 108: admiral.api.agent.v1.RenewJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	90,  // 109: admiral.api.agent.v1.RenewJobRequest.progress:type_name -> admiral.api.agent.v1.Progress
-	79,  // 110: admiral.api.agent.v1.ReadJobArtifactRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	29,  // 111: admiral.api.agent.v1.ReadJobArtifactResponse.previous_inventories:type_name -> admiral.api.agent.v1.ComponentInventory
-	79,  // 112: admiral.api.agent.v1.UploadJobPlanDiffRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	35,  // 113: admiral.api.agent.v1.UploadJobPlanDiffRequest.diff:type_name -> admiral.api.agent.v1.PlanDiff
-	79,  // 114: admiral.api.agent.v1.UploadJobPlanFileRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	79,  // 115: admiral.api.agent.v1.ReadJobPlanFileRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	79,  // 116: admiral.api.agent.v1.FinishJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	25,  // 117: admiral.api.agent.v1.FinishJobRequest.result:type_name -> admiral.api.agent.v1.JobResult
-	9,   // 118: admiral.api.agent.v1.FinishJobResponse.outcome:type_name -> admiral.api.agent.v1.FinishJobResponse.Outcome
-	79,  // 119: admiral.api.agent.v1.CheckJobPlanRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	30,  // 120: admiral.api.agent.v1.CheckJobPlanRequest.plan:type_name -> admiral.api.agent.v1.PlanResult
-	79,  // 121: admiral.api.agent.v1.AppendJobLogRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	52,  // 122: admiral.api.agent.v1.AgentAPI.CreateAgent:input_type -> admiral.api.agent.v1.CreateAgentRequest
-	55,  // 123: admiral.api.agent.v1.AgentAPI.GetAgent:input_type -> admiral.api.agent.v1.GetAgentRequest
-	57,  // 124: admiral.api.agent.v1.AgentAPI.ListAgents:input_type -> admiral.api.agent.v1.ListAgentsRequest
-	59,  // 125: admiral.api.agent.v1.AgentAPI.UpdateAgent:input_type -> admiral.api.agent.v1.UpdateAgentRequest
-	61,  // 126: admiral.api.agent.v1.AgentAPI.RenameAgent:input_type -> admiral.api.agent.v1.RenameAgentRequest
-	63,  // 127: admiral.api.agent.v1.AgentAPI.DeleteAgent:input_type -> admiral.api.agent.v1.DeleteAgentRequest
-	65,  // 128: admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey:input_type -> admiral.api.agent.v1.CreateEnrollmentKeyRequest
-	67,  // 129: admiral.api.agent.v1.AgentAPI.GrantAgentUse:input_type -> admiral.api.agent.v1.GrantAgentUseRequest
-	69,  // 130: admiral.api.agent.v1.AgentAPI.RevokeAgentUse:input_type -> admiral.api.agent.v1.RevokeAgentUseRequest
-	71,  // 131: admiral.api.agent.v1.AgentAPI.ListAgentGrants:input_type -> admiral.api.agent.v1.ListAgentGrantsRequest
-	73,  // 132: admiral.api.agent.v1.JobAPI.GetJob:input_type -> admiral.api.agent.v1.GetJobRequest
-	107, // 133: admiral.api.agent.v1.JobAPI.GetJobLog:input_type -> admiral.api.agent.v1.GetJobLogRequest
-	75,  // 134: admiral.api.agent.v1.JobAPI.ListJobs:input_type -> admiral.api.agent.v1.ListJobsRequest
-	77,  // 135: admiral.api.agent.v1.JobAPI.CancelJob:input_type -> admiral.api.agent.v1.CancelJobRequest
-	80,  // 136: admiral.api.agent.v1.AgentRuntimeAPI.Enroll:input_type -> admiral.api.agent.v1.EnrollRequest
-	83,  // 137: admiral.api.agent.v1.AgentRuntimeAPI.Heartbeat:input_type -> admiral.api.agent.v1.HeartbeatRequest
-	86,  // 138: admiral.api.agent.v1.AgentRuntimeAPI.ClaimJob:input_type -> admiral.api.agent.v1.ClaimJobRequest
-	88,  // 139: admiral.api.agent.v1.AgentRuntimeAPI.StartJob:input_type -> admiral.api.agent.v1.StartJobRequest
-	91,  // 140: admiral.api.agent.v1.AgentRuntimeAPI.RenewJob:input_type -> admiral.api.agent.v1.RenewJobRequest
-	105, // 141: admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog:input_type -> admiral.api.agent.v1.AppendJobLogRequest
-	93,  // 142: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact:input_type -> admiral.api.agent.v1.ReadJobArtifactRequest
-	95,  // 143: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanDiff:input_type -> admiral.api.agent.v1.UploadJobPlanDiffRequest
-	97,  // 144: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile:input_type -> admiral.api.agent.v1.UploadJobPlanFileRequest
-	99,  // 145: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile:input_type -> admiral.api.agent.v1.ReadJobPlanFileRequest
-	103, // 146: admiral.api.agent.v1.AgentRuntimeAPI.CheckJobPlan:input_type -> admiral.api.agent.v1.CheckJobPlanRequest
-	101, // 147: admiral.api.agent.v1.AgentRuntimeAPI.FinishJob:input_type -> admiral.api.agent.v1.FinishJobRequest
-	53,  // 148: admiral.api.agent.v1.AgentAPI.CreateAgent:output_type -> admiral.api.agent.v1.CreateAgentResponse
-	56,  // 149: admiral.api.agent.v1.AgentAPI.GetAgent:output_type -> admiral.api.agent.v1.GetAgentResponse
-	58,  // 150: admiral.api.agent.v1.AgentAPI.ListAgents:output_type -> admiral.api.agent.v1.ListAgentsResponse
-	60,  // 151: admiral.api.agent.v1.AgentAPI.UpdateAgent:output_type -> admiral.api.agent.v1.UpdateAgentResponse
-	62,  // 152: admiral.api.agent.v1.AgentAPI.RenameAgent:output_type -> admiral.api.agent.v1.RenameAgentResponse
-	64,  // 153: admiral.api.agent.v1.AgentAPI.DeleteAgent:output_type -> admiral.api.agent.v1.DeleteAgentResponse
-	66,  // 154: admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey:output_type -> admiral.api.agent.v1.CreateEnrollmentKeyResponse
-	68,  // 155: admiral.api.agent.v1.AgentAPI.GrantAgentUse:output_type -> admiral.api.agent.v1.GrantAgentUseResponse
-	70,  // 156: admiral.api.agent.v1.AgentAPI.RevokeAgentUse:output_type -> admiral.api.agent.v1.RevokeAgentUseResponse
-	72,  // 157: admiral.api.agent.v1.AgentAPI.ListAgentGrants:output_type -> admiral.api.agent.v1.ListAgentGrantsResponse
-	74,  // 158: admiral.api.agent.v1.JobAPI.GetJob:output_type -> admiral.api.agent.v1.GetJobResponse
-	108, // 159: admiral.api.agent.v1.JobAPI.GetJobLog:output_type -> admiral.api.agent.v1.GetJobLogResponse
-	76,  // 160: admiral.api.agent.v1.JobAPI.ListJobs:output_type -> admiral.api.agent.v1.ListJobsResponse
-	78,  // 161: admiral.api.agent.v1.JobAPI.CancelJob:output_type -> admiral.api.agent.v1.CancelJobResponse
-	82,  // 162: admiral.api.agent.v1.AgentRuntimeAPI.Enroll:output_type -> admiral.api.agent.v1.EnrollResponse
-	84,  // 163: admiral.api.agent.v1.AgentRuntimeAPI.Heartbeat:output_type -> admiral.api.agent.v1.HeartbeatResponse
-	87,  // 164: admiral.api.agent.v1.AgentRuntimeAPI.ClaimJob:output_type -> admiral.api.agent.v1.ClaimJobResponse
-	89,  // 165: admiral.api.agent.v1.AgentRuntimeAPI.StartJob:output_type -> admiral.api.agent.v1.StartJobResponse
-	92,  // 166: admiral.api.agent.v1.AgentRuntimeAPI.RenewJob:output_type -> admiral.api.agent.v1.RenewJobResponse
-	106, // 167: admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog:output_type -> admiral.api.agent.v1.AppendJobLogResponse
-	94,  // 168: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact:output_type -> admiral.api.agent.v1.ReadJobArtifactResponse
-	96,  // 169: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanDiff:output_type -> admiral.api.agent.v1.UploadJobPlanDiffResponse
-	98,  // 170: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile:output_type -> admiral.api.agent.v1.UploadJobPlanFileResponse
-	100, // 171: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile:output_type -> admiral.api.agent.v1.ReadJobPlanFileResponse
-	104, // 172: admiral.api.agent.v1.AgentRuntimeAPI.CheckJobPlan:output_type -> admiral.api.agent.v1.CheckJobPlanResponse
-	102, // 173: admiral.api.agent.v1.AgentRuntimeAPI.FinishJob:output_type -> admiral.api.agent.v1.FinishJobResponse
-	148, // [148:174] is the sub-list for method output_type
-	122, // [122:148] is the sub-list for method input_type
-	122, // [122:122] is the sub-list for extension type_name
-	122, // [122:122] is the sub-list for extension extendee
-	0,   // [0:122] is the sub-list for field type_name
+	111, // 22: admiral.api.agent.v1.AgentGrant.organization:type_name -> admiral.api.agent.v1.AgentGrant.Organization
+	114, // 23: admiral.api.agent.v1.AgentGrant.created_by:type_name -> admiral.common.v1.ActorRef
+	115, // 24: admiral.api.agent.v1.AgentGrant.created_at:type_name -> google.protobuf.Timestamp
+	0,   // 25: admiral.api.agent.v1.Job.kind:type_name -> admiral.api.agent.v1.JobKind
+	1,   // 26: admiral.api.agent.v1.Job.status:type_name -> admiral.api.agent.v1.JobStatus
+	2,   // 27: admiral.api.agent.v1.Job.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
+	25,  // 28: admiral.api.agent.v1.Job.result:type_name -> admiral.api.agent.v1.JobResult
+	115, // 29: admiral.api.agent.v1.Job.started_at:type_name -> google.protobuf.Timestamp
+	115, // 30: admiral.api.agent.v1.Job.finished_at:type_name -> google.protobuf.Timestamp
+	115, // 31: admiral.api.agent.v1.Job.created_at:type_name -> google.protobuf.Timestamp
+	1,   // 32: admiral.api.agent.v1.JobResult.status:type_name -> admiral.api.agent.v1.JobStatus
+	50,  // 33: admiral.api.agent.v1.JobResult.steps:type_name -> admiral.api.agent.v1.Step
+	30,  // 34: admiral.api.agent.v1.JobResult.plan:type_name -> admiral.api.agent.v1.PlanResult
+	29,  // 35: admiral.api.agent.v1.JobResult.inventories:type_name -> admiral.api.agent.v1.ComponentInventory
+	47,  // 36: admiral.api.agent.v1.JobResult.outputs:type_name -> admiral.api.agent.v1.ComponentOutputs
+	45,  // 37: admiral.api.agent.v1.JobResult.hooks:type_name -> admiral.api.agent.v1.HookRun
+	27,  // 38: admiral.api.agent.v1.ResourceRef.kubernetes:type_name -> admiral.api.agent.v1.KubernetesResourceRef
+	28,  // 39: admiral.api.agent.v1.ResourceRef.terraform:type_name -> admiral.api.agent.v1.TerraformResourceRef
+	26,  // 40: admiral.api.agent.v1.ComponentInventory.resources:type_name -> admiral.api.agent.v1.ResourceRef
+	31,  // 41: admiral.api.agent.v1.PlanResult.components:type_name -> admiral.api.agent.v1.ComponentPlan
+	34,  // 42: admiral.api.agent.v1.ComponentPlan.changes:type_name -> admiral.api.agent.v1.ResourceChange
+	32,  // 43: admiral.api.agent.v1.ComponentPlan.deferred:type_name -> admiral.api.agent.v1.DeferredPlan
+	33,  // 44: admiral.api.agent.v1.DeferredPlan.pending_inputs:type_name -> admiral.api.agent.v1.PendingInput
+	118, // 45: admiral.api.agent.v1.PendingInput.path:type_name -> admiral.api.changeset.v1.ValuePath
+	26,  // 46: admiral.api.agent.v1.ResourceChange.resource:type_name -> admiral.api.agent.v1.ResourceRef
+	5,   // 47: admiral.api.agent.v1.ResourceChange.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
+	36,  // 48: admiral.api.agent.v1.PlanDiff.resources:type_name -> admiral.api.agent.v1.ResourceDiff
+	43,  // 49: admiral.api.agent.v1.PlanDiff.outputs:type_name -> admiral.api.agent.v1.OutputChange
+	36,  // 50: admiral.api.agent.v1.PlanDiff.drifted_resources:type_name -> admiral.api.agent.v1.ResourceDiff
+	44,  // 51: admiral.api.agent.v1.PlanDiff.errors:type_name -> admiral.api.agent.v1.PlanError
+	26,  // 52: admiral.api.agent.v1.ResourceDiff.resource:type_name -> admiral.api.agent.v1.ResourceRef
+	5,   // 53: admiral.api.agent.v1.ResourceDiff.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
+	119, // 54: admiral.api.agent.v1.ResourceDiff.before:type_name -> google.protobuf.Value
+	119, // 55: admiral.api.agent.v1.ResourceDiff.after:type_name -> google.protobuf.Value
+	39,  // 56: admiral.api.agent.v1.ResourceDiff.sensitive_paths:type_name -> admiral.api.agent.v1.SensitivePath
+	37,  // 57: admiral.api.agent.v1.ResourceDiff.unknown_paths:type_name -> admiral.api.agent.v1.DiffPath
+	37,  // 58: admiral.api.agent.v1.ResourceDiff.replace_paths:type_name -> admiral.api.agent.v1.DiffPath
+	42,  // 59: admiral.api.agent.v1.ResourceDiff.terraform:type_name -> admiral.api.agent.v1.TerraformChange
+	40,  // 60: admiral.api.agent.v1.ResourceDiff.kubernetes:type_name -> admiral.api.agent.v1.KubernetesChange
+	38,  // 61: admiral.api.agent.v1.DiffPath.segments:type_name -> admiral.api.agent.v1.DiffPathSegment
+	37,  // 62: admiral.api.agent.v1.SensitivePath.path:type_name -> admiral.api.agent.v1.DiffPath
+	41,  // 63: admiral.api.agent.v1.KubernetesChange.taken_fields:type_name -> admiral.api.agent.v1.TakenField
+	37,  // 64: admiral.api.agent.v1.TakenField.path:type_name -> admiral.api.agent.v1.DiffPath
+	5,   // 65: admiral.api.agent.v1.OutputChange.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
+	119, // 66: admiral.api.agent.v1.OutputChange.before:type_name -> google.protobuf.Value
+	119, // 67: admiral.api.agent.v1.OutputChange.after:type_name -> google.protobuf.Value
+	26,  // 68: admiral.api.agent.v1.PlanError.resource:type_name -> admiral.api.agent.v1.ResourceRef
+	6,   // 69: admiral.api.agent.v1.HookRun.phase:type_name -> admiral.api.agent.v1.HookRun.Phase
+	46,  // 70: admiral.api.agent.v1.HookRun.findings:type_name -> admiral.api.agent.v1.HookFinding
+	48,  // 71: admiral.api.agent.v1.ComponentOutputs.outputs:type_name -> admiral.api.agent.v1.ComponentOutput
+	119, // 72: admiral.api.agent.v1.ComponentOutput.value:type_name -> google.protobuf.Value
+	115, // 73: admiral.api.agent.v1.StateAccess.expires_at:type_name -> google.protobuf.Timestamp
+	1,   // 74: admiral.api.agent.v1.Step.status:type_name -> admiral.api.agent.v1.JobStatus
+	7,   // 75: admiral.api.agent.v1.Step.failure:type_name -> admiral.api.agent.v1.Step.Failure
+	24,  // 76: admiral.api.agent.v1.Offer.job:type_name -> admiral.api.agent.v1.Job
+	10,  // 77: admiral.api.agent.v1.CreateAgentRequest.agent:type_name -> admiral.api.agent.v1.Agent
+	23,  // 78: admiral.api.agent.v1.CreateAgentRequest.grants:type_name -> admiral.api.agent.v1.AgentGrant
+	10,  // 79: admiral.api.agent.v1.CreateAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	23,  // 80: admiral.api.agent.v1.CreateAgentResponse.grants:type_name -> admiral.api.agent.v1.AgentGrant
+	54,  // 81: admiral.api.agent.v1.CreateAgentResponse.enrollment_key:type_name -> admiral.api.agent.v1.EnrollmentKey
+	115, // 82: admiral.api.agent.v1.EnrollmentKey.expires_at:type_name -> google.protobuf.Timestamp
+	10,  // 83: admiral.api.agent.v1.GetAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	10,  // 84: admiral.api.agent.v1.ListAgentsResponse.agents:type_name -> admiral.api.agent.v1.Agent
+	10,  // 85: admiral.api.agent.v1.UpdateAgentRequest.agent:type_name -> admiral.api.agent.v1.Agent
+	120, // 86: admiral.api.agent.v1.UpdateAgentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	10,  // 87: admiral.api.agent.v1.UpdateAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	10,  // 88: admiral.api.agent.v1.RenameAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	54,  // 89: admiral.api.agent.v1.CreateEnrollmentKeyResponse.enrollment_key:type_name -> admiral.api.agent.v1.EnrollmentKey
+	23,  // 90: admiral.api.agent.v1.CreateAgentGrantRequest.grant:type_name -> admiral.api.agent.v1.AgentGrant
+	23,  // 91: admiral.api.agent.v1.CreateAgentGrantResponse.grant:type_name -> admiral.api.agent.v1.AgentGrant
+	23,  // 92: admiral.api.agent.v1.GetAgentGrantResponse.grant:type_name -> admiral.api.agent.v1.AgentGrant
+	23,  // 93: admiral.api.agent.v1.ListAgentGrantsResponse.grants:type_name -> admiral.api.agent.v1.AgentGrant
+	24,  // 94: admiral.api.agent.v1.GetJobResponse.job:type_name -> admiral.api.agent.v1.Job
+	24,  // 95: admiral.api.agent.v1.ListJobsResponse.jobs:type_name -> admiral.api.agent.v1.Job
+	24,  // 96: admiral.api.agent.v1.CancelJobResponse.job:type_name -> admiral.api.agent.v1.Job
+	83,  // 97: admiral.api.agent.v1.EnrollRequest.kubernetes:type_name -> admiral.api.agent.v1.KubernetesEnrollment
+	10,  // 98: admiral.api.agent.v1.EnrollResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	121, // 99: admiral.api.agent.v1.EnrollResponse.service_account:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
+	122, // 100: admiral.api.agent.v1.EnrollResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
+	18,  // 101: admiral.api.agent.v1.HeartbeatRequest.runtime:type_name -> admiral.api.agent.v1.Runtime
+	15,  // 102: admiral.api.agent.v1.HeartbeatRequest.kubernetes:type_name -> admiral.api.agent.v1.KubernetesReport
+	17,  // 103: admiral.api.agent.v1.HeartbeatRequest.infra:type_name -> admiral.api.agent.v1.InfraReport
+	21,  // 104: admiral.api.agent.v1.HeartbeatRequest.ambient_credentials:type_name -> admiral.api.agent.v1.AmbientCredential
+	8,   // 105: admiral.api.agent.v1.HeartbeatResponse.keys:type_name -> admiral.api.agent.v1.HeartbeatResponse.Keys
+	0,   // 106: admiral.api.agent.v1.Slots.kind:type_name -> admiral.api.agent.v1.JobKind
+	87,  // 107: admiral.api.agent.v1.ClaimJobRequest.slots:type_name -> admiral.api.agent.v1.Slots
+	51,  // 108: admiral.api.agent.v1.ClaimJobResponse.offer:type_name -> admiral.api.agent.v1.Offer
+	81,  // 109: admiral.api.agent.v1.StartJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	49,  // 110: admiral.api.agent.v1.StartJobResponse.state_access:type_name -> admiral.api.agent.v1.StateAccess
+	81,  // 111: admiral.api.agent.v1.RenewJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	92,  // 112: admiral.api.agent.v1.RenewJobRequest.progress:type_name -> admiral.api.agent.v1.Progress
+	81,  // 113: admiral.api.agent.v1.ReadJobArtifactRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	29,  // 114: admiral.api.agent.v1.ReadJobArtifactResponse.previous_inventories:type_name -> admiral.api.agent.v1.ComponentInventory
+	81,  // 115: admiral.api.agent.v1.UploadJobPlanDiffRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	35,  // 116: admiral.api.agent.v1.UploadJobPlanDiffRequest.diff:type_name -> admiral.api.agent.v1.PlanDiff
+	81,  // 117: admiral.api.agent.v1.UploadJobPlanFileRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	81,  // 118: admiral.api.agent.v1.ReadJobPlanFileRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	81,  // 119: admiral.api.agent.v1.FinishJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	25,  // 120: admiral.api.agent.v1.FinishJobRequest.result:type_name -> admiral.api.agent.v1.JobResult
+	9,   // 121: admiral.api.agent.v1.FinishJobResponse.outcome:type_name -> admiral.api.agent.v1.FinishJobResponse.Outcome
+	81,  // 122: admiral.api.agent.v1.CheckJobPlanRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	30,  // 123: admiral.api.agent.v1.CheckJobPlanRequest.plan:type_name -> admiral.api.agent.v1.PlanResult
+	81,  // 124: admiral.api.agent.v1.AppendJobLogRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	52,  // 125: admiral.api.agent.v1.AgentAPI.CreateAgent:input_type -> admiral.api.agent.v1.CreateAgentRequest
+	55,  // 126: admiral.api.agent.v1.AgentAPI.GetAgent:input_type -> admiral.api.agent.v1.GetAgentRequest
+	57,  // 127: admiral.api.agent.v1.AgentAPI.ListAgents:input_type -> admiral.api.agent.v1.ListAgentsRequest
+	59,  // 128: admiral.api.agent.v1.AgentAPI.UpdateAgent:input_type -> admiral.api.agent.v1.UpdateAgentRequest
+	61,  // 129: admiral.api.agent.v1.AgentAPI.RenameAgent:input_type -> admiral.api.agent.v1.RenameAgentRequest
+	63,  // 130: admiral.api.agent.v1.AgentAPI.DeleteAgent:input_type -> admiral.api.agent.v1.DeleteAgentRequest
+	65,  // 131: admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey:input_type -> admiral.api.agent.v1.CreateEnrollmentKeyRequest
+	67,  // 132: admiral.api.agent.v1.AgentAPI.CreateAgentGrant:input_type -> admiral.api.agent.v1.CreateAgentGrantRequest
+	69,  // 133: admiral.api.agent.v1.AgentAPI.GetAgentGrant:input_type -> admiral.api.agent.v1.GetAgentGrantRequest
+	73,  // 134: admiral.api.agent.v1.AgentAPI.ListAgentGrants:input_type -> admiral.api.agent.v1.ListAgentGrantsRequest
+	71,  // 135: admiral.api.agent.v1.AgentAPI.DeleteAgentGrant:input_type -> admiral.api.agent.v1.DeleteAgentGrantRequest
+	75,  // 136: admiral.api.agent.v1.JobAPI.GetJob:input_type -> admiral.api.agent.v1.GetJobRequest
+	109, // 137: admiral.api.agent.v1.JobAPI.GetJobLog:input_type -> admiral.api.agent.v1.GetJobLogRequest
+	77,  // 138: admiral.api.agent.v1.JobAPI.ListJobs:input_type -> admiral.api.agent.v1.ListJobsRequest
+	79,  // 139: admiral.api.agent.v1.JobAPI.CancelJob:input_type -> admiral.api.agent.v1.CancelJobRequest
+	82,  // 140: admiral.api.agent.v1.AgentRuntimeAPI.Enroll:input_type -> admiral.api.agent.v1.EnrollRequest
+	85,  // 141: admiral.api.agent.v1.AgentRuntimeAPI.Heartbeat:input_type -> admiral.api.agent.v1.HeartbeatRequest
+	88,  // 142: admiral.api.agent.v1.AgentRuntimeAPI.ClaimJob:input_type -> admiral.api.agent.v1.ClaimJobRequest
+	90,  // 143: admiral.api.agent.v1.AgentRuntimeAPI.StartJob:input_type -> admiral.api.agent.v1.StartJobRequest
+	93,  // 144: admiral.api.agent.v1.AgentRuntimeAPI.RenewJob:input_type -> admiral.api.agent.v1.RenewJobRequest
+	107, // 145: admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog:input_type -> admiral.api.agent.v1.AppendJobLogRequest
+	95,  // 146: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact:input_type -> admiral.api.agent.v1.ReadJobArtifactRequest
+	97,  // 147: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanDiff:input_type -> admiral.api.agent.v1.UploadJobPlanDiffRequest
+	99,  // 148: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile:input_type -> admiral.api.agent.v1.UploadJobPlanFileRequest
+	101, // 149: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile:input_type -> admiral.api.agent.v1.ReadJobPlanFileRequest
+	105, // 150: admiral.api.agent.v1.AgentRuntimeAPI.CheckJobPlan:input_type -> admiral.api.agent.v1.CheckJobPlanRequest
+	103, // 151: admiral.api.agent.v1.AgentRuntimeAPI.FinishJob:input_type -> admiral.api.agent.v1.FinishJobRequest
+	53,  // 152: admiral.api.agent.v1.AgentAPI.CreateAgent:output_type -> admiral.api.agent.v1.CreateAgentResponse
+	56,  // 153: admiral.api.agent.v1.AgentAPI.GetAgent:output_type -> admiral.api.agent.v1.GetAgentResponse
+	58,  // 154: admiral.api.agent.v1.AgentAPI.ListAgents:output_type -> admiral.api.agent.v1.ListAgentsResponse
+	60,  // 155: admiral.api.agent.v1.AgentAPI.UpdateAgent:output_type -> admiral.api.agent.v1.UpdateAgentResponse
+	62,  // 156: admiral.api.agent.v1.AgentAPI.RenameAgent:output_type -> admiral.api.agent.v1.RenameAgentResponse
+	64,  // 157: admiral.api.agent.v1.AgentAPI.DeleteAgent:output_type -> admiral.api.agent.v1.DeleteAgentResponse
+	66,  // 158: admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey:output_type -> admiral.api.agent.v1.CreateEnrollmentKeyResponse
+	68,  // 159: admiral.api.agent.v1.AgentAPI.CreateAgentGrant:output_type -> admiral.api.agent.v1.CreateAgentGrantResponse
+	70,  // 160: admiral.api.agent.v1.AgentAPI.GetAgentGrant:output_type -> admiral.api.agent.v1.GetAgentGrantResponse
+	74,  // 161: admiral.api.agent.v1.AgentAPI.ListAgentGrants:output_type -> admiral.api.agent.v1.ListAgentGrantsResponse
+	72,  // 162: admiral.api.agent.v1.AgentAPI.DeleteAgentGrant:output_type -> admiral.api.agent.v1.DeleteAgentGrantResponse
+	76,  // 163: admiral.api.agent.v1.JobAPI.GetJob:output_type -> admiral.api.agent.v1.GetJobResponse
+	110, // 164: admiral.api.agent.v1.JobAPI.GetJobLog:output_type -> admiral.api.agent.v1.GetJobLogResponse
+	78,  // 165: admiral.api.agent.v1.JobAPI.ListJobs:output_type -> admiral.api.agent.v1.ListJobsResponse
+	80,  // 166: admiral.api.agent.v1.JobAPI.CancelJob:output_type -> admiral.api.agent.v1.CancelJobResponse
+	84,  // 167: admiral.api.agent.v1.AgentRuntimeAPI.Enroll:output_type -> admiral.api.agent.v1.EnrollResponse
+	86,  // 168: admiral.api.agent.v1.AgentRuntimeAPI.Heartbeat:output_type -> admiral.api.agent.v1.HeartbeatResponse
+	89,  // 169: admiral.api.agent.v1.AgentRuntimeAPI.ClaimJob:output_type -> admiral.api.agent.v1.ClaimJobResponse
+	91,  // 170: admiral.api.agent.v1.AgentRuntimeAPI.StartJob:output_type -> admiral.api.agent.v1.StartJobResponse
+	94,  // 171: admiral.api.agent.v1.AgentRuntimeAPI.RenewJob:output_type -> admiral.api.agent.v1.RenewJobResponse
+	108, // 172: admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog:output_type -> admiral.api.agent.v1.AppendJobLogResponse
+	96,  // 173: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact:output_type -> admiral.api.agent.v1.ReadJobArtifactResponse
+	98,  // 174: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanDiff:output_type -> admiral.api.agent.v1.UploadJobPlanDiffResponse
+	100, // 175: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile:output_type -> admiral.api.agent.v1.UploadJobPlanFileResponse
+	102, // 176: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile:output_type -> admiral.api.agent.v1.ReadJobPlanFileResponse
+	106, // 177: admiral.api.agent.v1.AgentRuntimeAPI.CheckJobPlan:output_type -> admiral.api.agent.v1.CheckJobPlanResponse
+	104, // 178: admiral.api.agent.v1.AgentRuntimeAPI.FinishJob:output_type -> admiral.api.agent.v1.FinishJobResponse
+	152, // [152:179] is the sub-list for method output_type
+	125, // [125:152] is the sub-list for method input_type
+	125, // [125:125] is the sub-list for extension type_name
+	125, // [125:125] is the sub-list for extension extendee
+	0,   // [0:125] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_agent_v1_agent_proto_init() }
@@ -8122,10 +8318,10 @@ func file_admiral_api_agent_v1_agent_proto_init() {
 		(*DiffPathSegment_Key)(nil),
 		(*DiffPathSegment_Index)(nil),
 	}
-	file_admiral_api_agent_v1_agent_proto_msgTypes[70].OneofWrappers = []any{
+	file_admiral_api_agent_v1_agent_proto_msgTypes[72].OneofWrappers = []any{
 		(*EnrollRequest_Kubernetes)(nil),
 	}
-	file_admiral_api_agent_v1_agent_proto_msgTypes[73].OneofWrappers = []any{
+	file_admiral_api_agent_v1_agent_proto_msgTypes[75].OneofWrappers = []any{
 		(*HeartbeatRequest_Kubernetes)(nil),
 		(*HeartbeatRequest_Infra)(nil),
 	}
@@ -8135,7 +8331,7 @@ func file_admiral_api_agent_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_agent_v1_agent_proto_rawDesc), len(file_admiral_api_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   100,
+			NumMessages:   102,
 			NumExtensions: 0,
 			NumServices:   3,
 		},
