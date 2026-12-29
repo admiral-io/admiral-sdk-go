@@ -3467,6 +3467,12 @@ func (m *ComponentPlan) validate(all bool) error {
 
 	// no validation rules for Component
 
+	// no validation rules for Status
+
+	// no validation rules for StatusReason
+
+	// no validation rules for Drifted
+
 	for idx, item := range m.GetChanges() {
 		_, _ = idx, item
 

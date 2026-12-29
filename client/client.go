@@ -14,6 +14,7 @@ import (
 	credentialv1 "go.admiral.io/sdk/proto/admiral/api/credential/v1"
 	environmentv1 "go.admiral.io/sdk/proto/admiral/api/environment/v1"
 	healthcheckv1 "go.admiral.io/sdk/proto/admiral/api/healthcheck/v1"
+	historyv1 "go.admiral.io/sdk/proto/admiral/api/history/v1"
 	integrationv1 "go.admiral.io/sdk/proto/admiral/api/integration/v1"
 	invitationv1 "go.admiral.io/sdk/proto/admiral/api/invitation/v1"
 	organizationv1 "go.admiral.io/sdk/proto/admiral/api/organization/v1"
@@ -42,6 +43,7 @@ type Client struct {
 	credential credentialv1.CredentialAPIClient
 	environment environmentv1.EnvironmentAPIClient
 	healthcheck healthcheckv1.HealthcheckAPIClient
+	history historyv1.HistoryAPIClient
 	integration integrationv1.IntegrationAPIClient
 	invitation invitationv1.InvitationAPIClient
 	organization organizationv1.OrganizationAPIClient
@@ -102,6 +104,7 @@ func New(ctx context.Context, cfg Config) (*Client, error) {
 		credential: credentialv1.NewCredentialAPIClient(conn),
 		environment: environmentv1.NewEnvironmentAPIClient(conn),
 		healthcheck: healthcheckv1.NewHealthcheckAPIClient(conn),
+		history: historyv1.NewHistoryAPIClient(conn),
 		integration: integrationv1.NewIntegrationAPIClient(conn),
 		invitation: invitationv1.NewInvitationAPIClient(conn),
 		organization: organizationv1.NewOrganizationAPIClient(conn),
@@ -153,6 +156,11 @@ func (c *Client) Environment() environmentv1.EnvironmentAPIClient {
 // Healthcheck returns the HealthcheckAPI client.
 func (c *Client) Healthcheck() healthcheckv1.HealthcheckAPIClient {
 	return c.healthcheck
+}
+
+// History returns the HistoryAPI client.
+func (c *Client) History() historyv1.HistoryAPIClient {
+	return c.history
 }
 
 // Integration returns the IntegrationAPI client.

@@ -71,15 +71,73 @@ func (m *ChangeSet) validate(all bool) error {
 
 	// no validation rules for EnvironmentId
 
-	// no validation rules for OriginalId
-
-	// no validation rules for RevertId
-
 	// no validation rules for LatestRevisionId
 
 	// no validation rules for LatestRunId
 
 	// no validation rules for Status
+
+	// no validation rules for Outcome
+
+	// no validation rules for StatusReason
+
+	if all {
+		switch v := interface{}(m.GetClosedBy()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ChangeSetValidationError{
+					field:  "ClosedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ChangeSetValidationError{
+					field:  "ClosedBy",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetClosedBy()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ChangeSetValidationError{
+				field:  "ClosedBy",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetClosedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ChangeSetValidationError{
+					field:  "ClosedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ChangeSetValidationError{
+					field:  "ClosedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetClosedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ChangeSetValidationError{
+				field:  "ClosedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
 
 	// no validation rules for Behind
 
@@ -280,6 +338,8 @@ func (m *Revision) validate(all bool) error {
 	// no validation rules for Number
 
 	// no validation rules for Trigger
+
+	// no validation rules for Reason
 
 	// no validation rules for EnvironmentGeneration
 
@@ -3053,7 +3113,7 @@ func (m *Edit) validate(all bool) error {
 			}
 		}
 
-	case *Edit_RemoveComponent:
+	case *Edit_DeleteComponent:
 		if v == nil {
 			err := EditValidationError{
 				field:  "Edit",
@@ -3066,11 +3126,11 @@ func (m *Edit) validate(all bool) error {
 		}
 
 		if all {
-			switch v := interface{}(m.GetRemoveComponent()).(type) {
+			switch v := interface{}(m.GetDeleteComponent()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
 					errors = append(errors, EditValidationError{
-						field:  "RemoveComponent",
+						field:  "DeleteComponent",
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
@@ -3078,16 +3138,16 @@ func (m *Edit) validate(all bool) error {
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
 					errors = append(errors, EditValidationError{
-						field:  "RemoveComponent",
+						field:  "DeleteComponent",
 						reason: "embedded message failed validation",
 						cause:  err,
 					})
 				}
 			}
-		} else if v, ok := interface{}(m.GetRemoveComponent()).(interface{ Validate() error }); ok {
+		} else if v, ok := interface{}(m.GetDeleteComponent()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
 				return EditValidationError{
-					field:  "RemoveComponent",
+					field:  "DeleteComponent",
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -3252,6 +3312,88 @@ func (m *Edit) validate(all bool) error {
 			if err := v.Validate(); err != nil {
 				return EditValidationError{
 					field:  "ReapplyComponent",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	case *Edit_DiscardChanges:
+		if v == nil {
+			err := EditValidationError{
+				field:  "Edit",
+				reason: "oneof value cannot be a typed-nil",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+		if all {
+			switch v := interface{}(m.GetDiscardChanges()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, EditValidationError{
+						field:  "DiscardChanges",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, EditValidationError{
+						field:  "DiscardChanges",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetDiscardChanges()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return EditValidationError{
+					field:  "DiscardChanges",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	case *Edit_ReplaceResources:
+		if v == nil {
+			err := EditValidationError{
+				field:  "Edit",
+				reason: "oneof value cannot be a typed-nil",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+		if all {
+			switch v := interface{}(m.GetReplaceResources()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, EditValidationError{
+						field:  "ReplaceResources",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, EditValidationError{
+						field:  "ReplaceResources",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetReplaceResources()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return EditValidationError{
+					field:  "ReplaceResources",
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -4144,22 +4286,22 @@ var _ interface {
 	ErrorName() string
 } = ReplaceValuesValidationError{}
 
-// Validate checks the field values on RemoveComponent with the rules defined
+// Validate checks the field values on DeleteComponent with the rules defined
 // in the proto definition for this message. If any rules are violated, the
 // first error encountered is returned, or nil if there are no violations.
-func (m *RemoveComponent) Validate() error {
+func (m *DeleteComponent) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on RemoveComponent with the rules
+// ValidateAll checks the field values on DeleteComponent with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// RemoveComponentMultiError, or nil if none found.
-func (m *RemoveComponent) ValidateAll() error {
+// DeleteComponentMultiError, or nil if none found.
+func (m *DeleteComponent) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *RemoveComponent) validate(all bool) error {
+func (m *DeleteComponent) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -4169,19 +4311,19 @@ func (m *RemoveComponent) validate(all bool) error {
 	// no validation rules for Component
 
 	if len(errors) > 0 {
-		return RemoveComponentMultiError(errors)
+		return DeleteComponentMultiError(errors)
 	}
 
 	return nil
 }
 
-// RemoveComponentMultiError is an error wrapping multiple validation errors
-// returned by RemoveComponent.ValidateAll() if the designated constraints
+// DeleteComponentMultiError is an error wrapping multiple validation errors
+// returned by DeleteComponent.ValidateAll() if the designated constraints
 // aren't met.
-type RemoveComponentMultiError []error
+type DeleteComponentMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m RemoveComponentMultiError) Error() string {
+func (m DeleteComponentMultiError) Error() string {
 	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -4190,11 +4332,11 @@ func (m RemoveComponentMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m RemoveComponentMultiError) AllErrors() []error { return m }
+func (m DeleteComponentMultiError) AllErrors() []error { return m }
 
-// RemoveComponentValidationError is the validation error returned by
-// RemoveComponent.Validate if the designated constraints aren't met.
-type RemoveComponentValidationError struct {
+// DeleteComponentValidationError is the validation error returned by
+// DeleteComponent.Validate if the designated constraints aren't met.
+type DeleteComponentValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -4202,22 +4344,22 @@ type RemoveComponentValidationError struct {
 }
 
 // Field function returns field value.
-func (e RemoveComponentValidationError) Field() string { return e.field }
+func (e DeleteComponentValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e RemoveComponentValidationError) Reason() string { return e.reason }
+func (e DeleteComponentValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e RemoveComponentValidationError) Cause() error { return e.cause }
+func (e DeleteComponentValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e RemoveComponentValidationError) Key() bool { return e.key }
+func (e DeleteComponentValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e RemoveComponentValidationError) ErrorName() string { return "RemoveComponentValidationError" }
+func (e DeleteComponentValidationError) ErrorName() string { return "DeleteComponentValidationError" }
 
 // Error satisfies the builtin error interface
-func (e RemoveComponentValidationError) Error() string {
+func (e DeleteComponentValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -4229,14 +4371,14 @@ func (e RemoveComponentValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sRemoveComponent.%s: %s%s",
+		"invalid %sDeleteComponent.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = RemoveComponentValidationError{}
+var _ error = DeleteComponentValidationError{}
 
 var _ interface {
 	Field() string
@@ -4244,7 +4386,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = RemoveComponentValidationError{}
+} = DeleteComponentValidationError{}
 
 // Validate checks the field values on OrphanComponent with the rules defined
 // in the proto definition for this message. If any rules are violated, the
@@ -4449,6 +4591,210 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = ReapplyComponentValidationError{}
+
+// Validate checks the field values on DiscardChanges with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *DiscardChanges) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on DiscardChanges with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in DiscardChangesMultiError,
+// or nil if none found.
+func (m *DiscardChanges) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *DiscardChanges) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Component
+
+	if len(errors) > 0 {
+		return DiscardChangesMultiError(errors)
+	}
+
+	return nil
+}
+
+// DiscardChangesMultiError is an error wrapping multiple validation errors
+// returned by DiscardChanges.ValidateAll() if the designated constraints
+// aren't met.
+type DiscardChangesMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m DiscardChangesMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m DiscardChangesMultiError) AllErrors() []error { return m }
+
+// DiscardChangesValidationError is the validation error returned by
+// DiscardChanges.Validate if the designated constraints aren't met.
+type DiscardChangesValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e DiscardChangesValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e DiscardChangesValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e DiscardChangesValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e DiscardChangesValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e DiscardChangesValidationError) ErrorName() string { return "DiscardChangesValidationError" }
+
+// Error satisfies the builtin error interface
+func (e DiscardChangesValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sDiscardChanges.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = DiscardChangesValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = DiscardChangesValidationError{}
+
+// Validate checks the field values on ReplaceResources with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *ReplaceResources) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ReplaceResources with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ReplaceResourcesMultiError, or nil if none found.
+func (m *ReplaceResources) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ReplaceResources) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Component
+
+	if len(errors) > 0 {
+		return ReplaceResourcesMultiError(errors)
+	}
+
+	return nil
+}
+
+// ReplaceResourcesMultiError is an error wrapping multiple validation errors
+// returned by ReplaceResources.ValidateAll() if the designated constraints
+// aren't met.
+type ReplaceResourcesMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ReplaceResourcesMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ReplaceResourcesMultiError) AllErrors() []error { return m }
+
+// ReplaceResourcesValidationError is the validation error returned by
+// ReplaceResources.Validate if the designated constraints aren't met.
+type ReplaceResourcesValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ReplaceResourcesValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ReplaceResourcesValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ReplaceResourcesValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ReplaceResourcesValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ReplaceResourcesValidationError) ErrorName() string { return "ReplaceResourcesValidationError" }
+
+// Error satisfies the builtin error interface
+func (e ReplaceResourcesValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sReplaceResources.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ReplaceResourcesValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ReplaceResourcesValidationError{}
 
 // Validate checks the field values on SetSettings with the rules defined in
 // the proto definition for this message. If any rules are violated, the first
@@ -6375,6 +6721,8 @@ func (m *DiscardChangeSetRequest) validate(all bool) error {
 	var errors []error
 
 	// no validation rules for ResourceName
+
+	// no validation rules for Reason
 
 	if len(errors) > 0 {
 		return DiscardChangeSetRequestMultiError(errors)
@@ -8394,6 +8742,8 @@ func (m *RevertChangeSetRequest) validate(all bool) error {
 	var errors []error
 
 	// no validation rules for ResourceName
+
+	// no validation rules for Reason
 
 	if all {
 		switch v := interface{}(m.GetChangeSet()).(type) {

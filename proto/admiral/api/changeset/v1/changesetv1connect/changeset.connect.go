@@ -227,10 +227,11 @@ type ChangeSetAPIClient interface {
 	//
 	// Scope: `changeset:read`
 	ListChangeSets(context.Context, *v1.ListChangeSetsRequest) (*v1.ListChangeSetsResponse, error)
-	// DiscardChangeSet closes an open change set and releases the component
-	// names it reserved.
+	// DiscardChangeSet closes an open change set with outcome DISCARDED and the
+	// reason given, and releases the component names it reserved.
 	//
-	//   - FAILED_PRECONDITION when it is not open.
+	//   - FAILED_PRECONDITION when it is not open, or its apply is running or
+	//     holds the environment.
 	//
 	// Scope: `changeset:write`
 	DiscardChangeSet(context.Context, *v1.DiscardChangeSetRequest) (*v1.DiscardChangeSetResponse, error)
@@ -284,12 +285,19 @@ type ChangeSetAPIClient interface {
 	//
 	// A change set that holds its environment is reverted in place: a new
 	// revision of the same change set, for the components named or every one it
-	// touched, with trigger REVERT. When every component is back, it reads
-	// REVERTED; when some are kept, it reads APPLIED with what it kept. A
-	// change set that has closed is reverted by a new change set whose
-	// `original_id` names it, for the components named or every one it
-	// touched, which may apply only while the environment has not moved past
-	// it.
+	// touched, with trigger REVERT. When every component is back, it closes
+	// with outcome REVERTED; when some are kept, with outcome APPLIED. A change
+	// set that has closed is reverted by a new change set, for the components
+	// named or every one it touched, and the first keeps its outcome. The
+	// reason is on the revision that reverts, and in the environment's history.
+	//
+	// A closed change set can be reverted after others have applied, unless one
+	// of them changed a component it would put back. Once that later change is
+	// itself reverted, this one can be. A change made outside Admiral does not
+	// stop a revert.
+	//
+	//   - FAILED_PRECONDITION when a later change set changed one of those
+	//     components and that change still stands. The message names both.
 	//
 	// Scope: `changeset:write`
 	RevertChangeSet(context.Context, *v1.RevertChangeSetRequest) (*v1.RevertChangeSetResponse, error)
@@ -366,10 +374,11 @@ type ChangeSetAPIHandler interface {
 	//
 	// Scope: `changeset:read`
 	ListChangeSets(context.Context, *v1.ListChangeSetsRequest) (*v1.ListChangeSetsResponse, error)
-	// DiscardChangeSet closes an open change set and releases the component
-	// names it reserved.
+	// DiscardChangeSet closes an open change set with outcome DISCARDED and the
+	// reason given, and releases the component names it reserved.
 	//
-	//   - FAILED_PRECONDITION when it is not open.
+	//   - FAILED_PRECONDITION when it is not open, or its apply is running or
+	//     holds the environment.
 	//
 	// Scope: `changeset:write`
 	DiscardChangeSet(context.Context, *v1.DiscardChangeSetRequest) (*v1.DiscardChangeSetResponse, error)
@@ -423,12 +432,19 @@ type ChangeSetAPIHandler interface {
 	//
 	// A change set that holds its environment is reverted in place: a new
 	// revision of the same change set, for the components named or every one it
-	// touched, with trigger REVERT. When every component is back, it reads
-	// REVERTED; when some are kept, it reads APPLIED with what it kept. A
-	// change set that has closed is reverted by a new change set whose
-	// `original_id` names it, for the components named or every one it
-	// touched, which may apply only while the environment has not moved past
-	// it.
+	// touched, with trigger REVERT. When every component is back, it closes
+	// with outcome REVERTED; when some are kept, with outcome APPLIED. A change
+	// set that has closed is reverted by a new change set, for the components
+	// named or every one it touched, and the first keeps its outcome. The
+	// reason is on the revision that reverts, and in the environment's history.
+	//
+	// A closed change set can be reverted after others have applied, unless one
+	// of them changed a component it would put back. Once that later change is
+	// itself reverted, this one can be. A change made outside Admiral does not
+	// stop a revert.
+	//
+	//   - FAILED_PRECONDITION when a later change set changed one of those
+	//     components and that change still stands. The message names both.
 	//
 	// Scope: `changeset:write`
 	RevertChangeSet(context.Context, *v1.RevertChangeSetRequest) (*v1.RevertChangeSetResponse, error)

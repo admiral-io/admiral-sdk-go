@@ -36,7 +36,8 @@ const (
 	EntryAction_ENTRY_ACTION_UNSPECIFIED EntryAction = 0
 	EntryAction_CREATE                   EntryAction = 1
 	EntryAction_UPDATE                   EntryAction = 2
-	EntryAction_DESTROY                  EntryAction = 3
+	// Destroy what it created and stop managing it.
+	EntryAction_DELETE EntryAction = 3
 	// Stop managing it without tearing it down: what it created stays where it
 	// is and Admiral forgets it. Needs no agent to apply.
 	EntryAction_ORPHAN EntryAction = 4
@@ -48,14 +49,14 @@ var (
 		0: "ENTRY_ACTION_UNSPECIFIED",
 		1: "CREATE",
 		2: "UPDATE",
-		3: "DESTROY",
+		3: "DELETE",
 		4: "ORPHAN",
 	}
 	EntryAction_value = map[string]int32{
 		"ENTRY_ACTION_UNSPECIFIED": 0,
 		"CREATE":                   1,
 		"UPDATE":                   2,
-		"DESTROY":                  3,
+		"DELETE":                   3,
 		"ORPHAN":                   4,
 	}
 )
@@ -95,13 +96,8 @@ const (
 	// to it right now (planning, applying, holding the environment) is on
 	// its runs, not here.
 	ChangeSet_OPEN ChangeSet_Status = 1
-	// It took effect: every component in it landed.
-	ChangeSet_APPLIED ChangeSet_Status = 2
-	// It ended without taking effect: discarded before it applied.
+	// Finished, and never changes again. `outcome` says how it ended.
 	ChangeSet_CLOSED ChangeSet_Status = 3
-	// Every component it touched is back to its content from before it, by a
-	// revert in place or by the change set in `revert_id`.
-	ChangeSet_REVERTED ChangeSet_Status = 4
 )
 
 // Enum value maps for ChangeSet_Status.
@@ -109,16 +105,12 @@ var (
 	ChangeSet_Status_name = map[int32]string{
 		0: "STATUS_UNSPECIFIED",
 		1: "OPEN",
-		2: "APPLIED",
 		3: "CLOSED",
-		4: "REVERTED",
 	}
 	ChangeSet_Status_value = map[string]int32{
 		"STATUS_UNSPECIFIED": 0,
 		"OPEN":               1,
-		"APPLIED":            2,
 		"CLOSED":             3,
-		"REVERTED":           4,
 	}
 )
 
@@ -147,6 +139,72 @@ func (x ChangeSet_Status) Number() protoreflect.EnumNumber {
 // Deprecated: Use ChangeSet_Status.Descriptor instead.
 func (ChangeSet_Status) EnumDescriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{0, 0}
+}
+
+// Outcome is how a closed change set ended.
+type ChangeSet_Outcome int32
+
+const (
+	ChangeSet_OUTCOME_UNSPECIFIED ChangeSet_Outcome = 0
+	// Its changes were applied. It still reads APPLIED after a later change
+	// set undoes it.
+	ChangeSet_APPLIED ChangeSet_Outcome = 1
+	// Its apply did not finish, and a person took the environment as it
+	// stood.
+	ChangeSet_ACCEPTED ChangeSet_Outcome = 2
+	// Its apply did not finish, and every component it touched was put back.
+	ChangeSet_REVERTED ChangeSet_Outcome = 3
+	// A person closed it before it was applied.
+	ChangeSet_DISCARDED ChangeSet_Outcome = 4
+	// Its plan found nothing to change.
+	ChangeSet_NO_CHANGES ChangeSet_Outcome = 5
+)
+
+// Enum value maps for ChangeSet_Outcome.
+var (
+	ChangeSet_Outcome_name = map[int32]string{
+		0: "OUTCOME_UNSPECIFIED",
+		1: "APPLIED",
+		2: "ACCEPTED",
+		3: "REVERTED",
+		4: "DISCARDED",
+		5: "NO_CHANGES",
+	}
+	ChangeSet_Outcome_value = map[string]int32{
+		"OUTCOME_UNSPECIFIED": 0,
+		"APPLIED":             1,
+		"ACCEPTED":            2,
+		"REVERTED":            3,
+		"DISCARDED":           4,
+		"NO_CHANGES":          5,
+	}
+)
+
+func (x ChangeSet_Outcome) Enum() *ChangeSet_Outcome {
+	p := new(ChangeSet_Outcome)
+	*p = x
+	return p
+}
+
+func (x ChangeSet_Outcome) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ChangeSet_Outcome) Descriptor() protoreflect.EnumDescriptor {
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[2].Descriptor()
+}
+
+func (ChangeSet_Outcome) Type() protoreflect.EnumType {
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[2]
+}
+
+func (x ChangeSet_Outcome) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ChangeSet_Outcome.Descriptor instead.
+func (ChangeSet_Outcome) EnumDescriptor() ([]byte, []int) {
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{0, 1}
 }
 
 // Trigger is why a revision was saved.
@@ -190,11 +248,11 @@ func (x Revision_Trigger) String() string {
 }
 
 func (Revision_Trigger) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[2].Descriptor()
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[3].Descriptor()
 }
 
 func (Revision_Trigger) Type() protoreflect.EnumType {
-	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[2]
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[3]
 }
 
 func (x Revision_Trigger) Number() protoreflect.EnumNumber {
@@ -242,11 +300,11 @@ func (x ValueOp_Kind) String() string {
 }
 
 func (ValueOp_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[3].Descriptor()
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[4].Descriptor()
 }
 
 func (ValueOp_Kind) Type() protoreflect.EnumType {
-	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[3]
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[4]
 }
 
 func (x ValueOp_Kind) Number() protoreflect.EnumNumber {
@@ -304,11 +362,11 @@ func (x ValueSource_Origin) String() string {
 }
 
 func (ValueSource_Origin) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[4].Descriptor()
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[5].Descriptor()
 }
 
 func (ValueSource_Origin) Type() protoreflect.EnumType {
-	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[4]
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[5]
 }
 
 func (x ValueSource_Origin) Number() protoreflect.EnumNumber {
@@ -363,11 +421,11 @@ func (x Conflict_Kind) String() string {
 }
 
 func (Conflict_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[5].Descriptor()
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[6].Descriptor()
 }
 
 func (Conflict_Kind) Type() protoreflect.EnumType {
-	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[5]
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[6]
 }
 
 func (x Conflict_Kind) Number() protoreflect.EnumNumber {
@@ -414,11 +472,11 @@ func (x Resolution_Keep) String() string {
 }
 
 func (Resolution_Keep) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[6].Descriptor()
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[7].Descriptor()
 }
 
 func (Resolution_Keep) Type() protoreflect.EnumType {
-	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[6]
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[7]
 }
 
 func (x Resolution_Keep) Number() protoreflect.EnumNumber {
@@ -474,11 +532,11 @@ func (x Render_Status) String() string {
 }
 
 func (Render_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[7].Descriptor()
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[8].Descriptor()
 }
 
 func (Render_Status) Type() protoreflect.EnumType {
-	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[7]
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[8]
 }
 
 func (x Render_Status) Number() protoreflect.EnumNumber {
@@ -538,11 +596,11 @@ func (x RenderWarning_Code) String() string {
 }
 
 func (RenderWarning_Code) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[8].Descriptor()
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[9].Descriptor()
 }
 
 func (RenderWarning_Code) Type() protoreflect.EnumType {
-	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[8]
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[9]
 }
 
 func (x RenderWarning_Code) Number() protoreflect.EnumNumber {
@@ -591,11 +649,11 @@ func (x RenderError_Class) String() string {
 }
 
 func (RenderError_Class) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[9].Descriptor()
+	return file_admiral_api_changeset_v1_changeset_proto_enumTypes[10].Descriptor()
 }
 
 func (RenderError_Class) Type() protoreflect.EnumType {
-	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[9]
+	return &file_admiral_api_changeset_v1_changeset_proto_enumTypes[10]
 }
 
 func (x RenderError_Class) Number() protoreflect.EnumNumber {
@@ -622,20 +680,23 @@ type ChangeSet struct {
 	// The id of the environment the change set proposes against. It never
 	// changes.
 	EnvironmentId string `protobuf:"bytes,3,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
-	// Set only on a change set made by RevertChangeSet: the change set it
-	// undoes. It may apply while that change set's partial apply holds the
-	// environment.
-	OriginalId string `protobuf:"bytes,12,opt,name=original_id,json=originalId,proto3" json:"original_id,omitempty"`
-	// Set on a change set another change set reverted: the change set that
-	// undid it. Empty for a revert in place.
-	RevertId string `protobuf:"bytes,15,opt,name=revert_id,json=revertId,proto3" json:"revert_id,omitempty"`
 	// The `rev-` id of the change set's latest revision, the one a run plans;
 	// empty before its first edit.
 	LatestRevisionId string `protobuf:"bytes,18,opt,name=latest_revision_id,json=latestRevisionId,proto3" json:"latest_revision_id,omitempty"`
-	// The change set's newest run; empty before its first. Its status is the
-	// change set's progress: planning, awaiting approval, applying, failed.
+	// The change set's newest run; empty before its first. Its plan and its
+	// apply say how far the change set has come. Only this run can be applied.
 	LatestRunId string           `protobuf:"bytes,14,opt,name=latest_run_id,json=latestRunId,proto3" json:"latest_run_id,omitempty"`
 	Status      ChangeSet_Status `protobuf:"varint,6,opt,name=status,proto3,enum=admiral.api.changeset.v1.ChangeSet_Status" json:"status,omitempty"`
+	// How the change set ended. Empty while it is open.
+	Outcome ChangeSet_Outcome `protobuf:"varint,19,opt,name=outcome,proto3,enum=admiral.api.changeset.v1.ChangeSet_Outcome" json:"outcome,omitempty"`
+	// Why it was discarded or accepted, in the words of the person who did.
+	// Empty otherwise: why something was reverted is on the revision that
+	// reverts it.
+	StatusReason string `protobuf:"bytes,20,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
+	// Who closed it: the person who discarded or accepted it, or who started
+	// the apply or the plan that finished it.
+	ClosedBy *v1.ActorRef           `protobuf:"bytes,21,opt,name=closed_by,json=closedBy,proto3" json:"closed_by,omitempty"`
+	ClosedAt *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=closed_at,json=closedAt,proto3" json:"closed_at,omitempty"`
 	// The environment moved past the latest revision's
 	// `environment_generation`. It cannot apply until RebaseChangeSet brings it
 	// up to date.
@@ -715,20 +776,6 @@ func (x *ChangeSet) GetEnvironmentId() string {
 	return ""
 }
 
-func (x *ChangeSet) GetOriginalId() string {
-	if x != nil {
-		return x.OriginalId
-	}
-	return ""
-}
-
-func (x *ChangeSet) GetRevertId() string {
-	if x != nil {
-		return x.RevertId
-	}
-	return ""
-}
-
 func (x *ChangeSet) GetLatestRevisionId() string {
 	if x != nil {
 		return x.LatestRevisionId
@@ -748,6 +795,34 @@ func (x *ChangeSet) GetStatus() ChangeSet_Status {
 		return x.Status
 	}
 	return ChangeSet_STATUS_UNSPECIFIED
+}
+
+func (x *ChangeSet) GetOutcome() ChangeSet_Outcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return ChangeSet_OUTCOME_UNSPECIFIED
+}
+
+func (x *ChangeSet) GetStatusReason() string {
+	if x != nil {
+		return x.StatusReason
+	}
+	return ""
+}
+
+func (x *ChangeSet) GetClosedBy() *v1.ActorRef {
+	if x != nil {
+		return x.ClosedBy
+	}
+	return nil
+}
+
+func (x *ChangeSet) GetClosedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ClosedAt
+	}
+	return nil
 }
 
 func (x *ChangeSet) GetBehind() bool {
@@ -801,6 +876,8 @@ type Revision struct {
 	// The revision's ordinal within its change set, from 1.
 	Number  int32            `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
 	Trigger Revision_Trigger `protobuf:"varint,4,opt,name=trigger,proto3,enum=admiral.api.changeset.v1.Revision_Trigger" json:"trigger,omitempty"`
+	// Why the person reverted. Set when `trigger` is REVERT.
+	Reason string `protobuf:"bytes,12,opt,name=reason,proto3" json:"reason,omitempty"`
 	// The environment's generation the change is measured against.
 	EnvironmentGeneration int64 `protobuf:"varint,3,opt,name=environment_generation,json=environmentGeneration,proto3" json:"environment_generation,omitempty"`
 	// Empty in a listing.
@@ -877,6 +954,13 @@ func (x *Revision) GetTrigger() Revision_Trigger {
 	return Revision_TRIGGER_UNSPECIFIED
 }
 
+func (x *Revision) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 func (x *Revision) GetEnvironmentGeneration() int64 {
 	if x != nil {
 		return x.EnvironmentGeneration
@@ -920,16 +1004,18 @@ type Entry struct {
 	// The component is applied again as the environment last applied it, with
 	// no change of its own. Set by ReapplyComponent.
 	Reapply bool `protobuf:"varint,11,opt,name=reapply,proto3" json:"reapply,omitempty"`
+	// The resources to delete and create again, as ReplaceResources named them.
+	ReplaceResources []string `protobuf:"bytes,12,rep,name=replace_resources,json=replaceResources,proto3" json:"replace_resources,omitempty"`
 	// The version the component runs after this change set: set on
 	// CREATE and when the version changes.
 	Version *VersionRef `protobuf:"bytes,4,opt,name=version,proto3" json:"version,omitempty"`
 	// Empty on CREATE.
 	BaseDigest string `protobuf:"bytes,5,opt,name=base_digest,json=baseDigest,proto3" json:"base_digest,omitempty"`
-	// Empty on DESTROY.
+	// Empty on DELETE.
 	ResultDigest string     `protobuf:"bytes,6,opt,name=result_digest,json=resultDigest,proto3" json:"result_digest,omitempty"`
 	Ops          []*ValueOp `protobuf:"bytes,7,rep,name=ops,proto3" json:"ops,omitempty"`
 	// How Admiral deploys the component after this change set. Empty on
-	// DESTROY.
+	// DELETE.
 	Settings *ComponentSettings `protobuf:"bytes,8,opt,name=settings,proto3" json:"settings,omitempty"`
 	// Components this one applies after, after this change set. A component
 	// whose outputs this one's values reference is always among them.
@@ -991,6 +1077,13 @@ func (x *Entry) GetReapply() bool {
 		return x.Reapply
 	}
 	return false
+}
+
+func (x *Entry) GetReplaceResources() []string {
+	if x != nil {
+		return x.ReplaceResources
+	}
+	return nil
 }
 
 func (x *Entry) GetVersion() *VersionRef {
@@ -2155,11 +2248,13 @@ type Edit struct {
 	//	*Edit_UnsetValue
 	//	*Edit_SetVersion
 	//	*Edit_ReplaceValues
-	//	*Edit_RemoveComponent
+	//	*Edit_DeleteComponent
 	//	*Edit_SetSettings
 	//	*Edit_SetDependsOn
 	//	*Edit_OrphanComponent
 	//	*Edit_ReapplyComponent
+	//	*Edit_DiscardChanges
+	//	*Edit_ReplaceResources
 	Edit          isEdit_Edit `protobuf_oneof:"edit"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2247,10 +2342,10 @@ func (x *Edit) GetReplaceValues() *ReplaceValues {
 	return nil
 }
 
-func (x *Edit) GetRemoveComponent() *RemoveComponent {
+func (x *Edit) GetDeleteComponent() *DeleteComponent {
 	if x != nil {
-		if x, ok := x.Edit.(*Edit_RemoveComponent); ok {
-			return x.RemoveComponent
+		if x, ok := x.Edit.(*Edit_DeleteComponent); ok {
+			return x.DeleteComponent
 		}
 	}
 	return nil
@@ -2292,6 +2387,24 @@ func (x *Edit) GetReapplyComponent() *ReapplyComponent {
 	return nil
 }
 
+func (x *Edit) GetDiscardChanges() *DiscardChanges {
+	if x != nil {
+		if x, ok := x.Edit.(*Edit_DiscardChanges); ok {
+			return x.DiscardChanges
+		}
+	}
+	return nil
+}
+
+func (x *Edit) GetReplaceResources() *ReplaceResources {
+	if x != nil {
+		if x, ok := x.Edit.(*Edit_ReplaceResources); ok {
+			return x.ReplaceResources
+		}
+	}
+	return nil
+}
+
 type isEdit_Edit interface {
 	isEdit_Edit()
 }
@@ -2316,8 +2429,8 @@ type Edit_ReplaceValues struct {
 	ReplaceValues *ReplaceValues `protobuf:"bytes,6,opt,name=replace_values,json=replaceValues,proto3,oneof"`
 }
 
-type Edit_RemoveComponent struct {
-	RemoveComponent *RemoveComponent `protobuf:"bytes,7,opt,name=remove_component,json=removeComponent,proto3,oneof"`
+type Edit_DeleteComponent struct {
+	DeleteComponent *DeleteComponent `protobuf:"bytes,7,opt,name=delete_component,json=deleteComponent,proto3,oneof"`
 }
 
 type Edit_SetSettings struct {
@@ -2336,6 +2449,14 @@ type Edit_ReapplyComponent struct {
 	ReapplyComponent *ReapplyComponent `protobuf:"bytes,11,opt,name=reapply_component,json=reapplyComponent,proto3,oneof"`
 }
 
+type Edit_DiscardChanges struct {
+	DiscardChanges *DiscardChanges `protobuf:"bytes,12,opt,name=discard_changes,json=discardChanges,proto3,oneof"`
+}
+
+type Edit_ReplaceResources struct {
+	ReplaceResources *ReplaceResources `protobuf:"bytes,13,opt,name=replace_resources,json=replaceResources,proto3,oneof"`
+}
+
 func (*Edit_AddComponent) isEdit_Edit() {}
 
 func (*Edit_SetValue) isEdit_Edit() {}
@@ -2346,7 +2467,7 @@ func (*Edit_SetVersion) isEdit_Edit() {}
 
 func (*Edit_ReplaceValues) isEdit_Edit() {}
 
-func (*Edit_RemoveComponent) isEdit_Edit() {}
+func (*Edit_DeleteComponent) isEdit_Edit() {}
 
 func (*Edit_SetSettings) isEdit_Edit() {}
 
@@ -2355,6 +2476,10 @@ func (*Edit_SetDependsOn) isEdit_Edit() {}
 func (*Edit_OrphanComponent) isEdit_Edit() {}
 
 func (*Edit_ReapplyComponent) isEdit_Edit() {}
+
+func (*Edit_DiscardChanges) isEdit_Edit() {}
+
+func (*Edit_ReplaceResources) isEdit_Edit() {}
 
 // SetDependsOn replaces the components a component applies after. Empty
 // clears it. A cycle is refused.
@@ -2411,8 +2536,8 @@ func (x *SetDependsOn) GetDependencies() []string {
 }
 
 // AddComponent creates a component instance from the registry. The name is
-// reserved in the environment until the change set closes or the component
-// is removed from it.
+// reserved in the environment until the change set closes or DiscardChanges
+// takes the component out of it.
 type AddComponent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Lowercase letters, digits and hyphens, starting with a letter and ending
@@ -2764,30 +2889,35 @@ func (x *ReplaceValues) GetTreeJson() string {
 	return ""
 }
 
-// RemoveComponent drops a component this change set adds, or destroys a live
-// one. A live Terraform component is refused, since destroying it needs
-// the code it was last applied from.
-type RemoveComponent struct {
+// DeleteComponent destroys what a live component created and stops managing
+// it. To take out a component this change set adds, use DiscardChanges. A
+// live Terraform component is refused, since destroying it needs the code it
+// was last applied from.
+//
+// INVALID_ARGUMENT when the environment does not run the component.
+// FAILED_PRECONDITION when another component depends on it or reads one of
+// its outputs, and the change set does not end that.
+type DeleteComponent struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Component     string                 `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *RemoveComponent) Reset() {
-	*x = RemoveComponent{}
+func (x *DeleteComponent) Reset() {
+	*x = DeleteComponent{}
 	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RemoveComponent) String() string {
+func (x *DeleteComponent) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RemoveComponent) ProtoMessage() {}
+func (*DeleteComponent) ProtoMessage() {}
 
-func (x *RemoveComponent) ProtoReflect() protoreflect.Message {
+func (x *DeleteComponent) ProtoReflect() protoreflect.Message {
 	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2799,12 +2929,12 @@ func (x *RemoveComponent) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RemoveComponent.ProtoReflect.Descriptor instead.
-func (*RemoveComponent) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeleteComponent.ProtoReflect.Descriptor instead.
+func (*DeleteComponent) Descriptor() ([]byte, []int) {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{26}
 }
 
-func (x *RemoveComponent) GetComponent() string {
+func (x *DeleteComponent) GetComponent() string {
 	if x != nil {
 		return x.Component
 	}
@@ -2857,12 +2987,11 @@ func (x *OrphanComponent) GetComponent() string {
 }
 
 // ReapplyComponent applies a live component again as the environment last
-// applied it: the same version, values, settings and dependencies. It undoes
-// a change made to the component outside Admiral. It is planned, approved
-// and applied like any other change, and may sit in a change set beside
-// other edits. A change set whose entries are all reapplies reads APPLIED
-// when it lands. If the change set is rebased, the component is applied as
-// the environment last applied it at the new base.
+// applied it: the same version, values, settings and dependencies. It is
+// applied even when the plan finds nothing to change in it, so its hooks run
+// again. It is planned, approved and applied like any other change, and may
+// sit in a change set beside other edits. If the change set is rebased, the
+// component is applied as the environment last applied it at the new base.
 //
 // INVALID_ARGUMENT when the environment does not run the component, or when
 // the change set also edits it. FAILED_PRECONDITION while a partial apply
@@ -2911,6 +3040,122 @@ func (x *ReapplyComponent) GetComponent() string {
 	return ""
 }
 
+// DiscardChanges takes everything this change set does to one component out
+// of it: its edits, or its addition, delete, orphan or reapply. The other
+// components' changes stay, and the change set is planned again.
+//
+// INVALID_ARGUMENT when the change set does nothing to the component.
+// FAILED_PRECONDITION while the change set's partial apply holds the
+// environment, and when what is left needs the change, such as a component
+// that reads an output of one the change set adds.
+type DiscardChanges struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Component     string                 `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DiscardChanges) Reset() {
+	*x = DiscardChanges{}
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DiscardChanges) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DiscardChanges) ProtoMessage() {}
+
+func (x *DiscardChanges) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DiscardChanges.ProtoReflect.Descriptor instead.
+func (*DiscardChanges) Descriptor() ([]byte, []int) {
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *DiscardChanges) GetComponent() string {
+	if x != nil {
+		return x.Component
+	}
+	return ""
+}
+
+// ReplaceResources deletes chosen resources of a live component and creates
+// them again. The plan shows each as REPLACE, so it is reviewed and approved
+// with the rest. It replaces the list an earlier edit gave; empty clears it.
+//
+// INVALID_ARGUMENT when the environment does not run the component. A
+// resource that names nothing in the component, or more than one thing,
+// fails the component's plan.
+type ReplaceResources struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Component string                 `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
+	// A Terraform resource by its full address, such as
+	// `module.net.aws_subnet.private["a"]`. A Kubernetes object as
+	// `<kind>/<name>`, such as `Deployment/web`, or
+	// `<kind>/<namespace>/<name>` when the component has that name in more
+	// than one namespace.
+	Resources     []string `protobuf:"bytes,2,rep,name=resources,proto3" json:"resources,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReplaceResources) Reset() {
+	*x = ReplaceResources{}
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReplaceResources) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReplaceResources) ProtoMessage() {}
+
+func (x *ReplaceResources) ProtoReflect() protoreflect.Message {
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReplaceResources.ProtoReflect.Descriptor instead.
+func (*ReplaceResources) Descriptor() ([]byte, []int) {
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ReplaceResources) GetComponent() string {
+	if x != nil {
+		return x.Component
+	}
+	return ""
+}
+
+func (x *ReplaceResources) GetResources() []string {
+	if x != nil {
+		return x.Resources
+	}
+	return nil
+}
+
 // SetSettings replaces how a component is deployed. FAILED_PRECONDITION
 // when the settings are for another kind than the component's.
 type SetSettings struct {
@@ -2923,7 +3168,7 @@ type SetSettings struct {
 
 func (x *SetSettings) Reset() {
 	*x = SetSettings{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[29]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2935,7 +3180,7 @@ func (x *SetSettings) String() string {
 func (*SetSettings) ProtoMessage() {}
 
 func (x *SetSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[29]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2948,7 +3193,7 @@ func (x *SetSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSettings.ProtoReflect.Descriptor instead.
 func (*SetSettings) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{29}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SetSettings) GetComponent() string {
@@ -2986,7 +3231,7 @@ type CreateChangeSetRequest struct {
 
 func (x *CreateChangeSetRequest) Reset() {
 	*x = CreateChangeSetRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[30]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2998,7 +3243,7 @@ func (x *CreateChangeSetRequest) String() string {
 func (*CreateChangeSetRequest) ProtoMessage() {}
 
 func (x *CreateChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[30]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3011,7 +3256,7 @@ func (x *CreateChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*CreateChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{30}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *CreateChangeSetRequest) GetParent() string {
@@ -3056,7 +3301,7 @@ type CreateChangeSetResponse struct {
 
 func (x *CreateChangeSetResponse) Reset() {
 	*x = CreateChangeSetResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[31]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3068,7 +3313,7 @@ func (x *CreateChangeSetResponse) String() string {
 func (*CreateChangeSetResponse) ProtoMessage() {}
 
 func (x *CreateChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[31]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3081,7 +3326,7 @@ func (x *CreateChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*CreateChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{31}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *CreateChangeSetResponse) GetChangeSet() *ChangeSet {
@@ -3121,7 +3366,7 @@ type UpdateChangeSetRequest struct {
 
 func (x *UpdateChangeSetRequest) Reset() {
 	*x = UpdateChangeSetRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[32]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3133,7 +3378,7 @@ func (x *UpdateChangeSetRequest) String() string {
 func (*UpdateChangeSetRequest) ProtoMessage() {}
 
 func (x *UpdateChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[32]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3146,7 +3391,7 @@ func (x *UpdateChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*UpdateChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{32}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *UpdateChangeSetRequest) GetChangeSet() *ChangeSet {
@@ -3172,7 +3417,7 @@ type UpdateChangeSetResponse struct {
 
 func (x *UpdateChangeSetResponse) Reset() {
 	*x = UpdateChangeSetResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[33]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3184,7 +3429,7 @@ func (x *UpdateChangeSetResponse) String() string {
 func (*UpdateChangeSetResponse) ProtoMessage() {}
 
 func (x *UpdateChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[33]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3197,7 +3442,7 @@ func (x *UpdateChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*UpdateChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{33}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *UpdateChangeSetResponse) GetChangeSet() *ChangeSet {
@@ -3220,7 +3465,7 @@ type EditChangeSetRequest struct {
 
 func (x *EditChangeSetRequest) Reset() {
 	*x = EditChangeSetRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[34]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3232,7 +3477,7 @@ func (x *EditChangeSetRequest) String() string {
 func (*EditChangeSetRequest) ProtoMessage() {}
 
 func (x *EditChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[34]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3245,7 +3490,7 @@ func (x *EditChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EditChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*EditChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{34}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *EditChangeSetRequest) GetResourceName() string {
@@ -3280,7 +3525,7 @@ type EditChangeSetResponse struct {
 
 func (x *EditChangeSetResponse) Reset() {
 	*x = EditChangeSetResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[35]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3292,7 +3537,7 @@ func (x *EditChangeSetResponse) String() string {
 func (*EditChangeSetResponse) ProtoMessage() {}
 
 func (x *EditChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[35]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3305,7 +3550,7 @@ func (x *EditChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EditChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*EditChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{35}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *EditChangeSetResponse) GetChangeSet() *ChangeSet {
@@ -3343,7 +3588,7 @@ type RebaseChangeSetRequest struct {
 
 func (x *RebaseChangeSetRequest) Reset() {
 	*x = RebaseChangeSetRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[36]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3355,7 +3600,7 @@ func (x *RebaseChangeSetRequest) String() string {
 func (*RebaseChangeSetRequest) ProtoMessage() {}
 
 func (x *RebaseChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[36]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3368,7 +3613,7 @@ func (x *RebaseChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebaseChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*RebaseChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{36}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *RebaseChangeSetRequest) GetResourceName() string {
@@ -3403,7 +3648,7 @@ type RebaseChangeSetResponse struct {
 
 func (x *RebaseChangeSetResponse) Reset() {
 	*x = RebaseChangeSetResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[37]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3415,7 +3660,7 @@ func (x *RebaseChangeSetResponse) String() string {
 func (*RebaseChangeSetResponse) ProtoMessage() {}
 
 func (x *RebaseChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[37]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3428,7 +3673,7 @@ func (x *RebaseChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebaseChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*RebaseChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{37}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *RebaseChangeSetResponse) GetChangeSet() *ChangeSet {
@@ -3463,7 +3708,7 @@ type GetChangeSetRequest struct {
 
 func (x *GetChangeSetRequest) Reset() {
 	*x = GetChangeSetRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[38]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3475,7 +3720,7 @@ func (x *GetChangeSetRequest) String() string {
 func (*GetChangeSetRequest) ProtoMessage() {}
 
 func (x *GetChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[38]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3488,7 +3733,7 @@ func (x *GetChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*GetChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{38}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *GetChangeSetRequest) GetResourceName() string {
@@ -3511,7 +3756,7 @@ type GetChangeSetResponse struct {
 
 func (x *GetChangeSetResponse) Reset() {
 	*x = GetChangeSetResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[39]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3523,7 +3768,7 @@ func (x *GetChangeSetResponse) String() string {
 func (*GetChangeSetResponse) ProtoMessage() {}
 
 func (x *GetChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[39]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3536,7 +3781,7 @@ func (x *GetChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*GetChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{39}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *GetChangeSetResponse) GetChangeSet() *ChangeSet {
@@ -3571,8 +3816,8 @@ type ListChangeSetsRequest struct {
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Opaque pagination token from a previous response.
 	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// An AIP-160 filter expression. Filterable fields are `status` and
-	// `title`.
+	// An AIP-160 filter expression. Filterable fields are `status`,
+	// `outcome` and `title`.
 	//
 	// Example: `status = OPEN AND title = "Bump web to 2.3.0"`
 	//
@@ -3589,7 +3834,7 @@ type ListChangeSetsRequest struct {
 
 func (x *ListChangeSetsRequest) Reset() {
 	*x = ListChangeSetsRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[40]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3601,7 +3846,7 @@ func (x *ListChangeSetsRequest) String() string {
 func (*ListChangeSetsRequest) ProtoMessage() {}
 
 func (x *ListChangeSetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[40]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3614,7 +3859,7 @@ func (x *ListChangeSetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChangeSetsRequest.ProtoReflect.Descriptor instead.
 func (*ListChangeSetsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{40}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ListChangeSetsRequest) GetParent() string {
@@ -3662,7 +3907,7 @@ type ListChangeSetsResponse struct {
 
 func (x *ListChangeSetsResponse) Reset() {
 	*x = ListChangeSetsResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[41]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3674,7 +3919,7 @@ func (x *ListChangeSetsResponse) String() string {
 func (*ListChangeSetsResponse) ProtoMessage() {}
 
 func (x *ListChangeSetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[41]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3687,7 +3932,7 @@ func (x *ListChangeSetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChangeSetsResponse.ProtoReflect.Descriptor instead.
 func (*ListChangeSetsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{41}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ListChangeSetsResponse) GetChangeSets() []*ChangeSet {
@@ -3707,14 +3952,16 @@ func (x *ListChangeSetsResponse) GetNextPageToken() string {
 type DiscardChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The change set's resource name.
-	ResourceName  string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// Why the change set is discarded.
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DiscardChangeSetRequest) Reset() {
 	*x = DiscardChangeSetRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[42]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3726,7 +3973,7 @@ func (x *DiscardChangeSetRequest) String() string {
 func (*DiscardChangeSetRequest) ProtoMessage() {}
 
 func (x *DiscardChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[42]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3739,12 +3986,19 @@ func (x *DiscardChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscardChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*DiscardChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{42}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *DiscardChangeSetRequest) GetResourceName() string {
 	if x != nil {
 		return x.ResourceName
+	}
+	return ""
+}
+
+func (x *DiscardChangeSetRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
 	}
 	return ""
 }
@@ -3758,7 +4012,7 @@ type DiscardChangeSetResponse struct {
 
 func (x *DiscardChangeSetResponse) Reset() {
 	*x = DiscardChangeSetResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[43]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3770,7 +4024,7 @@ func (x *DiscardChangeSetResponse) String() string {
 func (*DiscardChangeSetResponse) ProtoMessage() {}
 
 func (x *DiscardChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[43]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3783,7 +4037,7 @@ func (x *DiscardChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscardChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*DiscardChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{43}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *DiscardChangeSetResponse) GetChangeSet() *ChangeSet {
@@ -3809,7 +4063,7 @@ type GetComponentValuesRequest struct {
 
 func (x *GetComponentValuesRequest) Reset() {
 	*x = GetComponentValuesRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[44]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3821,7 +4075,7 @@ func (x *GetComponentValuesRequest) String() string {
 func (*GetComponentValuesRequest) ProtoMessage() {}
 
 func (x *GetComponentValuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[44]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3834,7 +4088,7 @@ func (x *GetComponentValuesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetComponentValuesRequest.ProtoReflect.Descriptor instead.
 func (*GetComponentValuesRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{44}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GetComponentValuesRequest) GetResourceName() string {
@@ -3869,7 +4123,7 @@ type GetComponentValuesResponse struct {
 
 func (x *GetComponentValuesResponse) Reset() {
 	*x = GetComponentValuesResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[45]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3881,7 +4135,7 @@ func (x *GetComponentValuesResponse) String() string {
 func (*GetComponentValuesResponse) ProtoMessage() {}
 
 func (x *GetComponentValuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[45]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3894,7 +4148,7 @@ func (x *GetComponentValuesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetComponentValuesResponse.ProtoReflect.Descriptor instead.
 func (*GetComponentValuesResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{45}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *GetComponentValuesResponse) GetTreeJson() string {
@@ -3942,7 +4196,7 @@ type DiffChangeSetRequest struct {
 
 func (x *DiffChangeSetRequest) Reset() {
 	*x = DiffChangeSetRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[46]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3954,7 +4208,7 @@ func (x *DiffChangeSetRequest) String() string {
 func (*DiffChangeSetRequest) ProtoMessage() {}
 
 func (x *DiffChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[46]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3967,7 +4221,7 @@ func (x *DiffChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiffChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*DiffChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{46}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *DiffChangeSetRequest) GetResourceName() string {
@@ -3989,7 +4243,7 @@ type DiffChangeSetResponse struct {
 
 func (x *DiffChangeSetResponse) Reset() {
 	*x = DiffChangeSetResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[47]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4001,7 +4255,7 @@ func (x *DiffChangeSetResponse) String() string {
 func (*DiffChangeSetResponse) ProtoMessage() {}
 
 func (x *DiffChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[47]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4014,7 +4268,7 @@ func (x *DiffChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiffChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*DiffChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{47}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *DiffChangeSetResponse) GetRevisionId() string {
@@ -4037,7 +4291,7 @@ type ComponentDiff struct {
 	Action    EntryAction            `protobuf:"varint,2,opt,name=action,proto3,enum=admiral.api.changeset.v1.EntryAction" json:"action,omitempty"`
 	// Absent on CREATE.
 	OldVersion *VersionRef `protobuf:"bytes,3,opt,name=old_version,json=oldVersion,proto3" json:"old_version,omitempty"`
-	// Absent on DESTROY.
+	// Absent on DELETE.
 	NewVersion    *VersionRef  `protobuf:"bytes,4,opt,name=new_version,json=newVersion,proto3" json:"new_version,omitempty"`
 	Paths         []*PathDiff  `protobuf:"bytes,5,rep,name=paths,proto3" json:"paths,omitempty"`
 	Violations    []*Violation `protobuf:"bytes,6,rep,name=violations,proto3" json:"violations,omitempty"`
@@ -4047,7 +4301,7 @@ type ComponentDiff struct {
 
 func (x *ComponentDiff) Reset() {
 	*x = ComponentDiff{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[48]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4059,7 +4313,7 @@ func (x *ComponentDiff) String() string {
 func (*ComponentDiff) ProtoMessage() {}
 
 func (x *ComponentDiff) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[48]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4072,7 +4326,7 @@ func (x *ComponentDiff) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComponentDiff.ProtoReflect.Descriptor instead.
 func (*ComponentDiff) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{48}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *ComponentDiff) GetComponent() string {
@@ -4131,7 +4385,7 @@ type PathDiff struct {
 
 func (x *PathDiff) Reset() {
 	*x = PathDiff{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[49]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4143,7 +4397,7 @@ func (x *PathDiff) String() string {
 func (*PathDiff) ProtoMessage() {}
 
 func (x *PathDiff) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[49]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4156,7 +4410,7 @@ func (x *PathDiff) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PathDiff.ProtoReflect.Descriptor instead.
 func (*PathDiff) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{49}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *PathDiff) GetPath() *ValuePath {
@@ -4204,7 +4458,7 @@ type GetRevisionRequest struct {
 
 func (x *GetRevisionRequest) Reset() {
 	*x = GetRevisionRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[50]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4216,7 +4470,7 @@ func (x *GetRevisionRequest) String() string {
 func (*GetRevisionRequest) ProtoMessage() {}
 
 func (x *GetRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[50]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4229,7 +4483,7 @@ func (x *GetRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRevisionRequest.ProtoReflect.Descriptor instead.
 func (*GetRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{50}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *GetRevisionRequest) GetResourceName() string {
@@ -4248,7 +4502,7 @@ type GetRevisionResponse struct {
 
 func (x *GetRevisionResponse) Reset() {
 	*x = GetRevisionResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[51]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4260,7 +4514,7 @@ func (x *GetRevisionResponse) String() string {
 func (*GetRevisionResponse) ProtoMessage() {}
 
 func (x *GetRevisionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[51]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4273,7 +4527,7 @@ func (x *GetRevisionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRevisionResponse.ProtoReflect.Descriptor instead.
 func (*GetRevisionResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{51}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *GetRevisionResponse) GetRevision() *Revision {
@@ -4301,7 +4555,7 @@ type ListRevisionsRequest struct {
 
 func (x *ListRevisionsRequest) Reset() {
 	*x = ListRevisionsRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[52]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4313,7 +4567,7 @@ func (x *ListRevisionsRequest) String() string {
 func (*ListRevisionsRequest) ProtoMessage() {}
 
 func (x *ListRevisionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[52]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4326,7 +4580,7 @@ func (x *ListRevisionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRevisionsRequest.ProtoReflect.Descriptor instead.
 func (*ListRevisionsRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{52}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ListRevisionsRequest) GetParent() string {
@@ -4367,7 +4621,7 @@ type ListRevisionsResponse struct {
 
 func (x *ListRevisionsResponse) Reset() {
 	*x = ListRevisionsResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[53]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4379,7 +4633,7 @@ func (x *ListRevisionsResponse) String() string {
 func (*ListRevisionsResponse) ProtoMessage() {}
 
 func (x *ListRevisionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[53]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4392,7 +4646,7 @@ func (x *ListRevisionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRevisionsResponse.ProtoReflect.Descriptor instead.
 func (*ListRevisionsResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{53}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ListRevisionsResponse) GetRevisions() []*Revision {
@@ -4419,7 +4673,7 @@ type GetRenderRequest struct {
 
 func (x *GetRenderRequest) Reset() {
 	*x = GetRenderRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[54]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4431,7 +4685,7 @@ func (x *GetRenderRequest) String() string {
 func (*GetRenderRequest) ProtoMessage() {}
 
 func (x *GetRenderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[54]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4444,7 +4698,7 @@ func (x *GetRenderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRenderRequest.ProtoReflect.Descriptor instead.
 func (*GetRenderRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{54}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *GetRenderRequest) GetResourceName() string {
@@ -4463,7 +4717,7 @@ type GetRenderResponse struct {
 
 func (x *GetRenderResponse) Reset() {
 	*x = GetRenderResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[55]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4475,7 +4729,7 @@ func (x *GetRenderResponse) String() string {
 func (*GetRenderResponse) ProtoMessage() {}
 
 func (x *GetRenderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[55]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4488,7 +4742,7 @@ func (x *GetRenderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRenderResponse.ProtoReflect.Descriptor instead.
 func (*GetRenderResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{55}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GetRenderResponse) GetRender() *Render {
@@ -4508,7 +4762,7 @@ type GetArtifactRequest struct {
 
 func (x *GetArtifactRequest) Reset() {
 	*x = GetArtifactRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[56]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4520,7 +4774,7 @@ func (x *GetArtifactRequest) String() string {
 func (*GetArtifactRequest) ProtoMessage() {}
 
 func (x *GetArtifactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[56]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4533,7 +4787,7 @@ func (x *GetArtifactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetArtifactRequest.ProtoReflect.Descriptor instead.
 func (*GetArtifactRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{56}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetArtifactRequest) GetResourceName() string {
@@ -4555,7 +4809,7 @@ type GetArtifactResponse struct {
 
 func (x *GetArtifactResponse) Reset() {
 	*x = GetArtifactResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[57]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4567,7 +4821,7 @@ func (x *GetArtifactResponse) String() string {
 func (*GetArtifactResponse) ProtoMessage() {}
 
 func (x *GetArtifactResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[57]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4580,7 +4834,7 @@ func (x *GetArtifactResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetArtifactResponse.ProtoReflect.Descriptor instead.
 func (*GetArtifactResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{57}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetArtifactResponse) GetArtifactDigest() string {
@@ -4601,6 +4855,8 @@ type RevertChangeSetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The change set to revert.
 	ResourceName string `protobuf:"bytes,1,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	// Why the change is reverted.
+	Reason string `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
 	// The new change set's title and description, when the revert opens one.
 	// An empty title becomes "Revert" and the reverted change set's title.
 	ChangeSet *ChangeSet `protobuf:"bytes,3,opt,name=change_set,json=changeSet,proto3" json:"change_set,omitempty"`
@@ -4621,7 +4877,7 @@ type RevertChangeSetRequest struct {
 
 func (x *RevertChangeSetRequest) Reset() {
 	*x = RevertChangeSetRequest{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[58]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4633,7 +4889,7 @@ func (x *RevertChangeSetRequest) String() string {
 func (*RevertChangeSetRequest) ProtoMessage() {}
 
 func (x *RevertChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[58]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4646,12 +4902,19 @@ func (x *RevertChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevertChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*RevertChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{58}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *RevertChangeSetRequest) GetResourceName() string {
 	if x != nil {
 		return x.ResourceName
+	}
+	return ""
+}
+
+func (x *RevertChangeSetRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
 	}
 	return ""
 }
@@ -4690,7 +4953,7 @@ type RevertChangeSetResponse struct {
 
 func (x *RevertChangeSetResponse) Reset() {
 	*x = RevertChangeSetResponse{}
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[59]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4702,7 +4965,7 @@ func (x *RevertChangeSetResponse) String() string {
 func (*RevertChangeSetResponse) ProtoMessage() {}
 
 func (x *RevertChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[59]
+	mi := &file_admiral_api_changeset_v1_changeset_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4715,7 +4978,7 @@ func (x *RevertChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevertChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*RevertChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{59}
+	return file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *RevertChangeSetResponse) GetChangeSet() *ChangeSet {
@@ -4736,19 +4999,20 @@ var File_admiral_api_changeset_v1_changeset_proto protoreflect.FileDescriptor
 
 const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\n" +
-	"(admiral/api/changeset/v1/changeset.proto\x12\x18admiral.api.changeset.v1\x1a&admiral/api/registry/v1/registry.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a\"admiral/common/v1/agent_kind.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdb\b\n" +
+	"(admiral/api/changeset/v1/changeset.proto\x12\x18admiral.api.changeset.v1\x1a&admiral/api/registry/v1/registry.proto\x1a\x1dadmiral/common/v1/actor.proto\x1a\"admiral/common/v1/agent_kind.proto\x1a#admiral/common/v1/annotations.proto\x1a\x1bbuf/validate/validate.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\v\n" +
 	"\tChangeSet\x12+\n" +
 	"\x02id\x18\x01 \x01(\tB\x1b\xe0A\x03\xbaH\x15\xd8\x01\x01r\x102\x0e^cs-[0-9a-z]+$R\x02id\x12\x1e\n" +
 	"\x05title\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x05title\x12\xaa\x01\n" +
 	"\rresource_name\x18\x10 \x01(\tB\x84\x01\xe0A\b\xbaH~\xd8\x01\x01ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\x12*\n" +
 	"\vdescription\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\vdescription\x12*\n" +
-	"\x0eenvironment_id\x18\x03 \x01(\tB\x03\xe0A\x03R\renvironmentId\x12$\n" +
-	"\voriginal_id\x18\f \x01(\tB\x03\xe0A\x03R\n" +
-	"originalId\x12 \n" +
-	"\trevert_id\x18\x0f \x01(\tB\x03\xe0A\x03R\brevertId\x121\n" +
+	"\x0eenvironment_id\x18\x03 \x01(\tB\x03\xe0A\x03R\renvironmentId\x121\n" +
 	"\x12latest_revision_id\x18\x12 \x01(\tB\x03\xe0A\x03R\x10latestRevisionId\x12'\n" +
 	"\rlatest_run_id\x18\x0e \x01(\tB\x03\xe0A\x03R\vlatestRunId\x12G\n" +
-	"\x06status\x18\x06 \x01(\x0e2*.admiral.api.changeset.v1.ChangeSet.StatusB\x03\xe0A\x03R\x06status\x12\x1b\n" +
+	"\x06status\x18\x06 \x01(\x0e2*.admiral.api.changeset.v1.ChangeSet.StatusB\x03\xe0A\x03R\x06status\x12J\n" +
+	"\aoutcome\x18\x13 \x01(\x0e2+.admiral.api.changeset.v1.ChangeSet.OutcomeB\x03\xe0A\x03R\aoutcome\x12(\n" +
+	"\rstatus_reason\x18\x14 \x01(\tB\x03\xe0A\x03R\fstatusReason\x12=\n" +
+	"\tclosed_by\x18\x15 \x01(\v2\x1b.admiral.common.v1.ActorRefB\x03\xe0A\x03R\bclosedBy\x12<\n" +
+	"\tclosed_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\bclosedAt\x12\x1b\n" +
 	"\x06behind\x18\r \x01(\bB\x03\xe0A\x03R\x06behind\x12\x17\n" +
 	"\x04etag\x18\x11 \x01(\tB\x03\xe0A\x03R\x04etag\x12?\n" +
 	"\n" +
@@ -4757,25 +5021,32 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"created_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tcreatedAt\x12>\n" +
 	"\n" +
-	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\"Q\n" +
+	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tupdatedAt\"U\n" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\b\n" +
-	"\x04OPEN\x10\x01\x12\v\n" +
-	"\aAPPLIED\x10\x02\x12\n" +
+	"\x04OPEN\x10\x01\x12\n" +
 	"\n" +
-	"\x06CLOSED\x10\x03\x12\f\n" +
-	"\bREVERTED\x10\x04:\x86\x01\xeaA\x82\x01\n" +
+	"\x06CLOSED\x10\x03\"\x04\b\x02\x10\x02\"\x04\b\x04\x10\x04*\aAPPLIED*\bREVERTED\"j\n" +
+	"\aOutcome\x12\x17\n" +
+	"\x13OUTCOME_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aAPPLIED\x10\x01\x12\f\n" +
+	"\bACCEPTED\x10\x02\x12\f\n" +
+	"\bREVERTED\x10\x03\x12\r\n" +
+	"\tDISCARDED\x10\x04\x12\x0e\n" +
+	"\n" +
+	"NO_CHANGES\x10\x05:\x86\x01\xeaA\x82\x01\n" +
 	"\x14admiral.io/ChangeSet\x12Dprojects/{project}/environments/{environment}/changesets/{changeset}\x1a\rresource_name*\n" +
 	"changesets2\tchangesetJ\x04\b\x02\x10\x03J\x04\b\a\x10\bJ\x04\b\t\x10\n" +
-	"R\n" +
-	"project_idR\rhead_revisionR\x0fcreated_by_kind\"\x8f\x06\n" +
+	"J\x04\b\f\x10\rJ\x04\b\x0f\x10\x10R\n" +
+	"project_idR\rhead_revisionR\x0fcreated_by_kindR\voriginal_idR\trevert_id\"\xac\x06\n" +
 	"\bRevision\x12,\n" +
 	"\x02id\x18\n" +
 	" \x01(\tB\x1c\xe0A\x03\xbaH\x16\xd8\x01\x01r\x112\x0f^rev-[0-9a-z]+$R\x02id\x12(\n" +
 	"\rresource_name\x18\v \x01(\tB\x03\xe0A\bR\fresourceName\x12'\n" +
 	"\rchange_set_id\x18\x02 \x01(\tB\x03\xe0A\x03R\vchangeSetId\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\x05R\x06number\x12D\n" +
-	"\atrigger\x18\x04 \x01(\x0e2*.admiral.api.changeset.v1.Revision.TriggerR\atrigger\x125\n" +
+	"\atrigger\x18\x04 \x01(\x0e2*.admiral.api.changeset.v1.Revision.TriggerR\atrigger\x12\x1b\n" +
+	"\x06reason\x18\f \x01(\tB\x03\xe0A\x03R\x06reason\x125\n" +
 	"\x16environment_generation\x18\x03 \x01(\x03R\x15environmentGeneration\x129\n" +
 	"\aentries\x18\t \x03(\v2\x1f.admiral.api.changeset.v1.EntryR\aentries\x12C\n" +
 	"\n" +
@@ -4792,11 +5063,12 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x06REBASE\x10\x02\x12\n" +
 	"\n" +
 	"\x06REVERT\x10\x03:\x98\x01\xeaA\x94\x01\n" +
-	"\x13admiral.io/Revision\x12Yprojects/{project}/environments/{environment}/changesets/{changeset}/revisions/{revision}\x1a\rresource_name*\trevisions2\brevisionJ\x04\b\a\x10\bR\x0fcreated_by_kind\"\xe0\x03\n" +
+	"\x13admiral.io/Revision\x12Yprojects/{project}/environments/{environment}/changesets/{changeset}/revisions/{revision}\x1a\rresource_name*\trevisions2\brevisionJ\x04\b\a\x10\bR\x0fcreated_by_kind\"\x92\x04\n" +
 	"\x05Entry\x12\x1c\n" +
 	"\tcomponent\x18\x02 \x01(\tR\tcomponent\x12=\n" +
 	"\x06action\x18\x03 \x01(\x0e2%.admiral.api.changeset.v1.EntryActionR\x06action\x12\x1d\n" +
-	"\areapply\x18\v \x01(\bB\x03\xe0A\x03R\areapply\x12>\n" +
+	"\areapply\x18\v \x01(\bB\x03\xe0A\x03R\areapply\x120\n" +
+	"\x11replace_resources\x18\f \x03(\tB\x03\xe0A\x03R\x10replaceResources\x12>\n" +
 	"\aversion\x18\x04 \x01(\v2$.admiral.api.changeset.v1.VersionRefR\aversion\x12\x1f\n" +
 	"\vbase_digest\x18\x05 \x01(\tR\n" +
 	"baseDigest\x12#\n" +
@@ -4935,7 +5207,7 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x05Class\x12\x15\n" +
 	"\x11CLASS_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05INPUT\x10\x01\x12\f\n" +
-	"\bINTERNAL\x10\x02\"\xc2\x06\n" +
+	"\bINTERNAL\x10\x02\"\x84\b\n" +
 	"\x04Edit\x12M\n" +
 	"\radd_component\x18\x01 \x01(\v2&.admiral.api.changeset.v1.AddComponentH\x00R\faddComponent\x12A\n" +
 	"\tset_value\x18\x02 \x01(\v2\".admiral.api.changeset.v1.SetValueH\x00R\bsetValue\x12G\n" +
@@ -4944,13 +5216,15 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\vset_version\x18\x05 \x01(\v2$.admiral.api.changeset.v1.SetVersionH\x00R\n" +
 	"setVersion\x12P\n" +
 	"\x0ereplace_values\x18\x06 \x01(\v2'.admiral.api.changeset.v1.ReplaceValuesH\x00R\rreplaceValues\x12V\n" +
-	"\x10remove_component\x18\a \x01(\v2).admiral.api.changeset.v1.RemoveComponentH\x00R\x0fremoveComponent\x12J\n" +
+	"\x10delete_component\x18\a \x01(\v2).admiral.api.changeset.v1.DeleteComponentH\x00R\x0fdeleteComponent\x12J\n" +
 	"\fset_settings\x18\b \x01(\v2%.admiral.api.changeset.v1.SetSettingsH\x00R\vsetSettings\x12N\n" +
 	"\x0eset_depends_on\x18\t \x01(\v2&.admiral.api.changeset.v1.SetDependsOnH\x00R\fsetDependsOn\x12V\n" +
 	"\x10orphan_component\x18\n" +
 	" \x01(\v2).admiral.api.changeset.v1.OrphanComponentH\x00R\x0forphanComponent\x12Y\n" +
-	"\x11reapply_component\x18\v \x01(\v2*.admiral.api.changeset.v1.ReapplyComponentH\x00R\x10reapplyComponentB\r\n" +
-	"\x04edit\x12\x05\xbaH\x02\b\x01J\x04\b\x03\x10\x04R\bset_null\"\xb0\x01\n" +
+	"\x11reapply_component\x18\v \x01(\v2*.admiral.api.changeset.v1.ReapplyComponentH\x00R\x10reapplyComponent\x12S\n" +
+	"\x0fdiscard_changes\x18\f \x01(\v2(.admiral.api.changeset.v1.DiscardChangesH\x00R\x0ediscardChanges\x12Y\n" +
+	"\x11replace_resources\x18\r \x01(\v2*.admiral.api.changeset.v1.ReplaceResourcesH\x00R\x10replaceResourcesB\r\n" +
+	"\x04edit\x12\x05\xbaH\x02\b\x01J\x04\b\x03\x10\x04R\bset_nullR\x10remove_component\"\xb0\x01\n" +
 	"\fSetDependsOn\x12I\n" +
 	"\tcomponent\x18\x01 \x01(\tB+\xe0A\x02\xbaH%r#2!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\x12U\n" +
 	"\fdependencies\x18\x02 \x03(\tB1\xbaH.\x92\x01+\x10 \x18\x01\"%r#2!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\fdependencies\"\xe6\x02\n" +
@@ -4980,12 +5254,17 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\rReplaceValues\x12M\n" +
 	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\x12+\n" +
 	"\ttree_json\x18\x02 \x01(\tB\x0e\xe0A\x02\xbaH\br\x06\x10\x02\x18\x80\x80@R\btreeJsonJ\x04\b\x03\x10\x04R\rfrom_revision\"`\n" +
-	"\x0fRemoveComponent\x12M\n" +
+	"\x0fDeleteComponent\x12M\n" +
 	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\"`\n" +
 	"\x0fOrphanComponent\x12M\n" +
 	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\"a\n" +
 	"\x10ReapplyComponent\x12M\n" +
-	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\"\xb0\x01\n" +
+	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\"_\n" +
+	"\x0eDiscardChanges\x12M\n" +
+	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\"\x94\x01\n" +
+	"\x10ReplaceResources\x12M\n" +
+	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\x121\n" +
+	"\tresources\x18\x02 \x03(\tB\x13\xbaH\x10\x92\x01\r\x10d\x18\x01\"\ar\x05\x10\x01\x18\x80\bR\tresources\"\xb0\x01\n" +
 	"\vSetSettings\x12M\n" +
 	"\tcomponent\x18\x01 \x01(\tB/\xe0A\x02\xbaH)r'\x10\x01\x1852!^[a-z]([a-z0-9-]{0,51}[a-z0-9])?$R\tcomponent\x12R\n" +
 	"\bsettings\x18\x02 \x01(\v2+.admiral.api.changeset.v1.ComponentSettingsB\t\xe0A\x02\xbaH\x03\xc8\x01\x01R\bsettings\"\x99\x04\n" +
@@ -5055,10 +5334,11 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x16ListChangeSetsResponse\x12D\n" +
 	"\vchange_sets\x18\x01 \x03(\v2#.admiral.api.changeset.v1.ChangeSetR\n" +
 	"changeSets\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xdc\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x83\x02\n" +
 	"\x17DiscardChangeSetRequest\x12\xc0\x01\n" +
 	"\rresource_name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\"^\n" +
+	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\x12%\n" +
+	"\x06reason\x18\x02 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\bR\x06reason\"^\n" +
 	"\x18DiscardChangeSetResponse\x12B\n" +
 	"\n" +
 	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\"\xa2\x02\n" +
@@ -5124,10 +5404,11 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x13admiral.io/Artifact\xbaH\xb0\x01r\xad\x012\xaa\x01^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+/revisions/([1-9][0-9]{0,8}|rev-[0-9a-z]+)/artifact$R\fresourceNameJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\brevision\"Z\n" +
 	"\x13GetArtifactResponse\x12'\n" +
 	"\x0fartifact_digest\x18\x01 \x01(\tR\x0eartifactDigest\x12\x1a\n" +
-	"\bartifact\x18\x02 \x01(\fR\bartifact\"\x9d\x04\n" +
+	"\bartifact\x18\x02 \x01(\fR\bartifact\"\xc4\x04\n" +
 	"\x16RevertChangeSetRequest\x12\xc0\x01\n" +
 	"\rresource_name\x18\x01 \x01(\tB\x9a\x01\xe0A\x02\xfaA\x16\n" +
-	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\x12B\n" +
+	"\x14admiral.io/ChangeSet\xbaH{ry2w^projects/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/environments/([a-z]([a-z0-9-]{0,61}[a-z0-9])?|-)/changesets/cs-[0-9a-z]+$R\fresourceName\x12%\n" +
+	"\x06reason\x18\x06 \x01(\tB\r\xe0A\x02\xbaH\ar\x05\x10\x01\x18\x80\bR\x06reason\x12B\n" +
 	"\n" +
 	"change_set\x18\x03 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\x12R\n" +
 	"\n" +
@@ -5139,14 +5420,15 @@ const file_admiral_api_changeset_v1_changeset_proto_rawDesc = "" +
 	"\x17RevertChangeSetResponse\x12B\n" +
 	"\n" +
 	"change_set\x18\x01 \x01(\v2#.admiral.api.changeset.v1.ChangeSetR\tchangeSet\x12>\n" +
-	"\brevision\x18\x02 \x01(\v2\".admiral.api.changeset.v1.RevisionR\brevision*\\\n" +
+	"\brevision\x18\x02 \x01(\v2\".admiral.api.changeset.v1.RevisionR\brevision*[\n" +
 	"\vEntryAction\x12\x1c\n" +
 	"\x18ENTRY_ACTION_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06CREATE\x10\x01\x12\n" +
 	"\n" +
-	"\x06UPDATE\x10\x02\x12\v\n" +
-	"\aDESTROY\x10\x03\x12\n" +
+	"\x06UPDATE\x10\x02\x12\n" +
+	"\n" +
+	"\x06DELETE\x10\x03\x12\n" +
 	"\n" +
 	"\x06ORPHAN\x10\x042\xff\x1b\n" +
 	"\fChangeSetAPI\x12\xed\x01\n" +
@@ -5222,206 +5504,214 @@ func file_admiral_api_changeset_v1_changeset_proto_rawDescGZIP() []byte {
 	return file_admiral_api_changeset_v1_changeset_proto_rawDescData
 }
 
-var file_admiral_api_changeset_v1_changeset_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_admiral_api_changeset_v1_changeset_proto_msgTypes = make([]protoimpl.MessageInfo, 60)
+var file_admiral_api_changeset_v1_changeset_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
+var file_admiral_api_changeset_v1_changeset_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
 var file_admiral_api_changeset_v1_changeset_proto_goTypes = []any{
 	(EntryAction)(0),                    // 0: admiral.api.changeset.v1.EntryAction
 	(ChangeSet_Status)(0),               // 1: admiral.api.changeset.v1.ChangeSet.Status
-	(Revision_Trigger)(0),               // 2: admiral.api.changeset.v1.Revision.Trigger
-	(ValueOp_Kind)(0),                   // 3: admiral.api.changeset.v1.ValueOp.Kind
-	(ValueSource_Origin)(0),             // 4: admiral.api.changeset.v1.ValueSource.Origin
-	(Conflict_Kind)(0),                  // 5: admiral.api.changeset.v1.Conflict.Kind
-	(Resolution_Keep)(0),                // 6: admiral.api.changeset.v1.Resolution.Keep
-	(Render_Status)(0),                  // 7: admiral.api.changeset.v1.Render.Status
-	(RenderWarning_Code)(0),             // 8: admiral.api.changeset.v1.RenderWarning.Code
-	(RenderError_Class)(0),              // 9: admiral.api.changeset.v1.RenderError.Class
-	(*ChangeSet)(nil),                   // 10: admiral.api.changeset.v1.ChangeSet
-	(*Revision)(nil),                    // 11: admiral.api.changeset.v1.Revision
-	(*Entry)(nil),                       // 12: admiral.api.changeset.v1.Entry
-	(*VersionRef)(nil),                  // 13: admiral.api.changeset.v1.VersionRef
-	(*ValueOp)(nil),                     // 14: admiral.api.changeset.v1.ValueOp
-	(*ValueSource)(nil),                 // 15: admiral.api.changeset.v1.ValueSource
-	(*ValuePath)(nil),                   // 16: admiral.api.changeset.v1.ValuePath
-	(*PathSegment)(nil),                 // 17: admiral.api.changeset.v1.PathSegment
-	(*Conflict)(nil),                    // 18: admiral.api.changeset.v1.Conflict
-	(*Resolution)(nil),                  // 19: admiral.api.changeset.v1.Resolution
-	(*Violation)(nil),                   // 20: admiral.api.changeset.v1.Violation
-	(*ComponentSettings)(nil),           // 21: admiral.api.changeset.v1.ComponentSettings
-	(*InfraComponentSettings)(nil),      // 22: admiral.api.changeset.v1.InfraComponentSettings
-	(*InfraBackend)(nil),                // 23: admiral.api.changeset.v1.InfraBackend
-	(*KubernetesComponentSettings)(nil), // 24: admiral.api.changeset.v1.KubernetesComponentSettings
-	(*Render)(nil),                      // 25: admiral.api.changeset.v1.Render
-	(*RenderWarning)(nil),               // 26: admiral.api.changeset.v1.RenderWarning
-	(*RenderError)(nil),                 // 27: admiral.api.changeset.v1.RenderError
-	(*Edit)(nil),                        // 28: admiral.api.changeset.v1.Edit
-	(*SetDependsOn)(nil),                // 29: admiral.api.changeset.v1.SetDependsOn
-	(*AddComponent)(nil),                // 30: admiral.api.changeset.v1.AddComponent
-	(*RegistryRef)(nil),                 // 31: admiral.api.changeset.v1.RegistryRef
-	(*SetValue)(nil),                    // 32: admiral.api.changeset.v1.SetValue
-	(*UnsetValue)(nil),                  // 33: admiral.api.changeset.v1.UnsetValue
-	(*SetVersion)(nil),                  // 34: admiral.api.changeset.v1.SetVersion
-	(*ReplaceValues)(nil),               // 35: admiral.api.changeset.v1.ReplaceValues
-	(*RemoveComponent)(nil),             // 36: admiral.api.changeset.v1.RemoveComponent
-	(*OrphanComponent)(nil),             // 37: admiral.api.changeset.v1.OrphanComponent
-	(*ReapplyComponent)(nil),            // 38: admiral.api.changeset.v1.ReapplyComponent
-	(*SetSettings)(nil),                 // 39: admiral.api.changeset.v1.SetSettings
-	(*CreateChangeSetRequest)(nil),      // 40: admiral.api.changeset.v1.CreateChangeSetRequest
-	(*CreateChangeSetResponse)(nil),     // 41: admiral.api.changeset.v1.CreateChangeSetResponse
-	(*UpdateChangeSetRequest)(nil),      // 42: admiral.api.changeset.v1.UpdateChangeSetRequest
-	(*UpdateChangeSetResponse)(nil),     // 43: admiral.api.changeset.v1.UpdateChangeSetResponse
-	(*EditChangeSetRequest)(nil),        // 44: admiral.api.changeset.v1.EditChangeSetRequest
-	(*EditChangeSetResponse)(nil),       // 45: admiral.api.changeset.v1.EditChangeSetResponse
-	(*RebaseChangeSetRequest)(nil),      // 46: admiral.api.changeset.v1.RebaseChangeSetRequest
-	(*RebaseChangeSetResponse)(nil),     // 47: admiral.api.changeset.v1.RebaseChangeSetResponse
-	(*GetChangeSetRequest)(nil),         // 48: admiral.api.changeset.v1.GetChangeSetRequest
-	(*GetChangeSetResponse)(nil),        // 49: admiral.api.changeset.v1.GetChangeSetResponse
-	(*ListChangeSetsRequest)(nil),       // 50: admiral.api.changeset.v1.ListChangeSetsRequest
-	(*ListChangeSetsResponse)(nil),      // 51: admiral.api.changeset.v1.ListChangeSetsResponse
-	(*DiscardChangeSetRequest)(nil),     // 52: admiral.api.changeset.v1.DiscardChangeSetRequest
-	(*DiscardChangeSetResponse)(nil),    // 53: admiral.api.changeset.v1.DiscardChangeSetResponse
-	(*GetComponentValuesRequest)(nil),   // 54: admiral.api.changeset.v1.GetComponentValuesRequest
-	(*GetComponentValuesResponse)(nil),  // 55: admiral.api.changeset.v1.GetComponentValuesResponse
-	(*DiffChangeSetRequest)(nil),        // 56: admiral.api.changeset.v1.DiffChangeSetRequest
-	(*DiffChangeSetResponse)(nil),       // 57: admiral.api.changeset.v1.DiffChangeSetResponse
-	(*ComponentDiff)(nil),               // 58: admiral.api.changeset.v1.ComponentDiff
-	(*PathDiff)(nil),                    // 59: admiral.api.changeset.v1.PathDiff
-	(*GetRevisionRequest)(nil),          // 60: admiral.api.changeset.v1.GetRevisionRequest
-	(*GetRevisionResponse)(nil),         // 61: admiral.api.changeset.v1.GetRevisionResponse
-	(*ListRevisionsRequest)(nil),        // 62: admiral.api.changeset.v1.ListRevisionsRequest
-	(*ListRevisionsResponse)(nil),       // 63: admiral.api.changeset.v1.ListRevisionsResponse
-	(*GetRenderRequest)(nil),            // 64: admiral.api.changeset.v1.GetRenderRequest
-	(*GetRenderResponse)(nil),           // 65: admiral.api.changeset.v1.GetRenderResponse
-	(*GetArtifactRequest)(nil),          // 66: admiral.api.changeset.v1.GetArtifactRequest
-	(*GetArtifactResponse)(nil),         // 67: admiral.api.changeset.v1.GetArtifactResponse
-	(*RevertChangeSetRequest)(nil),      // 68: admiral.api.changeset.v1.RevertChangeSetRequest
-	(*RevertChangeSetResponse)(nil),     // 69: admiral.api.changeset.v1.RevertChangeSetResponse
-	(*v1.ActorRef)(nil),                 // 70: admiral.common.v1.ActorRef
-	(*timestamppb.Timestamp)(nil),       // 71: google.protobuf.Timestamp
-	(v1.AgentKind)(0),                   // 72: admiral.common.v1.AgentKind
-	(*v11.InfraEngineVersion)(nil),      // 73: admiral.api.registry.v1.InfraEngineVersion
-	(*structpb.Struct)(nil),             // 74: google.protobuf.Struct
-	(*fieldmaskpb.FieldMask)(nil),       // 75: google.protobuf.FieldMask
+	(ChangeSet_Outcome)(0),              // 2: admiral.api.changeset.v1.ChangeSet.Outcome
+	(Revision_Trigger)(0),               // 3: admiral.api.changeset.v1.Revision.Trigger
+	(ValueOp_Kind)(0),                   // 4: admiral.api.changeset.v1.ValueOp.Kind
+	(ValueSource_Origin)(0),             // 5: admiral.api.changeset.v1.ValueSource.Origin
+	(Conflict_Kind)(0),                  // 6: admiral.api.changeset.v1.Conflict.Kind
+	(Resolution_Keep)(0),                // 7: admiral.api.changeset.v1.Resolution.Keep
+	(Render_Status)(0),                  // 8: admiral.api.changeset.v1.Render.Status
+	(RenderWarning_Code)(0),             // 9: admiral.api.changeset.v1.RenderWarning.Code
+	(RenderError_Class)(0),              // 10: admiral.api.changeset.v1.RenderError.Class
+	(*ChangeSet)(nil),                   // 11: admiral.api.changeset.v1.ChangeSet
+	(*Revision)(nil),                    // 12: admiral.api.changeset.v1.Revision
+	(*Entry)(nil),                       // 13: admiral.api.changeset.v1.Entry
+	(*VersionRef)(nil),                  // 14: admiral.api.changeset.v1.VersionRef
+	(*ValueOp)(nil),                     // 15: admiral.api.changeset.v1.ValueOp
+	(*ValueSource)(nil),                 // 16: admiral.api.changeset.v1.ValueSource
+	(*ValuePath)(nil),                   // 17: admiral.api.changeset.v1.ValuePath
+	(*PathSegment)(nil),                 // 18: admiral.api.changeset.v1.PathSegment
+	(*Conflict)(nil),                    // 19: admiral.api.changeset.v1.Conflict
+	(*Resolution)(nil),                  // 20: admiral.api.changeset.v1.Resolution
+	(*Violation)(nil),                   // 21: admiral.api.changeset.v1.Violation
+	(*ComponentSettings)(nil),           // 22: admiral.api.changeset.v1.ComponentSettings
+	(*InfraComponentSettings)(nil),      // 23: admiral.api.changeset.v1.InfraComponentSettings
+	(*InfraBackend)(nil),                // 24: admiral.api.changeset.v1.InfraBackend
+	(*KubernetesComponentSettings)(nil), // 25: admiral.api.changeset.v1.KubernetesComponentSettings
+	(*Render)(nil),                      // 26: admiral.api.changeset.v1.Render
+	(*RenderWarning)(nil),               // 27: admiral.api.changeset.v1.RenderWarning
+	(*RenderError)(nil),                 // 28: admiral.api.changeset.v1.RenderError
+	(*Edit)(nil),                        // 29: admiral.api.changeset.v1.Edit
+	(*SetDependsOn)(nil),                // 30: admiral.api.changeset.v1.SetDependsOn
+	(*AddComponent)(nil),                // 31: admiral.api.changeset.v1.AddComponent
+	(*RegistryRef)(nil),                 // 32: admiral.api.changeset.v1.RegistryRef
+	(*SetValue)(nil),                    // 33: admiral.api.changeset.v1.SetValue
+	(*UnsetValue)(nil),                  // 34: admiral.api.changeset.v1.UnsetValue
+	(*SetVersion)(nil),                  // 35: admiral.api.changeset.v1.SetVersion
+	(*ReplaceValues)(nil),               // 36: admiral.api.changeset.v1.ReplaceValues
+	(*DeleteComponent)(nil),             // 37: admiral.api.changeset.v1.DeleteComponent
+	(*OrphanComponent)(nil),             // 38: admiral.api.changeset.v1.OrphanComponent
+	(*ReapplyComponent)(nil),            // 39: admiral.api.changeset.v1.ReapplyComponent
+	(*DiscardChanges)(nil),              // 40: admiral.api.changeset.v1.DiscardChanges
+	(*ReplaceResources)(nil),            // 41: admiral.api.changeset.v1.ReplaceResources
+	(*SetSettings)(nil),                 // 42: admiral.api.changeset.v1.SetSettings
+	(*CreateChangeSetRequest)(nil),      // 43: admiral.api.changeset.v1.CreateChangeSetRequest
+	(*CreateChangeSetResponse)(nil),     // 44: admiral.api.changeset.v1.CreateChangeSetResponse
+	(*UpdateChangeSetRequest)(nil),      // 45: admiral.api.changeset.v1.UpdateChangeSetRequest
+	(*UpdateChangeSetResponse)(nil),     // 46: admiral.api.changeset.v1.UpdateChangeSetResponse
+	(*EditChangeSetRequest)(nil),        // 47: admiral.api.changeset.v1.EditChangeSetRequest
+	(*EditChangeSetResponse)(nil),       // 48: admiral.api.changeset.v1.EditChangeSetResponse
+	(*RebaseChangeSetRequest)(nil),      // 49: admiral.api.changeset.v1.RebaseChangeSetRequest
+	(*RebaseChangeSetResponse)(nil),     // 50: admiral.api.changeset.v1.RebaseChangeSetResponse
+	(*GetChangeSetRequest)(nil),         // 51: admiral.api.changeset.v1.GetChangeSetRequest
+	(*GetChangeSetResponse)(nil),        // 52: admiral.api.changeset.v1.GetChangeSetResponse
+	(*ListChangeSetsRequest)(nil),       // 53: admiral.api.changeset.v1.ListChangeSetsRequest
+	(*ListChangeSetsResponse)(nil),      // 54: admiral.api.changeset.v1.ListChangeSetsResponse
+	(*DiscardChangeSetRequest)(nil),     // 55: admiral.api.changeset.v1.DiscardChangeSetRequest
+	(*DiscardChangeSetResponse)(nil),    // 56: admiral.api.changeset.v1.DiscardChangeSetResponse
+	(*GetComponentValuesRequest)(nil),   // 57: admiral.api.changeset.v1.GetComponentValuesRequest
+	(*GetComponentValuesResponse)(nil),  // 58: admiral.api.changeset.v1.GetComponentValuesResponse
+	(*DiffChangeSetRequest)(nil),        // 59: admiral.api.changeset.v1.DiffChangeSetRequest
+	(*DiffChangeSetResponse)(nil),       // 60: admiral.api.changeset.v1.DiffChangeSetResponse
+	(*ComponentDiff)(nil),               // 61: admiral.api.changeset.v1.ComponentDiff
+	(*PathDiff)(nil),                    // 62: admiral.api.changeset.v1.PathDiff
+	(*GetRevisionRequest)(nil),          // 63: admiral.api.changeset.v1.GetRevisionRequest
+	(*GetRevisionResponse)(nil),         // 64: admiral.api.changeset.v1.GetRevisionResponse
+	(*ListRevisionsRequest)(nil),        // 65: admiral.api.changeset.v1.ListRevisionsRequest
+	(*ListRevisionsResponse)(nil),       // 66: admiral.api.changeset.v1.ListRevisionsResponse
+	(*GetRenderRequest)(nil),            // 67: admiral.api.changeset.v1.GetRenderRequest
+	(*GetRenderResponse)(nil),           // 68: admiral.api.changeset.v1.GetRenderResponse
+	(*GetArtifactRequest)(nil),          // 69: admiral.api.changeset.v1.GetArtifactRequest
+	(*GetArtifactResponse)(nil),         // 70: admiral.api.changeset.v1.GetArtifactResponse
+	(*RevertChangeSetRequest)(nil),      // 71: admiral.api.changeset.v1.RevertChangeSetRequest
+	(*RevertChangeSetResponse)(nil),     // 72: admiral.api.changeset.v1.RevertChangeSetResponse
+	(*v1.ActorRef)(nil),                 // 73: admiral.common.v1.ActorRef
+	(*timestamppb.Timestamp)(nil),       // 74: google.protobuf.Timestamp
+	(v1.AgentKind)(0),                   // 75: admiral.common.v1.AgentKind
+	(*v11.InfraEngineVersion)(nil),      // 76: admiral.api.registry.v1.InfraEngineVersion
+	(*structpb.Struct)(nil),             // 77: google.protobuf.Struct
+	(*fieldmaskpb.FieldMask)(nil),       // 78: google.protobuf.FieldMask
 }
 var file_admiral_api_changeset_v1_changeset_proto_depIdxs = []int32{
 	1,   // 0: admiral.api.changeset.v1.ChangeSet.status:type_name -> admiral.api.changeset.v1.ChangeSet.Status
-	70,  // 1: admiral.api.changeset.v1.ChangeSet.created_by:type_name -> admiral.common.v1.ActorRef
-	71,  // 2: admiral.api.changeset.v1.ChangeSet.created_at:type_name -> google.protobuf.Timestamp
-	71,  // 3: admiral.api.changeset.v1.ChangeSet.updated_at:type_name -> google.protobuf.Timestamp
-	2,   // 4: admiral.api.changeset.v1.Revision.trigger:type_name -> admiral.api.changeset.v1.Revision.Trigger
-	12,  // 5: admiral.api.changeset.v1.Revision.entries:type_name -> admiral.api.changeset.v1.Entry
-	20,  // 6: admiral.api.changeset.v1.Revision.violations:type_name -> admiral.api.changeset.v1.Violation
-	70,  // 7: admiral.api.changeset.v1.Revision.created_by:type_name -> admiral.common.v1.ActorRef
-	71,  // 8: admiral.api.changeset.v1.Revision.created_at:type_name -> google.protobuf.Timestamp
-	0,   // 9: admiral.api.changeset.v1.Entry.action:type_name -> admiral.api.changeset.v1.EntryAction
-	13,  // 10: admiral.api.changeset.v1.Entry.version:type_name -> admiral.api.changeset.v1.VersionRef
-	14,  // 11: admiral.api.changeset.v1.Entry.ops:type_name -> admiral.api.changeset.v1.ValueOp
-	21,  // 12: admiral.api.changeset.v1.Entry.settings:type_name -> admiral.api.changeset.v1.ComponentSettings
-	16,  // 13: admiral.api.changeset.v1.ValueOp.path:type_name -> admiral.api.changeset.v1.ValuePath
-	3,   // 14: admiral.api.changeset.v1.ValueOp.op:type_name -> admiral.api.changeset.v1.ValueOp.Kind
-	16,  // 15: admiral.api.changeset.v1.ValueSource.path:type_name -> admiral.api.changeset.v1.ValuePath
-	4,   // 16: admiral.api.changeset.v1.ValueSource.origin:type_name -> admiral.api.changeset.v1.ValueSource.Origin
-	17,  // 17: admiral.api.changeset.v1.ValuePath.segments:type_name -> admiral.api.changeset.v1.PathSegment
-	5,   // 18: admiral.api.changeset.v1.Conflict.kind:type_name -> admiral.api.changeset.v1.Conflict.Kind
-	16,  // 19: admiral.api.changeset.v1.Conflict.path:type_name -> admiral.api.changeset.v1.ValuePath
-	13,  // 20: admiral.api.changeset.v1.Conflict.change_set_version:type_name -> admiral.api.changeset.v1.VersionRef
-	13,  // 21: admiral.api.changeset.v1.Conflict.environment_version:type_name -> admiral.api.changeset.v1.VersionRef
-	5,   // 22: admiral.api.changeset.v1.Resolution.kind:type_name -> admiral.api.changeset.v1.Conflict.Kind
-	16,  // 23: admiral.api.changeset.v1.Resolution.path:type_name -> admiral.api.changeset.v1.ValuePath
-	6,   // 24: admiral.api.changeset.v1.Resolution.keep:type_name -> admiral.api.changeset.v1.Resolution.Keep
-	16,  // 25: admiral.api.changeset.v1.Violation.path:type_name -> admiral.api.changeset.v1.ValuePath
-	72,  // 26: admiral.api.changeset.v1.ComponentSettings.kind:type_name -> admiral.common.v1.AgentKind
-	24,  // 27: admiral.api.changeset.v1.ComponentSettings.kubernetes:type_name -> admiral.api.changeset.v1.KubernetesComponentSettings
-	22,  // 28: admiral.api.changeset.v1.ComponentSettings.infra:type_name -> admiral.api.changeset.v1.InfraComponentSettings
-	23,  // 29: admiral.api.changeset.v1.InfraComponentSettings.backend:type_name -> admiral.api.changeset.v1.InfraBackend
-	73,  // 30: admiral.api.changeset.v1.InfraComponentSettings.engine:type_name -> admiral.api.registry.v1.InfraEngineVersion
-	74,  // 31: admiral.api.changeset.v1.InfraBackend.config:type_name -> google.protobuf.Struct
-	7,   // 32: admiral.api.changeset.v1.Render.status:type_name -> admiral.api.changeset.v1.Render.Status
-	26,  // 33: admiral.api.changeset.v1.Render.warnings:type_name -> admiral.api.changeset.v1.RenderWarning
-	27,  // 34: admiral.api.changeset.v1.Render.error:type_name -> admiral.api.changeset.v1.RenderError
-	70,  // 35: admiral.api.changeset.v1.Render.requested_by:type_name -> admiral.common.v1.ActorRef
-	71,  // 36: admiral.api.changeset.v1.Render.requested_at:type_name -> google.protobuf.Timestamp
-	71,  // 37: admiral.api.changeset.v1.Render.finished_at:type_name -> google.protobuf.Timestamp
-	8,   // 38: admiral.api.changeset.v1.RenderWarning.code:type_name -> admiral.api.changeset.v1.RenderWarning.Code
-	9,   // 39: admiral.api.changeset.v1.RenderError.class:type_name -> admiral.api.changeset.v1.RenderError.Class
-	30,  // 40: admiral.api.changeset.v1.Edit.add_component:type_name -> admiral.api.changeset.v1.AddComponent
-	32,  // 41: admiral.api.changeset.v1.Edit.set_value:type_name -> admiral.api.changeset.v1.SetValue
-	33,  // 42: admiral.api.changeset.v1.Edit.unset_value:type_name -> admiral.api.changeset.v1.UnsetValue
-	34,  // 43: admiral.api.changeset.v1.Edit.set_version:type_name -> admiral.api.changeset.v1.SetVersion
-	35,  // 44: admiral.api.changeset.v1.Edit.replace_values:type_name -> admiral.api.changeset.v1.ReplaceValues
-	36,  // 45: admiral.api.changeset.v1.Edit.remove_component:type_name -> admiral.api.changeset.v1.RemoveComponent
-	39,  // 46: admiral.api.changeset.v1.Edit.set_settings:type_name -> admiral.api.changeset.v1.SetSettings
-	29,  // 47: admiral.api.changeset.v1.Edit.set_depends_on:type_name -> admiral.api.changeset.v1.SetDependsOn
-	37,  // 48: admiral.api.changeset.v1.Edit.orphan_component:type_name -> admiral.api.changeset.v1.OrphanComponent
-	38,  // 49: admiral.api.changeset.v1.Edit.reapply_component:type_name -> admiral.api.changeset.v1.ReapplyComponent
-	31,  // 50: admiral.api.changeset.v1.AddComponent.version:type_name -> admiral.api.changeset.v1.RegistryRef
-	16,  // 51: admiral.api.changeset.v1.SetValue.path:type_name -> admiral.api.changeset.v1.ValuePath
-	16,  // 52: admiral.api.changeset.v1.UnsetValue.path:type_name -> admiral.api.changeset.v1.ValuePath
-	21,  // 53: admiral.api.changeset.v1.SetSettings.settings:type_name -> admiral.api.changeset.v1.ComponentSettings
-	10,  // 54: admiral.api.changeset.v1.CreateChangeSetRequest.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	28,  // 55: admiral.api.changeset.v1.CreateChangeSetRequest.edits:type_name -> admiral.api.changeset.v1.Edit
-	10,  // 56: admiral.api.changeset.v1.CreateChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	11,  // 57: admiral.api.changeset.v1.CreateChangeSetResponse.revision:type_name -> admiral.api.changeset.v1.Revision
-	10,  // 58: admiral.api.changeset.v1.UpdateChangeSetRequest.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	75,  // 59: admiral.api.changeset.v1.UpdateChangeSetRequest.update_mask:type_name -> google.protobuf.FieldMask
-	10,  // 60: admiral.api.changeset.v1.UpdateChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	28,  // 61: admiral.api.changeset.v1.EditChangeSetRequest.edits:type_name -> admiral.api.changeset.v1.Edit
-	10,  // 62: admiral.api.changeset.v1.EditChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	11,  // 63: admiral.api.changeset.v1.EditChangeSetResponse.revision:type_name -> admiral.api.changeset.v1.Revision
-	19,  // 64: admiral.api.changeset.v1.RebaseChangeSetRequest.resolutions:type_name -> admiral.api.changeset.v1.Resolution
-	10,  // 65: admiral.api.changeset.v1.RebaseChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	11,  // 66: admiral.api.changeset.v1.RebaseChangeSetResponse.revision:type_name -> admiral.api.changeset.v1.Revision
-	10,  // 67: admiral.api.changeset.v1.GetChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	11,  // 68: admiral.api.changeset.v1.GetChangeSetResponse.latest_revision:type_name -> admiral.api.changeset.v1.Revision
-	18,  // 69: admiral.api.changeset.v1.GetChangeSetResponse.conflicts:type_name -> admiral.api.changeset.v1.Conflict
-	10,  // 70: admiral.api.changeset.v1.ListChangeSetsResponse.change_sets:type_name -> admiral.api.changeset.v1.ChangeSet
-	10,  // 71: admiral.api.changeset.v1.DiscardChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	15,  // 72: admiral.api.changeset.v1.GetComponentValuesResponse.sources:type_name -> admiral.api.changeset.v1.ValueSource
-	58,  // 73: admiral.api.changeset.v1.DiffChangeSetResponse.components:type_name -> admiral.api.changeset.v1.ComponentDiff
-	0,   // 74: admiral.api.changeset.v1.ComponentDiff.action:type_name -> admiral.api.changeset.v1.EntryAction
-	13,  // 75: admiral.api.changeset.v1.ComponentDiff.old_version:type_name -> admiral.api.changeset.v1.VersionRef
-	13,  // 76: admiral.api.changeset.v1.ComponentDiff.new_version:type_name -> admiral.api.changeset.v1.VersionRef
-	59,  // 77: admiral.api.changeset.v1.ComponentDiff.paths:type_name -> admiral.api.changeset.v1.PathDiff
-	20,  // 78: admiral.api.changeset.v1.ComponentDiff.violations:type_name -> admiral.api.changeset.v1.Violation
-	16,  // 79: admiral.api.changeset.v1.PathDiff.path:type_name -> admiral.api.changeset.v1.ValuePath
-	11,  // 80: admiral.api.changeset.v1.GetRevisionResponse.revision:type_name -> admiral.api.changeset.v1.Revision
-	11,  // 81: admiral.api.changeset.v1.ListRevisionsResponse.revisions:type_name -> admiral.api.changeset.v1.Revision
-	25,  // 82: admiral.api.changeset.v1.GetRenderResponse.render:type_name -> admiral.api.changeset.v1.Render
-	10,  // 83: admiral.api.changeset.v1.RevertChangeSetRequest.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	10,  // 84: admiral.api.changeset.v1.RevertChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
-	11,  // 85: admiral.api.changeset.v1.RevertChangeSetResponse.revision:type_name -> admiral.api.changeset.v1.Revision
-	40,  // 86: admiral.api.changeset.v1.ChangeSetAPI.CreateChangeSet:input_type -> admiral.api.changeset.v1.CreateChangeSetRequest
-	42,  // 87: admiral.api.changeset.v1.ChangeSetAPI.UpdateChangeSet:input_type -> admiral.api.changeset.v1.UpdateChangeSetRequest
-	44,  // 88: admiral.api.changeset.v1.ChangeSetAPI.EditChangeSet:input_type -> admiral.api.changeset.v1.EditChangeSetRequest
-	46,  // 89: admiral.api.changeset.v1.ChangeSetAPI.RebaseChangeSet:input_type -> admiral.api.changeset.v1.RebaseChangeSetRequest
-	48,  // 90: admiral.api.changeset.v1.ChangeSetAPI.GetChangeSet:input_type -> admiral.api.changeset.v1.GetChangeSetRequest
-	50,  // 91: admiral.api.changeset.v1.ChangeSetAPI.ListChangeSets:input_type -> admiral.api.changeset.v1.ListChangeSetsRequest
-	52,  // 92: admiral.api.changeset.v1.ChangeSetAPI.DiscardChangeSet:input_type -> admiral.api.changeset.v1.DiscardChangeSetRequest
-	54,  // 93: admiral.api.changeset.v1.ChangeSetAPI.GetComponentValues:input_type -> admiral.api.changeset.v1.GetComponentValuesRequest
-	56,  // 94: admiral.api.changeset.v1.ChangeSetAPI.DiffChangeSet:input_type -> admiral.api.changeset.v1.DiffChangeSetRequest
-	60,  // 95: admiral.api.changeset.v1.ChangeSetAPI.GetRevision:input_type -> admiral.api.changeset.v1.GetRevisionRequest
-	62,  // 96: admiral.api.changeset.v1.ChangeSetAPI.ListRevisions:input_type -> admiral.api.changeset.v1.ListRevisionsRequest
-	64,  // 97: admiral.api.changeset.v1.ChangeSetAPI.GetRender:input_type -> admiral.api.changeset.v1.GetRenderRequest
-	66,  // 98: admiral.api.changeset.v1.ChangeSetAPI.GetArtifact:input_type -> admiral.api.changeset.v1.GetArtifactRequest
-	68,  // 99: admiral.api.changeset.v1.ChangeSetAPI.RevertChangeSet:input_type -> admiral.api.changeset.v1.RevertChangeSetRequest
-	41,  // 100: admiral.api.changeset.v1.ChangeSetAPI.CreateChangeSet:output_type -> admiral.api.changeset.v1.CreateChangeSetResponse
-	43,  // 101: admiral.api.changeset.v1.ChangeSetAPI.UpdateChangeSet:output_type -> admiral.api.changeset.v1.UpdateChangeSetResponse
-	45,  // 102: admiral.api.changeset.v1.ChangeSetAPI.EditChangeSet:output_type -> admiral.api.changeset.v1.EditChangeSetResponse
-	47,  // 103: admiral.api.changeset.v1.ChangeSetAPI.RebaseChangeSet:output_type -> admiral.api.changeset.v1.RebaseChangeSetResponse
-	49,  // 104: admiral.api.changeset.v1.ChangeSetAPI.GetChangeSet:output_type -> admiral.api.changeset.v1.GetChangeSetResponse
-	51,  // 105: admiral.api.changeset.v1.ChangeSetAPI.ListChangeSets:output_type -> admiral.api.changeset.v1.ListChangeSetsResponse
-	53,  // 106: admiral.api.changeset.v1.ChangeSetAPI.DiscardChangeSet:output_type -> admiral.api.changeset.v1.DiscardChangeSetResponse
-	55,  // 107: admiral.api.changeset.v1.ChangeSetAPI.GetComponentValues:output_type -> admiral.api.changeset.v1.GetComponentValuesResponse
-	57,  // 108: admiral.api.changeset.v1.ChangeSetAPI.DiffChangeSet:output_type -> admiral.api.changeset.v1.DiffChangeSetResponse
-	61,  // 109: admiral.api.changeset.v1.ChangeSetAPI.GetRevision:output_type -> admiral.api.changeset.v1.GetRevisionResponse
-	63,  // 110: admiral.api.changeset.v1.ChangeSetAPI.ListRevisions:output_type -> admiral.api.changeset.v1.ListRevisionsResponse
-	65,  // 111: admiral.api.changeset.v1.ChangeSetAPI.GetRender:output_type -> admiral.api.changeset.v1.GetRenderResponse
-	67,  // 112: admiral.api.changeset.v1.ChangeSetAPI.GetArtifact:output_type -> admiral.api.changeset.v1.GetArtifactResponse
-	69,  // 113: admiral.api.changeset.v1.ChangeSetAPI.RevertChangeSet:output_type -> admiral.api.changeset.v1.RevertChangeSetResponse
-	100, // [100:114] is the sub-list for method output_type
-	86,  // [86:100] is the sub-list for method input_type
-	86,  // [86:86] is the sub-list for extension type_name
-	86,  // [86:86] is the sub-list for extension extendee
-	0,   // [0:86] is the sub-list for field type_name
+	2,   // 1: admiral.api.changeset.v1.ChangeSet.outcome:type_name -> admiral.api.changeset.v1.ChangeSet.Outcome
+	73,  // 2: admiral.api.changeset.v1.ChangeSet.closed_by:type_name -> admiral.common.v1.ActorRef
+	74,  // 3: admiral.api.changeset.v1.ChangeSet.closed_at:type_name -> google.protobuf.Timestamp
+	73,  // 4: admiral.api.changeset.v1.ChangeSet.created_by:type_name -> admiral.common.v1.ActorRef
+	74,  // 5: admiral.api.changeset.v1.ChangeSet.created_at:type_name -> google.protobuf.Timestamp
+	74,  // 6: admiral.api.changeset.v1.ChangeSet.updated_at:type_name -> google.protobuf.Timestamp
+	3,   // 7: admiral.api.changeset.v1.Revision.trigger:type_name -> admiral.api.changeset.v1.Revision.Trigger
+	13,  // 8: admiral.api.changeset.v1.Revision.entries:type_name -> admiral.api.changeset.v1.Entry
+	21,  // 9: admiral.api.changeset.v1.Revision.violations:type_name -> admiral.api.changeset.v1.Violation
+	73,  // 10: admiral.api.changeset.v1.Revision.created_by:type_name -> admiral.common.v1.ActorRef
+	74,  // 11: admiral.api.changeset.v1.Revision.created_at:type_name -> google.protobuf.Timestamp
+	0,   // 12: admiral.api.changeset.v1.Entry.action:type_name -> admiral.api.changeset.v1.EntryAction
+	14,  // 13: admiral.api.changeset.v1.Entry.version:type_name -> admiral.api.changeset.v1.VersionRef
+	15,  // 14: admiral.api.changeset.v1.Entry.ops:type_name -> admiral.api.changeset.v1.ValueOp
+	22,  // 15: admiral.api.changeset.v1.Entry.settings:type_name -> admiral.api.changeset.v1.ComponentSettings
+	17,  // 16: admiral.api.changeset.v1.ValueOp.path:type_name -> admiral.api.changeset.v1.ValuePath
+	4,   // 17: admiral.api.changeset.v1.ValueOp.op:type_name -> admiral.api.changeset.v1.ValueOp.Kind
+	17,  // 18: admiral.api.changeset.v1.ValueSource.path:type_name -> admiral.api.changeset.v1.ValuePath
+	5,   // 19: admiral.api.changeset.v1.ValueSource.origin:type_name -> admiral.api.changeset.v1.ValueSource.Origin
+	18,  // 20: admiral.api.changeset.v1.ValuePath.segments:type_name -> admiral.api.changeset.v1.PathSegment
+	6,   // 21: admiral.api.changeset.v1.Conflict.kind:type_name -> admiral.api.changeset.v1.Conflict.Kind
+	17,  // 22: admiral.api.changeset.v1.Conflict.path:type_name -> admiral.api.changeset.v1.ValuePath
+	14,  // 23: admiral.api.changeset.v1.Conflict.change_set_version:type_name -> admiral.api.changeset.v1.VersionRef
+	14,  // 24: admiral.api.changeset.v1.Conflict.environment_version:type_name -> admiral.api.changeset.v1.VersionRef
+	6,   // 25: admiral.api.changeset.v1.Resolution.kind:type_name -> admiral.api.changeset.v1.Conflict.Kind
+	17,  // 26: admiral.api.changeset.v1.Resolution.path:type_name -> admiral.api.changeset.v1.ValuePath
+	7,   // 27: admiral.api.changeset.v1.Resolution.keep:type_name -> admiral.api.changeset.v1.Resolution.Keep
+	17,  // 28: admiral.api.changeset.v1.Violation.path:type_name -> admiral.api.changeset.v1.ValuePath
+	75,  // 29: admiral.api.changeset.v1.ComponentSettings.kind:type_name -> admiral.common.v1.AgentKind
+	25,  // 30: admiral.api.changeset.v1.ComponentSettings.kubernetes:type_name -> admiral.api.changeset.v1.KubernetesComponentSettings
+	23,  // 31: admiral.api.changeset.v1.ComponentSettings.infra:type_name -> admiral.api.changeset.v1.InfraComponentSettings
+	24,  // 32: admiral.api.changeset.v1.InfraComponentSettings.backend:type_name -> admiral.api.changeset.v1.InfraBackend
+	76,  // 33: admiral.api.changeset.v1.InfraComponentSettings.engine:type_name -> admiral.api.registry.v1.InfraEngineVersion
+	77,  // 34: admiral.api.changeset.v1.InfraBackend.config:type_name -> google.protobuf.Struct
+	8,   // 35: admiral.api.changeset.v1.Render.status:type_name -> admiral.api.changeset.v1.Render.Status
+	27,  // 36: admiral.api.changeset.v1.Render.warnings:type_name -> admiral.api.changeset.v1.RenderWarning
+	28,  // 37: admiral.api.changeset.v1.Render.error:type_name -> admiral.api.changeset.v1.RenderError
+	73,  // 38: admiral.api.changeset.v1.Render.requested_by:type_name -> admiral.common.v1.ActorRef
+	74,  // 39: admiral.api.changeset.v1.Render.requested_at:type_name -> google.protobuf.Timestamp
+	74,  // 40: admiral.api.changeset.v1.Render.finished_at:type_name -> google.protobuf.Timestamp
+	9,   // 41: admiral.api.changeset.v1.RenderWarning.code:type_name -> admiral.api.changeset.v1.RenderWarning.Code
+	10,  // 42: admiral.api.changeset.v1.RenderError.class:type_name -> admiral.api.changeset.v1.RenderError.Class
+	31,  // 43: admiral.api.changeset.v1.Edit.add_component:type_name -> admiral.api.changeset.v1.AddComponent
+	33,  // 44: admiral.api.changeset.v1.Edit.set_value:type_name -> admiral.api.changeset.v1.SetValue
+	34,  // 45: admiral.api.changeset.v1.Edit.unset_value:type_name -> admiral.api.changeset.v1.UnsetValue
+	35,  // 46: admiral.api.changeset.v1.Edit.set_version:type_name -> admiral.api.changeset.v1.SetVersion
+	36,  // 47: admiral.api.changeset.v1.Edit.replace_values:type_name -> admiral.api.changeset.v1.ReplaceValues
+	37,  // 48: admiral.api.changeset.v1.Edit.delete_component:type_name -> admiral.api.changeset.v1.DeleteComponent
+	42,  // 49: admiral.api.changeset.v1.Edit.set_settings:type_name -> admiral.api.changeset.v1.SetSettings
+	30,  // 50: admiral.api.changeset.v1.Edit.set_depends_on:type_name -> admiral.api.changeset.v1.SetDependsOn
+	38,  // 51: admiral.api.changeset.v1.Edit.orphan_component:type_name -> admiral.api.changeset.v1.OrphanComponent
+	39,  // 52: admiral.api.changeset.v1.Edit.reapply_component:type_name -> admiral.api.changeset.v1.ReapplyComponent
+	40,  // 53: admiral.api.changeset.v1.Edit.discard_changes:type_name -> admiral.api.changeset.v1.DiscardChanges
+	41,  // 54: admiral.api.changeset.v1.Edit.replace_resources:type_name -> admiral.api.changeset.v1.ReplaceResources
+	32,  // 55: admiral.api.changeset.v1.AddComponent.version:type_name -> admiral.api.changeset.v1.RegistryRef
+	17,  // 56: admiral.api.changeset.v1.SetValue.path:type_name -> admiral.api.changeset.v1.ValuePath
+	17,  // 57: admiral.api.changeset.v1.UnsetValue.path:type_name -> admiral.api.changeset.v1.ValuePath
+	22,  // 58: admiral.api.changeset.v1.SetSettings.settings:type_name -> admiral.api.changeset.v1.ComponentSettings
+	11,  // 59: admiral.api.changeset.v1.CreateChangeSetRequest.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	29,  // 60: admiral.api.changeset.v1.CreateChangeSetRequest.edits:type_name -> admiral.api.changeset.v1.Edit
+	11,  // 61: admiral.api.changeset.v1.CreateChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	12,  // 62: admiral.api.changeset.v1.CreateChangeSetResponse.revision:type_name -> admiral.api.changeset.v1.Revision
+	11,  // 63: admiral.api.changeset.v1.UpdateChangeSetRequest.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	78,  // 64: admiral.api.changeset.v1.UpdateChangeSetRequest.update_mask:type_name -> google.protobuf.FieldMask
+	11,  // 65: admiral.api.changeset.v1.UpdateChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	29,  // 66: admiral.api.changeset.v1.EditChangeSetRequest.edits:type_name -> admiral.api.changeset.v1.Edit
+	11,  // 67: admiral.api.changeset.v1.EditChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	12,  // 68: admiral.api.changeset.v1.EditChangeSetResponse.revision:type_name -> admiral.api.changeset.v1.Revision
+	20,  // 69: admiral.api.changeset.v1.RebaseChangeSetRequest.resolutions:type_name -> admiral.api.changeset.v1.Resolution
+	11,  // 70: admiral.api.changeset.v1.RebaseChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	12,  // 71: admiral.api.changeset.v1.RebaseChangeSetResponse.revision:type_name -> admiral.api.changeset.v1.Revision
+	11,  // 72: admiral.api.changeset.v1.GetChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	12,  // 73: admiral.api.changeset.v1.GetChangeSetResponse.latest_revision:type_name -> admiral.api.changeset.v1.Revision
+	19,  // 74: admiral.api.changeset.v1.GetChangeSetResponse.conflicts:type_name -> admiral.api.changeset.v1.Conflict
+	11,  // 75: admiral.api.changeset.v1.ListChangeSetsResponse.change_sets:type_name -> admiral.api.changeset.v1.ChangeSet
+	11,  // 76: admiral.api.changeset.v1.DiscardChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	16,  // 77: admiral.api.changeset.v1.GetComponentValuesResponse.sources:type_name -> admiral.api.changeset.v1.ValueSource
+	61,  // 78: admiral.api.changeset.v1.DiffChangeSetResponse.components:type_name -> admiral.api.changeset.v1.ComponentDiff
+	0,   // 79: admiral.api.changeset.v1.ComponentDiff.action:type_name -> admiral.api.changeset.v1.EntryAction
+	14,  // 80: admiral.api.changeset.v1.ComponentDiff.old_version:type_name -> admiral.api.changeset.v1.VersionRef
+	14,  // 81: admiral.api.changeset.v1.ComponentDiff.new_version:type_name -> admiral.api.changeset.v1.VersionRef
+	62,  // 82: admiral.api.changeset.v1.ComponentDiff.paths:type_name -> admiral.api.changeset.v1.PathDiff
+	21,  // 83: admiral.api.changeset.v1.ComponentDiff.violations:type_name -> admiral.api.changeset.v1.Violation
+	17,  // 84: admiral.api.changeset.v1.PathDiff.path:type_name -> admiral.api.changeset.v1.ValuePath
+	12,  // 85: admiral.api.changeset.v1.GetRevisionResponse.revision:type_name -> admiral.api.changeset.v1.Revision
+	12,  // 86: admiral.api.changeset.v1.ListRevisionsResponse.revisions:type_name -> admiral.api.changeset.v1.Revision
+	26,  // 87: admiral.api.changeset.v1.GetRenderResponse.render:type_name -> admiral.api.changeset.v1.Render
+	11,  // 88: admiral.api.changeset.v1.RevertChangeSetRequest.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	11,  // 89: admiral.api.changeset.v1.RevertChangeSetResponse.change_set:type_name -> admiral.api.changeset.v1.ChangeSet
+	12,  // 90: admiral.api.changeset.v1.RevertChangeSetResponse.revision:type_name -> admiral.api.changeset.v1.Revision
+	43,  // 91: admiral.api.changeset.v1.ChangeSetAPI.CreateChangeSet:input_type -> admiral.api.changeset.v1.CreateChangeSetRequest
+	45,  // 92: admiral.api.changeset.v1.ChangeSetAPI.UpdateChangeSet:input_type -> admiral.api.changeset.v1.UpdateChangeSetRequest
+	47,  // 93: admiral.api.changeset.v1.ChangeSetAPI.EditChangeSet:input_type -> admiral.api.changeset.v1.EditChangeSetRequest
+	49,  // 94: admiral.api.changeset.v1.ChangeSetAPI.RebaseChangeSet:input_type -> admiral.api.changeset.v1.RebaseChangeSetRequest
+	51,  // 95: admiral.api.changeset.v1.ChangeSetAPI.GetChangeSet:input_type -> admiral.api.changeset.v1.GetChangeSetRequest
+	53,  // 96: admiral.api.changeset.v1.ChangeSetAPI.ListChangeSets:input_type -> admiral.api.changeset.v1.ListChangeSetsRequest
+	55,  // 97: admiral.api.changeset.v1.ChangeSetAPI.DiscardChangeSet:input_type -> admiral.api.changeset.v1.DiscardChangeSetRequest
+	57,  // 98: admiral.api.changeset.v1.ChangeSetAPI.GetComponentValues:input_type -> admiral.api.changeset.v1.GetComponentValuesRequest
+	59,  // 99: admiral.api.changeset.v1.ChangeSetAPI.DiffChangeSet:input_type -> admiral.api.changeset.v1.DiffChangeSetRequest
+	63,  // 100: admiral.api.changeset.v1.ChangeSetAPI.GetRevision:input_type -> admiral.api.changeset.v1.GetRevisionRequest
+	65,  // 101: admiral.api.changeset.v1.ChangeSetAPI.ListRevisions:input_type -> admiral.api.changeset.v1.ListRevisionsRequest
+	67,  // 102: admiral.api.changeset.v1.ChangeSetAPI.GetRender:input_type -> admiral.api.changeset.v1.GetRenderRequest
+	69,  // 103: admiral.api.changeset.v1.ChangeSetAPI.GetArtifact:input_type -> admiral.api.changeset.v1.GetArtifactRequest
+	71,  // 104: admiral.api.changeset.v1.ChangeSetAPI.RevertChangeSet:input_type -> admiral.api.changeset.v1.RevertChangeSetRequest
+	44,  // 105: admiral.api.changeset.v1.ChangeSetAPI.CreateChangeSet:output_type -> admiral.api.changeset.v1.CreateChangeSetResponse
+	46,  // 106: admiral.api.changeset.v1.ChangeSetAPI.UpdateChangeSet:output_type -> admiral.api.changeset.v1.UpdateChangeSetResponse
+	48,  // 107: admiral.api.changeset.v1.ChangeSetAPI.EditChangeSet:output_type -> admiral.api.changeset.v1.EditChangeSetResponse
+	50,  // 108: admiral.api.changeset.v1.ChangeSetAPI.RebaseChangeSet:output_type -> admiral.api.changeset.v1.RebaseChangeSetResponse
+	52,  // 109: admiral.api.changeset.v1.ChangeSetAPI.GetChangeSet:output_type -> admiral.api.changeset.v1.GetChangeSetResponse
+	54,  // 110: admiral.api.changeset.v1.ChangeSetAPI.ListChangeSets:output_type -> admiral.api.changeset.v1.ListChangeSetsResponse
+	56,  // 111: admiral.api.changeset.v1.ChangeSetAPI.DiscardChangeSet:output_type -> admiral.api.changeset.v1.DiscardChangeSetResponse
+	58,  // 112: admiral.api.changeset.v1.ChangeSetAPI.GetComponentValues:output_type -> admiral.api.changeset.v1.GetComponentValuesResponse
+	60,  // 113: admiral.api.changeset.v1.ChangeSetAPI.DiffChangeSet:output_type -> admiral.api.changeset.v1.DiffChangeSetResponse
+	64,  // 114: admiral.api.changeset.v1.ChangeSetAPI.GetRevision:output_type -> admiral.api.changeset.v1.GetRevisionResponse
+	66,  // 115: admiral.api.changeset.v1.ChangeSetAPI.ListRevisions:output_type -> admiral.api.changeset.v1.ListRevisionsResponse
+	68,  // 116: admiral.api.changeset.v1.ChangeSetAPI.GetRender:output_type -> admiral.api.changeset.v1.GetRenderResponse
+	70,  // 117: admiral.api.changeset.v1.ChangeSetAPI.GetArtifact:output_type -> admiral.api.changeset.v1.GetArtifactResponse
+	72,  // 118: admiral.api.changeset.v1.ChangeSetAPI.RevertChangeSet:output_type -> admiral.api.changeset.v1.RevertChangeSetResponse
+	105, // [105:119] is the sub-list for method output_type
+	91,  // [91:105] is the sub-list for method input_type
+	91,  // [91:91] is the sub-list for extension type_name
+	91,  // [91:91] is the sub-list for extension extendee
+	0,   // [0:91] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_changeset_v1_changeset_proto_init() }
@@ -5442,21 +5732,23 @@ func file_admiral_api_changeset_v1_changeset_proto_init() {
 		(*Edit_UnsetValue)(nil),
 		(*Edit_SetVersion)(nil),
 		(*Edit_ReplaceValues)(nil),
-		(*Edit_RemoveComponent)(nil),
+		(*Edit_DeleteComponent)(nil),
 		(*Edit_SetSettings)(nil),
 		(*Edit_SetDependsOn)(nil),
 		(*Edit_OrphanComponent)(nil),
 		(*Edit_ReapplyComponent)(nil),
+		(*Edit_DiscardChanges)(nil),
+		(*Edit_ReplaceResources)(nil),
 	}
-	file_admiral_api_changeset_v1_changeset_proto_msgTypes[34].OneofWrappers = []any{}
 	file_admiral_api_changeset_v1_changeset_proto_msgTypes[36].OneofWrappers = []any{}
+	file_admiral_api_changeset_v1_changeset_proto_msgTypes[38].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_changeset_v1_changeset_proto_rawDesc), len(file_admiral_api_changeset_v1_changeset_proto_rawDesc)),
-			NumEnums:      10,
-			NumMessages:   60,
+			NumEnums:      11,
+			NumMessages:   62,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

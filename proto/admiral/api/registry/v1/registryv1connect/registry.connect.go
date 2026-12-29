@@ -298,13 +298,14 @@ type RegistryAPIClient interface {
 	// SetVersionStatus moves a version between PUBLISHED, DEPRECATED and
 	// REVOKED, recording why. Any move is allowed, including back to PUBLISHED.
 	//
-	// Revoking needs permission to revoke the component's versions, which the
-	// component's owner and organization admins hold by default. Plan and apply
-	// refuse a changeset that newly pins a revoked version, and check nothing
-	// else again. An environment already running it keeps running, and a revert
-	// to it is still allowed.
+	// Revoking a version, and restoring a revoked one, need permission to revoke
+	// the component's versions, which the component's owner and organization
+	// admins hold by default. Plan and apply refuse a changeset that would move a
+	// component onto a revoked version, a revert included. A component already
+	// running it keeps running, and its values can still change.
 	//
-	//   - PERMISSION_DENIED when the caller may not revoke the version.
+	//   - PERMISSION_DENIED when the caller may not revoke the version, or
+	//     restore a revoked one.
 	//
 	// Scope: `component:write`
 	SetVersionStatus(context.Context, *v1.SetVersionStatusRequest) (*v1.SetVersionStatusResponse, error)
@@ -477,13 +478,14 @@ type RegistryAPIHandler interface {
 	// SetVersionStatus moves a version between PUBLISHED, DEPRECATED and
 	// REVOKED, recording why. Any move is allowed, including back to PUBLISHED.
 	//
-	// Revoking needs permission to revoke the component's versions, which the
-	// component's owner and organization admins hold by default. Plan and apply
-	// refuse a changeset that newly pins a revoked version, and check nothing
-	// else again. An environment already running it keeps running, and a revert
-	// to it is still allowed.
+	// Revoking a version, and restoring a revoked one, need permission to revoke
+	// the component's versions, which the component's owner and organization
+	// admins hold by default. Plan and apply refuse a changeset that would move a
+	// component onto a revoked version, a revert included. A component already
+	// running it keeps running, and its values can still change.
 	//
-	//   - PERMISSION_DENIED when the caller may not revoke the version.
+	//   - PERMISSION_DENIED when the caller may not revoke the version, or
+	//     restore a revoked one.
 	//
 	// Scope: `component:write`
 	SetVersionStatus(context.Context, *v1.SetVersionStatusRequest) (*v1.SetVersionStatusResponse, error)

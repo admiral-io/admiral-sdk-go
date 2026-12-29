@@ -7,6 +7,7 @@ import (
 	credentialv1 "go.admiral.io/sdk/proto/admiral/api/credential/v1"
 	environmentv1 "go.admiral.io/sdk/proto/admiral/api/environment/v1"
 	healthcheckv1 "go.admiral.io/sdk/proto/admiral/api/healthcheck/v1"
+	historyv1 "go.admiral.io/sdk/proto/admiral/api/history/v1"
 	integrationv1 "go.admiral.io/sdk/proto/admiral/api/integration/v1"
 	invitationv1 "go.admiral.io/sdk/proto/admiral/api/invitation/v1"
 	organizationv1 "go.admiral.io/sdk/proto/admiral/api/organization/v1"
@@ -36,6 +37,8 @@ type AdmiralClient interface {
 	Environment() environmentv1.EnvironmentAPIClient
 	// Healthcheck returns the HealthcheckAPI client.
 	Healthcheck() healthcheckv1.HealthcheckAPIClient
+	// History returns the HistoryAPI client.
+	History() historyv1.HistoryAPIClient
 	// Integration returns the IntegrationAPI client.
 	Integration() integrationv1.IntegrationAPIClient
 	// Invitation returns the InvitationAPI client.

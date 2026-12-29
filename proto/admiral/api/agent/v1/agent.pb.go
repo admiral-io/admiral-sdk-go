@@ -96,7 +96,7 @@ const (
 	JobStatus_RUNNING   JobStatus = 3
 	JobStatus_SUCCEEDED JobStatus = 4
 	JobStatus_FAILED    JobStatus = 5
-	JobStatus_CANCELLED JobStatus = 6
+	JobStatus_CANCELED  JobStatus = 6
 )
 
 // Enum value maps for JobStatus.
@@ -108,7 +108,7 @@ var (
 		3: "RUNNING",
 		4: "SUCCEEDED",
 		5: "FAILED",
-		6: "CANCELLED",
+		6: "CANCELED",
 	}
 	JobStatus_value = map[string]int32{
 		"JOB_STATUS_UNSPECIFIED": 0,
@@ -117,7 +117,7 @@ var (
 		"RUNNING":                3,
 		"SUCCEEDED":              4,
 		"FAILED":                 5,
-		"CANCELLED":              6,
+		"CANCELED":               6,
 	}
 )
 
@@ -341,6 +341,58 @@ func (AmbientCredential_Source) EnumDescriptor() ([]byte, []int) {
 	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{11, 0}
 }
 
+// Status is how one component's plan went.
+type ComponentPlan_Status int32
+
+const (
+	ComponentPlan_STATUS_UNSPECIFIED ComponentPlan_Status = 0
+	// Planned, or deferred to the apply.
+	ComponentPlan_SUCCEEDED ComponentPlan_Status = 1
+	// Could not be planned.
+	ComponentPlan_FAILED ComponentPlan_Status = 2
+)
+
+// Enum value maps for ComponentPlan_Status.
+var (
+	ComponentPlan_Status_name = map[int32]string{
+		0: "STATUS_UNSPECIFIED",
+		1: "SUCCEEDED",
+		2: "FAILED",
+	}
+	ComponentPlan_Status_value = map[string]int32{
+		"STATUS_UNSPECIFIED": 0,
+		"SUCCEEDED":          1,
+		"FAILED":             2,
+	}
+)
+
+func (x ComponentPlan_Status) Enum() *ComponentPlan_Status {
+	p := new(ComponentPlan_Status)
+	*p = x
+	return p
+}
+
+func (x ComponentPlan_Status) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ComponentPlan_Status) Descriptor() protoreflect.EnumDescriptor {
+	return file_admiral_api_agent_v1_agent_proto_enumTypes[5].Descriptor()
+}
+
+func (ComponentPlan_Status) Type() protoreflect.EnumType {
+	return &file_admiral_api_agent_v1_agent_proto_enumTypes[5]
+}
+
+func (x ComponentPlan_Status) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ComponentPlan_Status.Descriptor instead.
+func (ComponentPlan_Status) EnumDescriptor() ([]byte, []int) {
+	return file_admiral_api_agent_v1_agent_proto_rawDescGZIP(), []int{21, 0}
+}
+
 // Action is what applying a plan does to one object.
 type ResourceChange_Action int32
 
@@ -396,11 +448,11 @@ func (x ResourceChange_Action) String() string {
 }
 
 func (ResourceChange_Action) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_agent_v1_agent_proto_enumTypes[5].Descriptor()
+	return file_admiral_api_agent_v1_agent_proto_enumTypes[6].Descriptor()
 }
 
 func (ResourceChange_Action) Type() protoreflect.EnumType {
-	return &file_admiral_api_agent_v1_agent_proto_enumTypes[5]
+	return &file_admiral_api_agent_v1_agent_proto_enumTypes[6]
 }
 
 func (x ResourceChange_Action) Number() protoreflect.EnumNumber {
@@ -449,11 +501,11 @@ func (x HookRun_Phase) String() string {
 }
 
 func (HookRun_Phase) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_agent_v1_agent_proto_enumTypes[6].Descriptor()
+	return file_admiral_api_agent_v1_agent_proto_enumTypes[7].Descriptor()
 }
 
 func (HookRun_Phase) Type() protoreflect.EnumType {
-	return &file_admiral_api_agent_v1_agent_proto_enumTypes[6]
+	return &file_admiral_api_agent_v1_agent_proto_enumTypes[7]
 }
 
 func (x HookRun_Phase) Number() protoreflect.EnumNumber {
@@ -503,11 +555,11 @@ func (x Step_Failure) String() string {
 }
 
 func (Step_Failure) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_agent_v1_agent_proto_enumTypes[7].Descriptor()
+	return file_admiral_api_agent_v1_agent_proto_enumTypes[8].Descriptor()
 }
 
 func (Step_Failure) Type() protoreflect.EnumType {
-	return &file_admiral_api_agent_v1_agent_proto_enumTypes[7]
+	return &file_admiral_api_agent_v1_agent_proto_enumTypes[8]
 }
 
 func (x Step_Failure) Number() protoreflect.EnumNumber {
@@ -562,11 +614,11 @@ func (x HeartbeatResponse_Keys) String() string {
 }
 
 func (HeartbeatResponse_Keys) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_agent_v1_agent_proto_enumTypes[8].Descriptor()
+	return file_admiral_api_agent_v1_agent_proto_enumTypes[9].Descriptor()
 }
 
 func (HeartbeatResponse_Keys) Type() protoreflect.EnumType {
-	return &file_admiral_api_agent_v1_agent_proto_enumTypes[8]
+	return &file_admiral_api_agent_v1_agent_proto_enumTypes[9]
 }
 
 func (x HeartbeatResponse_Keys) Number() protoreflect.EnumNumber {
@@ -616,11 +668,11 @@ func (x FinishJobResponse_Outcome) String() string {
 }
 
 func (FinishJobResponse_Outcome) Descriptor() protoreflect.EnumDescriptor {
-	return file_admiral_api_agent_v1_agent_proto_enumTypes[9].Descriptor()
+	return file_admiral_api_agent_v1_agent_proto_enumTypes[10].Descriptor()
 }
 
 func (FinishJobResponse_Outcome) Type() protoreflect.EnumType {
-	return &file_admiral_api_agent_v1_agent_proto_enumTypes[9]
+	return &file_admiral_api_agent_v1_agent_proto_enumTypes[10]
 }
 
 func (x FinishJobResponse_Outcome) Number() protoreflect.EnumNumber {
@@ -1967,12 +2019,13 @@ func (x *Job) GetCreatedAt() *timestamppb.Timestamp {
 
 type JobResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// SUCCEEDED, FAILED or CANCELLED.
+	// SUCCEEDED, FAILED or CANCELED.
 	Status JobStatus `protobuf:"varint,1,opt,name=status,proto3,enum=admiral.api.agent.v1.JobStatus" json:"status,omitempty"`
 	// Why the job failed or was cancelled.
 	StatusReason string  `protobuf:"bytes,2,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
 	Steps        []*Step `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
-	// Set by a PLAN. Set by an APPLY for the components it planned itself,
+	// Set by a PLAN, one that failed included, with how each component went.
+	// Set by an APPLY for the components it planned itself,
 	// the ones the reviewed plan deferred.
 	Plan *PlanResult `protobuf:"bytes,5,opt,name=plan,proto3" json:"plan,omitempty"`
 	// Set by an APPLY: what each component it reached left behind, including
@@ -2397,7 +2450,14 @@ func (x *PlanResult) GetDiffDigest() string {
 type ComponentPlan struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Component string                 `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
-	Changes   []*ResourceChange      `protobuf:"bytes,2,rep,name=changes,proto3" json:"changes,omitempty"`
+	Status    ComponentPlan_Status   `protobuf:"varint,5,opt,name=status,proto3,enum=admiral.api.agent.v1.ComponentPlan_Status" json:"status,omitempty"`
+	// Why the component could not be planned.
+	StatusReason string `protobuf:"bytes,6,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
+	// The component was changed outside Admiral since its last apply.
+	Drifted bool `protobuf:"varint,7,opt,name=drifted,proto3" json:"drifted,omitempty"`
+	// What applying it would do. Empty, or only NO_OP, when there is nothing to
+	// change.
+	Changes []*ResourceChange `protobuf:"bytes,2,rep,name=changes,proto3" json:"changes,omitempty"`
 	// `sha256:<hex>` of a Terraform component's saved plan file. The apply
 	// refuses a file that does not match.
 	PlanFileDigest string `protobuf:"bytes,3,opt,name=plan_file_digest,json=planFileDigest,proto3" json:"plan_file_digest,omitempty"`
@@ -2446,6 +2506,27 @@ func (x *ComponentPlan) GetComponent() string {
 		return x.Component
 	}
 	return ""
+}
+
+func (x *ComponentPlan) GetStatus() ComponentPlan_Status {
+	if x != nil {
+		return x.Status
+	}
+	return ComponentPlan_STATUS_UNSPECIFIED
+}
+
+func (x *ComponentPlan) GetStatusReason() string {
+	if x != nil {
+		return x.StatusReason
+	}
+	return ""
+}
+
+func (x *ComponentPlan) GetDrifted() bool {
+	if x != nil {
+		return x.Drifted
+	}
+	return false
 }
 
 func (x *ComponentPlan) GetChanges() []*ResourceChange {
@@ -6261,7 +6342,7 @@ func (x *RenewJobRequest) GetProgress() *Progress {
 type RenewJobResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseTtlSeconds int32                  `protobuf:"varint,1,opt,name=lease_ttl_seconds,json=leaseTtlSeconds,proto3" json:"lease_ttl_seconds,omitempty"`
-	// Stop, clean up, and report CANCELLED. The lease stays valid meanwhile.
+	// Stop, clean up, and report CANCELED. The lease stays valid meanwhile.
 	CancelRequested bool `protobuf:"varint,2,opt,name=cancel_requested,json=cancelRequested,proto3" json:"cancel_requested,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -7447,12 +7528,20 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"components\x18\x01 \x03(\v2#.admiral.api.agent.v1.ComponentPlanB\t\xbaH\x06\x92\x01\x03\x10\x80\x02R\n" +
 	"components\x12(\n" +
 	"\vdiff_digest\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18GR\n" +
-	"diffDigest\"\xf4\x01\n" +
+	"diffDigest\"\xc8\x03\n" +
 	"\rComponentPlan\x12%\n" +
-	"\tcomponent\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18?R\tcomponent\x12I\n" +
+	"\tcomponent\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18?R\tcomponent\x12L\n" +
+	"\x06status\x18\x05 \x01(\x0e2*.admiral.api.agent.v1.ComponentPlan.StatusB\b\xbaH\x05\x82\x01\x02\x10\x01R\x06status\x12-\n" +
+	"\rstatus_reason\x18\x06 \x01(\tB\b\xbaH\x05r\x03\x18\x80 R\fstatusReason\x12\x18\n" +
+	"\adrifted\x18\a \x01(\bR\adrifted\x12I\n" +
 	"\achanges\x18\x02 \x03(\v2$.admiral.api.agent.v1.ResourceChangeB\t\xbaH\x06\x92\x01\x03\x10\x88'R\achanges\x121\n" +
 	"\x10plan_file_digest\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x18GR\x0eplanFileDigest\x12>\n" +
-	"\bdeferred\x18\x04 \x01(\v2\".admiral.api.agent.v1.DeferredPlanR\bdeferred\"f\n" +
+	"\bdeferred\x18\x04 \x01(\v2\".admiral.api.agent.v1.DeferredPlanR\bdeferred\";\n" +
+	"\x06Status\x12\x16\n" +
+	"\x12STATUS_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tSUCCEEDED\x10\x01\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\x02\"f\n" +
 	"\fDeferredPlan\x12V\n" +
 	"\x0epending_inputs\x18\x01 \x03(\v2\".admiral.api.agent.v1.PendingInputB\v\xbaH\b\x92\x01\x05\b\x01\x10\xe8\aR\rpendingInputs\"\x90\x01\n" +
 	"\fPendingInput\x127\n" +
@@ -7824,7 +7913,7 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\x14JOB_KIND_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05PROBE\x10\x01\x12\b\n" +
 	"\x04PLAN\x10\x02\x12\t\n" +
-	"\x05APPLY\x10\x03*w\n" +
+	"\x05APPLY\x10\x03*v\n" +
 	"\tJobStatus\x12\x1a\n" +
 	"\x16JOB_STATUS_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
@@ -7833,8 +7922,8 @@ const file_admiral_api_agent_v1_agent_proto_rawDesc = "" +
 	"\aRUNNING\x10\x03\x12\r\n" +
 	"\tSUCCEEDED\x10\x04\x12\n" +
 	"\n" +
-	"\x06FAILED\x10\x05\x12\r\n" +
-	"\tCANCELLED\x10\x06*\x95\x02\n" +
+	"\x06FAILED\x10\x05\x12\f\n" +
+	"\bCANCELED\x10\x06*\x95\x02\n" +
 	"\n" +
 	"WaitReason\x12\x1b\n" +
 	"\x17WAIT_REASON_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -7968,7 +8057,7 @@ func file_admiral_api_agent_v1_agent_proto_rawDescGZIP() []byte {
 	return file_admiral_api_agent_v1_agent_proto_rawDescData
 }
 
-var file_admiral_api_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_admiral_api_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
 var file_admiral_api_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 102)
 var file_admiral_api_agent_v1_agent_proto_goTypes = []any{
 	(JobKind)(0),                        // 0: admiral.api.agent.v1.JobKind
@@ -7976,310 +8065,312 @@ var file_admiral_api_agent_v1_agent_proto_goTypes = []any{
 	(WaitReason)(0),                     // 2: admiral.api.agent.v1.WaitReason
 	(Agent_Health)(0),                   // 3: admiral.api.agent.v1.Agent.Health
 	(AmbientCredential_Source)(0),       // 4: admiral.api.agent.v1.AmbientCredential.Source
-	(ResourceChange_Action)(0),          // 5: admiral.api.agent.v1.ResourceChange.Action
-	(HookRun_Phase)(0),                  // 6: admiral.api.agent.v1.HookRun.Phase
-	(Step_Failure)(0),                   // 7: admiral.api.agent.v1.Step.Failure
-	(HeartbeatResponse_Keys)(0),         // 8: admiral.api.agent.v1.HeartbeatResponse.Keys
-	(FinishJobResponse_Outcome)(0),      // 9: admiral.api.agent.v1.FinishJobResponse.Outcome
-	(*Agent)(nil),                       // 10: admiral.api.agent.v1.Agent
-	(*AgentSettings)(nil),               // 11: admiral.api.agent.v1.AgentSettings
-	(*KubernetesAgentSettings)(nil),     // 12: admiral.api.agent.v1.KubernetesAgentSettings
-	(*InfraAgentSettings)(nil),          // 13: admiral.api.agent.v1.InfraAgentSettings
-	(*EngineSupport)(nil),               // 14: admiral.api.agent.v1.EngineSupport
-	(*KubernetesReport)(nil),            // 15: admiral.api.agent.v1.KubernetesReport
-	(*AgentReport)(nil),                 // 16: admiral.api.agent.v1.AgentReport
-	(*InfraReport)(nil),                 // 17: admiral.api.agent.v1.InfraReport
-	(*Runtime)(nil),                     // 18: admiral.api.agent.v1.Runtime
-	(*KubernetesRuntime)(nil),           // 19: admiral.api.agent.v1.KubernetesRuntime
-	(*MachineRuntime)(nil),              // 20: admiral.api.agent.v1.MachineRuntime
-	(*AmbientCredential)(nil),           // 21: admiral.api.agent.v1.AmbientCredential
-	(*KubernetesCapabilities)(nil),      // 22: admiral.api.agent.v1.KubernetesCapabilities
-	(*AgentGrant)(nil),                  // 23: admiral.api.agent.v1.AgentGrant
-	(*Job)(nil),                         // 24: admiral.api.agent.v1.Job
-	(*JobResult)(nil),                   // 25: admiral.api.agent.v1.JobResult
-	(*ResourceRef)(nil),                 // 26: admiral.api.agent.v1.ResourceRef
-	(*KubernetesResourceRef)(nil),       // 27: admiral.api.agent.v1.KubernetesResourceRef
-	(*TerraformResourceRef)(nil),        // 28: admiral.api.agent.v1.TerraformResourceRef
-	(*ComponentInventory)(nil),          // 29: admiral.api.agent.v1.ComponentInventory
-	(*PlanResult)(nil),                  // 30: admiral.api.agent.v1.PlanResult
-	(*ComponentPlan)(nil),               // 31: admiral.api.agent.v1.ComponentPlan
-	(*DeferredPlan)(nil),                // 32: admiral.api.agent.v1.DeferredPlan
-	(*PendingInput)(nil),                // 33: admiral.api.agent.v1.PendingInput
-	(*ResourceChange)(nil),              // 34: admiral.api.agent.v1.ResourceChange
-	(*PlanDiff)(nil),                    // 35: admiral.api.agent.v1.PlanDiff
-	(*ResourceDiff)(nil),                // 36: admiral.api.agent.v1.ResourceDiff
-	(*DiffPath)(nil),                    // 37: admiral.api.agent.v1.DiffPath
-	(*DiffPathSegment)(nil),             // 38: admiral.api.agent.v1.DiffPathSegment
-	(*SensitivePath)(nil),               // 39: admiral.api.agent.v1.SensitivePath
-	(*KubernetesChange)(nil),            // 40: admiral.api.agent.v1.KubernetesChange
-	(*TakenField)(nil),                  // 41: admiral.api.agent.v1.TakenField
-	(*TerraformChange)(nil),             // 42: admiral.api.agent.v1.TerraformChange
-	(*OutputChange)(nil),                // 43: admiral.api.agent.v1.OutputChange
-	(*PlanError)(nil),                   // 44: admiral.api.agent.v1.PlanError
-	(*HookRun)(nil),                     // 45: admiral.api.agent.v1.HookRun
-	(*HookFinding)(nil),                 // 46: admiral.api.agent.v1.HookFinding
-	(*ComponentOutputs)(nil),            // 47: admiral.api.agent.v1.ComponentOutputs
-	(*ComponentOutput)(nil),             // 48: admiral.api.agent.v1.ComponentOutput
-	(*StateAccess)(nil),                 // 49: admiral.api.agent.v1.StateAccess
-	(*Step)(nil),                        // 50: admiral.api.agent.v1.Step
-	(*Offer)(nil),                       // 51: admiral.api.agent.v1.Offer
-	(*CreateAgentRequest)(nil),          // 52: admiral.api.agent.v1.CreateAgentRequest
-	(*CreateAgentResponse)(nil),         // 53: admiral.api.agent.v1.CreateAgentResponse
-	(*EnrollmentKey)(nil),               // 54: admiral.api.agent.v1.EnrollmentKey
-	(*GetAgentRequest)(nil),             // 55: admiral.api.agent.v1.GetAgentRequest
-	(*GetAgentResponse)(nil),            // 56: admiral.api.agent.v1.GetAgentResponse
-	(*ListAgentsRequest)(nil),           // 57: admiral.api.agent.v1.ListAgentsRequest
-	(*ListAgentsResponse)(nil),          // 58: admiral.api.agent.v1.ListAgentsResponse
-	(*UpdateAgentRequest)(nil),          // 59: admiral.api.agent.v1.UpdateAgentRequest
-	(*UpdateAgentResponse)(nil),         // 60: admiral.api.agent.v1.UpdateAgentResponse
-	(*RenameAgentRequest)(nil),          // 61: admiral.api.agent.v1.RenameAgentRequest
-	(*RenameAgentResponse)(nil),         // 62: admiral.api.agent.v1.RenameAgentResponse
-	(*DeleteAgentRequest)(nil),          // 63: admiral.api.agent.v1.DeleteAgentRequest
-	(*DeleteAgentResponse)(nil),         // 64: admiral.api.agent.v1.DeleteAgentResponse
-	(*CreateEnrollmentKeyRequest)(nil),  // 65: admiral.api.agent.v1.CreateEnrollmentKeyRequest
-	(*CreateEnrollmentKeyResponse)(nil), // 66: admiral.api.agent.v1.CreateEnrollmentKeyResponse
-	(*CreateAgentGrantRequest)(nil),     // 67: admiral.api.agent.v1.CreateAgentGrantRequest
-	(*CreateAgentGrantResponse)(nil),    // 68: admiral.api.agent.v1.CreateAgentGrantResponse
-	(*GetAgentGrantRequest)(nil),        // 69: admiral.api.agent.v1.GetAgentGrantRequest
-	(*GetAgentGrantResponse)(nil),       // 70: admiral.api.agent.v1.GetAgentGrantResponse
-	(*DeleteAgentGrantRequest)(nil),     // 71: admiral.api.agent.v1.DeleteAgentGrantRequest
-	(*DeleteAgentGrantResponse)(nil),    // 72: admiral.api.agent.v1.DeleteAgentGrantResponse
-	(*ListAgentGrantsRequest)(nil),      // 73: admiral.api.agent.v1.ListAgentGrantsRequest
-	(*ListAgentGrantsResponse)(nil),     // 74: admiral.api.agent.v1.ListAgentGrantsResponse
-	(*GetJobRequest)(nil),               // 75: admiral.api.agent.v1.GetJobRequest
-	(*GetJobResponse)(nil),              // 76: admiral.api.agent.v1.GetJobResponse
-	(*ListJobsRequest)(nil),             // 77: admiral.api.agent.v1.ListJobsRequest
-	(*ListJobsResponse)(nil),            // 78: admiral.api.agent.v1.ListJobsResponse
-	(*CancelJobRequest)(nil),            // 79: admiral.api.agent.v1.CancelJobRequest
-	(*CancelJobResponse)(nil),           // 80: admiral.api.agent.v1.CancelJobResponse
-	(*Attempt)(nil),                     // 81: admiral.api.agent.v1.Attempt
-	(*EnrollRequest)(nil),               // 82: admiral.api.agent.v1.EnrollRequest
-	(*KubernetesEnrollment)(nil),        // 83: admiral.api.agent.v1.KubernetesEnrollment
-	(*EnrollResponse)(nil),              // 84: admiral.api.agent.v1.EnrollResponse
-	(*HeartbeatRequest)(nil),            // 85: admiral.api.agent.v1.HeartbeatRequest
-	(*HeartbeatResponse)(nil),           // 86: admiral.api.agent.v1.HeartbeatResponse
-	(*Slots)(nil),                       // 87: admiral.api.agent.v1.Slots
-	(*ClaimJobRequest)(nil),             // 88: admiral.api.agent.v1.ClaimJobRequest
-	(*ClaimJobResponse)(nil),            // 89: admiral.api.agent.v1.ClaimJobResponse
-	(*StartJobRequest)(nil),             // 90: admiral.api.agent.v1.StartJobRequest
-	(*StartJobResponse)(nil),            // 91: admiral.api.agent.v1.StartJobResponse
-	(*Progress)(nil),                    // 92: admiral.api.agent.v1.Progress
-	(*RenewJobRequest)(nil),             // 93: admiral.api.agent.v1.RenewJobRequest
-	(*RenewJobResponse)(nil),            // 94: admiral.api.agent.v1.RenewJobResponse
-	(*ReadJobArtifactRequest)(nil),      // 95: admiral.api.agent.v1.ReadJobArtifactRequest
-	(*ReadJobArtifactResponse)(nil),     // 96: admiral.api.agent.v1.ReadJobArtifactResponse
-	(*UploadJobPlanDiffRequest)(nil),    // 97: admiral.api.agent.v1.UploadJobPlanDiffRequest
-	(*UploadJobPlanDiffResponse)(nil),   // 98: admiral.api.agent.v1.UploadJobPlanDiffResponse
-	(*UploadJobPlanFileRequest)(nil),    // 99: admiral.api.agent.v1.UploadJobPlanFileRequest
-	(*UploadJobPlanFileResponse)(nil),   // 100: admiral.api.agent.v1.UploadJobPlanFileResponse
-	(*ReadJobPlanFileRequest)(nil),      // 101: admiral.api.agent.v1.ReadJobPlanFileRequest
-	(*ReadJobPlanFileResponse)(nil),     // 102: admiral.api.agent.v1.ReadJobPlanFileResponse
-	(*FinishJobRequest)(nil),            // 103: admiral.api.agent.v1.FinishJobRequest
-	(*FinishJobResponse)(nil),           // 104: admiral.api.agent.v1.FinishJobResponse
-	(*CheckJobPlanRequest)(nil),         // 105: admiral.api.agent.v1.CheckJobPlanRequest
-	(*CheckJobPlanResponse)(nil),        // 106: admiral.api.agent.v1.CheckJobPlanResponse
-	(*AppendJobLogRequest)(nil),         // 107: admiral.api.agent.v1.AppendJobLogRequest
-	(*AppendJobLogResponse)(nil),        // 108: admiral.api.agent.v1.AppendJobLogResponse
-	(*GetJobLogRequest)(nil),            // 109: admiral.api.agent.v1.GetJobLogRequest
-	(*GetJobLogResponse)(nil),           // 110: admiral.api.agent.v1.GetJobLogResponse
-	(*AgentGrant_Organization)(nil),     // 111: admiral.api.agent.v1.AgentGrant.Organization
-	(v1.AgentKind)(0),                   // 112: admiral.common.v1.AgentKind
-	(*v11.ApprovalRule)(nil),            // 113: admiral.api.environment.v1.ApprovalRule
-	(*v1.ActorRef)(nil),                 // 114: admiral.common.v1.ActorRef
-	(*timestamppb.Timestamp)(nil),       // 115: google.protobuf.Timestamp
-	(v12.InfraEngineVersion_Engine)(0),  // 116: admiral.api.registry.v1.InfraEngineVersion.Engine
-	(*v12.InfraEngineVersion)(nil),      // 117: admiral.api.registry.v1.InfraEngineVersion
-	(*v13.ValuePath)(nil),               // 118: admiral.api.changeset.v1.ValuePath
-	(*structpb.Value)(nil),              // 119: google.protobuf.Value
-	(*fieldmaskpb.FieldMask)(nil),       // 120: google.protobuf.FieldMask
-	(*v14.ServiceAccount)(nil),          // 121: admiral.api.serviceaccount.v1.ServiceAccount
-	(*v14.Issuer)(nil),                  // 122: admiral.api.serviceaccount.v1.Issuer
+	(ComponentPlan_Status)(0),           // 5: admiral.api.agent.v1.ComponentPlan.Status
+	(ResourceChange_Action)(0),          // 6: admiral.api.agent.v1.ResourceChange.Action
+	(HookRun_Phase)(0),                  // 7: admiral.api.agent.v1.HookRun.Phase
+	(Step_Failure)(0),                   // 8: admiral.api.agent.v1.Step.Failure
+	(HeartbeatResponse_Keys)(0),         // 9: admiral.api.agent.v1.HeartbeatResponse.Keys
+	(FinishJobResponse_Outcome)(0),      // 10: admiral.api.agent.v1.FinishJobResponse.Outcome
+	(*Agent)(nil),                       // 11: admiral.api.agent.v1.Agent
+	(*AgentSettings)(nil),               // 12: admiral.api.agent.v1.AgentSettings
+	(*KubernetesAgentSettings)(nil),     // 13: admiral.api.agent.v1.KubernetesAgentSettings
+	(*InfraAgentSettings)(nil),          // 14: admiral.api.agent.v1.InfraAgentSettings
+	(*EngineSupport)(nil),               // 15: admiral.api.agent.v1.EngineSupport
+	(*KubernetesReport)(nil),            // 16: admiral.api.agent.v1.KubernetesReport
+	(*AgentReport)(nil),                 // 17: admiral.api.agent.v1.AgentReport
+	(*InfraReport)(nil),                 // 18: admiral.api.agent.v1.InfraReport
+	(*Runtime)(nil),                     // 19: admiral.api.agent.v1.Runtime
+	(*KubernetesRuntime)(nil),           // 20: admiral.api.agent.v1.KubernetesRuntime
+	(*MachineRuntime)(nil),              // 21: admiral.api.agent.v1.MachineRuntime
+	(*AmbientCredential)(nil),           // 22: admiral.api.agent.v1.AmbientCredential
+	(*KubernetesCapabilities)(nil),      // 23: admiral.api.agent.v1.KubernetesCapabilities
+	(*AgentGrant)(nil),                  // 24: admiral.api.agent.v1.AgentGrant
+	(*Job)(nil),                         // 25: admiral.api.agent.v1.Job
+	(*JobResult)(nil),                   // 26: admiral.api.agent.v1.JobResult
+	(*ResourceRef)(nil),                 // 27: admiral.api.agent.v1.ResourceRef
+	(*KubernetesResourceRef)(nil),       // 28: admiral.api.agent.v1.KubernetesResourceRef
+	(*TerraformResourceRef)(nil),        // 29: admiral.api.agent.v1.TerraformResourceRef
+	(*ComponentInventory)(nil),          // 30: admiral.api.agent.v1.ComponentInventory
+	(*PlanResult)(nil),                  // 31: admiral.api.agent.v1.PlanResult
+	(*ComponentPlan)(nil),               // 32: admiral.api.agent.v1.ComponentPlan
+	(*DeferredPlan)(nil),                // 33: admiral.api.agent.v1.DeferredPlan
+	(*PendingInput)(nil),                // 34: admiral.api.agent.v1.PendingInput
+	(*ResourceChange)(nil),              // 35: admiral.api.agent.v1.ResourceChange
+	(*PlanDiff)(nil),                    // 36: admiral.api.agent.v1.PlanDiff
+	(*ResourceDiff)(nil),                // 37: admiral.api.agent.v1.ResourceDiff
+	(*DiffPath)(nil),                    // 38: admiral.api.agent.v1.DiffPath
+	(*DiffPathSegment)(nil),             // 39: admiral.api.agent.v1.DiffPathSegment
+	(*SensitivePath)(nil),               // 40: admiral.api.agent.v1.SensitivePath
+	(*KubernetesChange)(nil),            // 41: admiral.api.agent.v1.KubernetesChange
+	(*TakenField)(nil),                  // 42: admiral.api.agent.v1.TakenField
+	(*TerraformChange)(nil),             // 43: admiral.api.agent.v1.TerraformChange
+	(*OutputChange)(nil),                // 44: admiral.api.agent.v1.OutputChange
+	(*PlanError)(nil),                   // 45: admiral.api.agent.v1.PlanError
+	(*HookRun)(nil),                     // 46: admiral.api.agent.v1.HookRun
+	(*HookFinding)(nil),                 // 47: admiral.api.agent.v1.HookFinding
+	(*ComponentOutputs)(nil),            // 48: admiral.api.agent.v1.ComponentOutputs
+	(*ComponentOutput)(nil),             // 49: admiral.api.agent.v1.ComponentOutput
+	(*StateAccess)(nil),                 // 50: admiral.api.agent.v1.StateAccess
+	(*Step)(nil),                        // 51: admiral.api.agent.v1.Step
+	(*Offer)(nil),                       // 52: admiral.api.agent.v1.Offer
+	(*CreateAgentRequest)(nil),          // 53: admiral.api.agent.v1.CreateAgentRequest
+	(*CreateAgentResponse)(nil),         // 54: admiral.api.agent.v1.CreateAgentResponse
+	(*EnrollmentKey)(nil),               // 55: admiral.api.agent.v1.EnrollmentKey
+	(*GetAgentRequest)(nil),             // 56: admiral.api.agent.v1.GetAgentRequest
+	(*GetAgentResponse)(nil),            // 57: admiral.api.agent.v1.GetAgentResponse
+	(*ListAgentsRequest)(nil),           // 58: admiral.api.agent.v1.ListAgentsRequest
+	(*ListAgentsResponse)(nil),          // 59: admiral.api.agent.v1.ListAgentsResponse
+	(*UpdateAgentRequest)(nil),          // 60: admiral.api.agent.v1.UpdateAgentRequest
+	(*UpdateAgentResponse)(nil),         // 61: admiral.api.agent.v1.UpdateAgentResponse
+	(*RenameAgentRequest)(nil),          // 62: admiral.api.agent.v1.RenameAgentRequest
+	(*RenameAgentResponse)(nil),         // 63: admiral.api.agent.v1.RenameAgentResponse
+	(*DeleteAgentRequest)(nil),          // 64: admiral.api.agent.v1.DeleteAgentRequest
+	(*DeleteAgentResponse)(nil),         // 65: admiral.api.agent.v1.DeleteAgentResponse
+	(*CreateEnrollmentKeyRequest)(nil),  // 66: admiral.api.agent.v1.CreateEnrollmentKeyRequest
+	(*CreateEnrollmentKeyResponse)(nil), // 67: admiral.api.agent.v1.CreateEnrollmentKeyResponse
+	(*CreateAgentGrantRequest)(nil),     // 68: admiral.api.agent.v1.CreateAgentGrantRequest
+	(*CreateAgentGrantResponse)(nil),    // 69: admiral.api.agent.v1.CreateAgentGrantResponse
+	(*GetAgentGrantRequest)(nil),        // 70: admiral.api.agent.v1.GetAgentGrantRequest
+	(*GetAgentGrantResponse)(nil),       // 71: admiral.api.agent.v1.GetAgentGrantResponse
+	(*DeleteAgentGrantRequest)(nil),     // 72: admiral.api.agent.v1.DeleteAgentGrantRequest
+	(*DeleteAgentGrantResponse)(nil),    // 73: admiral.api.agent.v1.DeleteAgentGrantResponse
+	(*ListAgentGrantsRequest)(nil),      // 74: admiral.api.agent.v1.ListAgentGrantsRequest
+	(*ListAgentGrantsResponse)(nil),     // 75: admiral.api.agent.v1.ListAgentGrantsResponse
+	(*GetJobRequest)(nil),               // 76: admiral.api.agent.v1.GetJobRequest
+	(*GetJobResponse)(nil),              // 77: admiral.api.agent.v1.GetJobResponse
+	(*ListJobsRequest)(nil),             // 78: admiral.api.agent.v1.ListJobsRequest
+	(*ListJobsResponse)(nil),            // 79: admiral.api.agent.v1.ListJobsResponse
+	(*CancelJobRequest)(nil),            // 80: admiral.api.agent.v1.CancelJobRequest
+	(*CancelJobResponse)(nil),           // 81: admiral.api.agent.v1.CancelJobResponse
+	(*Attempt)(nil),                     // 82: admiral.api.agent.v1.Attempt
+	(*EnrollRequest)(nil),               // 83: admiral.api.agent.v1.EnrollRequest
+	(*KubernetesEnrollment)(nil),        // 84: admiral.api.agent.v1.KubernetesEnrollment
+	(*EnrollResponse)(nil),              // 85: admiral.api.agent.v1.EnrollResponse
+	(*HeartbeatRequest)(nil),            // 86: admiral.api.agent.v1.HeartbeatRequest
+	(*HeartbeatResponse)(nil),           // 87: admiral.api.agent.v1.HeartbeatResponse
+	(*Slots)(nil),                       // 88: admiral.api.agent.v1.Slots
+	(*ClaimJobRequest)(nil),             // 89: admiral.api.agent.v1.ClaimJobRequest
+	(*ClaimJobResponse)(nil),            // 90: admiral.api.agent.v1.ClaimJobResponse
+	(*StartJobRequest)(nil),             // 91: admiral.api.agent.v1.StartJobRequest
+	(*StartJobResponse)(nil),            // 92: admiral.api.agent.v1.StartJobResponse
+	(*Progress)(nil),                    // 93: admiral.api.agent.v1.Progress
+	(*RenewJobRequest)(nil),             // 94: admiral.api.agent.v1.RenewJobRequest
+	(*RenewJobResponse)(nil),            // 95: admiral.api.agent.v1.RenewJobResponse
+	(*ReadJobArtifactRequest)(nil),      // 96: admiral.api.agent.v1.ReadJobArtifactRequest
+	(*ReadJobArtifactResponse)(nil),     // 97: admiral.api.agent.v1.ReadJobArtifactResponse
+	(*UploadJobPlanDiffRequest)(nil),    // 98: admiral.api.agent.v1.UploadJobPlanDiffRequest
+	(*UploadJobPlanDiffResponse)(nil),   // 99: admiral.api.agent.v1.UploadJobPlanDiffResponse
+	(*UploadJobPlanFileRequest)(nil),    // 100: admiral.api.agent.v1.UploadJobPlanFileRequest
+	(*UploadJobPlanFileResponse)(nil),   // 101: admiral.api.agent.v1.UploadJobPlanFileResponse
+	(*ReadJobPlanFileRequest)(nil),      // 102: admiral.api.agent.v1.ReadJobPlanFileRequest
+	(*ReadJobPlanFileResponse)(nil),     // 103: admiral.api.agent.v1.ReadJobPlanFileResponse
+	(*FinishJobRequest)(nil),            // 104: admiral.api.agent.v1.FinishJobRequest
+	(*FinishJobResponse)(nil),           // 105: admiral.api.agent.v1.FinishJobResponse
+	(*CheckJobPlanRequest)(nil),         // 106: admiral.api.agent.v1.CheckJobPlanRequest
+	(*CheckJobPlanResponse)(nil),        // 107: admiral.api.agent.v1.CheckJobPlanResponse
+	(*AppendJobLogRequest)(nil),         // 108: admiral.api.agent.v1.AppendJobLogRequest
+	(*AppendJobLogResponse)(nil),        // 109: admiral.api.agent.v1.AppendJobLogResponse
+	(*GetJobLogRequest)(nil),            // 110: admiral.api.agent.v1.GetJobLogRequest
+	(*GetJobLogResponse)(nil),           // 111: admiral.api.agent.v1.GetJobLogResponse
+	(*AgentGrant_Organization)(nil),     // 112: admiral.api.agent.v1.AgentGrant.Organization
+	(v1.AgentKind)(0),                   // 113: admiral.common.v1.AgentKind
+	(*v11.ApprovalRule)(nil),            // 114: admiral.api.environment.v1.ApprovalRule
+	(*v1.ActorRef)(nil),                 // 115: admiral.common.v1.ActorRef
+	(*timestamppb.Timestamp)(nil),       // 116: google.protobuf.Timestamp
+	(v12.InfraEngineVersion_Engine)(0),  // 117: admiral.api.registry.v1.InfraEngineVersion.Engine
+	(*v12.InfraEngineVersion)(nil),      // 118: admiral.api.registry.v1.InfraEngineVersion
+	(*v13.ValuePath)(nil),               // 119: admiral.api.changeset.v1.ValuePath
+	(*structpb.Value)(nil),              // 120: google.protobuf.Value
+	(*fieldmaskpb.FieldMask)(nil),       // 121: google.protobuf.FieldMask
+	(*v14.ServiceAccount)(nil),          // 122: admiral.api.serviceaccount.v1.ServiceAccount
+	(*v14.Issuer)(nil),                  // 123: admiral.api.serviceaccount.v1.Issuer
 }
 var file_admiral_api_agent_v1_agent_proto_depIdxs = []int32{
-	112, // 0: admiral.api.agent.v1.Agent.kind:type_name -> admiral.common.v1.AgentKind
-	11,  // 1: admiral.api.agent.v1.Agent.settings:type_name -> admiral.api.agent.v1.AgentSettings
-	113, // 2: admiral.api.agent.v1.Agent.approval:type_name -> admiral.api.environment.v1.ApprovalRule
+	113, // 0: admiral.api.agent.v1.Agent.kind:type_name -> admiral.common.v1.AgentKind
+	12,  // 1: admiral.api.agent.v1.Agent.settings:type_name -> admiral.api.agent.v1.AgentSettings
+	114, // 2: admiral.api.agent.v1.Agent.approval:type_name -> admiral.api.environment.v1.ApprovalRule
 	3,   // 3: admiral.api.agent.v1.Agent.health:type_name -> admiral.api.agent.v1.Agent.Health
-	16,  // 4: admiral.api.agent.v1.Agent.report:type_name -> admiral.api.agent.v1.AgentReport
-	114, // 5: admiral.api.agent.v1.Agent.created_by:type_name -> admiral.common.v1.ActorRef
-	115, // 6: admiral.api.agent.v1.Agent.created_at:type_name -> google.protobuf.Timestamp
-	115, // 7: admiral.api.agent.v1.Agent.updated_at:type_name -> google.protobuf.Timestamp
-	12,  // 8: admiral.api.agent.v1.AgentSettings.kubernetes:type_name -> admiral.api.agent.v1.KubernetesAgentSettings
-	13,  // 9: admiral.api.agent.v1.AgentSettings.infra:type_name -> admiral.api.agent.v1.InfraAgentSettings
-	14,  // 10: admiral.api.agent.v1.InfraAgentSettings.engines:type_name -> admiral.api.agent.v1.EngineSupport
-	116, // 11: admiral.api.agent.v1.EngineSupport.engine:type_name -> admiral.api.registry.v1.InfraEngineVersion.Engine
-	22,  // 12: admiral.api.agent.v1.KubernetesReport.capabilities:type_name -> admiral.api.agent.v1.KubernetesCapabilities
-	18,  // 13: admiral.api.agent.v1.AgentReport.runtime:type_name -> admiral.api.agent.v1.Runtime
-	15,  // 14: admiral.api.agent.v1.AgentReport.kubernetes:type_name -> admiral.api.agent.v1.KubernetesReport
-	17,  // 15: admiral.api.agent.v1.AgentReport.infra:type_name -> admiral.api.agent.v1.InfraReport
-	21,  // 16: admiral.api.agent.v1.AgentReport.ambient_credentials:type_name -> admiral.api.agent.v1.AmbientCredential
-	115, // 17: admiral.api.agent.v1.AgentReport.reported_at:type_name -> google.protobuf.Timestamp
-	117, // 18: admiral.api.agent.v1.InfraReport.engines:type_name -> admiral.api.registry.v1.InfraEngineVersion
-	19,  // 19: admiral.api.agent.v1.Runtime.kubernetes:type_name -> admiral.api.agent.v1.KubernetesRuntime
-	20,  // 20: admiral.api.agent.v1.Runtime.machine:type_name -> admiral.api.agent.v1.MachineRuntime
+	17,  // 4: admiral.api.agent.v1.Agent.report:type_name -> admiral.api.agent.v1.AgentReport
+	115, // 5: admiral.api.agent.v1.Agent.created_by:type_name -> admiral.common.v1.ActorRef
+	116, // 6: admiral.api.agent.v1.Agent.created_at:type_name -> google.protobuf.Timestamp
+	116, // 7: admiral.api.agent.v1.Agent.updated_at:type_name -> google.protobuf.Timestamp
+	13,  // 8: admiral.api.agent.v1.AgentSettings.kubernetes:type_name -> admiral.api.agent.v1.KubernetesAgentSettings
+	14,  // 9: admiral.api.agent.v1.AgentSettings.infra:type_name -> admiral.api.agent.v1.InfraAgentSettings
+	15,  // 10: admiral.api.agent.v1.InfraAgentSettings.engines:type_name -> admiral.api.agent.v1.EngineSupport
+	117, // 11: admiral.api.agent.v1.EngineSupport.engine:type_name -> admiral.api.registry.v1.InfraEngineVersion.Engine
+	23,  // 12: admiral.api.agent.v1.KubernetesReport.capabilities:type_name -> admiral.api.agent.v1.KubernetesCapabilities
+	19,  // 13: admiral.api.agent.v1.AgentReport.runtime:type_name -> admiral.api.agent.v1.Runtime
+	16,  // 14: admiral.api.agent.v1.AgentReport.kubernetes:type_name -> admiral.api.agent.v1.KubernetesReport
+	18,  // 15: admiral.api.agent.v1.AgentReport.infra:type_name -> admiral.api.agent.v1.InfraReport
+	22,  // 16: admiral.api.agent.v1.AgentReport.ambient_credentials:type_name -> admiral.api.agent.v1.AmbientCredential
+	116, // 17: admiral.api.agent.v1.AgentReport.reported_at:type_name -> google.protobuf.Timestamp
+	118, // 18: admiral.api.agent.v1.InfraReport.engines:type_name -> admiral.api.registry.v1.InfraEngineVersion
+	20,  // 19: admiral.api.agent.v1.Runtime.kubernetes:type_name -> admiral.api.agent.v1.KubernetesRuntime
+	21,  // 20: admiral.api.agent.v1.Runtime.machine:type_name -> admiral.api.agent.v1.MachineRuntime
 	4,   // 21: admiral.api.agent.v1.AmbientCredential.source:type_name -> admiral.api.agent.v1.AmbientCredential.Source
-	111, // 22: admiral.api.agent.v1.AgentGrant.organization:type_name -> admiral.api.agent.v1.AgentGrant.Organization
-	114, // 23: admiral.api.agent.v1.AgentGrant.created_by:type_name -> admiral.common.v1.ActorRef
-	115, // 24: admiral.api.agent.v1.AgentGrant.created_at:type_name -> google.protobuf.Timestamp
+	112, // 22: admiral.api.agent.v1.AgentGrant.organization:type_name -> admiral.api.agent.v1.AgentGrant.Organization
+	115, // 23: admiral.api.agent.v1.AgentGrant.created_by:type_name -> admiral.common.v1.ActorRef
+	116, // 24: admiral.api.agent.v1.AgentGrant.created_at:type_name -> google.protobuf.Timestamp
 	0,   // 25: admiral.api.agent.v1.Job.kind:type_name -> admiral.api.agent.v1.JobKind
 	1,   // 26: admiral.api.agent.v1.Job.status:type_name -> admiral.api.agent.v1.JobStatus
 	2,   // 27: admiral.api.agent.v1.Job.wait_reason:type_name -> admiral.api.agent.v1.WaitReason
-	25,  // 28: admiral.api.agent.v1.Job.result:type_name -> admiral.api.agent.v1.JobResult
-	115, // 29: admiral.api.agent.v1.Job.started_at:type_name -> google.protobuf.Timestamp
-	115, // 30: admiral.api.agent.v1.Job.finished_at:type_name -> google.protobuf.Timestamp
-	115, // 31: admiral.api.agent.v1.Job.created_at:type_name -> google.protobuf.Timestamp
+	26,  // 28: admiral.api.agent.v1.Job.result:type_name -> admiral.api.agent.v1.JobResult
+	116, // 29: admiral.api.agent.v1.Job.started_at:type_name -> google.protobuf.Timestamp
+	116, // 30: admiral.api.agent.v1.Job.finished_at:type_name -> google.protobuf.Timestamp
+	116, // 31: admiral.api.agent.v1.Job.created_at:type_name -> google.protobuf.Timestamp
 	1,   // 32: admiral.api.agent.v1.JobResult.status:type_name -> admiral.api.agent.v1.JobStatus
-	50,  // 33: admiral.api.agent.v1.JobResult.steps:type_name -> admiral.api.agent.v1.Step
-	30,  // 34: admiral.api.agent.v1.JobResult.plan:type_name -> admiral.api.agent.v1.PlanResult
-	29,  // 35: admiral.api.agent.v1.JobResult.inventories:type_name -> admiral.api.agent.v1.ComponentInventory
-	47,  // 36: admiral.api.agent.v1.JobResult.outputs:type_name -> admiral.api.agent.v1.ComponentOutputs
-	45,  // 37: admiral.api.agent.v1.JobResult.hooks:type_name -> admiral.api.agent.v1.HookRun
-	27,  // 38: admiral.api.agent.v1.ResourceRef.kubernetes:type_name -> admiral.api.agent.v1.KubernetesResourceRef
-	28,  // 39: admiral.api.agent.v1.ResourceRef.terraform:type_name -> admiral.api.agent.v1.TerraformResourceRef
-	26,  // 40: admiral.api.agent.v1.ComponentInventory.resources:type_name -> admiral.api.agent.v1.ResourceRef
-	31,  // 41: admiral.api.agent.v1.PlanResult.components:type_name -> admiral.api.agent.v1.ComponentPlan
-	34,  // 42: admiral.api.agent.v1.ComponentPlan.changes:type_name -> admiral.api.agent.v1.ResourceChange
-	32,  // 43: admiral.api.agent.v1.ComponentPlan.deferred:type_name -> admiral.api.agent.v1.DeferredPlan
-	33,  // 44: admiral.api.agent.v1.DeferredPlan.pending_inputs:type_name -> admiral.api.agent.v1.PendingInput
-	118, // 45: admiral.api.agent.v1.PendingInput.path:type_name -> admiral.api.changeset.v1.ValuePath
-	26,  // 46: admiral.api.agent.v1.ResourceChange.resource:type_name -> admiral.api.agent.v1.ResourceRef
-	5,   // 47: admiral.api.agent.v1.ResourceChange.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
-	36,  // 48: admiral.api.agent.v1.PlanDiff.resources:type_name -> admiral.api.agent.v1.ResourceDiff
-	43,  // 49: admiral.api.agent.v1.PlanDiff.outputs:type_name -> admiral.api.agent.v1.OutputChange
-	36,  // 50: admiral.api.agent.v1.PlanDiff.drifted_resources:type_name -> admiral.api.agent.v1.ResourceDiff
-	44,  // 51: admiral.api.agent.v1.PlanDiff.errors:type_name -> admiral.api.agent.v1.PlanError
-	26,  // 52: admiral.api.agent.v1.ResourceDiff.resource:type_name -> admiral.api.agent.v1.ResourceRef
-	5,   // 53: admiral.api.agent.v1.ResourceDiff.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
-	119, // 54: admiral.api.agent.v1.ResourceDiff.before:type_name -> google.protobuf.Value
-	119, // 55: admiral.api.agent.v1.ResourceDiff.after:type_name -> google.protobuf.Value
-	39,  // 56: admiral.api.agent.v1.ResourceDiff.sensitive_paths:type_name -> admiral.api.agent.v1.SensitivePath
-	37,  // 57: admiral.api.agent.v1.ResourceDiff.unknown_paths:type_name -> admiral.api.agent.v1.DiffPath
-	37,  // 58: admiral.api.agent.v1.ResourceDiff.replace_paths:type_name -> admiral.api.agent.v1.DiffPath
-	42,  // 59: admiral.api.agent.v1.ResourceDiff.terraform:type_name -> admiral.api.agent.v1.TerraformChange
-	40,  // 60: admiral.api.agent.v1.ResourceDiff.kubernetes:type_name -> admiral.api.agent.v1.KubernetesChange
-	38,  // 61: admiral.api.agent.v1.DiffPath.segments:type_name -> admiral.api.agent.v1.DiffPathSegment
-	37,  // 62: admiral.api.agent.v1.SensitivePath.path:type_name -> admiral.api.agent.v1.DiffPath
-	41,  // 63: admiral.api.agent.v1.KubernetesChange.taken_fields:type_name -> admiral.api.agent.v1.TakenField
-	37,  // 64: admiral.api.agent.v1.TakenField.path:type_name -> admiral.api.agent.v1.DiffPath
-	5,   // 65: admiral.api.agent.v1.OutputChange.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
-	119, // 66: admiral.api.agent.v1.OutputChange.before:type_name -> google.protobuf.Value
-	119, // 67: admiral.api.agent.v1.OutputChange.after:type_name -> google.protobuf.Value
-	26,  // 68: admiral.api.agent.v1.PlanError.resource:type_name -> admiral.api.agent.v1.ResourceRef
-	6,   // 69: admiral.api.agent.v1.HookRun.phase:type_name -> admiral.api.agent.v1.HookRun.Phase
-	46,  // 70: admiral.api.agent.v1.HookRun.findings:type_name -> admiral.api.agent.v1.HookFinding
-	48,  // 71: admiral.api.agent.v1.ComponentOutputs.outputs:type_name -> admiral.api.agent.v1.ComponentOutput
-	119, // 72: admiral.api.agent.v1.ComponentOutput.value:type_name -> google.protobuf.Value
-	115, // 73: admiral.api.agent.v1.StateAccess.expires_at:type_name -> google.protobuf.Timestamp
-	1,   // 74: admiral.api.agent.v1.Step.status:type_name -> admiral.api.agent.v1.JobStatus
-	7,   // 75: admiral.api.agent.v1.Step.failure:type_name -> admiral.api.agent.v1.Step.Failure
-	24,  // 76: admiral.api.agent.v1.Offer.job:type_name -> admiral.api.agent.v1.Job
-	10,  // 77: admiral.api.agent.v1.CreateAgentRequest.agent:type_name -> admiral.api.agent.v1.Agent
-	23,  // 78: admiral.api.agent.v1.CreateAgentRequest.grants:type_name -> admiral.api.agent.v1.AgentGrant
-	10,  // 79: admiral.api.agent.v1.CreateAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	23,  // 80: admiral.api.agent.v1.CreateAgentResponse.grants:type_name -> admiral.api.agent.v1.AgentGrant
-	54,  // 81: admiral.api.agent.v1.CreateAgentResponse.enrollment_key:type_name -> admiral.api.agent.v1.EnrollmentKey
-	115, // 82: admiral.api.agent.v1.EnrollmentKey.expires_at:type_name -> google.protobuf.Timestamp
-	10,  // 83: admiral.api.agent.v1.GetAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	10,  // 84: admiral.api.agent.v1.ListAgentsResponse.agents:type_name -> admiral.api.agent.v1.Agent
-	10,  // 85: admiral.api.agent.v1.UpdateAgentRequest.agent:type_name -> admiral.api.agent.v1.Agent
-	120, // 86: admiral.api.agent.v1.UpdateAgentRequest.update_mask:type_name -> google.protobuf.FieldMask
-	10,  // 87: admiral.api.agent.v1.UpdateAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	10,  // 88: admiral.api.agent.v1.RenameAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	54,  // 89: admiral.api.agent.v1.CreateEnrollmentKeyResponse.enrollment_key:type_name -> admiral.api.agent.v1.EnrollmentKey
-	23,  // 90: admiral.api.agent.v1.CreateAgentGrantRequest.grant:type_name -> admiral.api.agent.v1.AgentGrant
-	23,  // 91: admiral.api.agent.v1.CreateAgentGrantResponse.grant:type_name -> admiral.api.agent.v1.AgentGrant
-	23,  // 92: admiral.api.agent.v1.GetAgentGrantResponse.grant:type_name -> admiral.api.agent.v1.AgentGrant
-	23,  // 93: admiral.api.agent.v1.ListAgentGrantsResponse.grants:type_name -> admiral.api.agent.v1.AgentGrant
-	24,  // 94: admiral.api.agent.v1.GetJobResponse.job:type_name -> admiral.api.agent.v1.Job
-	24,  // 95: admiral.api.agent.v1.ListJobsResponse.jobs:type_name -> admiral.api.agent.v1.Job
-	24,  // 96: admiral.api.agent.v1.CancelJobResponse.job:type_name -> admiral.api.agent.v1.Job
-	83,  // 97: admiral.api.agent.v1.EnrollRequest.kubernetes:type_name -> admiral.api.agent.v1.KubernetesEnrollment
-	10,  // 98: admiral.api.agent.v1.EnrollResponse.agent:type_name -> admiral.api.agent.v1.Agent
-	121, // 99: admiral.api.agent.v1.EnrollResponse.service_account:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
-	122, // 100: admiral.api.agent.v1.EnrollResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
-	18,  // 101: admiral.api.agent.v1.HeartbeatRequest.runtime:type_name -> admiral.api.agent.v1.Runtime
-	15,  // 102: admiral.api.agent.v1.HeartbeatRequest.kubernetes:type_name -> admiral.api.agent.v1.KubernetesReport
-	17,  // 103: admiral.api.agent.v1.HeartbeatRequest.infra:type_name -> admiral.api.agent.v1.InfraReport
-	21,  // 104: admiral.api.agent.v1.HeartbeatRequest.ambient_credentials:type_name -> admiral.api.agent.v1.AmbientCredential
-	8,   // 105: admiral.api.agent.v1.HeartbeatResponse.keys:type_name -> admiral.api.agent.v1.HeartbeatResponse.Keys
-	0,   // 106: admiral.api.agent.v1.Slots.kind:type_name -> admiral.api.agent.v1.JobKind
-	87,  // 107: admiral.api.agent.v1.ClaimJobRequest.slots:type_name -> admiral.api.agent.v1.Slots
-	51,  // 108: admiral.api.agent.v1.ClaimJobResponse.offer:type_name -> admiral.api.agent.v1.Offer
-	81,  // 109: admiral.api.agent.v1.StartJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	49,  // 110: admiral.api.agent.v1.StartJobResponse.state_access:type_name -> admiral.api.agent.v1.StateAccess
-	81,  // 111: admiral.api.agent.v1.RenewJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	92,  // 112: admiral.api.agent.v1.RenewJobRequest.progress:type_name -> admiral.api.agent.v1.Progress
-	81,  // 113: admiral.api.agent.v1.ReadJobArtifactRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	29,  // 114: admiral.api.agent.v1.ReadJobArtifactResponse.previous_inventories:type_name -> admiral.api.agent.v1.ComponentInventory
-	81,  // 115: admiral.api.agent.v1.UploadJobPlanDiffRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	35,  // 116: admiral.api.agent.v1.UploadJobPlanDiffRequest.diff:type_name -> admiral.api.agent.v1.PlanDiff
-	81,  // 117: admiral.api.agent.v1.UploadJobPlanFileRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	81,  // 118: admiral.api.agent.v1.ReadJobPlanFileRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	81,  // 119: admiral.api.agent.v1.FinishJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	25,  // 120: admiral.api.agent.v1.FinishJobRequest.result:type_name -> admiral.api.agent.v1.JobResult
-	9,   // 121: admiral.api.agent.v1.FinishJobResponse.outcome:type_name -> admiral.api.agent.v1.FinishJobResponse.Outcome
-	81,  // 122: admiral.api.agent.v1.CheckJobPlanRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	30,  // 123: admiral.api.agent.v1.CheckJobPlanRequest.plan:type_name -> admiral.api.agent.v1.PlanResult
-	81,  // 124: admiral.api.agent.v1.AppendJobLogRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
-	52,  // 125: admiral.api.agent.v1.AgentAPI.CreateAgent:input_type -> admiral.api.agent.v1.CreateAgentRequest
-	55,  // 126: admiral.api.agent.v1.AgentAPI.GetAgent:input_type -> admiral.api.agent.v1.GetAgentRequest
-	57,  // 127: admiral.api.agent.v1.AgentAPI.ListAgents:input_type -> admiral.api.agent.v1.ListAgentsRequest
-	59,  // 128: admiral.api.agent.v1.AgentAPI.UpdateAgent:input_type -> admiral.api.agent.v1.UpdateAgentRequest
-	61,  // 129: admiral.api.agent.v1.AgentAPI.RenameAgent:input_type -> admiral.api.agent.v1.RenameAgentRequest
-	63,  // 130: admiral.api.agent.v1.AgentAPI.DeleteAgent:input_type -> admiral.api.agent.v1.DeleteAgentRequest
-	65,  // 131: admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey:input_type -> admiral.api.agent.v1.CreateEnrollmentKeyRequest
-	67,  // 132: admiral.api.agent.v1.AgentAPI.CreateAgentGrant:input_type -> admiral.api.agent.v1.CreateAgentGrantRequest
-	69,  // 133: admiral.api.agent.v1.AgentAPI.GetAgentGrant:input_type -> admiral.api.agent.v1.GetAgentGrantRequest
-	73,  // 134: admiral.api.agent.v1.AgentAPI.ListAgentGrants:input_type -> admiral.api.agent.v1.ListAgentGrantsRequest
-	71,  // 135: admiral.api.agent.v1.AgentAPI.DeleteAgentGrant:input_type -> admiral.api.agent.v1.DeleteAgentGrantRequest
-	75,  // 136: admiral.api.agent.v1.JobAPI.GetJob:input_type -> admiral.api.agent.v1.GetJobRequest
-	109, // 137: admiral.api.agent.v1.JobAPI.GetJobLog:input_type -> admiral.api.agent.v1.GetJobLogRequest
-	77,  // 138: admiral.api.agent.v1.JobAPI.ListJobs:input_type -> admiral.api.agent.v1.ListJobsRequest
-	79,  // 139: admiral.api.agent.v1.JobAPI.CancelJob:input_type -> admiral.api.agent.v1.CancelJobRequest
-	82,  // 140: admiral.api.agent.v1.AgentRuntimeAPI.Enroll:input_type -> admiral.api.agent.v1.EnrollRequest
-	85,  // 141: admiral.api.agent.v1.AgentRuntimeAPI.Heartbeat:input_type -> admiral.api.agent.v1.HeartbeatRequest
-	88,  // 142: admiral.api.agent.v1.AgentRuntimeAPI.ClaimJob:input_type -> admiral.api.agent.v1.ClaimJobRequest
-	90,  // 143: admiral.api.agent.v1.AgentRuntimeAPI.StartJob:input_type -> admiral.api.agent.v1.StartJobRequest
-	93,  // 144: admiral.api.agent.v1.AgentRuntimeAPI.RenewJob:input_type -> admiral.api.agent.v1.RenewJobRequest
-	107, // 145: admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog:input_type -> admiral.api.agent.v1.AppendJobLogRequest
-	95,  // 146: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact:input_type -> admiral.api.agent.v1.ReadJobArtifactRequest
-	97,  // 147: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanDiff:input_type -> admiral.api.agent.v1.UploadJobPlanDiffRequest
-	99,  // 148: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile:input_type -> admiral.api.agent.v1.UploadJobPlanFileRequest
-	101, // 149: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile:input_type -> admiral.api.agent.v1.ReadJobPlanFileRequest
-	105, // 150: admiral.api.agent.v1.AgentRuntimeAPI.CheckJobPlan:input_type -> admiral.api.agent.v1.CheckJobPlanRequest
-	103, // 151: admiral.api.agent.v1.AgentRuntimeAPI.FinishJob:input_type -> admiral.api.agent.v1.FinishJobRequest
-	53,  // 152: admiral.api.agent.v1.AgentAPI.CreateAgent:output_type -> admiral.api.agent.v1.CreateAgentResponse
-	56,  // 153: admiral.api.agent.v1.AgentAPI.GetAgent:output_type -> admiral.api.agent.v1.GetAgentResponse
-	58,  // 154: admiral.api.agent.v1.AgentAPI.ListAgents:output_type -> admiral.api.agent.v1.ListAgentsResponse
-	60,  // 155: admiral.api.agent.v1.AgentAPI.UpdateAgent:output_type -> admiral.api.agent.v1.UpdateAgentResponse
-	62,  // 156: admiral.api.agent.v1.AgentAPI.RenameAgent:output_type -> admiral.api.agent.v1.RenameAgentResponse
-	64,  // 157: admiral.api.agent.v1.AgentAPI.DeleteAgent:output_type -> admiral.api.agent.v1.DeleteAgentResponse
-	66,  // 158: admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey:output_type -> admiral.api.agent.v1.CreateEnrollmentKeyResponse
-	68,  // 159: admiral.api.agent.v1.AgentAPI.CreateAgentGrant:output_type -> admiral.api.agent.v1.CreateAgentGrantResponse
-	70,  // 160: admiral.api.agent.v1.AgentAPI.GetAgentGrant:output_type -> admiral.api.agent.v1.GetAgentGrantResponse
-	74,  // 161: admiral.api.agent.v1.AgentAPI.ListAgentGrants:output_type -> admiral.api.agent.v1.ListAgentGrantsResponse
-	72,  // 162: admiral.api.agent.v1.AgentAPI.DeleteAgentGrant:output_type -> admiral.api.agent.v1.DeleteAgentGrantResponse
-	76,  // 163: admiral.api.agent.v1.JobAPI.GetJob:output_type -> admiral.api.agent.v1.GetJobResponse
-	110, // 164: admiral.api.agent.v1.JobAPI.GetJobLog:output_type -> admiral.api.agent.v1.GetJobLogResponse
-	78,  // 165: admiral.api.agent.v1.JobAPI.ListJobs:output_type -> admiral.api.agent.v1.ListJobsResponse
-	80,  // 166: admiral.api.agent.v1.JobAPI.CancelJob:output_type -> admiral.api.agent.v1.CancelJobResponse
-	84,  // 167: admiral.api.agent.v1.AgentRuntimeAPI.Enroll:output_type -> admiral.api.agent.v1.EnrollResponse
-	86,  // 168: admiral.api.agent.v1.AgentRuntimeAPI.Heartbeat:output_type -> admiral.api.agent.v1.HeartbeatResponse
-	89,  // 169: admiral.api.agent.v1.AgentRuntimeAPI.ClaimJob:output_type -> admiral.api.agent.v1.ClaimJobResponse
-	91,  // 170: admiral.api.agent.v1.AgentRuntimeAPI.StartJob:output_type -> admiral.api.agent.v1.StartJobResponse
-	94,  // 171: admiral.api.agent.v1.AgentRuntimeAPI.RenewJob:output_type -> admiral.api.agent.v1.RenewJobResponse
-	108, // 172: admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog:output_type -> admiral.api.agent.v1.AppendJobLogResponse
-	96,  // 173: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact:output_type -> admiral.api.agent.v1.ReadJobArtifactResponse
-	98,  // 174: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanDiff:output_type -> admiral.api.agent.v1.UploadJobPlanDiffResponse
-	100, // 175: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile:output_type -> admiral.api.agent.v1.UploadJobPlanFileResponse
-	102, // 176: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile:output_type -> admiral.api.agent.v1.ReadJobPlanFileResponse
-	106, // 177: admiral.api.agent.v1.AgentRuntimeAPI.CheckJobPlan:output_type -> admiral.api.agent.v1.CheckJobPlanResponse
-	104, // 178: admiral.api.agent.v1.AgentRuntimeAPI.FinishJob:output_type -> admiral.api.agent.v1.FinishJobResponse
-	152, // [152:179] is the sub-list for method output_type
-	125, // [125:152] is the sub-list for method input_type
-	125, // [125:125] is the sub-list for extension type_name
-	125, // [125:125] is the sub-list for extension extendee
-	0,   // [0:125] is the sub-list for field type_name
+	51,  // 33: admiral.api.agent.v1.JobResult.steps:type_name -> admiral.api.agent.v1.Step
+	31,  // 34: admiral.api.agent.v1.JobResult.plan:type_name -> admiral.api.agent.v1.PlanResult
+	30,  // 35: admiral.api.agent.v1.JobResult.inventories:type_name -> admiral.api.agent.v1.ComponentInventory
+	48,  // 36: admiral.api.agent.v1.JobResult.outputs:type_name -> admiral.api.agent.v1.ComponentOutputs
+	46,  // 37: admiral.api.agent.v1.JobResult.hooks:type_name -> admiral.api.agent.v1.HookRun
+	28,  // 38: admiral.api.agent.v1.ResourceRef.kubernetes:type_name -> admiral.api.agent.v1.KubernetesResourceRef
+	29,  // 39: admiral.api.agent.v1.ResourceRef.terraform:type_name -> admiral.api.agent.v1.TerraformResourceRef
+	27,  // 40: admiral.api.agent.v1.ComponentInventory.resources:type_name -> admiral.api.agent.v1.ResourceRef
+	32,  // 41: admiral.api.agent.v1.PlanResult.components:type_name -> admiral.api.agent.v1.ComponentPlan
+	5,   // 42: admiral.api.agent.v1.ComponentPlan.status:type_name -> admiral.api.agent.v1.ComponentPlan.Status
+	35,  // 43: admiral.api.agent.v1.ComponentPlan.changes:type_name -> admiral.api.agent.v1.ResourceChange
+	33,  // 44: admiral.api.agent.v1.ComponentPlan.deferred:type_name -> admiral.api.agent.v1.DeferredPlan
+	34,  // 45: admiral.api.agent.v1.DeferredPlan.pending_inputs:type_name -> admiral.api.agent.v1.PendingInput
+	119, // 46: admiral.api.agent.v1.PendingInput.path:type_name -> admiral.api.changeset.v1.ValuePath
+	27,  // 47: admiral.api.agent.v1.ResourceChange.resource:type_name -> admiral.api.agent.v1.ResourceRef
+	6,   // 48: admiral.api.agent.v1.ResourceChange.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
+	37,  // 49: admiral.api.agent.v1.PlanDiff.resources:type_name -> admiral.api.agent.v1.ResourceDiff
+	44,  // 50: admiral.api.agent.v1.PlanDiff.outputs:type_name -> admiral.api.agent.v1.OutputChange
+	37,  // 51: admiral.api.agent.v1.PlanDiff.drifted_resources:type_name -> admiral.api.agent.v1.ResourceDiff
+	45,  // 52: admiral.api.agent.v1.PlanDiff.errors:type_name -> admiral.api.agent.v1.PlanError
+	27,  // 53: admiral.api.agent.v1.ResourceDiff.resource:type_name -> admiral.api.agent.v1.ResourceRef
+	6,   // 54: admiral.api.agent.v1.ResourceDiff.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
+	120, // 55: admiral.api.agent.v1.ResourceDiff.before:type_name -> google.protobuf.Value
+	120, // 56: admiral.api.agent.v1.ResourceDiff.after:type_name -> google.protobuf.Value
+	40,  // 57: admiral.api.agent.v1.ResourceDiff.sensitive_paths:type_name -> admiral.api.agent.v1.SensitivePath
+	38,  // 58: admiral.api.agent.v1.ResourceDiff.unknown_paths:type_name -> admiral.api.agent.v1.DiffPath
+	38,  // 59: admiral.api.agent.v1.ResourceDiff.replace_paths:type_name -> admiral.api.agent.v1.DiffPath
+	43,  // 60: admiral.api.agent.v1.ResourceDiff.terraform:type_name -> admiral.api.agent.v1.TerraformChange
+	41,  // 61: admiral.api.agent.v1.ResourceDiff.kubernetes:type_name -> admiral.api.agent.v1.KubernetesChange
+	39,  // 62: admiral.api.agent.v1.DiffPath.segments:type_name -> admiral.api.agent.v1.DiffPathSegment
+	38,  // 63: admiral.api.agent.v1.SensitivePath.path:type_name -> admiral.api.agent.v1.DiffPath
+	42,  // 64: admiral.api.agent.v1.KubernetesChange.taken_fields:type_name -> admiral.api.agent.v1.TakenField
+	38,  // 65: admiral.api.agent.v1.TakenField.path:type_name -> admiral.api.agent.v1.DiffPath
+	6,   // 66: admiral.api.agent.v1.OutputChange.action:type_name -> admiral.api.agent.v1.ResourceChange.Action
+	120, // 67: admiral.api.agent.v1.OutputChange.before:type_name -> google.protobuf.Value
+	120, // 68: admiral.api.agent.v1.OutputChange.after:type_name -> google.protobuf.Value
+	27,  // 69: admiral.api.agent.v1.PlanError.resource:type_name -> admiral.api.agent.v1.ResourceRef
+	7,   // 70: admiral.api.agent.v1.HookRun.phase:type_name -> admiral.api.agent.v1.HookRun.Phase
+	47,  // 71: admiral.api.agent.v1.HookRun.findings:type_name -> admiral.api.agent.v1.HookFinding
+	49,  // 72: admiral.api.agent.v1.ComponentOutputs.outputs:type_name -> admiral.api.agent.v1.ComponentOutput
+	120, // 73: admiral.api.agent.v1.ComponentOutput.value:type_name -> google.protobuf.Value
+	116, // 74: admiral.api.agent.v1.StateAccess.expires_at:type_name -> google.protobuf.Timestamp
+	1,   // 75: admiral.api.agent.v1.Step.status:type_name -> admiral.api.agent.v1.JobStatus
+	8,   // 76: admiral.api.agent.v1.Step.failure:type_name -> admiral.api.agent.v1.Step.Failure
+	25,  // 77: admiral.api.agent.v1.Offer.job:type_name -> admiral.api.agent.v1.Job
+	11,  // 78: admiral.api.agent.v1.CreateAgentRequest.agent:type_name -> admiral.api.agent.v1.Agent
+	24,  // 79: admiral.api.agent.v1.CreateAgentRequest.grants:type_name -> admiral.api.agent.v1.AgentGrant
+	11,  // 80: admiral.api.agent.v1.CreateAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	24,  // 81: admiral.api.agent.v1.CreateAgentResponse.grants:type_name -> admiral.api.agent.v1.AgentGrant
+	55,  // 82: admiral.api.agent.v1.CreateAgentResponse.enrollment_key:type_name -> admiral.api.agent.v1.EnrollmentKey
+	116, // 83: admiral.api.agent.v1.EnrollmentKey.expires_at:type_name -> google.protobuf.Timestamp
+	11,  // 84: admiral.api.agent.v1.GetAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	11,  // 85: admiral.api.agent.v1.ListAgentsResponse.agents:type_name -> admiral.api.agent.v1.Agent
+	11,  // 86: admiral.api.agent.v1.UpdateAgentRequest.agent:type_name -> admiral.api.agent.v1.Agent
+	121, // 87: admiral.api.agent.v1.UpdateAgentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	11,  // 88: admiral.api.agent.v1.UpdateAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	11,  // 89: admiral.api.agent.v1.RenameAgentResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	55,  // 90: admiral.api.agent.v1.CreateEnrollmentKeyResponse.enrollment_key:type_name -> admiral.api.agent.v1.EnrollmentKey
+	24,  // 91: admiral.api.agent.v1.CreateAgentGrantRequest.grant:type_name -> admiral.api.agent.v1.AgentGrant
+	24,  // 92: admiral.api.agent.v1.CreateAgentGrantResponse.grant:type_name -> admiral.api.agent.v1.AgentGrant
+	24,  // 93: admiral.api.agent.v1.GetAgentGrantResponse.grant:type_name -> admiral.api.agent.v1.AgentGrant
+	24,  // 94: admiral.api.agent.v1.ListAgentGrantsResponse.grants:type_name -> admiral.api.agent.v1.AgentGrant
+	25,  // 95: admiral.api.agent.v1.GetJobResponse.job:type_name -> admiral.api.agent.v1.Job
+	25,  // 96: admiral.api.agent.v1.ListJobsResponse.jobs:type_name -> admiral.api.agent.v1.Job
+	25,  // 97: admiral.api.agent.v1.CancelJobResponse.job:type_name -> admiral.api.agent.v1.Job
+	84,  // 98: admiral.api.agent.v1.EnrollRequest.kubernetes:type_name -> admiral.api.agent.v1.KubernetesEnrollment
+	11,  // 99: admiral.api.agent.v1.EnrollResponse.agent:type_name -> admiral.api.agent.v1.Agent
+	122, // 100: admiral.api.agent.v1.EnrollResponse.service_account:type_name -> admiral.api.serviceaccount.v1.ServiceAccount
+	123, // 101: admiral.api.agent.v1.EnrollResponse.issuer:type_name -> admiral.api.serviceaccount.v1.Issuer
+	19,  // 102: admiral.api.agent.v1.HeartbeatRequest.runtime:type_name -> admiral.api.agent.v1.Runtime
+	16,  // 103: admiral.api.agent.v1.HeartbeatRequest.kubernetes:type_name -> admiral.api.agent.v1.KubernetesReport
+	18,  // 104: admiral.api.agent.v1.HeartbeatRequest.infra:type_name -> admiral.api.agent.v1.InfraReport
+	22,  // 105: admiral.api.agent.v1.HeartbeatRequest.ambient_credentials:type_name -> admiral.api.agent.v1.AmbientCredential
+	9,   // 106: admiral.api.agent.v1.HeartbeatResponse.keys:type_name -> admiral.api.agent.v1.HeartbeatResponse.Keys
+	0,   // 107: admiral.api.agent.v1.Slots.kind:type_name -> admiral.api.agent.v1.JobKind
+	88,  // 108: admiral.api.agent.v1.ClaimJobRequest.slots:type_name -> admiral.api.agent.v1.Slots
+	52,  // 109: admiral.api.agent.v1.ClaimJobResponse.offer:type_name -> admiral.api.agent.v1.Offer
+	82,  // 110: admiral.api.agent.v1.StartJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	50,  // 111: admiral.api.agent.v1.StartJobResponse.state_access:type_name -> admiral.api.agent.v1.StateAccess
+	82,  // 112: admiral.api.agent.v1.RenewJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	93,  // 113: admiral.api.agent.v1.RenewJobRequest.progress:type_name -> admiral.api.agent.v1.Progress
+	82,  // 114: admiral.api.agent.v1.ReadJobArtifactRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	30,  // 115: admiral.api.agent.v1.ReadJobArtifactResponse.previous_inventories:type_name -> admiral.api.agent.v1.ComponentInventory
+	82,  // 116: admiral.api.agent.v1.UploadJobPlanDiffRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	36,  // 117: admiral.api.agent.v1.UploadJobPlanDiffRequest.diff:type_name -> admiral.api.agent.v1.PlanDiff
+	82,  // 118: admiral.api.agent.v1.UploadJobPlanFileRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	82,  // 119: admiral.api.agent.v1.ReadJobPlanFileRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	82,  // 120: admiral.api.agent.v1.FinishJobRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	26,  // 121: admiral.api.agent.v1.FinishJobRequest.result:type_name -> admiral.api.agent.v1.JobResult
+	10,  // 122: admiral.api.agent.v1.FinishJobResponse.outcome:type_name -> admiral.api.agent.v1.FinishJobResponse.Outcome
+	82,  // 123: admiral.api.agent.v1.CheckJobPlanRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	31,  // 124: admiral.api.agent.v1.CheckJobPlanRequest.plan:type_name -> admiral.api.agent.v1.PlanResult
+	82,  // 125: admiral.api.agent.v1.AppendJobLogRequest.attempt:type_name -> admiral.api.agent.v1.Attempt
+	53,  // 126: admiral.api.agent.v1.AgentAPI.CreateAgent:input_type -> admiral.api.agent.v1.CreateAgentRequest
+	56,  // 127: admiral.api.agent.v1.AgentAPI.GetAgent:input_type -> admiral.api.agent.v1.GetAgentRequest
+	58,  // 128: admiral.api.agent.v1.AgentAPI.ListAgents:input_type -> admiral.api.agent.v1.ListAgentsRequest
+	60,  // 129: admiral.api.agent.v1.AgentAPI.UpdateAgent:input_type -> admiral.api.agent.v1.UpdateAgentRequest
+	62,  // 130: admiral.api.agent.v1.AgentAPI.RenameAgent:input_type -> admiral.api.agent.v1.RenameAgentRequest
+	64,  // 131: admiral.api.agent.v1.AgentAPI.DeleteAgent:input_type -> admiral.api.agent.v1.DeleteAgentRequest
+	66,  // 132: admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey:input_type -> admiral.api.agent.v1.CreateEnrollmentKeyRequest
+	68,  // 133: admiral.api.agent.v1.AgentAPI.CreateAgentGrant:input_type -> admiral.api.agent.v1.CreateAgentGrantRequest
+	70,  // 134: admiral.api.agent.v1.AgentAPI.GetAgentGrant:input_type -> admiral.api.agent.v1.GetAgentGrantRequest
+	74,  // 135: admiral.api.agent.v1.AgentAPI.ListAgentGrants:input_type -> admiral.api.agent.v1.ListAgentGrantsRequest
+	72,  // 136: admiral.api.agent.v1.AgentAPI.DeleteAgentGrant:input_type -> admiral.api.agent.v1.DeleteAgentGrantRequest
+	76,  // 137: admiral.api.agent.v1.JobAPI.GetJob:input_type -> admiral.api.agent.v1.GetJobRequest
+	110, // 138: admiral.api.agent.v1.JobAPI.GetJobLog:input_type -> admiral.api.agent.v1.GetJobLogRequest
+	78,  // 139: admiral.api.agent.v1.JobAPI.ListJobs:input_type -> admiral.api.agent.v1.ListJobsRequest
+	80,  // 140: admiral.api.agent.v1.JobAPI.CancelJob:input_type -> admiral.api.agent.v1.CancelJobRequest
+	83,  // 141: admiral.api.agent.v1.AgentRuntimeAPI.Enroll:input_type -> admiral.api.agent.v1.EnrollRequest
+	86,  // 142: admiral.api.agent.v1.AgentRuntimeAPI.Heartbeat:input_type -> admiral.api.agent.v1.HeartbeatRequest
+	89,  // 143: admiral.api.agent.v1.AgentRuntimeAPI.ClaimJob:input_type -> admiral.api.agent.v1.ClaimJobRequest
+	91,  // 144: admiral.api.agent.v1.AgentRuntimeAPI.StartJob:input_type -> admiral.api.agent.v1.StartJobRequest
+	94,  // 145: admiral.api.agent.v1.AgentRuntimeAPI.RenewJob:input_type -> admiral.api.agent.v1.RenewJobRequest
+	108, // 146: admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog:input_type -> admiral.api.agent.v1.AppendJobLogRequest
+	96,  // 147: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact:input_type -> admiral.api.agent.v1.ReadJobArtifactRequest
+	98,  // 148: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanDiff:input_type -> admiral.api.agent.v1.UploadJobPlanDiffRequest
+	100, // 149: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile:input_type -> admiral.api.agent.v1.UploadJobPlanFileRequest
+	102, // 150: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile:input_type -> admiral.api.agent.v1.ReadJobPlanFileRequest
+	106, // 151: admiral.api.agent.v1.AgentRuntimeAPI.CheckJobPlan:input_type -> admiral.api.agent.v1.CheckJobPlanRequest
+	104, // 152: admiral.api.agent.v1.AgentRuntimeAPI.FinishJob:input_type -> admiral.api.agent.v1.FinishJobRequest
+	54,  // 153: admiral.api.agent.v1.AgentAPI.CreateAgent:output_type -> admiral.api.agent.v1.CreateAgentResponse
+	57,  // 154: admiral.api.agent.v1.AgentAPI.GetAgent:output_type -> admiral.api.agent.v1.GetAgentResponse
+	59,  // 155: admiral.api.agent.v1.AgentAPI.ListAgents:output_type -> admiral.api.agent.v1.ListAgentsResponse
+	61,  // 156: admiral.api.agent.v1.AgentAPI.UpdateAgent:output_type -> admiral.api.agent.v1.UpdateAgentResponse
+	63,  // 157: admiral.api.agent.v1.AgentAPI.RenameAgent:output_type -> admiral.api.agent.v1.RenameAgentResponse
+	65,  // 158: admiral.api.agent.v1.AgentAPI.DeleteAgent:output_type -> admiral.api.agent.v1.DeleteAgentResponse
+	67,  // 159: admiral.api.agent.v1.AgentAPI.CreateEnrollmentKey:output_type -> admiral.api.agent.v1.CreateEnrollmentKeyResponse
+	69,  // 160: admiral.api.agent.v1.AgentAPI.CreateAgentGrant:output_type -> admiral.api.agent.v1.CreateAgentGrantResponse
+	71,  // 161: admiral.api.agent.v1.AgentAPI.GetAgentGrant:output_type -> admiral.api.agent.v1.GetAgentGrantResponse
+	75,  // 162: admiral.api.agent.v1.AgentAPI.ListAgentGrants:output_type -> admiral.api.agent.v1.ListAgentGrantsResponse
+	73,  // 163: admiral.api.agent.v1.AgentAPI.DeleteAgentGrant:output_type -> admiral.api.agent.v1.DeleteAgentGrantResponse
+	77,  // 164: admiral.api.agent.v1.JobAPI.GetJob:output_type -> admiral.api.agent.v1.GetJobResponse
+	111, // 165: admiral.api.agent.v1.JobAPI.GetJobLog:output_type -> admiral.api.agent.v1.GetJobLogResponse
+	79,  // 166: admiral.api.agent.v1.JobAPI.ListJobs:output_type -> admiral.api.agent.v1.ListJobsResponse
+	81,  // 167: admiral.api.agent.v1.JobAPI.CancelJob:output_type -> admiral.api.agent.v1.CancelJobResponse
+	85,  // 168: admiral.api.agent.v1.AgentRuntimeAPI.Enroll:output_type -> admiral.api.agent.v1.EnrollResponse
+	87,  // 169: admiral.api.agent.v1.AgentRuntimeAPI.Heartbeat:output_type -> admiral.api.agent.v1.HeartbeatResponse
+	90,  // 170: admiral.api.agent.v1.AgentRuntimeAPI.ClaimJob:output_type -> admiral.api.agent.v1.ClaimJobResponse
+	92,  // 171: admiral.api.agent.v1.AgentRuntimeAPI.StartJob:output_type -> admiral.api.agent.v1.StartJobResponse
+	95,  // 172: admiral.api.agent.v1.AgentRuntimeAPI.RenewJob:output_type -> admiral.api.agent.v1.RenewJobResponse
+	109, // 173: admiral.api.agent.v1.AgentRuntimeAPI.AppendJobLog:output_type -> admiral.api.agent.v1.AppendJobLogResponse
+	97,  // 174: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobArtifact:output_type -> admiral.api.agent.v1.ReadJobArtifactResponse
+	99,  // 175: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanDiff:output_type -> admiral.api.agent.v1.UploadJobPlanDiffResponse
+	101, // 176: admiral.api.agent.v1.AgentRuntimeAPI.UploadJobPlanFile:output_type -> admiral.api.agent.v1.UploadJobPlanFileResponse
+	103, // 177: admiral.api.agent.v1.AgentRuntimeAPI.ReadJobPlanFile:output_type -> admiral.api.agent.v1.ReadJobPlanFileResponse
+	107, // 178: admiral.api.agent.v1.AgentRuntimeAPI.CheckJobPlan:output_type -> admiral.api.agent.v1.CheckJobPlanResponse
+	105, // 179: admiral.api.agent.v1.AgentRuntimeAPI.FinishJob:output_type -> admiral.api.agent.v1.FinishJobResponse
+	153, // [153:180] is the sub-list for method output_type
+	126, // [126:153] is the sub-list for method input_type
+	126, // [126:126] is the sub-list for extension type_name
+	126, // [126:126] is the sub-list for extension extendee
+	0,   // [0:126] is the sub-list for field type_name
 }
 
 func init() { file_admiral_api_agent_v1_agent_proto_init() }
@@ -8330,7 +8421,7 @@ func file_admiral_api_agent_v1_agent_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admiral_api_agent_v1_agent_proto_rawDesc), len(file_admiral_api_agent_v1_agent_proto_rawDesc)),
-			NumEnums:      10,
+			NumEnums:      11,
 			NumMessages:   102,
 			NumExtensions: 0,
 			NumServices:   3,

@@ -210,7 +210,7 @@ var Catalog = map[string]Scope{
 	},
 	EnvRead: {
 		Name:         EnvRead,
-		Description:  "Read environments and their components.",
+		Description:  "Read environments, their components and their history.",
 		AssignableTo: []string{TokenTypePAT},
 	},
 	EnvWrite: {

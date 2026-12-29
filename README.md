@@ -42,6 +42,7 @@ func main() {
 	// c.Credential().MethodName(ctx, req)
 	// c.Environment().MethodName(ctx, req)
 	// c.Healthcheck().MethodName(ctx, req)
+	// c.History().MethodName(ctx, req)
 	// c.Integration().MethodName(ctx, req)
 	// c.Invitation().MethodName(ctx, req)
 	// c.Organization().MethodName(ctx, req)
@@ -67,6 +68,7 @@ func main() {
 | CredentialAPI | `Credential()` | `go.admiral.io/sdk/proto/admiral/api/credential/v1` |
 | EnvironmentAPI | `Environment()` | `go.admiral.io/sdk/proto/admiral/api/environment/v1` |
 | HealthcheckAPI | `Healthcheck()` | `go.admiral.io/sdk/proto/admiral/api/healthcheck/v1` |
+| HistoryAPI | `History()` | `go.admiral.io/sdk/proto/admiral/api/history/v1` |
 | IntegrationAPI | `Integration()` | `go.admiral.io/sdk/proto/admiral/api/integration/v1` |
 | InvitationAPI | `Invitation()` | `go.admiral.io/sdk/proto/admiral/api/invitation/v1` |
 | OrganizationAPI | `Organization()` | `go.admiral.io/sdk/proto/admiral/api/organization/v1` |

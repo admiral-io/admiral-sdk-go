@@ -103,24 +103,28 @@ var (
 
 // RunAPIClient is a client for the admiral.api.run.v1.RunAPI service.
 type RunAPIClient interface {
-	// CreateRun starts a run of a change set revision in the environment named
-	// by `parent`: it renders the revision if needed, then plans it.
+	// CreateRun starts a run in the environment named by `parent` and plans it:
+	// a change set revision, or, with no `revision_id`, the environment as it
+	// was last applied. Components named in `left_out` are planned and shown,
+	// and the apply does not touch them.
 	//
 	//   - NOT_FOUND when the environment or the revision does not exist.
-	//   - INVALID_ARGUMENT when the revision belongs to another environment.
+	//   - INVALID_ARGUMENT when the revision belongs to another environment,
+	//     and when `left_out` names a component the environment does not run or
+	//     the revision changes.
 	//   - FAILED_PRECONDITION when the revision is not its change set's head,
 	//     or the change set is not open.
 	//
 	// Scope: `run:write`
 	CreateRun(context.Context, *v1.CreateRunRequest) (*v1.CreateRunResponse, error)
-	// GetRun returns a run: where it is, its plan and apply phases, and its
-	// approvals.
+	// GetRun returns a run: its plan, its apply, and its approvals.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//
 	// Scope: `run:read`
 	GetRun(context.Context, *v1.GetRunRequest) (*v1.GetRunResponse, error)
-	// ListRuns lists the runs of an environment, newest first.
+	// ListRuns lists the runs of an environment, newest first, plans nobody
+	// applied included. ListHistoryEntries lists what touched the environment.
 	//
 	// Scope: `run:read`
 	ListRuns(context.Context, *v1.ListRunsRequest) (*v1.ListRunsResponse, error)
@@ -131,7 +135,7 @@ type RunAPIClient interface {
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
-	//     run is not PLANNED.
+	//     run's plan has not succeeded or was replaced by a newer one.
 	//
 	// Scope: `run:write`
 	ApproveRun(context.Context, *v1.ApproveRunRequest) (*v1.ApproveRunResponse, error)
@@ -142,15 +146,17 @@ type RunAPIClient interface {
 	// moved.
 	//
 	//   - NOT_FOUND when no run has that resource name.
-	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
-	//     `required_approval` is missing, the change set is behind, or the
-	//     environment is held.
+	//   - FAILED_PRECONDITION when the run's plan has not succeeded or was
+	//     replaced by a newer one, an approval in `required_approval` is
+	//     missing, the plan found nothing to apply, the change set is behind,
+	//     or another change set holds the environment.
 	//
 	// Scope: `run:apply`
 	ApplyRun(context.Context, *v1.ApplyRunRequest) (*v1.ApplyRunResponse, error)
-	// AcceptRun takes a PARTIAL run's apply as the environment's new state and
-	// releases the hold. It is recorded with its reason, and a change set run's
-	// change set becomes APPLIED.
+	// AcceptRun takes an apply that stopped partway, or whose agent never
+	// reported, as the environment's new state and releases the hold. The
+	// change set closes with outcome ACCEPTED and the reason given; the run's
+	// apply still says how it ended.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run's change set does not hold its
@@ -158,9 +164,9 @@ type RunAPIClient interface {
 	//
 	// Scope: `run:apply`
 	AcceptRun(context.Context, *v1.AcceptRunRequest) (*v1.AcceptRunResponse, error)
-	// CancelRun stops a run that is rendering, queued, planning or applying.
-	// An apply already changing the environment stops at the next component
-	// and ends PARTIAL.
+	// CancelRun stops a run whose plan or apply is queued or running. An apply
+	// already changing the environment stops at the next component, ends
+	// CANCELED, and holds the environment if it applied part of a change set.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run has finished applying.
@@ -188,24 +194,28 @@ func NewRunAPIClient(client *connect.Client) RunAPIClient {
 
 // RunAPIHandler is an implementation of the admiral.api.run.v1.RunAPI service.
 type RunAPIHandler interface {
-	// CreateRun starts a run of a change set revision in the environment named
-	// by `parent`: it renders the revision if needed, then plans it.
+	// CreateRun starts a run in the environment named by `parent` and plans it:
+	// a change set revision, or, with no `revision_id`, the environment as it
+	// was last applied. Components named in `left_out` are planned and shown,
+	// and the apply does not touch them.
 	//
 	//   - NOT_FOUND when the environment or the revision does not exist.
-	//   - INVALID_ARGUMENT when the revision belongs to another environment.
+	//   - INVALID_ARGUMENT when the revision belongs to another environment,
+	//     and when `left_out` names a component the environment does not run or
+	//     the revision changes.
 	//   - FAILED_PRECONDITION when the revision is not its change set's head,
 	//     or the change set is not open.
 	//
 	// Scope: `run:write`
 	CreateRun(context.Context, *v1.CreateRunRequest) (*v1.CreateRunResponse, error)
-	// GetRun returns a run: where it is, its plan and apply phases, and its
-	// approvals.
+	// GetRun returns a run: its plan, its apply, and its approvals.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//
 	// Scope: `run:read`
 	GetRun(context.Context, *v1.GetRunRequest) (*v1.GetRunResponse, error)
-	// ListRuns lists the runs of an environment, newest first.
+	// ListRuns lists the runs of an environment, newest first, plans nobody
+	// applied included. ListHistoryEntries lists what touched the environment.
 	//
 	// Scope: `run:read`
 	ListRuns(context.Context, *v1.ListRunsRequest) (*v1.ListRunsResponse, error)
@@ -216,7 +226,7 @@ type RunAPIHandler interface {
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when `plan_digest` is not the run's plan, or the
-	//     run is not PLANNED.
+	//     run's plan has not succeeded or was replaced by a newer one.
 	//
 	// Scope: `run:write`
 	ApproveRun(context.Context, *v1.ApproveRunRequest) (*v1.ApproveRunResponse, error)
@@ -227,15 +237,17 @@ type RunAPIHandler interface {
 	// moved.
 	//
 	//   - NOT_FOUND when no run has that resource name.
-	//   - FAILED_PRECONDITION when the run is not PLANNED, an approval in
-	//     `required_approval` is missing, the change set is behind, or the
-	//     environment is held.
+	//   - FAILED_PRECONDITION when the run's plan has not succeeded or was
+	//     replaced by a newer one, an approval in `required_approval` is
+	//     missing, the plan found nothing to apply, the change set is behind,
+	//     or another change set holds the environment.
 	//
 	// Scope: `run:apply`
 	ApplyRun(context.Context, *v1.ApplyRunRequest) (*v1.ApplyRunResponse, error)
-	// AcceptRun takes a PARTIAL run's apply as the environment's new state and
-	// releases the hold. It is recorded with its reason, and a change set run's
-	// change set becomes APPLIED.
+	// AcceptRun takes an apply that stopped partway, or whose agent never
+	// reported, as the environment's new state and releases the hold. The
+	// change set closes with outcome ACCEPTED and the reason given; the run's
+	// apply still says how it ended.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run's change set does not hold its
@@ -243,9 +255,9 @@ type RunAPIHandler interface {
 	//
 	// Scope: `run:apply`
 	AcceptRun(context.Context, *v1.AcceptRunRequest) (*v1.AcceptRunResponse, error)
-	// CancelRun stops a run that is rendering, queued, planning or applying.
-	// An apply already changing the environment stops at the next component
-	// and ends PARTIAL.
+	// CancelRun stops a run whose plan or apply is queued or running. An apply
+	// already changing the environment stops at the next component, ends
+	// CANCELED, and holds the environment if it applied part of a change set.
 	//
 	//   - NOT_FOUND when no run has that resource name.
 	//   - FAILED_PRECONDITION when the run has finished applying.
